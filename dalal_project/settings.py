@@ -111,6 +111,7 @@ if DEBUG:
         'https://mup.up.railway.app',
         'https://muq.up.railway.app',
         'https://muqq.up.railway.app',
+        'https://*.up.railway.app',  # Allow all Railway domains
     ]
     # Filter out None values
     CSRF_TRUSTED_ORIGINS = [origin for origin in CSRF_TRUSTED_ORIGINS if origin]
