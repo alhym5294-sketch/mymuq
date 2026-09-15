@@ -33,6 +33,25 @@ python drop_conflicting_index.py || echo "Could not drop index, trying migration
 echo "Attempting to fix migration conflicts directly..."
 python fix_railway_db.py || echo "Direct DB fix failed, continuing with normal migration..."
 
+# Additional direct SQL fix for 0228/0229 conflict
+echo "Applying direct SQL fix for migration conflicts..."
+python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.db import connection
+with connection.cursor() as cursor:
+    try:
+        cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties' AND (name LIKE '022%' OR name LIKE '023%')\")
+        deleted = cursor.rowcount
+        print(f'Directly deleted {deleted} conflicting migration records')
+        connection.commit()
+    except Exception as e:
+        print(f'Direct SQL fix error: {e}')
+        connection.rollback()
+"
+
 # Apply migrations normally - DO NOT fake migrations
 python manage.py migrate --noinput
 if [ $? -ne 0 ]; then
