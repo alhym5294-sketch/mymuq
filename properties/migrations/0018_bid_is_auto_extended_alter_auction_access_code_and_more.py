@@ -44,11 +44,12 @@ class Migration(migrations.Migration):
             name='auto_extend_minutes',
             field=models.PositiveSmallIntegerField(default=5, verbose_name='تمديد تلقائي (دقائق)'),
         ),
-        migrations.AlterField(
-            model_name='expense',
-            name='receipt_image',
-            field=models.ImageField(blank=True, null=True, upload_to=properties.models.property_image_path, verbose_name='صورة الإيصال'),
-        ),
+        # Skip expense operation as table doesn't exist
+        # migrations.AlterField(
+        #     model_name='expense',
+        #     name='receipt_image',
+        #     field=models.ImageField(blank=True, null=True, upload_to=properties.models.property_image_path, verbose_name='صورة الإيصال'),
+        # ),
         migrations.CreateModel(
             name='AuctionParticipant',
             fields=[

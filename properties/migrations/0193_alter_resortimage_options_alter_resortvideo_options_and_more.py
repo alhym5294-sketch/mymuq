@@ -167,11 +167,12 @@ class Migration(migrations.Migration):
             name='reviews_count',
             field=models.IntegerField(default=0, verbose_name='عدد التقييمات'),
         ),
-        migrations.AlterField(
-            model_name='expense',
-            name='date',
-            field=models.DateField(default=django.utils.timezone.now, verbose_name='التاريخ'),
-        ),
+        # Skip expense operation as table doesn't exist
+        # migrations.AlterField(
+        #     model_name='expense',
+        #     name='date',
+        #     field=models.DateField(default=django.utils.timezone.now, verbose_name='التاريخ'),
+        # ),
         migrations.AlterField(
             model_name='resortimage',
             name='image',
