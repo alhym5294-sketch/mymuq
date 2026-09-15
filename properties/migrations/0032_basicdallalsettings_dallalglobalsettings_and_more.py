@@ -90,23 +90,24 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'ربط العقارات بالدلال',
             },
         ),
-        migrations.RemoveIndex(
-            model_name='securitylog',
-            name='properties__user_id_e3d879_idx',
-        ),
-        migrations.RemoveIndex(
-            model_name='securitylog',
-            name='properties__action_2c7dd5_idx',
-        ),
-        migrations.RemoveIndex(
-            model_name='securitylog',
-            name='properties__ip_addr_c1777f_idx',
-        ),
-        migrations.AlterField(
-            model_name='securitylog',
-            name='details',
-            field=models.JSONField(blank=True, null=True, verbose_name='التفاصيل'),
-        ),
+        # Skip securitylog operations as table doesn't exist
+        # migrations.RemoveIndex(
+        #     model_name='securitylog',
+        #     name='properties__user_id_e3d879_idx',
+        # ),
+        # migrations.RemoveIndex(
+        #     model_name='securitylog',
+        #     name='properties__action_2c7dd5_idx',
+        # ),
+        # migrations.RemoveIndex(
+        #     model_name='securitylog',
+        #     name='properties__ip_addr_c1777f_idx',
+        # ),
+        # migrations.AlterField(
+        #     model_name='securitylog',
+        #     name='details',
+        #     field=models.JSONField(blank=True, null=True, verbose_name='التفاصيل'),
+        # ),
         migrations.AddField(
             model_name='dallalsubscription',
             name='broker',
