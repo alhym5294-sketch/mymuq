@@ -29,6 +29,10 @@ echo "Running Django migrations..."
 # Try to drop conflicting index before migrations using Python script
 python drop_conflicting_index.py || echo "Could not drop index, trying migrations anyway..."
 
+# Try to fix migration conflicts directly using Python script
+echo "Attempting to fix migration conflicts directly..."
+python fix_railway_db.py || echo "Direct DB fix failed, continuing with normal migration..."
+
 # Apply migrations normally - DO NOT fake migrations
 python manage.py migrate --noinput
 if [ $? -ne 0 ]; then
