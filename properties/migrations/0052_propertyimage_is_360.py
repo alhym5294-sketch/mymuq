@@ -10,9 +10,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='propertyimage',
-            name='is_360',
-            field=models.BooleanField(default=False, verbose_name='صورة 360°'),
-        ),
+        # Skip propertyimage field addition as table doesn't exist
+        # migrations.AddField(
+        #     model_name='propertyimage',
+        #     name='is_360',
+        #     field=models.BooleanField(default=False, verbose_name='صورة 360°'),
+        # ),
     ]
