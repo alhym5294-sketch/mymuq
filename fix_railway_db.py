@@ -30,14 +30,14 @@ def fix_migration_conflict():
             current_migrations = [row[0] for row in cursor.fetchall()]
             print(f"Current migrations: {current_migrations}")
             
-            # Remove problematic migration records
+            # Remove ALL conflicting migration records (22xx and 23xx series)
             cursor.execute("""
                 DELETE FROM django_migrations 
                 WHERE app = 'properties' 
-                AND name IN ('0228_clear_old_comprehensive_fix', '0229_comprehensive_fix');
+                AND (name LIKE '022%' OR name LIKE '023%');
             """)
             deleted_count = cursor.rowcount
-            print(f"Deleted {deleted_count} conflicting migration records")
+            print(f"Deleted {deleted_count} conflicting migration records (22xx and 23xx series)")
             
             # Verify the fix
             cursor.execute("""
