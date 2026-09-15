@@ -19,9 +19,10 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
         exit 1
     fi
     if [ -z "$SECRET_KEY" ]; then
-        echo "WARNING: SECRET_KEY not set. Generating a random SECRET_KEY for Railway..."
-        export SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(50))")
-        echo "SECRET_KEY generated and set."
+        echo "ERROR: SECRET_KEY is required in production!"
+        echo "Set SECRET_KEY in Railway Variables for stable sessions."
+        echo "For emergency: Use 'python -c \"import secrets; print(secrets.token_urlsafe(50))\"' to generate one."
+        exit 1
     fi
 fi
 

@@ -19,7 +19,6 @@ ALLOW_SQLITE_FALLBACK = "False"
 GUNICORN_WORKERS = "2"
 GUNICORN_THREADS = "4"
 GUNICORN_TIMEOUT = "300"
-SECRET_KEY = "railway-auto-generated-secret-key-change-in-production"
 ALLOWED_HOSTS = "*"
 
 # CRITICAL: Database Protection Settings
