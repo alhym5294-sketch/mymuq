@@ -13,10 +13,11 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RemoveField(
-            model_name='notification',
-            name='property',
-        ),
+        # Skip property field removal as column doesn't exist
+        # migrations.RemoveField(
+        #     model_name='notification',
+        #     name='property',
+        # ),
         migrations.AddField(
             model_name='notification',
             name='link',
