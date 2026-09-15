@@ -1,5 +1,5 @@
 # Railway configuration for Dalal Platform
-# Force rebuild - 2026-09-05-04-40 - Switch back to Dockerfile for proper file copying
+# Force rebuild - 2026-09-15-09-30 - Trigger redeploy for migration fixes
 [build]
 builder = "DOCKERFILE"
 
