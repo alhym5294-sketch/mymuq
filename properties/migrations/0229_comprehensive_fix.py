@@ -12,6 +12,9 @@ def comprehensive_fix(apps, schema_editor):
     """Comprehensive fix for all database issues"""
     from django.db import connection
     
+    if connection.vendor != 'postgresql':
+        return
+    
     with connection.cursor() as cursor:
         # Step 1: Clear all inconsistent migration records
         cursor.execute("""

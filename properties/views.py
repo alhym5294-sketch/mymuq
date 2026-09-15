@@ -14178,8 +14178,13 @@ def dynamic_add_property(request):
             if property_form.is_valid():
                 property = property_form.save(commit=False)
                 property.category = 'property_iraq'
+                property.status = 'published'
+                property.is_active = True
                 property.owner = request.user
-                property.broker = broker
+                if broker:
+                    property.broker = broker
+                if hasattr(property, 'country') and not property.country:
+                    property.country = 'العراق'
                 
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)

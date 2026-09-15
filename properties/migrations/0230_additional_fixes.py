@@ -4,6 +4,9 @@ from django.db import migrations
 
 
 def apply_additional_fixes(apps, schema_editor):
+    from django.db import connection
+    if connection.vendor != 'postgresql':
+        return
     """Apply additional fixes for Resort table, expiry_date, and data types"""
     from django.db import connection
     
@@ -109,6 +112,9 @@ def apply_additional_fixes(apps, schema_editor):
 
 
 def reverse_migration(apps, schema_editor):
+    from django.db import connection
+    if connection.vendor != 'postgresql':
+        return
     """No-op for reverse"""
     pass
 

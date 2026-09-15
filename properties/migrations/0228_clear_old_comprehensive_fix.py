@@ -7,6 +7,9 @@ def clear_old_comprehensive_fix_record(apps, schema_editor):
     """Remove old 0227_comprehensive_fix record and create missing usersettings table"""
     from django.db import connection
     
+    if connection.vendor != 'postgresql':
+        return
+    
     with connection.cursor() as cursor:
         # Remove the old migration record
         cursor.execute("""

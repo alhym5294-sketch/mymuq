@@ -41,7 +41,8 @@ def _unique(items):
     return result
 
 
-DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
+is_cloud_prod = bool(os.getenv('RAILWAY_ENVIRONMENT') or os.getenv('RAILWAY_PROJECT_ID') or (os.getenv('ENVIRONMENT', '').lower() == 'production'))
+DEBUG = os.getenv('DEBUG', 'False' if is_cloud_prod else 'True').lower() == 'true'
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 if not SECRET_KEY:
@@ -104,6 +105,8 @@ if DEBUG:
         'http://127.0.0.1:3000',
         'http://127.0.0.1:62950',
         'http://localhost:62950',
+        'http://127.0.0.1:50527',
+        'http://localhost:50527',
         railway_domain and f'https://{railway_domain}',
         'https://mup.up.railway.app',
         'https://muq.up.railway.app',
