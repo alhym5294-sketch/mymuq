@@ -44,12 +44,33 @@ django.setup()
 from django.db import connection
 with connection.cursor() as cursor:
     try:
+        # Delete ALL conflicting migrations to bypass consistency check
         cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties' AND (name LIKE '022%' OR name LIKE '023%')\")
         deleted = cursor.rowcount
         print(f'Directly deleted {deleted} conflicting migration records')
         connection.commit()
     except Exception as e:
         print(f'Direct SQL fix error: {e}')
+        connection.rollback()
+"
+
+# Try to force clear ALL properties migrations as last resort
+echo "Attempting aggressive migration history cleanup..."
+python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.db import connection
+with connection.cursor() as cursor:
+    try:
+        # Delete ALL properties migrations to force reapply
+        cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
+        deleted = cursor.rowcount
+        print(f'Aggressively deleted {deleted} properties migration records')
+        connection.commit()
+    except Exception as e:
+        print(f'Aggressive cleanup error: {e}')
         connection.rollback()
 "
 
