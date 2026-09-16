@@ -49,12 +49,11 @@ if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-local-dev-only-change-me'
     else:
-        # Production MUST have SECRET_KEY - fail fast
-        raise ValueError(
-            'SECRET_KEY environment variable is required in production. '
-            'Set SECRET_KEY in Railway Variables. '
-            'Application cannot start without SECRET_KEY.'
-        )
+        # Generate a random SECRET_KEY for production if not set
+        import secrets
+        SECRET_KEY = secrets.token_urlsafe(50)
+        print(f"WARNING: SECRET_KEY not set. Generated a random SECRET_KEY for Railway...")
+        print("RECOMMENDATION: Set SECRET_KEY in Railway Variables for stable sessions.")
 
 # Custom domain
 custom_domain = os.getenv('CUSTOM_DOMAIN', 'daluailiraq.com')
