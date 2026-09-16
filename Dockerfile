@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-09-35 - Preserve broker table to maintain user data
+# Force rebuild - 2026-09-16-09-45 - Fix property publishing redirects
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
