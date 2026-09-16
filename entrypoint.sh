@@ -73,7 +73,7 @@ with connection.cursor() as cursor:
     cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
     table_count = cursor.fetchone()[0]
     print(f'Found {table_count} properties tables')
-    if table_count > 50:
+    if table_count > 0:
         print('Tables exist but migration records may be empty - will use fake migrations')
         exit(0)
     else:
@@ -107,7 +107,7 @@ with connection.cursor() as cursor:
     cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
     table_count = cursor.fetchone()[0]
     print(f'Found {table_count} properties tables')
-    if table_count > 50:
+    if table_count > 0:
         print('Tables exist but migration records are empty - faking all migrations')
         exit(0)
     else:
