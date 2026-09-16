@@ -54,39 +54,9 @@ with connection.cursor() as cursor:
         connection.rollback()
 "
 
-# Try to force clear ALL properties migrations as last resort
-echo "Attempting aggressive migration history cleanup..."
-timeout 60 python -c "
-import os
-import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
-django.setup()
-from django.db import connection
-with connection.cursor() as cursor:
-    try:
-        # Check if migrations are already consistent
-        cursor.execute(\"SELECT COUNT(*) FROM django_migrations WHERE app = 'properties'\")
-        count = cursor.fetchone()[0]
-        if count > 200:
-            print(f'Already have {count} migration records, skipping aggressive cleanup')
-        else:
-            # Check if tables exist before deleting migration records
-            cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
-            table_count = cursor.fetchone()[0]
-            if table_count > 50:
-                print(f'Found {table_count} properties tables - using fake migrations instead of deleting records')
-                # Don't delete migration records if tables exist
-                print('Skipping migration record deletion to preserve existing data')
-            else:
-                # Delete ALL properties migrations to force reapply
-                cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
-                deleted = cursor.rowcount
-                print(f'Aggressively deleted {deleted} properties migration records')
-                connection.commit()
-    except Exception as e:
-        print(f'Aggressive cleanup error: {e}')
-        connection.rollback()
-" || echo "Aggressive cleanup skipped or timed out"
+# Skip aggressive cleanup - it's causing issues with existing tables
+echo "Skipping aggressive migration history cleanup to preserve existing data"
+echo "Relying on fallback fake migration logic instead"
 
 # Apply migrations normally - DO NOT fake migrations
 echo "Applying migrations with extended timeout..."
