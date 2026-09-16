@@ -859,8 +859,8 @@ class DynamicPropertyForm(forms.Form):
     """نموذج ديناميكي لاختيار نوع العقار"""
     category = forms.ChoiceField(
         choices=[
-            ('property_iraq', 'عقار داخل العراق'),
-            ('property_outside', 'عقار خارج العراق'),
+            ('inside_iraq', 'عقار داخل العراق'),
+            ('outside_iraq', 'عقار خارج العراق'),
             ('hotel', 'فندق'),
             ('resort', 'منتجع'),
         ],
