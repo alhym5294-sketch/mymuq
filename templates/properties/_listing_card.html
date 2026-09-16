@@ -145,14 +145,14 @@
             <!-- Broker Info -->
             <div class="listing-card-broker">
                 {% if listing.broker %}
-                <img src="{{ listing.broker.profile.image.url|default:'/static/images/default-avatar.png' }}" 
+                <img src="{{ listing.broker.profile.image.url|default:'/static/images/pwa-icon-192.png' }}" 
                      alt="{{ listing.broker.username }}" 
                      class="listing-card-broker-avatar"
                      loading="lazy"
                      width="40"
                      height="40"
                      style="aspect-ratio: 1/1; object-fit: cover;"
-                     onerror="this.src='/static/images/default-avatar.png'; this.onerror=null;">
+                     onerror="this.src='/static/images/pwa-icon-192.png'; this.onerror=null;">
                 <div class="listing-card-broker-info">
                     <div class="listing-card-broker-name">{{ listing.broker.username }}</div>
                     {% if listing.broker.is_verified %}
