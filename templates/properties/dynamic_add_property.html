@@ -2147,7 +2147,92 @@ let locationMapOutside = null;
 let locationMarkerOutside = null;
 
 // Define selectCategory function early to prevent ReferenceError
-// selectCategory function already defined at the beginning of the script
+function selectCategory(category) {
+  console.log('=== selectCategory called ===');
+  console.log('Category:', category);
+
+  // Hide all form sections
+  const formSections = document.querySelectorAll('.form-section');
+  console.log('Form sections found:', formSections.length);
+  formSections.forEach(section => {
+    section.classList.remove('active');
+    section.style.display = 'none';
+    console.log('Removed active from:', section.id);
+  });
+
+  // Remove active class from all buttons
+  const buttons = document.querySelectorAll('.category-btn');
+  console.log('Buttons found:', buttons.length);
+  buttons.forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  // Show selected form section
+  const selectedForm = document.getElementById(category + '-form');
+  console.log('Looking for form ID:', category + '-form');
+  console.log('Selected form element:', selectedForm);
+  if (selectedForm) {
+    selectedForm.classList.add('active');
+    selectedForm.style.display = 'block';
+    console.log('Added active to form:', selectedForm.id);
+
+    // Scroll to form
+    selectedForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    console.error('Form section not found!');
+    alert('نموذج هذه الفئة غير متوفر حالياً');
+    return;
+  }
+
+  // Add active class to clicked button using ID
+  const clickedBtn = document.getElementById('btn-' + category);
+  console.log('Looking for button ID:', 'btn-' + category);
+  console.log('Clicked button element:', clickedBtn);
+  if (clickedBtn) {
+    clickedBtn.classList.add('active');
+    console.log('Added active to button:', clickedBtn.id);
+  } else {
+    console.error('Button not found!');
+  }
+
+  // Update hidden input
+  const hiddenCategory = document.getElementById('hidden-category');
+  if (hiddenCategory) {
+    hiddenCategory.value = category;
+    console.log('Updated hidden category to:', category);
+  }
+
+  // Update submit button text
+  const submitText = document.getElementById('submit-text');
+  const submitTextOutside = document.getElementById('submit-text-outside');
+  
+  const buttonTexts = {
+    'inside_iraq': 'إضافة عقار داخل العراق',
+    'outside_iraq': 'إضافة عقار خارج العراق',
+    'hotel': 'إضافة فندق',
+    'resort': 'إضافة منتجع'
+  };
+  
+  if (category === 'outside_iraq') {
+    if (submitText) submitText.textContent = buttonTexts[category] || 'إضافة العقار';
+    if (submitTextOutside) submitTextOutside.textContent = buttonTexts[category] || 'إضافة العقار';
+  } else {
+    if (submitText) submitText.textContent = buttonTexts[category] || 'إضافة العقار';
+  }
+  
+  console.log('=== selectCategory completed ===');
+  
+  // Force browser repaint
+  setTimeout(() => {
+    if (selectedForm) {
+      selectedForm.style.display = 'none';
+      setTimeout(() => {
+        selectedForm.style.setProperty('display', 'block', 'important');
+      }, 10);
+    }
+  }, 10);
+}
+
 let currentLayerResort = null;
 let currentLayerInside = null;
 let currentLayerOutside = null;
@@ -2965,7 +3050,7 @@ function capture360Photo() {
   console.log('Photo captured');
 }
 
-function selectCategory(category) {
+// selectCategory function already defined at the beginning of the script
   console.log('=== selectCategory called ===');
   console.log('Category:', category);
 
@@ -3041,31 +3126,6 @@ function selectCategory(category) {
     if (mainSubmitBtn) mainSubmitBtn.style.display = 'block';
     if (outsideSubmitBtn) outsideSubmitBtn.style.display = 'none';
   }
-});
-
-  // Update submit button text based on category
-  const submitText = document.getElementById('submit-text');
-  if (submitText) {
-    const buttonTexts = {
-      'inside_iraq': 'إضافة عقار داخل العراق',
-      'outside_iraq': 'إضافة عقار خارج العراق',
-      'hotel': 'إضافة فندق',
-      'resort': 'إضافة منتجع'
-    };
-    submitText.textContent = buttonTexts[category] || 'إضافة العقار';
-  }
-  
-  console.log('=== selectCategory completed ===');
-  
-  // Force browser repaint
-  setTimeout(() => {
-    if (selectedForm) {
-      selectedForm.style.display = 'none';
-      setTimeout(() => {
-        selectedForm.style.setProperty('display', 'block', 'important');
-      }, 10);
-    }
-  }, 10);
 }
 
 // Initialize on page load
