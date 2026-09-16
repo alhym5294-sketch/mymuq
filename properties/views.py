@@ -3024,7 +3024,7 @@ def my_posts(request):
     
     for sub in active_subscriptions:
         if sub.is_active():
-            if sub.plan.allow_featured_properties:
+            if getattr(sub.plan, 'allow_featured_properties', False):
                 has_featured = True
             if subscription_end_date is None or sub.end_date > subscription_end_date:
                 subscription_end_date = sub.end_date
