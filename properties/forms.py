@@ -873,7 +873,7 @@ class PropertyInsideIraqForm(forms.ModelForm):
     """نموذج إضافة عقار داخل العراق"""
     class Meta:
         model = Property
-        fields = '__all__'
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
@@ -894,23 +894,23 @@ class PropertyInsideIraqForm(forms.ModelForm):
 class PropertyOutsideIraqForm(forms.ModelForm):
     """نموذج إضافة عقار خارج العراق"""
     class Meta:
-        model = OutsideProperty
-        fields = '__all__'
+        model = Property
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image', 'country']
         widgets = {
-            'state_province': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الولاية أو المحافظة'}),
-            'county_region': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'المقاطعة أو المنطقة'}),
-            'postal_code': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الرمز البريدي'}),
-            'local_currency': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'العملة المحلية'}),
-            'street_address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الشارع'}),
-            'apartment_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم الشقة'}),
-            'building_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم المبنى'}),
-            'neighborhood': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
-            'latitude': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.000001'}),
-            'longitude': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.000001'}),
-            'taxes': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'registration_fees': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'transfer_tax': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'stamp_duty': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
+            'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
+            'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Make all fields optional for smooth publishing
+        for field_name, field in self.fields.items():
+            field.required = False
             'legal_fees': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'foreign_ownership_laws': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'قوانين التملك للأجانب'}),
             'ownership_restrictions': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'قيود التملك'}),
