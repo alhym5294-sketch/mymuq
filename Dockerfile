@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-35 - Add default values for required fields
+# Force rebuild - 2026-09-16-10-40 - Fix property category filtering
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
