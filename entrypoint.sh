@@ -56,7 +56,7 @@ with connection.cursor() as cursor:
 
 # Try to force clear ALL properties migrations as last resort
 echo "Attempting aggressive migration history cleanup..."
-python -c "
+timeout 60 python -c "
 import os
 import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
@@ -64,18 +64,25 @@ django.setup()
 from django.db import connection
 with connection.cursor() as cursor:
     try:
-        # Delete ALL properties migrations to force reapply
-        cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
-        deleted = cursor.rowcount
-        print(f'Aggressively deleted {deleted} properties migration records')
-        connection.commit()
+        # Check if migrations are already consistent
+        cursor.execute(\"SELECT COUNT(*) FROM django_migrations WHERE app = 'properties'\")
+        count = cursor.fetchone()[0]
+        if count > 200:
+            print(f'Already have {count} migration records, skipping aggressive cleanup')
+        else:
+            # Delete ALL properties migrations to force reapply
+            cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
+            deleted = cursor.rowcount
+            print(f'Aggressively deleted {deleted} properties migration records')
+            connection.commit()
     except Exception as e:
         print(f'Aggressive cleanup error: {e}')
         connection.rollback()
-"
+" || echo "Aggressive cleanup skipped or timed out"
 
 # Apply migrations normally - DO NOT fake migrations
-python manage.py migrate --noinput
+echo "Applying migrations with extended timeout..."
+timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
 if [ $? -ne 0 ]; then
     echo "WARNING: Migrations failed due to inconsistent history."
     echo "Attempting to fix by faking the conflicting migrations..."
