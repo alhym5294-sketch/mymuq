@@ -37,6 +37,28 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+# Create admin user if it doesn't exist
+echo "Creating admin user if it doesn't exist..."
+python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.contrib.auth import get_user_model
+User = get_user_model()
+try:
+    admin_user = User.objects.get(username='admin')
+    print('Admin user already exists')
+except User.DoesNotExist:
+    print('Creating admin user...')
+    admin_user = User.objects.create_superuser(
+        username='admin',
+        email='admin@dalal.iq',
+        password='12345'
+    )
+    print('Admin user created successfully')
+"
+
 echo "Collecting static files..."
 python manage.py collectstatic --noinput --clear || echo "Collectstatic failed, continuing..."
 
