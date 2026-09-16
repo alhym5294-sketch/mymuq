@@ -82,11 +82,18 @@ with connection.cursor() as cursor:
     "
 
 if [ $? -eq 0 ]; then
-    echo "Tables exist - using fake migrations first..."
-    python manage.py migrate --fake || echo "Fake migrations failed"
+    echo "Tables exist - using fake-initial migrations for initial migrations..."
     python manage.py migrate --fake-initial || echo "Fake initial migrations failed"
     echo "Now applying real migrations for any pending changes..."
     timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
+    
+    # Create any missing migrations if models have changed
+    echo "Checking for model changes that need migrations..."
+    python manage.py makemigrations --noinput || echo "No new migrations needed or makemigrations failed"
+    
+    # Apply the new migrations
+    echo "Applying any new migrations..."
+    timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error on new migrations..."
 else
     echo "No tables - applying normal migrations..."
     timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
@@ -116,8 +123,7 @@ with connection.cursor() as cursor:
     "
     
     if [ $? -eq 0 ]; then
-        echo "Faking all migrations since tables exist..."
-        python manage.py migrate --fake || echo "Fake migrations failed"
+        echo "Faking initial migrations since tables exist..."
         python manage.py migrate --fake-initial || echo "Fake initial migrations failed"
     else
         echo "Tables don't exist - trying conflicting migrations fix..."
