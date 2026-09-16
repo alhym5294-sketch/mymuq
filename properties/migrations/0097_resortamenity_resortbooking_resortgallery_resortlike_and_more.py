@@ -140,3 +140,4 @@ class Migration(migrations.Migration):
         # Skip all resort-related operations - resort model doesn't exist in current database
         # Migration 0053 was disabled to skip hotel/resort creation
         # This includes: resortimage, resort, resortamenity, resortbooking, resortgallery, resortlike, resortoffer, resortreview, resortservice
+    ]
