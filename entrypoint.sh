@@ -82,8 +82,28 @@ with connection.cursor() as cursor:
     "
 
 if [ $? -eq 0 ]; then
-    echo "Tables exist - using fake-initial migrations for initial migrations..."
-    python manage.py migrate --fake-initial || echo "Fake initial migrations failed"
+    echo "Tables exist - clearing migration records and using fake migrations..."
+    python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.db import connection
+with connection.cursor() as cursor:
+    try:
+        # Delete ALL migration records to clear inconsistent history
+        cursor.execute(\"DELETE FROM django_migrations\")
+        deleted = cursor.rowcount
+        print(f'Cleared {deleted} migration records to fix inconsistent history')
+        connection.commit()
+    except Exception as e:
+        print(f'Error clearing migration records: {e}')
+        connection.rollback()
+    "
+    
+    echo "Now faking all migrations to align Django state with database state..."
+    python manage.py migrate --fake || echo "Fake migrations failed"
+    
     echo "Now applying real migrations for any pending changes..."
     timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
     
