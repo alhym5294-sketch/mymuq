@@ -13814,10 +13814,19 @@ def properties_inside_iraq_view(request):
     area_min = request.GET.get('area_min', '')
     area_max = request.GET.get('area_max', '')
     
-    # Get properties inside Iraq
-    properties = get_public_properties()
-    # Filter for properties with category 'property_iraq' OR properties inside Iraq
-    properties = [p for p in properties if p.category == 'property_iraq' or (p.country and p.country.code == 'IQ')]
+    # Query properties directly from database to ensure we get all properties
+    from properties.models import Property
+    properties = Property.objects.filter(
+        category='property_iraq'
+    ).select_related('broker', 'owner', 'country').order_by('-created_at')
+    
+    # Convert to list for filtering
+    properties = list(properties)
+    
+    # Debug: log property count
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Total properties inside Iraq found: {len(properties)}")
     
     # Apply filters
     if property_type != 'all':
@@ -14005,9 +14014,24 @@ def outside_iraq_category_view(request):
     price_min = request.GET.get('price_min', '')
     price_max = request.GET.get('price_max', '')
     
-    properties = get_public_properties()
-    # Filter for properties with category 'property_outside' OR properties outside Iraq
-    properties = [p for p in properties if p.category == 'property_outside' or (p.country and p.country.code != 'IQ')]
+    # Query properties directly from database to ensure we get all properties
+    from properties.models import Property
+    properties = Property.objects.filter(
+        category='property_outside'
+    ).select_related('broker', 'owner', 'country').order_by('-created_at')
+    
+    # Also include properties without country (for compatibility)
+    properties_all = Property.objects.filter(
+        category='property_outside'
+    ).select_related('broker', 'owner', 'country').order_by('-created_at')
+    
+    # Convert to list for filtering
+    properties = list(properties_all)
+    
+    # Debug: log property count
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Total properties outside Iraq found: {len(properties)}")
     
     if country_id:
         properties = [p for p in properties if p.country_id == int(country_id)]
@@ -14033,6 +14057,14 @@ def outside_iraq_category_view(request):
     # Get all countries
     countries = Country.objects.filter(is_active=True).order_by('name_ar')
     
+    # Get cities and areas for selected country if any
+    cities = []
+    areas = []
+    if country_id:
+        cities = City.objects.filter(country_id=country_id, is_active=True).order_by('name_ar')
+        if city_id:
+            areas = Area.objects.filter(city_id=city_id, is_active=True).order_by('name_ar')
+    
     # Get user's likes and saves if authenticated
     user_likes = set()
     user_saves = set()
@@ -14043,8 +14075,11 @@ def outside_iraq_category_view(request):
     return render(request, 'properties/categories/outside_iraq.html', {
         'properties': properties,
         'countries': countries,
+        'cities': cities,
+        'areas': areas,
         'country_id': country_id,
         'city_id': city_id,
+        'area_id': request.GET.get('area', ''),
         'property_type': property_type,
         'price_min': price_min,
         'price_max': price_max,
