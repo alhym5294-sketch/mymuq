@@ -3026,6 +3026,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // Always set default category to inside_iraq if not set
   if (!category) {
     console.log('No category selected, defaulting to inside_iraq');
+    const hiddenCategory = document.getElementById('hidden-category');
+    if (hiddenCategory) {
+      hiddenCategory.value = 'inside_iraq';
+      console.log('Set hidden category to: inside_iraq');
+    }
+    selectCategory('inside_iraq');
+  } else {
+    selectCategory(category);
   }
 
   // Add advertisement functionality on image click
@@ -3104,15 +3112,5 @@ function closeAdvertisement() {
     window.currentAdModal = null;
   }
 }
-    const hiddenCategory = document.getElementById('hidden-category');
-    if (hiddenCategory) {
-      hiddenCategory.value = 'inside_iraq';
-      console.log('Set hidden category to: inside_iraq');
-    }
-    selectCategory('inside_iraq');
-  } else {
-    selectCategory(category);
-  }
-});
 </script>
 {% endblock %}
