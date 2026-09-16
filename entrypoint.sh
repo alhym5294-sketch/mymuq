@@ -27,9 +27,9 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Create missing tables manually first
-echo "Creating missing database tables manually..."
-python create_missing_tables.py || echo "Manual table creation failed, continuing..."
+# Create all missing tables using Django's schema editor
+echo "Creating all missing database tables using Django's schema editor..."
+python create_all_missing_tables.py || echo "Automatic table creation failed, continuing..."
 
 # Use --run-syncdb to handle unmigrated apps
 echo "Applying migrations with --run-syncdb flag to handle sync issues..."
