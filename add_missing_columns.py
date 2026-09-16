@@ -231,13 +231,25 @@ def fix_json_fields():
                     """, [column])
                     
                     if cursor.fetchone():
-                        # Update boolean False to NULL
-                        cursor.execute(f"""
-                            UPDATE properties_sitesettings 
-                            SET {column} = NULL 
-                            WHERE {column} = FALSE
-                        """)
-                        print(f"✅ Fixed {column} field")
+                        # Check column data type
+                        cursor.execute("""
+                            SELECT data_type 
+                            FROM information_schema.columns 
+                            WHERE table_name = 'properties_sitesettings' 
+                            AND column_name = %s
+                        """, [column])
+                        
+                        data_type = cursor.fetchone()
+                        if data_type and data_type[0] == 'boolean':
+                            # Update boolean False to NULL
+                            cursor.execute(f"""
+                                UPDATE properties_sitesettings 
+                                SET {column} = NULL 
+                                WHERE {column} = FALSE
+                            """)
+                            print(f"✅ Fixed {column} field")
+                        else:
+                            print(f"Field {column} is not boolean type, skipping")
                 except Exception as e:
                     print(f"Field {column} might not exist or failed: {e}")
             
