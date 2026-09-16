@@ -968,18 +968,16 @@ class PropertyOutsideIraqForm(forms.ModelForm):
 class PropertyHotelForm(forms.ModelForm):
     """نموذج إضافة فندق"""
     class Meta:
-        model = PropertyHotel
-        fields = '__all__'
+        model = Property
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
-            'hotel_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'اسم الفندق'}),
-            'star_rating': forms.Select(attrs={'class': 'form-control'}),
-            'classification': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'التصنيف'}),
-            'total_rooms': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
-            'suites': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
-            'family_rooms': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
-            'price_per_night': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'currency': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'العملة'}),
-            'booking_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'رابط الحجز'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
+            'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
+            'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -987,18 +985,30 @@ class PropertyHotelForm(forms.ModelForm):
         # Make all fields optional for smooth publishing
         for field_name, field in self.fields.items():
             field.required = False
+        for field_name, field in self.fields.items():
+            field.required = False
 
 
 class PropertyResortForm(forms.ModelForm):
     """نموذج إضافة منتجع"""
     class Meta:
-        model = PropertyResort
-        fields = '__all__'
+        model = Property
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
-            'resort_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'اسم المنتجع'}),
-            'resort_type': forms.Select(attrs={'class': 'form-control'}),
-            'governorate': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'المحافظة'}),
-            'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'المدينة'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
+            'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
+            'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Make all fields optional for smooth publishing
+        for field_name, field in self.fields.items():
+            field.required = False
             'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'القضاء'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'العنوان التفصيلي'}),
             'latitude': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.000001'}),
