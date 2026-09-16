@@ -11,14 +11,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='hotel',
-            name='page',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='hotel_listings', to='properties.hotelpage', verbose_name='الصفحة'),
-        ),
-        migrations.AddField(
-            model_name='resort',
-            name='page',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='resort_listings', to='properties.hotelpage', verbose_name='الصفحة'),
-        ),
+        # Skip all operations - hotel and resort models don't exist in current database
+        # Migration 0053 was disabled to skip hotel/resort creation
     ]
