@@ -14,37 +14,45 @@ django.setup()
 from django.db import connection
 from django.apps import apps
 
-def recreate_broker_table():
-    """Recreate properties_broker table with all required columns"""
+def recreate_tables():
+    """Recreate problematic tables with all required columns"""
     
     try:
-        # Get the Broker model
-        from properties.models import Broker
+        # Get the models
+        from properties.models import Broker, Property, Message
         
-        with connection.cursor() as cursor:
-            print("Recreating properties_broker table...")
+        tables_to_recreate = [
+            ('properties_broker', Broker),
+            ('properties_property', Property),
+            ('properties_message', Message),
+        ]
+        
+        for table_name, model in tables_to_recreate:
+            with connection.cursor() as cursor:
+                print(f"Recreating {table_name} table...")
+                
+                # Drop existing table
+                try:
+                    cursor.execute(f"DROP TABLE IF EXISTS {table_name} CASCADE;")
+                    print(f"✅ Dropped existing {table_name} table")
+                except Exception as e:
+                    print(f"Drop table might have failed: {e}")
+                
+                connection.commit()
             
-            # Drop existing table
-            try:
-                cursor.execute("DROP TABLE IF EXISTS properties_broker CASCADE;")
-                print("✅ Dropped existing properties_broker table")
-            except Exception as e:
-                print(f"Drop table might have failed: {e}")
+            # Create table using Django's schema editor
+            with connection.schema_editor() as schema_editor:
+                print(f"Creating {table_name} table with Django schema editor...")
+                schema_editor.create_model(model)
+                print(f"✅ Created {table_name} table")
             
             connection.commit()
+            print(f"✅ {table_name} table recreated successfully!")
         
-        # Create table using Django's schema editor
-        with connection.schema_editor() as schema_editor:
-            print("Creating properties_broker table with Django schema editor...")
-            schema_editor.create_model(Broker)
-            print("✅ Created properties_broker table")
-        
-        connection.commit()
-        print("✅ properties_broker table recreated successfully!")
         return True
             
     except Exception as e:
-        print(f"❌ Error recreating table: {e}")
+        print(f"❌ Error recreating tables: {e}")
         import traceback
         traceback.print_exc()
         return False
@@ -158,7 +166,7 @@ def fix_json_fields():
         return False
 
 if __name__ == '__main__':
-    success1 = recreate_broker_table()
+    success1 = recreate_tables()
     success2 = add_other_missing_columns()
     success3 = fix_json_fields()
     sys.exit(0 if (success1 and success2 and success3) else 1)

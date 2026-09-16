@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-08-55 - Fix JSON fields with boolean values
+# Force rebuild - 2026-09-16-09-05 - Recreate multiple problematic tables
 FROM python:3.11-slim AS builder
 
 WORKDIR /app

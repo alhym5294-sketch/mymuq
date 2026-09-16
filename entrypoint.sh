@@ -27,8 +27,8 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Recreate properties_broker table with all required columns
-echo "Recreating properties_broker table with all required columns..."
+# Recreate problematic tables with all required columns
+echo "Recreating problematic tables with all required columns..."
 python add_missing_columns.py || echo "Table recreation failed, continuing..."
 
 # Create all missing tables using Django's schema editor
