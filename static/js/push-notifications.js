@@ -21,8 +21,10 @@ class PushNotificationManager {
         }
 
         try {
-            // Register service worker
-            const registration = await navigator.serviceWorker.register('/static/js/sw.js');
+            // Register service worker with proper scope
+            const registration = await navigator.serviceWorker.register('/static/js/sw.js', {
+                scope: '/static/js/'
+            });
             console.log('Service Worker registered:', registration);
 
             // Get VAPID public key
