@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-02 - Fix all forms to use Property model
+# Force rebuild - 2026-09-16-10-05 - Fix orphaned code SyntaxError in forms.py
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
