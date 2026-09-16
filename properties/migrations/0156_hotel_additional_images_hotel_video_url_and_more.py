@@ -10,24 +10,11 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='hotel',
-            name='additional_images',
-            field=models.JSONField(blank=True, default=list, verbose_name='صور إضافية'),
-        ),
-        migrations.AddField(
-            model_name='hotel',
-            name='video_url',
-            field=models.URLField(blank=True, verbose_name='رابط الفيديو'),
-        ),
+        # Skip hotel and resort AddField operations - these models don't exist in current database
+        # Migration 0053 was disabled to skip hotel/resort creation
         migrations.AddField(
             model_name='job',
             name='video_url',
             field=models.URLField(blank=True, verbose_name='رابط الفيديو'),
-        ),
-        migrations.AddField(
-            model_name='resort',
-            name='additional_images',
-            field=models.JSONField(blank=True, default=list, verbose_name='صور إضافية'),
         ),
     ]

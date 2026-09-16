@@ -58,11 +58,8 @@ class Migration(migrations.Migration):
             model_name='property',
             name='title_tr',
         ),
-        migrations.AlterField(
-            model_name='hotel',
-            name='meal_plan',
-            field=models.CharField(blank=True, choices=[('no_meals', 'بدون وجبات'), ('breakfast', 'إفطار مجاني'), ('half_board', 'نصف إقامة'), ('full_board', 'إقامة كاملة'), ('all_inclusive', 'شامل كلياً')], max_length=20, verbose_name='خطة الوجبات'),
-        ),
+        # Skip hotel.AlterField - hotel model doesn't exist in current database
+        # Migration 0053 was disabled to skip hotel/resort creation
         migrations.CreateModel(
             name='BrokerIndividualStats',
             fields=[
