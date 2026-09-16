@@ -2957,6 +2957,10 @@ function selectCategory(category) {
   console.log('Clicked button element:', clickedBtn);
   if (clickedBtn) {
     clickedBtn.classList.add('active');
+  }
+
+  // Add advertisement functionality on image click
+  addAdvertisementHandlers();
     console.log('Added active to button:', clickedBtn.id);
   } else {
     console.error('Button not found!');
@@ -2987,6 +2991,7 @@ function selectCategory(category) {
     if (mainSubmitBtn) mainSubmitBtn.style.display = 'block';
     if (outsideSubmitBtn) outsideSubmitBtn.style.display = 'none';
   }
+});
 
   // Update submit button text based on category
   const submitText = document.getElementById('submit-text');
@@ -3022,6 +3027,84 @@ document.addEventListener('DOMContentLoaded', function() {
   // Always set default category to inside_iraq if not set
   if (!category) {
     console.log('No category selected, defaulting to inside_iraq');
+  }
+
+  // Add advertisement functionality on image click
+  addAdvertisementHandlers();
+});
+
+// Advertisement display function
+function addAdvertisementHandlers() {
+  const imageInputs = document.querySelectorAll('input[type="file"][accept="image/*"]');
+  
+  imageInputs.forEach((input, index) => {
+    // Only add handler to second and third image inputs (index 1 and 2)
+    if (index === 1 || index === 2) {
+      input.addEventListener('click', function(e) {
+        showAdvertisement();
+      });
+    }
+  });
+}
+
+function showAdvertisement() {
+  // Create advertisement modal
+  const adModal = document.createElement('div');
+  adModal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+  `;
+  
+  const adContent = document.createElement('div');
+  adContent.style.cssText = `
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    max-width: 500px;
+    animation: fadeIn 0.3s ease;
+  `;
+  
+  adContent.innerHTML = `
+    <h2 style="margin: 0 0 20px 0; font-size: 2rem;">🎉 خصم خاص!</h2>
+    <p style="margin: 0 0 30px 0; font-size: 1.2rem; line-height: 1.6;">
+      اشترك الآن في خطة الدلال المميزة واحصل على خصم 50% على رسوم النشر!
+    </p>
+    <button onclick="closeAdvertisement()" style="
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    ">إغلاق</button>
+  `;
+  
+  adModal.appendChild(adContent);
+  document.body.appendChild(adModal);
+  
+  // Store reference to close later
+  window.currentAdModal = adModal;
+}
+
+function closeAdvertisement() {
+  if (window.currentAdModal) {
+    window.currentAdModal.remove();
+    window.currentAdModal = null;
+  }
+}
     const hiddenCategory = document.getElementById('hidden-category');
     if (hiddenCategory) {
       hiddenCategory.value = 'inside_iraq';
