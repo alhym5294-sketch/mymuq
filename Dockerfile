@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-15 - Simplify forms to essential fields only
+# Force rebuild - 2026-09-16-10-20 - Add error handling to form initialization
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
