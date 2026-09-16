@@ -14222,7 +14222,7 @@ def dynamic_add_property(request):
                 handle_media_uploads(request, property)
                 
                 messages.success(request, 'تم إضافة العقار داخل العراق بنجاح')
-                return redirect('dashboard')
+                return redirect('category_inside_iraq')
                 
         elif category == 'outside_iraq':
             property_form = PropertyOutsideIraqForm(request.POST, request.FILES)
@@ -14263,7 +14263,7 @@ def dynamic_add_property(request):
                 handle_media_uploads(request, property)
                 
                 messages.success(request, 'تم إضافة العقار خارج العراق بنجاح')
-                return redirect('dashboard')
+                return redirect('category_outside_iraq')
                 
         elif category == 'hotel':
             property_form = PropertyHotelForm(request.POST, request.FILES)
