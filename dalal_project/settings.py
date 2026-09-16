@@ -349,8 +349,8 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_HSTS_PRELOAD = False
 
-# Temporarily enable DEBUG for troubleshooting CSRF issues
-DEBUG = True
+# Disable DEBUG for production
+DEBUG = False
 
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False

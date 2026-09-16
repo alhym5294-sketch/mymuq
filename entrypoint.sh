@@ -18,11 +18,12 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
         echo "Set DATABASE_URL in Railway Variables using: \${{Postgres.DATABASE_URL}}"
         exit 1
     fi
+    # Use a stable SECRET_KEY for Railway to prevent session invalidation
     if [ -z "$SECRET_KEY" ]; then
-        echo "WARNING: SECRET_KEY not set. Generating a random SECRET_KEY for Railway..."
+        echo "WARNING: SECRET_KEY not set. Using a stable fallback SECRET_KEY for Railway..."
         echo "RECOMMENDATION: Set SECRET_KEY in Railway Variables for stable sessions."
-        export SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(50))")
-        echo "SECRET_KEY generated and set."
+        export SECRET_KEY="dalal-platform-stable-secret-key-2024-railway-production"
+        echo "Stable SECRET_KEY set."
     fi
 fi
 
