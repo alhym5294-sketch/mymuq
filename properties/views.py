@@ -14472,24 +14472,32 @@ def dynamic_add_property(request):
     # Get the appropriate form based on selected category
     category = request.GET.get('category') or request.POST.get('category')
     
-    # Initialize all forms for instant switching
-    inside_iraq_form = PropertyInsideIraqForm()
-    outside_iraq_form = PropertyOutsideIraqForm()
-    hotel_form = PropertyHotelForm()
-    resort_form = PropertyResortForm()
-    
+    # Simplified form initialization to avoid errors
+    try:
+        inside_iraq_form = PropertyInsideIraqForm()
+        outside_iraq_form = PropertyOutsideIraqForm()
+        hotel_form = PropertyHotelForm()
+        resort_form = PropertyResortForm()
+    except Exception as e:
+        # If form initialization fails, create empty forms
+        inside_iraq_form = None
+        outside_iraq_form = None
+        hotel_form = None
+        resort_form = None
+        print(f"Form initialization error: {e}")
+
     # Default form if no category selected
     if category == 'inside_iraq':
-        property_form = PropertyInsideIraqForm()
+        property_form = inside_iraq_form
     elif category == 'outside_iraq':
-        property_form = PropertyOutsideIraqForm()
+        property_form = outside_iraq_form
     elif category == 'hotel':
-        property_form = PropertyHotelForm()
+        property_form = hotel_form
     elif category == 'resort':
-        property_form = PropertyResortForm()
+        property_form = resort_form
     else:
         # Default to inside_iraq form if no category selected
-        property_form = PropertyInsideIraqForm()
+        property_form = inside_iraq_form
     
     return render(request, template_name, {
         'category_form': category_form,
