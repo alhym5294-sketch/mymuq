@@ -15,14 +15,14 @@ from django.db import connection
 from django.apps import apps
 
 def recreate_tables():
-    """Recreate problematic tables with all required columns"""
+    """Recreate problematic tables with all required columns (except broker to preserve user data)"""
     
     try:
         # Get the models
-        from properties.models import Broker, Property, Message
+        from properties.models import Property, Message
         
+        # Only recreate property and message tables, NOT broker (to preserve user data)
         tables_to_recreate = [
-            ('properties_broker', Broker),
             ('properties_property', Property),
             ('properties_message', Message),
         ]
@@ -49,6 +49,7 @@ def recreate_tables():
             connection.commit()
             print(f"✅ {table_name} table recreated successfully!")
         
+        print("✅ Preserved properties_broker table to maintain user data")
         return True
             
     except Exception as e:
@@ -63,6 +64,91 @@ def add_other_missing_columns():
     try:
         with connection.cursor() as cursor:
             print("Adding other missing columns...")
+            
+            # Add missing columns to properties_broker (preserve user data)
+            broker_columns = [
+                ('office_name', 'VARCHAR(255)'),
+                ('office_id', 'VARCHAR(50)'),
+                ('governorate', 'VARCHAR(50)'),
+                ('profile_image', 'VARCHAR(255)'),
+                ('cover_image', 'VARCHAR(255)'),
+                ('role', 'VARCHAR(50)'),
+                ('parent_id', 'INTEGER'),
+                ('is_verified', 'BOOLEAN DEFAULT FALSE'),
+                ('is_active', 'BOOLEAN DEFAULT TRUE'),
+                ('slug', 'VARCHAR(255)'),
+                ('page_display_mode', 'VARCHAR(50)'),
+                ('subscription_plan_id', 'INTEGER'),
+                ('subscription_start_date', 'DATE'),
+                ('subscription_end_date', 'DATE'),
+                ('commission_rate', 'DECIMAL(10,2)'),
+                ('commission_type', 'VARCHAR(50)'),
+                ('fixed_commission', 'DECIMAL(10,2)'),
+                ('total_commissions', 'DECIMAL(10,2)'),
+                ('paid_commissions', 'DECIMAL(10,2)'),
+                ('pending_commissions', 'DECIMAL(10,2)'),
+                ('sales_count', 'INTEGER DEFAULT 0'),
+                ('target_sales', 'INTEGER DEFAULT 0'),
+                ('performance_rating', 'DECIMAL(3,2)'),
+                ('can_add_properties', 'BOOLEAN DEFAULT TRUE'),
+                ('can_edit_properties', 'BOOLEAN DEFAULT TRUE'),
+                ('can_delete_properties', 'BOOLEAN DEFAULT TRUE'),
+                ('is_suspended', 'BOOLEAN DEFAULT FALSE'),
+                ('suspension_reason', 'TEXT'),
+                ('id_card_image', 'VARCHAR(255)'),
+                ('bio', 'TEXT'),
+                ('site_name', 'VARCHAR(255)'),
+                ('logo', 'VARCHAR(255)'),
+                ('job_title', 'VARCHAR(255)'),
+                ('mission', 'TEXT'),
+                ('vision', 'TEXT'),
+                ('years_of_experience', 'INTEGER'),
+                ('clients_count', 'INTEGER DEFAULT 0'),
+                ('working_governorates', 'TEXT'),
+                ('whatsapp', 'VARCHAR(20)'),
+                ('telegram', 'VARCHAR(50)'),
+                ('email', 'VARCHAR(255)'),
+                ('website', 'VARCHAR(255)'),
+                ('address', 'TEXT'),
+                ('working_hours', 'VARCHAR(100)'),
+                ('google_maps_url', 'TEXT'),
+                ('services_offered', 'TEXT'),
+                ('specialties', 'TEXT'),
+                ('facebook', 'VARCHAR(255)'),
+                ('instagram', 'VARCHAR(255)'),
+                ('tiktok', 'VARCHAR(255)'),
+                ('snapchat', 'VARCHAR(255)'),
+                ('twitter', 'VARCHAR(255)'),
+                ('youtube', 'VARCHAR(255)'),
+                ('linkedin', 'VARCHAR(255)'),
+                ('seo_title', 'VARCHAR(255)'),
+                ('seo_description', 'TEXT'),
+                ('seo_keywords', 'TEXT'),
+                ('og_image', 'VARCHAR(255)'),
+                ('page_color', 'VARCHAR(7)'),
+                ('button_color', 'VARCHAR(7)'),
+                ('text_color', 'VARCHAR(7)'),
+                ('background_color', 'VARCHAR(7)'),
+                ('font_family', 'VARCHAR(50)'),
+                ('background_image', 'VARCHAR(255)'),
+                ('banner_image', 'VARCHAR(255)'),
+                ('show_phone', 'BOOLEAN DEFAULT TRUE'),
+                ('show_email', 'BOOLEAN DEFAULT TRUE'),
+                ('show_whatsapp', 'BOOLEAN DEFAULT TRUE'),
+                ('show_social_media', 'BOOLEAN DEFAULT TRUE'),
+                ('show_address', 'BOOLEAN DEFAULT TRUE'),
+                ('show_properties', 'BOOLEAN DEFAULT TRUE'),
+                ('show_stats', 'BOOLEAN DEFAULT TRUE'),
+                ('show_ratings', 'BOOLEAN DEFAULT TRUE'),
+                ('show_working_hours', 'BOOLEAN DEFAULT TRUE'),
+            ]
+            
+            for column_name, column_type in broker_columns:
+                try:
+                    cursor.execute(f"ALTER TABLE properties_broker ADD COLUMN IF NOT EXISTS {column_name} {column_type};")
+                    print(f"✅ Added {column_name} column to properties_broker")
+                except Exception as e:
+                    print(f"Column {column_name} might already exist or failed: {e}")
             
             # Add message_type column to properties_message
             try:
