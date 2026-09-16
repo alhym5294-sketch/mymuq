@@ -54,4 +54,4 @@ RUN mkdir -p staticfiles media static
 EXPOSE 8000
 
 # Run application
-CMD ["sh", "-c", "python manage.py migrate --fake-initial --noinput && python create_admin_railway.py && /app/entrypoint.sh"]
+CMD ["/app/entrypoint.sh"]

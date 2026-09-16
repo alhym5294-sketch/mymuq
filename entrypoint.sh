@@ -27,9 +27,9 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Run normal migrations since database has been reset
-echo "Applying normal migrations to fresh database..."
-timeout 600 python manage.py migrate --noinput || echo "Migration failed"
+# Run migrations with --fake-initial to handle sync issues
+echo "Applying migrations with --fake-initial flag..."
+timeout 600 python manage.py migrate --fake-initial --noinput || echo "Migration failed"
 
 if [ $? -ne 0 ]; then
     echo "ERROR: Migrations failed."
@@ -39,25 +39,7 @@ fi
 
 # Create admin user if it doesn't exist
 echo "Creating admin user if it doesn't exist..."
-python -c "
-import os
-import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
-django.setup()
-from django.contrib.auth import get_user_model
-User = get_user_model()
-try:
-    admin_user = User.objects.get(username='admin')
-    print('Admin user already exists')
-except User.DoesNotExist:
-    print('Creating admin user...')
-    admin_user = User.objects.create_superuser(
-        username='admin',
-        email='admin@dalal.iq',
-        password='12345'
-    )
-    print('Admin user created successfully')
-"
+python create_admin_railway.py
 
 echo "Collecting static files..."
 python manage.py collectstatic --noinput --clear || echo "Collectstatic failed, continuing..."
