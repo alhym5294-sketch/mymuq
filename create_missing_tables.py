@@ -648,6 +648,52 @@ def create_missing_tables():
             else:
                 print("Default site settings already exist")
             
+            # Create additional missing tables
+            print("Creating additional missing tables...")
+            
+            # Create properties_broker table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS properties_broker (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER,
+                    company_name VARCHAR(200),
+                    phone VARCHAR(20),
+                    email VARCHAR(100),
+                    license_number VARCHAR(50),
+                    is_active BOOLEAN DEFAULT TRUE,
+                    rating DECIMAL(3,2) DEFAULT 0.0,
+                    total_reviews INTEGER DEFAULT 0,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            
+            # Create properties_activitylog table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS properties_activitylog (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER,
+                    action VARCHAR(50),
+                    model_type VARCHAR(50),
+                    object_id INTEGER,
+                    object_repr TEXT,
+                    description TEXT,
+                    ip_address INET,
+                    user_agent TEXT,
+                    metadata JSONB,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            
+            # Add is_featured column to properties_property if it doesn't exist
+            try:
+                cursor.execute("ALTER TABLE properties_property ADD COLUMN IF NOT EXISTS is_featured BOOLEAN DEFAULT FALSE;")
+                print("Added is_featured column to properties_property")
+            except Exception as e:
+                print(f"Column is_featured might already exist: {e}")
+            
+            print("✅ Additional tables created successfully!")
+            
             connection.commit()
             print("✅ Missing tables created successfully!")
             return True
