@@ -14240,6 +14240,17 @@ def dynamic_add_property(request):
                 if not property.title or not property.title.strip():
                     property.title = 'عقار داخل العراق'
                 
+                # Generate unique slug to prevent duplicate key error
+                if not property.slug:
+                    from django.utils.text import slugify
+                    import random
+                    import string
+                    base_slug = slugify(property.title)
+                    if not base_slug:
+                        base_slug = 'property'
+                    random_suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+                    property.slug = f"{base_slug}-{random_suffix}"
+                
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)
                 property.expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
@@ -14285,6 +14296,17 @@ def dynamic_add_property(request):
                     property.area = 100
                 if not property.title or not property.title.strip():
                     property.title = 'عقار خارج العراق'
+                
+                # Generate unique slug to prevent duplicate key error
+                if not property.slug:
+                    from django.utils.text import slugify
+                    import random
+                    import string
+                    base_slug = slugify(property.title)
+                    if not base_slug:
+                        base_slug = 'property'
+                    random_suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+                    property.slug = f"{base_slug}-{random_suffix}"
                 
                 # Set default country if not provided (required for outside Iraq properties to appear in category)
                 if not property.country_id:
