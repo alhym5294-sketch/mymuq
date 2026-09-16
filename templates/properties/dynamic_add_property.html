@@ -310,6 +310,87 @@
 {% endblock %}
 
 {% block content %}
+<script>
+// Define selectCategory in the global window scope immediately before any buttons or HTML render
+function selectCategory(category) {
+  console.log('=== selectCategory called ===', category);
+
+  // Hide all form sections and disable their inputs to avoid collisions
+  const formSections = document.querySelectorAll('.form-section');
+  formSections.forEach(section => {
+    section.classList.remove('active');
+    section.style.display = 'none';
+    section.querySelectorAll('input:not([type=hidden]), select, textarea').forEach(el => el.disabled = true);
+  });
+
+  // Remove active class from all buttons
+  const buttons = document.querySelectorAll('.category-btn');
+  buttons.forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  // Show selected form section and enable its inputs
+  const selectedForm = document.getElementById(category + '-form');
+  if (selectedForm) {
+    selectedForm.classList.add('active');
+    selectedForm.style.display = 'block';
+    selectedForm.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+    selectedForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    console.warn('Form section not found for category:', category);
+  }
+
+  // Add active class to clicked button using ID
+  const clickedBtn = document.getElementById('btn-' + category);
+  if (clickedBtn) {
+    clickedBtn.classList.add('active');
+  }
+
+  // Update hidden input
+  const hiddenCategory = document.getElementById('hidden-category');
+  if (hiddenCategory) {
+    hiddenCategory.value = category;
+  }
+
+  // Show/hide no selection message
+  const noSelection = document.getElementById('no-selection');
+  if (noSelection) {
+    noSelection.style.display = 'none';
+  }
+
+  // Handle submit button visibility based on category
+  const mainSubmitBtn = document.getElementById('submit-btn');
+  const outsideSubmitBtn = document.getElementById('submit-btn-outside');
+  const submitText = document.getElementById('submit-text');
+  const submitTextOutside = document.getElementById('submit-text-outside');
+
+  const buttonTexts = {
+    'inside_iraq': 'إضافة عقار داخل العراق',
+    'outside_iraq': 'إضافة عقار خارج العراق',
+    'hotel': 'إضافة فندق',
+    'resort': 'إضافة منتجع'
+  };
+
+  if (mainSubmitBtn) {
+    mainSubmitBtn.style.display = 'block';
+    if (submitText) submitText.textContent = buttonTexts[category] || 'إضافة العقار';
+  }
+  if (outsideSubmitBtn) {
+    outsideSubmitBtn.style.display = (category === 'outside_iraq') ? 'block' : 'none';
+    if (submitTextOutside) submitTextOutside.textContent = buttonTexts[category] || 'إضافة العقار';
+  }
+
+  // Invalidate map size if leaflet map is initialized
+  setTimeout(() => {
+    if (category === 'inside_iraq' && typeof locationMapInside !== 'undefined' && locationMapInside) {
+      locationMapInside.invalidateSize();
+    } else if (category === 'outside_iraq' && typeof locationMapOutside !== 'undefined' && locationMapOutside) {
+      locationMapOutside.invalidateSize();
+    }
+  }, 100);
+}
+window.selectCategory = selectCategory;
+</script>
 <div class="dynamic-form-container">
   <div class="form-header">
     <h1>إضافة عقار جديد</h1>
@@ -368,99 +449,10 @@
   </div>
 
   <!-- No Selection Message -->
-  <div id="no-selection" class="no-selection" {% if category %}style="display: none;"{% endif %}">
+  <div id="no-selection" class="no-selection" {% if category %}style="display: none;"{% endif %}>
     <div class="no-selection-icon">📋</div>
     <p>يرجى اختيار فئة العقار لعرض النموذج المناسب</p>
   </div>
-
-  <!-- Early script to define selectCategory before buttons -->
-  <script>
-  function selectCategory(category) {
-    console.log('=== selectCategory called ===');
-    console.log('Category:', category);
-
-    // Hide all form sections
-    const formSections = document.querySelectorAll('.form-section');
-    console.log('Form sections found:', formSections.length);
-    formSections.forEach(section => {
-      section.classList.remove('active');
-      section.style.display = 'none';
-      console.log('Removed active from:', section.id);
-    });
-
-    // Remove active class from all buttons
-    const buttons = document.querySelectorAll('.category-btn');
-    console.log('Buttons found:', buttons.length);
-    buttons.forEach(btn => {
-      btn.classList.remove('active');
-    });
-
-    // Show selected form section
-    const selectedForm = document.getElementById(category + '-form');
-    console.log('Looking for form ID:', category + '-form');
-    console.log('Selected form element:', selectedForm);
-    if (selectedForm) {
-      selectedForm.classList.add('active');
-      selectedForm.style.display = 'block';
-      console.log('Added active to form:', selectedForm.id);
-
-      // Scroll to form
-      selectedForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      console.error('Form section not found!');
-      alert('نموذج هذه الفئة غير متوفر حالياً');
-      return;
-    }
-
-    // Add active class to clicked button using ID
-    const clickedBtn = document.getElementById('btn-' + category);
-    console.log('Looking for button ID:', 'btn-' + category);
-    console.log('Clicked button element:', clickedBtn);
-    if (clickedBtn) {
-      clickedBtn.classList.add('active');
-      console.log('Added active to button:', clickedBtn.id);
-    } else {
-      console.error('Button not found!');
-    }
-
-    // Update hidden input
-    const hiddenCategory = document.getElementById('hidden-category');
-    if (hiddenCategory) {
-      hiddenCategory.value = category;
-      console.log('Updated hidden category to:', category);
-    }
-
-    // Update submit button text
-    const submitText = document.getElementById('submit-text');
-    const submitTextOutside = document.getElementById('submit-text-outside');
-    
-    const buttonTexts = {
-      'inside_iraq': 'إضافة عقار داخل العراق',
-      'outside_iraq': 'إضافة عقار خارج العراق',
-      'hotel': 'إضافة فندق',
-      'resort': 'إضافة منتجع'
-    };
-    
-    if (category === 'outside_iraq') {
-      if (submitText) submitText.textContent = buttonTexts[category] || 'إضافة العقار';
-      if (submitTextOutside) submitTextOutside.textContent = buttonTexts[category] || 'إضافة العقار';
-    } else {
-      if (submitText) submitText.textContent = buttonTexts[category] || 'إضافة العقار';
-    }
-    
-    console.log('=== selectCategory completed ===');
-    
-    // Force browser repaint
-    setTimeout(() => {
-      if (selectedForm) {
-        selectedForm.style.display = 'none';
-        setTimeout(() => {
-          selectedForm.style.setProperty('display', 'block', 'important');
-        }, 10);
-      }
-    }, 10);
-  }
-  </script>
 
   <!-- Property Form -->
   <form method="post" enctype="multipart/form-data" id="propertyForm" action="{% url 'dynamic_add_property' %}">
@@ -1462,7 +1454,7 @@
           <span class="btn-icon">📋</span>
           <span class="btn-text">إدارة منشورات عقارات خارج العراق</span>
         </a>
-        <button type="submit" class="btn-submit" id="submit-btn-outside" style="display: none;">
+        <button type="submit" class="btn-submit" id="submit-btn-outside">
           <span class="btn-icon">🌍</span>
           <span class="btn-text" id="submit-text-outside">نشر عقار خارج العراق</span>
         </button>
@@ -2206,7 +2198,7 @@
         <span class="btn-icon">📋</span>
         <span class="btn-text">إدارة منشورات عقارات داخل العراق</span>
       </a>
-      <button type="submit" class="btn-submit" id="submit-btn" {% if category == 'outside_iraq' %}style="display: none;"{% endif %}>
+      <button type="submit" class="btn-submit" id="submit-btn">
         <span class="btn-icon">📝</span>
         <span class="btn-text" id="submit-text">إضافة العقار</span>
       </button>
@@ -2658,6 +2650,16 @@ document.addEventListener('DOMContentLoaded', function() {
         return false;
       }
 
+      // Ensure only active form inputs are enabled so inactive tabs don't overwrite values
+      const allFormSections = document.querySelectorAll('.form-section');
+      allFormSections.forEach(section => {
+        if (section.id !== (category + '-form')) {
+          section.querySelectorAll('input:not([type=hidden]), select, textarea').forEach(el => el.disabled = true);
+        } else {
+          section.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+        }
+      });
+
       // Show loading state
       let submitBtn, submitText;
       if (category === 'outside_iraq') {
@@ -3054,83 +3056,7 @@ function capture360Photo() {
   console.log('Photo captured');
 }
 
-// selectCategory function already defined at the beginning of the script
-  console.log('=== selectCategory called ===');
-  console.log('Category:', category);
-
-  // Hide all form sections
-  const formSections = document.querySelectorAll('.form-section');
-  console.log('Form sections found:', formSections.length);
-  formSections.forEach(section => {
-    section.classList.remove('active');
-    section.style.display = 'none';
-    console.log('Removed active from:', section.id);
-  });
-
-  // Remove active class from all buttons
-  const buttons = document.querySelectorAll('.category-btn');
-  console.log('Buttons found:', buttons.length);
-  buttons.forEach(btn => {
-    btn.classList.remove('active');
-  });
-
-  // Show selected form section
-  const selectedForm = document.getElementById(category + '-form');
-  console.log('Looking for form ID:', category + '-form');
-  console.log('Selected form element:', selectedForm);
-  if (selectedForm) {
-    selectedForm.classList.add('active');
-    selectedForm.style.display = 'block';
-    console.log('Added active to form:', selectedForm.id);
-
-    // Scroll to form
-    selectedForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else {
-    console.error('Form section not found!');
-    alert('نموذج هذه الفئة غير متوفر حالياً');
-    return;
-  }
-
-  // Add active class to clicked button using ID
-  const clickedBtn = document.getElementById('btn-' + category);
-  console.log('Looking for button ID:', 'btn-' + category);
-  console.log('Clicked button element:', clickedBtn);
-  if (clickedBtn) {
-    clickedBtn.classList.add('active');
-    console.log('Added active to button:', clickedBtn.id);
-  } else {
-    console.error('Button not found!');
-  }
-
-  // Add advertisement functionality on image click
-  addAdvertisementHandlers();
-
-  // Update hidden input
-  const hiddenCategory = document.getElementById('hidden-category');
-  console.log('Hidden category input:', hiddenCategory);
-  if (hiddenCategory) {
-    hiddenCategory.value = category;
-    console.log('Updated hidden category to:', category);
-  }
-
-  // Show/hide no selection message
-  const noSelection = document.getElementById('no-selection');
-  if (noSelection) {
-    noSelection.style.display = 'none';
-  }
-
-  // Handle submit button visibility based on category
-  const mainSubmitBtn = document.getElementById('submit-btn');
-  const outsideSubmitBtn = document.getElementById('submit-btn-outside');
-
-  if (category === 'outside_iraq') {
-    if (mainSubmitBtn) mainSubmitBtn.style.display = 'none';
-    if (outsideSubmitBtn) outsideSubmitBtn.style.display = 'block';
-  } else {
-    if (mainSubmitBtn) mainSubmitBtn.style.display = 'block';
-    if (outsideSubmitBtn) outsideSubmitBtn.style.display = 'none';
-  }
-}
+// selectCategory function is defined at the beginning of {% block content %}
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
