@@ -855,6 +855,83 @@ def get_client_ip(request):
     return ip
 
 
+def is_inside_iraq_property(p):
+    """Check if property belongs inside Iraq"""
+    if getattr(p, 'category', None) == 'property_outside':
+        return False
+    if getattr(p, 'country', None) and p.country.code != 'IQ':
+        return False
+    if getattr(p, 'category', None) == 'property_iraq':
+        return True
+    if getattr(p, 'country', None) and p.country.code == 'IQ':
+        return True
+    return True
+
+
+def is_outside_iraq_property(p):
+    """Check if property belongs outside Iraq"""
+    if getattr(p, 'category', None) == 'property_iraq':
+        return False
+    if getattr(p, 'country', None) and p.country.code == 'IQ':
+        return False
+    if getattr(p, 'category', None) == 'property_outside':
+        return True
+    if getattr(p, 'country', None) and p.country.code != 'IQ':
+        return True
+    return False
+
+
+def get_default_iraq_country():
+    """Get or create the default Iraq Country object"""
+    from .models import Country
+    country, _ = Country.objects.get_or_create(
+        code='IQ',
+        defaults={
+            'name_ar': 'العراق',
+            'name_en': 'Iraq',
+            'flag_emoji': '🇮🇶',
+            'currency_code': 'IQD',
+            'currency_name_ar': 'دينار عراقي',
+            'currency_name_en': 'Iraqi Dinar',
+            'is_active': True,
+            'order': 1,
+        }
+    )
+    return country
+
+
+def get_or_create_foreign_country(name=None):
+    """Get or create foreign Country object"""
+    from .models import Country
+    name = (name or '').strip()
+    if not name or name in ['العراق', 'Iraq', 'IQ']:
+        name = 'دولي'
+    country = Country.objects.filter(Q(name_ar__iexact=name) | Q(name_en__iexact=name)).first()
+    if not country:
+        import re
+        clean_code = re.sub(r'[^A-Z]', '', name.upper())[:3]
+        if len(clean_code) < 2 or clean_code == 'IQ':
+            idx = 1
+            while Country.objects.filter(code=f'X{idx:02d}').exists():
+                idx += 1
+            clean_code = f'X{idx:02d}'
+        else:
+            if Country.objects.filter(code=clean_code).exists():
+                clean_code = f'{clean_code[:2]}{Country.objects.count() % 10}'
+        country = Country.objects.create(
+            name_ar=name,
+            name_en=name,
+            flag_emoji='🌍',
+            code=clean_code,
+            currency_code='USD',
+            currency_name_ar='دولار أمريكي',
+            currency_name_en='US Dollar',
+            is_active=True,
+            order=10,
+        )
+    return country
+
+
 def home(request):
     logger.info(f"Home view called - Path: {request.path}, Host: {request.get_host()}")
     
@@ -971,6 +1048,8 @@ def home(request):
         from .utils import expire_featured_and_publications
         expire_featured_and_publications()
         properties = get_public_properties()
+        # Home page and #properties section strictly display properties inside Iraq
+        properties = [p for p in properties if is_inside_iraq_property(p)]
         form = PropertySearchForm(request.GET)
         properties = filter_properties(properties, request.GET)
         properties = sort_properties(properties, request.GET.get('sort'))
@@ -13816,7 +13895,7 @@ def properties_inside_iraq_view(request):
     
     # Get properties inside Iraq
     properties = get_public_properties()
-    properties = [p for p in properties if p.country and p.country.code == 'IQ']
+    properties = [p for p in properties if is_inside_iraq_property(p)]
     
     # Apply filters
     if property_type != 'all':
@@ -14005,7 +14084,7 @@ def outside_iraq_category_view(request):
     price_max = request.GET.get('price_max', '')
     
     properties = get_public_properties()
-    properties = [p for p in properties if p.country and p.country.code != 'IQ']
+    properties = [p for p in properties if is_outside_iraq_property(p)]
     
     if country_id:
         properties = [p for p in properties if p.country_id == int(country_id)]
@@ -14028,8 +14107,8 @@ def outside_iraq_category_view(request):
     if price_max:
         properties = [p for p in properties if p.price <= int(price_max)]
     
-    # Get all countries
-    countries = Country.objects.filter(is_active=True).order_by('name_ar')
+    # Get all countries outside Iraq
+    countries = Country.objects.filter(is_active=True).exclude(code='IQ').order_by('name_ar')
     
     # Get user's likes and saves if authenticated
     user_likes = set()
@@ -14180,17 +14259,22 @@ def dynamic_add_property(request):
                 })
         
         if category == 'inside_iraq':
-            property_form = PropertyInsideIraqForm(request.POST, request.FILES)
+            # Clean POST data: prioritize non-empty values in case of duplicate inputs across tabs
+            post_data = request.POST.copy()
+            for key in post_data.keys():
+                non_empty = [v for v in request.POST.getlist(key) if v and v.strip()]
+                if non_empty:
+                    post_data[key] = non_empty[0]
+            
+            property_form = PropertyInsideIraqForm(post_data, request.FILES)
             if property_form.is_valid():
                 property = property_form.save(commit=False)
                 property.category = 'property_iraq'
                 property.status = 'published'
-                property.is_active = True
                 property.owner = request.user
                 if broker:
                     property.broker = broker
-                if hasattr(property, 'country') and not property.country:
-                    property.country = 'العراق'
+                property.country = get_default_iraq_country()
                 
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)
@@ -14222,48 +14306,126 @@ def dynamic_add_property(request):
                 handle_media_uploads(request, property)
                 
                 messages.success(request, 'تم إضافة العقار داخل العراق بنجاح')
-                return redirect('dashboard')
+                return redirect('category_inside_iraq')
+            else:
+                messages.error(request, 'يرجى مراجعة بيانات النموذج')
+                return render(request, template_name, {
+                    'category_form': category_form,
+                    'property_form': property_form,
+                    'category': category,
+                })
                 
         elif category == 'outside_iraq':
-            property_form = PropertyOutsideIraqForm(request.POST, request.FILES)
-            if property_form.is_valid():
-                property = property_form.save(commit=False)
-                property.category = 'property_outside'
-                property.owner = request.user
-                property.broker = broker
-                
-                # Set expiry date based on subscription
-                subscription = SubscriptionService.get_broker_subscription(broker)
-                property.expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
-                
-                # Handle publication type
-                if publication_type == 'featured':
-                    property.is_featured = True
-                    if publication_days:
-                        property.promotion_until = timezone.now().date() + timedelta(days=int(publication_days))
-                elif publication_type == 'pinned':
-                    property.is_pinned = True
-                    if publication_days:
-                        property.pinned_until = timezone.now() + timedelta(days=int(publication_days))
-                
-                # Increment property count using SubscriptionService
+            def get_val(key, default=''):
+                for v in request.POST.getlist(key):
+                    if v and str(v).strip():
+                        return str(v).strip()
+                return default
+
+            title = get_val('title') or 'عقار خارج العراق'
+            price_raw = get_val('price') or '0'
+            try:
+                price = float(price_raw)
+            except (ValueError, TypeError):
+                price = 0
+            
+            country_input = get_val('country') or 'دولي'
+            country_obj = get_or_create_foreign_country(country_input)
+            
+            prop_type = get_val('type') or 'outside_apartment'
+            city_name = get_val('city_outside') or ''
+            area_raw = get_val('total_area') or get_val('area') or '0'
+            try:
+                area = float(area_raw)
+            except (ValueError, TypeError):
+                area = 0
+            
+            subscription = SubscriptionService.get_broker_subscription(broker)
+            expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
+            
+            property = Property(
+                title=title,
+                category='property_outside',
+                type=prop_type,
+                owner=request.user,
+                broker=broker,
+                status='published',
+                price=price,
+                currency=get_val('currency', 'USD'),
+                country=country_obj,
+                city=city_name,
+                district=get_val('area_outside') or get_val('neighborhood') or city_name or country_obj.name_ar,
+                location=get_val('street') or city_name or country_obj.name_ar,
+                description=get_val('description') or title,
+                phone=get_val('phone') or getattr(broker, 'phone', '') or '0000000000',
+                area=area if area > 0 else 1,
+                expiry_date=expiry_date,
+            )
+            
+            rooms_val = get_val('rooms')
+            if rooms_val and rooms_val.isdigit():
+                property.rooms = int(rooms_val)
+            bedrooms_val = get_val('bedrooms')
+            if bedrooms_val and bedrooms_val.isdigit():
+                property.bedrooms = int(bedrooms_val)
+            bathrooms_val = get_val('bathrooms')
+            if bathrooms_val and bathrooms_val.isdigit():
+                property.bathrooms = int(bathrooms_val)
+            
+            lat_val = get_val('latitude')
+            lng_val = get_val('longitude')
+            if lat_val:
                 try:
-                    SubscriptionService.increment_property_count(broker)
-                except Exception as e:
-                    messages.error(request, str(e))
-                    return render(request, template_name, {
-                        'category_form': category_form,
-                        'property_form': property_form,
-                        'category': category,
-                    })
-                
-                property.save()
-                
-                # Handle media uploads
-                handle_media_uploads(request, property)
-                
-                messages.success(request, 'تم إضافة العقار خارج العراق بنجاح')
-                return redirect('dashboard')
+                    property.latitude = float(lat_val)
+                except ValueError:
+                    pass
+            if lng_val:
+                try:
+                    property.longitude = float(lng_val)
+                except ValueError:
+                    pass
+            
+            if publication_type == 'featured':
+                property.is_featured = True
+                if publication_days:
+                    property.promotion_until = timezone.now().date() + timedelta(days=int(publication_days))
+            elif publication_type == 'pinned':
+                property.is_pinned = True
+                if publication_days:
+                    property.pinned_until = timezone.now() + timedelta(days=int(publication_days))
+            
+            try:
+                SubscriptionService.increment_property_count(broker)
+            except Exception as e:
+                messages.error(request, str(e))
+                return render(request, template_name, {
+                    'category_form': category_form,
+                    'property_form': property_form,
+                    'category': category,
+                })
+            
+            property.save()
+            
+            # OutsideProperty details
+            try:
+                from .models import OutsideProperty
+                OutsideProperty.objects.create(
+                    property=property,
+                    state_province=city_name,
+                    neighborhood=get_val('neighborhood'),
+                    street_address=get_val('street'),
+                    postal_code=get_val('postal_code'),
+                    local_currency=get_val('currency', 'USD'),
+                    latitude=property.latitude,
+                    longitude=property.longitude,
+                )
+            except Exception as e:
+                logger.warning(f"Could not create OutsideProperty detail: {e}")
+            
+            handle_media_uploads(request, property)
+            
+            messages.success(request, 'تم إضافة العقار خارج العراق بنجاح')
+            return redirect('category_outside_iraq')
                 
         elif category == 'hotel':
             property_form = PropertyHotelForm(request.POST, request.FILES)

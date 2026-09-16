@@ -3244,6 +3244,15 @@ class Property(models.Model):
         return broker.subscription_end_date
     
     def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        if not self.short_share_code:
+            import uuid
+            self.short_share_code = uuid.uuid4().hex[:12]
+        
+        if not self.slug:
+            import uuid
+            self.slug = f'prop-{uuid.uuid4().hex[:12]}'
+        
         # Set publication date on first save if not set
         if not self.pk and not self.publication_date:
             from django.utils import timezone
@@ -3270,6 +3279,19 @@ class Property(models.Model):
                 pass
         
         super().save(*args, **kwargs)
+        
+        if is_new or self.slug.startswith('prop-'):
+            from django.utils.text import slugify
+            base = slugify(f'{self.title}-{self.district or "prop"}-{self.pk}', allow_unicode=True)
+            if not base:
+                base = f'property-{self.pk}'
+            slug = base
+            counter = 1
+            while Property.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f'{base}-{counter}'
+                counter += 1
+            Property.objects.filter(pk=self.pk).update(slug=slug)
+            self.slug = slug
     
     # Hotel/Resort specific fields
     hotel_stars = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name='عدد النجوم')

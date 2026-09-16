@@ -5,7 +5,11 @@ This script converts a regular user to a broker with full permissions
 """
 
 import os
+import sys
 import django
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
 django.setup()
@@ -20,10 +24,14 @@ def make_user_broker(username):
         print(f"Found user: {user.username}")
         
         # Check if user already has a broker profile
-        if hasattr(user, 'broker'):
+        broker = Broker.objects.filter(user=user).first()
+        if broker:
             print(f"User already has a broker profile")
-            broker = user.broker
             print(f"Current role: {broker.get_role_display()}")
+            # Ensure broker is active and verified
+            broker.is_active = True
+            broker.is_verified = True
+            broker.save(update_fields=['is_active', 'is_verified'])
         else:
             # Create broker profile
             broker = Broker.objects.create(
