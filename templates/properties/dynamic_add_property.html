@@ -392,6 +392,30 @@
     <div id="inside_iraq-form" class="form-section {% if category == 'inside_iraq' or not category %}active{% endif %}" style="{% if category == 'inside_iraq' or not category %}display: block;{% else %}display: none;{% endif %}">
       <h2 class="section-title">🏠 عقارات داخل العراق</h2>
       
+      <!-- Advertisement Banner for Inside Iraq -->
+      <div class="advertisement-banner" style="
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        text-align: center;
+        color: white;
+        animation: fadeIn 0.5s ease;
+      ">
+        <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;">🎉 خصم خاص على عقارات داخل العراق!</h3>
+        <p style="margin: 0 0 15px 0; font-size: 1rem;">اشترك الآن في خطة الدلال المميزة واحصل على خصم 50% على رسوم نشر العقارات داخل العراق</p>
+        <a href="/dashboard/subscriptions/" style="
+          background: white;
+          color: #667eea;
+          padding: 10px 25px;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: bold;
+          display: inline-block;
+          transition: all 0.3s ease;
+        ">اشترك الآن</a>
+      </div>
+      
       <h3 class="section-title" style="font-size: 1.2rem;">المعلومات الأساسية</h3>
       <div class="form-grid">
         <div class="form-group" style="grid-column: span 2;">
@@ -881,6 +905,30 @@
     <!-- Outside Iraq Form -->
     <div id="outside_iraq-form" class="form-section {% if category == 'outside_iraq' %}active{% endif %}" style="{% if category == 'outside_iraq' %}display: block;{% else %}display: none;{% endif %}">
       <h2 class="section-title">🌍 عقارات خارج العراق</h2>
+      
+      <!-- Advertisement Banner for Outside Iraq -->
+      <div class="advertisement-banner" style="
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        text-align: center;
+        color: white;
+        animation: fadeIn 0.5s ease;
+      ">
+        <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;">🌍 عرض خاص على عقارات خارج العراق!</h3>
+        <p style="margin: 0 0 15px 0; font-size: 1rem;">انشر عقاراتك خارج العراق بدون رسوم إضافية مع خطة الدلال العالمية</p>
+        <a href="/dashboard/subscriptions/" style="
+          background: white;
+          color: #f5576c;
+          padding: 10px 25px;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: bold;
+          display: inline-block;
+          transition: all 0.3s ease;
+        ">تعرف على العروض</a>
+      </div>
 
       <h3 class="section-title" style="font-size: 1.2rem;">المعلومات الأساسية</h3>
       <div class="form-grid">
@@ -2097,6 +2145,9 @@ let locationMapInside = null;
 let locationMarkerInside = null;
 let locationMapOutside = null;
 let locationMarkerOutside = null;
+
+// Define selectCategory function early to prevent ReferenceError
+// selectCategory function already defined at the beginning of the script
 let currentLayerResort = null;
 let currentLayerInside = null;
 let currentLayerOutside = null;
