@@ -2121,7 +2121,7 @@ function changeMapLayer(mapType, layerType) {
   let newLayer;
   switch(layerType) {
     case 'osm':
-      newLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      newLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors'
       });
       break;
@@ -2146,7 +2146,7 @@ function changeMapLayer(mapType, layerType) {
       });
       break;
     default:
-      newLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      newLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors'
       });
   }
@@ -2259,9 +2259,9 @@ function initLocationMap() {
       zoomControl: true
     });
     
-    // Add OpenStreetMap layer (default)
-    currentLayerResort = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    // Add CartoDB layer (default) - no API key required
+    currentLayerResort = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CartoDB'
     }).addTo(locationMap);
     
     // Add draw control
@@ -2564,8 +2564,8 @@ function initLocationMapInside() {
     });
     
     // Add OpenStreetMap layer (default)
-    currentLayerInside = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    currentLayerInside = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CartoDB'
     }).addTo(locationMapInside);
     
     // Add draw control
@@ -2646,8 +2646,8 @@ function initLocationMapOutside() {
     });
 
     // Add OpenStreetMap layer (default)
-    currentLayerOutside = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    currentLayerOutside = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CartoDB'
     }).addTo(locationMapOutside);
 
     // Add draw control

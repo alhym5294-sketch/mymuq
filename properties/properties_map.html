@@ -1080,7 +1080,7 @@ body {
     var layer;
     switch(layerType) {
       case 'osm':
-        layer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        layer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
           attribution: '&copy; OpenStreetMap contributors'
         });
         break;
@@ -1100,7 +1100,7 @@ body {
             attribution: '&copy; CARTO'
           });
         } else {
-          layer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          layer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; OpenStreetMap contributors'
           });
         }

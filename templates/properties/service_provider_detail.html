@@ -744,7 +744,7 @@
 <script>
 function initMap() {
     const map = L.map('provider-map').setView([{{ page.latitude }}, {{ page.longitude }}], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '© OpenStreetMap'
     }).addTo(map);
     L.marker([{{ page.latitude }}, {{ page.longitude }}]).addTo(map)

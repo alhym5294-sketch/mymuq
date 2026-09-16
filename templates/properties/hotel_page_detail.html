@@ -454,8 +454,8 @@ document.addEventListener('DOMContentLoaded', function() {
         var lat = parseFloat('{{ page.latitude }}');
         var lng = parseFloat('{{ page.longitude }}');
         var map = L.map('hotel-map').setView([lat, lng], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors © CartoDB'
         }).addTo(map);
         L.marker([lat, lng]).addTo(map)
             .bindPopup('{{ page.name|escapejs }}')

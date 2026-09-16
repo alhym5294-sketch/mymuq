@@ -488,7 +488,7 @@ function changeMapLayer(mapType, layerType) {
   let newLayer;
   switch(layerType) {
     case 'osm':
-      newLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      newLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors'
       });
       break;
@@ -508,7 +508,7 @@ function changeMapLayer(mapType, layerType) {
       });
       break;
     default:
-      newLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      newLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors'
       });
   }
@@ -640,8 +640,8 @@ function initLocationMapHotel() {
       zoomControl: true
     });
     
-    currentLayerHotel = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    currentLayerHotel = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CartoDB'
     }).addTo(locationMapHotel);
     
     const drawnItems = new L.FeatureGroup();

@@ -5279,8 +5279,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     const newMap = L.map(containerId).setView([defaultLat, defaultLng], 13);
     
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CartoDB'
     }).addTo(newMap);
 
     // Get existing coordinates
@@ -5342,8 +5342,8 @@ document.addEventListener('DOMContentLoaded', function() {
       
       const dashboardMap = L.map('dashboard-map').setView([defaultLat, defaultLng], 6);
       
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap contributors © CartoDB'
       }).addTo(dashboardMap);
       
       // Load properties and add markers

@@ -2386,7 +2386,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Initialize normal map
       detailMap = L.map('property-detail-map').setView([lat, lng], 15);
       
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '© OpenStreetMap contributors'
       }).addTo(detailMap);
 
@@ -2396,7 +2396,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (detailMapModal) {
         detailFullscreenMap = L.map('detail-fullscreen-map').setView([lat, lng], 15);
         
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
           attribution: '© OpenStreetMap contributors'
         }).addTo(detailFullscreenMap);
 

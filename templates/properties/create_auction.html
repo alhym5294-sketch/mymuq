@@ -455,7 +455,7 @@ function updateMapLayer(prefix, layerType) {
     
     switch(layerType) {
         case 'osm':
-            tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            tileUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
             attribution = '© OpenStreetMap contributors';
             break;
         case 'satellite':
@@ -471,7 +471,7 @@ function updateMapLayer(prefix, layerType) {
             attribution = '© CartoDB';
             break;
         default:
-            tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            tileUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
             attribution = '© OpenStreetMap contributors';
     }
     
