@@ -34,7 +34,6 @@ def recreate_broker_table():
             connection.commit()
         
         # Create table using Django's schema editor
-        from django.db import connection
         with connection.schema_editor() as schema_editor:
             print("Creating properties_broker table with Django schema editor...")
             schema_editor.create_model(Broker)
