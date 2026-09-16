@@ -1,3 +1,3 @@
-# Railway Procfile - uses start.sh which calls entrypoint.sh
+# Railway Procfile - ensure migrations run and admin user is created
 web: chmod +x start.sh && ./start.sh
-release: python manage.py migrate --noinput
+release: python manage.py migrate --noinput && python -c "import os, django; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings'); django.setup(); from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.get_or_create(username='admin', defaults={'email': 'admin@dalal.iq', 'is_superuser': True, 'is_staff': True})[0].set_password('12345') if User.objects.filter(username='admin').exists() else User.objects.create_superuser('admin', 'admin@dalal.iq', '12345')"
