@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-08-50 - Fix UnboundLocalError in add_missing_columns.py
+# Force rebuild - 2026-09-16-08-55 - Fix JSON fields with boolean values
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
