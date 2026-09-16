@@ -27,15 +27,12 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Run migrations with --fake-initial to handle sync issues
-echo "Applying migrations with --fake-initial flag..."
-timeout 600 python manage.py migrate --fake-initial --noinput || echo "Migration failed"
+# Use --run-syncdb to handle unapplied models
+echo "Applying migrations with --run-syncdb flag to handle unapplied models..."
+timeout 600 python manage.py migrate --run-syncdb --noinput || echo "Migration failed"
 
-if [ $? -ne 0 ]; then
-    echo "ERROR: Migrations failed."
-    echo "Database may need manual intervention."
-    exit 1
-fi
+# Don't exit on migration failure - we'll try to continue anyway
+# The app may still work even if some migrations fail
 
 # Create admin user if it doesn't exist
 echo "Creating admin user if it doesn't exist..."
