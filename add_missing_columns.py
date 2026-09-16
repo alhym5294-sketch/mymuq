@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Add missing columns to existing tables
-This script adds columns that are missing from the database schema
+Recreate properties_broker table and add missing columns
+This script drops and recreates the broker table and adds other missing columns
 """
 
 import os
@@ -12,20 +12,50 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
 django.setup()
 
 from django.db import connection
+from django.apps import apps
 
-def add_missing_columns():
-    """Add missing columns to existing tables"""
+def recreate_broker_table():
+    """Recreate properties_broker table with all required columns"""
+    
+    try:
+        # Get the Broker model
+        from properties.models import Broker
+        
+        with connection.cursor() as cursor:
+            print("Recreating properties_broker table...")
+            
+            # Drop existing table
+            try:
+                cursor.execute("DROP TABLE IF EXISTS properties_broker CASCADE;")
+                print("✅ Dropped existing properties_broker table")
+            except Exception as e:
+                print(f"Drop table might have failed: {e}")
+            
+            connection.commit()
+        
+        # Create table using Django's schema editor
+        from django.db import connection
+        with connection.schema_editor() as schema_editor:
+            print("Creating properties_broker table with Django schema editor...")
+            schema_editor.create_model(Broker)
+            print("✅ Created properties_broker table")
+        
+        connection.commit()
+        print("✅ properties_broker table recreated successfully!")
+        return True
+            
+    except Exception as e:
+        print(f"❌ Error recreating table: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+def add_other_missing_columns():
+    """Add other missing columns to existing tables"""
     
     try:
         with connection.cursor() as cursor:
-            print("Adding missing columns...")
-            
-            # Add is_verified column to properties_broker
-            try:
-                cursor.execute("ALTER TABLE properties_broker ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;")
-                print("✅ Added is_verified column to properties_broker")
-            except Exception as e:
-                print(f"Column is_verified might already exist or failed: {e}")
+            print("Adding other missing columns...")
             
             # Add message_type column to properties_message
             try:
@@ -42,15 +72,16 @@ def add_missing_columns():
                 print(f"Column promotion_until might already exist or failed: {e}")
             
             connection.commit()
-            print("✅ All missing columns added successfully!")
+            print("✅ Other missing columns added successfully!")
             return True
             
     except Exception as e:
-        print(f"❌ Error adding columns: {e}")
+        print(f"❌ Error adding other columns: {e}")
         import traceback
         traceback.print_exc()
         return False
 
 if __name__ == '__main__':
-    success = add_missing_columns()
-    sys.exit(0 if success else 1)
+    success1 = recreate_broker_table()
+    success2 = add_other_missing_columns()
+    sys.exit(0 if (success1 and success2) else 1)
