@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-09-55 - Fix DynamicPropertyForm choices
+# Force rebuild - 2026-09-16-09-58 - Fix forms to use specific fields
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
