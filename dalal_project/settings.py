@@ -339,14 +339,18 @@ USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Always use secure cookies for HTTPS (Railway deployment)
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+# Temporarily disabled for debugging CSRF issues
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = False
     SECURE_HSTS_SECONDS = 0
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_HSTS_PRELOAD = False
+
+# Temporarily enable DEBUG for troubleshooting CSRF issues
+DEBUG = True
 
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False
