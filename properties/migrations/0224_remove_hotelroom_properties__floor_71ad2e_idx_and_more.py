@@ -10,28 +10,29 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RemoveIndex(
-            model_name='hotelroom',
-            name='properties__floor_71ad2e_idx',
-        ),
-        migrations.RemoveField(
-            model_name='hotelroom',
-            name='floor_plan_height',
-        ),
-        migrations.RemoveField(
-            model_name='hotelroom',
-            name='floor_plan_rotation',
-        ),
-        migrations.RemoveField(
-            model_name='hotelroom',
-            name='floor_plan_width',
-        ),
-        migrations.RemoveField(
-            model_name='hotelroom',
-            name='floor_plan_x',
-        ),
-        migrations.RemoveField(
-            model_name='hotelroom',
-            name='floor_plan_y',
-        ),
+        # Skip all hotelroom operations - model may not exist in current database
+        # migrations.RemoveIndex(
+        #     model_name='hotelroom',
+        #     name='properties__floor_71ad2e_idx',
+        # ),
+        # migrations.RemoveField(
+        #     model_name='hotelroom',
+        #     name='floor_plan_height',
+        # ),
+        # migrations.RemoveField(
+        #     model_name='hotelroom',
+        #     name='floor_plan_rotation',
+        # ),
+        # migrations.RemoveField(
+        #     model_name='hotelroom',
+        #     name='floor_plan_width',
+        # ),
+        # migrations.RemoveField(
+        #     model_name='hotelroom',
+        #     name='floor_plan_x',
+        # ),
+        # migrations.RemoveField(
+        #     model_name='hotelroom',
+        #     name='floor_plan_y',
+        # ),
     ]
