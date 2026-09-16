@@ -13816,7 +13816,8 @@ def properties_inside_iraq_view(request):
     
     # Get properties inside Iraq
     properties = get_public_properties()
-    properties = [p for p in properties if p.country and p.country.code == 'IQ']
+    # Filter for properties with category 'property_iraq' OR properties inside Iraq
+    properties = [p for p in properties if p.category == 'property_iraq' or (p.country and p.country.code == 'IQ')]
     
     # Apply filters
     if property_type != 'all':
@@ -14005,7 +14006,8 @@ def outside_iraq_category_view(request):
     price_max = request.GET.get('price_max', '')
     
     properties = get_public_properties()
-    properties = [p for p in properties if p.country and p.country.code != 'IQ']
+    # Filter for properties with category 'property_outside' OR properties outside Iraq
+    properties = [p for p in properties if p.category == 'property_outside' or (p.country and p.country.code != 'IQ')]
     
     if country_id:
         properties = [p for p in properties if p.country_id == int(country_id)]
@@ -14189,8 +14191,13 @@ def dynamic_add_property(request):
                 property.owner = request.user
                 if broker:
                     property.broker = broker
-                if hasattr(property, 'country') and not property.country:
-                    property.country = 'العراق'
+                
+                # Set default country to Iraq (required for inside Iraq properties to appear in category)
+                if not property.country_id:
+                    from properties.models import Country
+                    iraq_country = Country.objects.filter(code='IQ').first()
+                    if iraq_country:
+                        property.country = iraq_country
                 
                 # Set default values for required fields to prevent not-null constraint errors
                 if not property.area:
@@ -14243,6 +14250,13 @@ def dynamic_add_property(request):
                     property.area = 100
                 if not property.title or not property.title.strip():
                     property.title = 'عقار خارج العراق'
+                
+                # Set default country if not provided (required for outside Iraq properties to appear in category)
+                if not property.country_id:
+                    from properties.models import Country
+                    default_country = Country.objects.filter(is_active=True).first()
+                    if default_country:
+                        property.country = default_country
                 
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)
