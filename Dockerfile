@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-00 - Fix JSON field comparison in add_missing_columns.py
+# Force rebuild - 2026-09-16-10-02 - Fix all forms to use Property model
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
