@@ -70,11 +70,19 @@ with connection.cursor() as cursor:
         if count > 200:
             print(f'Already have {count} migration records, skipping aggressive cleanup')
         else:
-            # Delete ALL properties migrations to force reapply
-            cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
-            deleted = cursor.rowcount
-            print(f'Aggressively deleted {deleted} properties migration records')
-            connection.commit()
+            # Check if tables exist before deleting migration records
+            cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
+            table_count = cursor.fetchone()[0]
+            if table_count > 50:
+                print(f'Found {table_count} properties tables - using fake migrations instead of deleting records')
+                # Don't delete migration records if tables exist
+                print('Skipping migration record deletion to preserve existing data')
+            else:
+                # Delete ALL properties migrations to force reapply
+                cursor.execute(\"DELETE FROM django_migrations WHERE app = 'properties'\")
+                deleted = cursor.rowcount
+                print(f'Aggressively deleted {deleted} properties migration records')
+                connection.commit()
     except Exception as e:
         print(f'Aggressive cleanup error: {e}')
         connection.rollback()
@@ -85,11 +93,37 @@ echo "Applying migrations with extended timeout..."
 timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
 if [ $? -ne 0 ]; then
     echo "WARNING: Migrations failed due to inconsistent history."
-    echo "Attempting to fix by faking the conflicting migrations..."
+    echo "Attempting to fix by faking all migrations if tables exist..."
     
-    # Try to fake the specific conflicting migrations
-    python manage.py migrate properties 0228_clear_old_comprehensive_fix --fake || echo "Could not fake migration 0228"
-    python manage.py migrate properties 0229_comprehensive_fix --fake || echo "Could not fake migration 0229"
+    # Check if tables exist
+    python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
+    table_count = cursor.fetchone()[0]
+    print(f'Found {table_count} properties tables')
+    if table_count > 50:
+        print('Tables exist but migration records are empty - faking all migrations')
+        exit(0)
+    else:
+        print('No tables found - not faking migrations')
+        exit(1)
+    "
+    
+    if [ $? -eq 0 ]; then
+        echo "Faking all migrations since tables exist..."
+        python manage.py migrate --fake || echo "Fake migrations failed"
+        python manage.py migrate --fake-initial || echo "Fake initial migrations failed"
+    else
+        echo "Tables don't exist - trying conflicting migrations fix..."
+        # Try to fake the specific conflicting migrations
+        python manage.py migrate properties 0228_clear_old_comprehensive_fix --fake || echo "Could not fake migration 0228"
+        python manage.py migrate properties 0229_comprehensive_fix --fake || echo "Could not fake migration 0229"
+    fi
     
     # Try migrate again
     python manage.py migrate --noinput
