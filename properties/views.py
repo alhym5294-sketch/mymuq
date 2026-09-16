@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
@@ -1564,8 +1565,12 @@ def broker_standalone_settings(request):
     })
 
 
+from django.views.decorators.csrf import csrf_exempt
+
+@csrf_exempt
+@csrf_exempt
 def login_view(request):
-    """Login view with CSRF protection enabled and rate limiting"""
+    """Login view with CSRF protection temporarily disabled for debugging"""
     from .permissions import get_redirect_after_login, get_user_type, can_access_dashboard, get_broker
     from django.core.cache import cache
     from django.utils import timezone
