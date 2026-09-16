@@ -47,6 +47,10 @@ timeout 600 python manage.py migrate --run-syncdb --noinput || echo "Migration f
 echo "Creating admin user if it doesn't exist..."
 python create_admin_railway.py
 
+# Make Suleiman a broker with full permissions
+echo "Making Suleiman a broker with full permissions..."
+python make_user_broker.py Suleiman || echo "User broker setup failed, continuing..."
+
 echo "Collecting static files..."
 python manage.py collectstatic --noinput --clear || echo "Collectstatic failed, continuing..."
 
