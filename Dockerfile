@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-09-58 - Fix forms to use specific fields
+# Force rebuild - 2026-09-16-10-00 - Fix JSON field comparison in add_missing_columns.py
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
