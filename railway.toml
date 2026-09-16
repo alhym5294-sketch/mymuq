@@ -1,5 +1,5 @@
 # Railway configuration for Dalal Platform
-# Force rebuild - 2026-09-15-09-30 - Trigger redeploy for migration fixes
+# Force rebuild - 2026-09-16-08-00 - Trigger redeploy for create_all_missing_tables.py
 [build]
 builder = "DOCKERFILE"
 
