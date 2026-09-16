@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-55 - Fix slug generation and avatar image
+# Force rebuild - 2026-09-16-11-00 - Add error handling to property_detail
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
