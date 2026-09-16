@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-08-15 - Deploy create_all_missing_tables.py
+# Force rebuild - 2026-09-16-08-20 - Deploy add_missing_columns.py
 FROM python:3.11-slim AS builder
 
 WORKDIR /app

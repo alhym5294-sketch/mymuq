@@ -27,6 +27,10 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
+# Add missing columns to existing tables
+echo "Adding missing columns to existing tables..."
+python add_missing_columns.py || echo "Column addition failed, continuing..."
+
 # Create all missing tables using Django's schema editor
 echo "Creating all missing database tables using Django's schema editor..."
 python create_all_missing_tables.py || echo "Automatic table creation failed, continuing..."
