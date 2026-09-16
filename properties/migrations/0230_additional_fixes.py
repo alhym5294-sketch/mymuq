@@ -7,35 +7,11 @@ def apply_additional_fixes(apps, schema_editor):
     from django.db import connection
     if connection.vendor != 'postgresql':
         return
-    """Apply additional fixes for Resort table, expiry_date, and data types"""
+    """Apply additional fixes for expiry_date and data types (skip Resort table)"""
     from django.db import connection
-    
-    with connection.cursor() as cursor:
-        # Create Resort table if it doesn't exist
-        cursor.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'properties_resort'
-            );
-        """)
-        if not cursor.fetchone()[0]:
-            cursor.execute("""
-                CREATE TABLE properties_resort (
-                    id BIGSERIAL PRIMARY KEY,
-                    name VARCHAR(200) NOT NULL,
-                    description TEXT DEFAULT '' NOT NULL,
-                    address VARCHAR(300) DEFAULT '' NOT NULL,
-                    city VARCHAR(100) DEFAULT '' NOT NULL,
-                    governorate VARCHAR(100) DEFAULT '' NOT NULL,
-                    country VARCHAR(100) DEFAULT '' NOT NULL,
-                    price INTEGER DEFAULT 0 NOT NULL,
-                    rating DECIMAL(2,1) DEFAULT 0.0 NOT NULL,
-                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
-                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
-                );
-            """)
-            print("Created properties_resort table")
+
+    # Skip Resort table creation - resort model doesn't exist in current database
+    # Migration 0053 was disabled to skip hotel/resort creation
         
         # Add expiry_date column to properties_property if it doesn't exist
         cursor.execute("""
