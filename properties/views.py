@@ -1921,18 +1921,19 @@ def verify_email(request):
 def logout_view(request):
     """Logout view with session cleanup"""
     from django.contrib.auth import logout
-    # Log logout before logout
+    # Log logout before logout, but only if user is authenticated
     from .models import ActivityLog
-    ActivityLog.log(
-        user=request.user,
-        action='logout',
-        model_type='user',
-        object_id=request.user.id,
-        object_repr=request.user.username,
-        description=f'تسجيل خروج: {request.user.username}',
-        ip_address=get_client_ip(request),
-        user_agent=request.META.get('HTTP_USER_AGENT', ''),
-    )
+    if request.user.is_authenticated:
+        ActivityLog.log(
+            user=request.user,
+            action='logout',
+            model_type='user',
+            object_id=request.user.id,
+            object_repr=request.user.username,
+            description=f'تسجيل خروج: {request.user.username}',
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get('HTTP_USER_AGENT', ''),
+        )
     
     logout(request)
     messages.info(request, 'تم تسجيل الخروج بنجاح')
