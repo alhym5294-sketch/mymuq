@@ -14192,6 +14192,12 @@ def dynamic_add_property(request):
                 if hasattr(property, 'country') and not property.country:
                     property.country = 'العراق'
                 
+                # Set default values for required fields to prevent not-null constraint errors
+                if not property.area:
+                    property.area = 100
+                if not property.title or not property.title.strip():
+                    property.title = 'عقار داخل العراق'
+                
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)
                 property.expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
@@ -14231,6 +14237,12 @@ def dynamic_add_property(request):
                 property.category = 'property_outside'
                 property.owner = request.user
                 property.broker = broker
+                
+                # Set default values for required fields to prevent not-null constraint errors
+                if not property.area:
+                    property.area = 100
+                if not property.title or not property.title.strip():
+                    property.title = 'عقار خارج العراق'
                 
                 # Set expiry date based on subscription
                 subscription = SubscriptionService.get_broker_subscription(broker)
@@ -14272,23 +14284,20 @@ def dynamic_add_property(request):
                 subscription = SubscriptionService.get_broker_subscription(broker)
                 expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
                 
-                # Create base property first
+                # Create base property first using simplified form data
                 property = Property.objects.create(
-                    title=property_form.cleaned_data['hotel_name'],
+                    title=property_form.cleaned_data.get('title') or 'فندق',
                     category='hotel',
                     type='hotel',
                     owner=request.user,
                     broker=broker,
                     status='published',
-                    price=property_form.cleaned_data.get('price_per_night') or 0,
-                    currency=property_form.cleaned_data.get('currency', 'USD'),
-                    district=property_form.cleaned_data.get('district') or property_form.cleaned_data.get('city') or 'غير محدد',
-                    location=property_form.cleaned_data.get('address') or property_form.cleaned_data.get('city') or 'غير محدد',
-                    description=property_form.cleaned_data.get('description') or property_form.cleaned_data['hotel_name'],
+                    price=property_form.cleaned_data.get('price') or 0,
+                    district=property_form.cleaned_data.get('district') or 'غير محدد',
+                    location=property_form.cleaned_data.get('location') or 'غير محدد',
+                    description=property_form.cleaned_data.get('description') or 'فندق',
                     phone=property_form.cleaned_data.get('phone') or getattr(broker, 'phone', '') or '0000000000',
-                    area=property_form.cleaned_data.get('area') or 1,
-                    governorate=property_form.cleaned_data.get('governorate') or '',
-                    city=property_form.cleaned_data.get('city') or '',
+                    area=property_form.cleaned_data.get('area') or 100,
                     expiry_date=expiry_date,
                 )
                 
