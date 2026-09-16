@@ -13,14 +13,8 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AlterModelOptions(
-            name='resortimage',
-            options={'ordering': ['order'], 'verbose_name': 'صورة منتجع', 'verbose_name_plural': 'صور المنتجعات'},
-        ),
-        migrations.AlterModelOptions(
-            name='resortvideo',
-            options={'ordering': ['order'], 'verbose_name': 'فيديو منتجع', 'verbose_name_plural': 'فيديوهات المنتجعات'},
-        ),
+        # Skip resortimage and resortvideo operations - these models don't exist in current database
+        # Migration 0053 was disabled to skip hotel/resort creation
         migrations.RemoveField(
             model_name='resortinsideiraq',
             name='city',
@@ -58,21 +52,6 @@ class Migration(migrations.Migration):
             name='min_guests',
         ),
         migrations.AddField(
-            model_name='resortimage',
-            name='caption',
-            field=models.CharField(blank=True, max_length=200, verbose_name='التعليق'),
-        ),
-        migrations.AddField(
-            model_name='resortimage',
-            name='resort_inside',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='images', to='properties.resortinsideiraq', verbose_name='المنتجع داخل العراق'),
-        ),
-        migrations.AddField(
-            model_name='resortimage',
-            name='resort_outside',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='images', to='properties.resortoutsideiraq', verbose_name='المنتجع خارج العراق'),
-        ),
-        migrations.AddField(
             model_name='resortinsideiraq',
             name='description_en',
             field=models.TextField(blank=True, verbose_name='الوصف بالإنجليزية'),
@@ -121,26 +100,6 @@ class Migration(migrations.Migration):
             model_name='resortoutsideiraq',
             name='reviews_count',
             field=models.IntegerField(default=0, verbose_name='عدد التقييمات'),
-        ),
-        migrations.AddField(
-            model_name='resortvideo',
-            name='caption',
-            field=models.CharField(blank=True, max_length=200, verbose_name='التعليق'),
-        ),
-        migrations.AddField(
-            model_name='resortvideo',
-            name='resort_inside',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='videos', to='properties.resortinsideiraq', verbose_name='المنتجع داخل العراق'),
-        ),
-        migrations.AddField(
-            model_name='resortvideo',
-            name='resort_outside',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='videos', to='properties.resortoutsideiraq', verbose_name='المنتجع خارج العراق'),
-        ),
-        migrations.AddField(
-            model_name='resortvideo',
-            name='thumbnail',
-            field=models.ImageField(blank=True, upload_to=properties.models.resort_image_path, verbose_name='صورة مصغرة'),
         ),
         migrations.AddField(
             model_name='travelcompany',
@@ -173,16 +132,6 @@ class Migration(migrations.Migration):
         #     name='date',
         #     field=models.DateField(default=django.utils.timezone.now, verbose_name='التاريخ'),
         # ),
-        migrations.AlterField(
-            model_name='resortimage',
-            name='image',
-            field=models.ImageField(upload_to=properties.models.resort_image_path, verbose_name='الصورة'),
-        ),
-        migrations.AlterField(
-            model_name='resortvideo',
-            name='video',
-            field=models.FileField(upload_to=properties.models.resort_video_path, verbose_name='الفيديو'),
-        ),
         migrations.AlterField(
             model_name='travelcompany',
             name='description',
