@@ -2957,14 +2957,13 @@ function selectCategory(category) {
   console.log('Clicked button element:', clickedBtn);
   if (clickedBtn) {
     clickedBtn.classList.add('active');
-  }
-
-  // Add advertisement functionality on image click
-  addAdvertisementHandlers();
     console.log('Added active to button:', clickedBtn.id);
   } else {
     console.error('Button not found!');
   }
+
+  // Add advertisement functionality on image click
+  addAdvertisementHandlers();
 
   // Update hidden input
   const hiddenCategory = document.getElementById('hidden-category');
