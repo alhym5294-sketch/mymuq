@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-10-45 - Query properties directly from database
+# Force rebuild - 2026-09-16-10-55 - Fix slug generation and avatar image
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
