@@ -6,6 +6,7 @@ import sys
 from datetime import datetime, timedelta, date
 from django.utils import timezone
 
+from django.http import HttpResponse
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -1374,7 +1375,6 @@ def broker_standalone_page(request, slug):
     is_owner = request.user.is_authenticated and request.user == broker.user
     if not is_owner and broker.page_display_mode not in ['standalone_only', 'both']:
         # If not, show a message or redirect
-        from django.contrib import messages
         messages.warning(request, 'هذا الدلال لم يفعّل الصفحة المستقلة بعد')
         return redirect('home')
     
@@ -14499,15 +14499,19 @@ def dynamic_add_property(request):
         # Default to inside_iraq form if no category selected
         property_form = inside_iraq_form
     
-    return render(request, template_name, {
+    # Simplified context to avoid template errors
+    context = {
         'category_form': category_form,
         'property_form': property_form,
         'category': category,
-        'inside_iraq_form': inside_iraq_form,
-        'outside_iraq_form': outside_iraq_form,
-        'hotel_form': hotel_form,
-        'resort_form': resort_form,
-    })
+    }
+    
+    try:
+        return render(request, template_name, context)
+    except Exception as e:
+        # If template rendering fails, return a simple error message
+        print(f"Template rendering error: {e}")
+        return HttpResponse(f"خطأ في تحميل الصفحة: {str(e)}", status=500)
 
 
 @login_required
