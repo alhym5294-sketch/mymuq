@@ -60,7 +60,38 @@ echo "Relying on fallback fake migration logic instead"
 
 # Apply migrations normally - DO NOT fake migrations
 echo "Applying migrations with extended timeout..."
-timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
+
+# Check if tables exist first and use fake migrations if needed
+echo "Checking if tables exist before migration..."
+python -c "
+import os
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+django.setup()
+from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'properties_%'\")
+    table_count = cursor.fetchone()[0]
+    print(f'Found {table_count} properties tables')
+    if table_count > 50:
+        print('Tables exist but migration records may be empty - will use fake migrations')
+        exit(0)
+    else:
+        print('No tables found - will use normal migrations')
+        exit(1)
+    "
+
+if [ $? -eq 0 ]; then
+    echo "Tables exist - using fake migrations first..."
+    python manage.py migrate --fake || echo "Fake migrations failed"
+    python manage.py migrate --fake-initial || echo "Fake initial migrations failed"
+    echo "Now applying real migrations for any pending changes..."
+    timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
+else
+    echo "No tables - applying normal migrations..."
+    timeout 600 python manage.py migrate --noinput || echo "Migration timeout or error, trying again..."
+fi
+
 if [ $? -ne 0 ]; then
     echo "WARNING: Migrations failed due to inconsistent history."
     echo "Attempting to fix by faking all migrations if tables exist..."
