@@ -873,7 +873,7 @@ class PropertyInsideIraqForm(forms.ModelForm):
     """نموذج إضافة عقار داخل العراق"""
     class Meta:
         model = Property
-        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'bedrooms', 'bathrooms', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
@@ -895,7 +895,7 @@ class PropertyOutsideIraqForm(forms.ModelForm):
     """نموذج إضافة عقار خارج العراق"""
     class Meta:
         model = Property
-        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image', 'country']
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'bedrooms', 'bathrooms', 'latitude', 'longitude', 'cover_image', 'personal_image', 'country']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
@@ -918,7 +918,7 @@ class PropertyHotelForm(forms.ModelForm):
     """نموذج إضافة فندق"""
     class Meta:
         model = Property
-        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'bedrooms', 'bathrooms', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
@@ -942,7 +942,7 @@ class PropertyResortForm(forms.ModelForm):
     """نموذج إضافة منتجع"""
     class Meta:
         model = Property
-        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'rooms', 'bedrooms', 'bathrooms', 'floors', 'latitude', 'longitude', 'cover_image', 'personal_image']
+        fields = ['title', 'description', 'price', 'area', 'district', 'location', 'phone', 'type', 'bedrooms', 'bathrooms', 'latitude', 'longitude', 'cover_image', 'personal_image']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
