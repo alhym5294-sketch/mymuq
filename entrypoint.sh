@@ -27,9 +27,13 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Use --ignore to skip problematic migrations and sync unmigrated apps
-echo "Applying migrations with --ignore flag to handle sync issues..."
-timeout 600 python manage.py migrate --ignore --run-syncdb --noinput || echo "Migration failed"
+# Create missing tables manually first
+echo "Creating missing database tables manually..."
+python create_missing_tables.py || echo "Manual table creation failed, continuing..."
+
+# Use --run-syncdb to handle unmigrated apps
+echo "Applying migrations with --run-syncdb flag to handle sync issues..."
+timeout 600 python manage.py migrate --run-syncdb --noinput || echo "Migration failed"
 
 # Don't exit on migration failure - we'll try to continue anyway
 # The app may still work even if some migrations fail
