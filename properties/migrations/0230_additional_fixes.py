@@ -8,26 +8,26 @@ def apply_additional_fixes(apps, schema_editor):
     if connection.vendor != 'postgresql':
         return
     """Apply additional fixes for expiry_date and data types (skip Resort table)"""
-    from django.db import connection
 
     # Skip Resort table creation - resort model doesn't exist in current database
     # Migration 0053 was disabled to skip hotel/resort creation
-        
+
+    with connection.cursor() as cursor:
         # Add expiry_date column to properties_property if it doesn't exist
         cursor.execute("""
             SELECT EXISTS (
-                SELECT FROM information_schema.columns 
-                WHERE table_name = 'properties_property' 
+                SELECT FROM information_schema.columns
+                WHERE table_name = 'properties_property'
                 AND column_name = 'expiry_date'
             );
         """)
         if not cursor.fetchone()[0]:
             cursor.execute("""
-                ALTER TABLE properties_property 
+                ALTER TABLE properties_property
                 ADD COLUMN expiry_date TIMESTAMP WITH TIME ZONE NULL;
             """)
             print("Added expiry_date column to properties_property")
-        
+
         # Fix data type issues in SiteSettings (multiple columns that might be INTEGER instead of VARCHAR)
         varchar_columns = [
             'spam_filter_level',
@@ -68,20 +68,20 @@ def apply_additional_fixes(apps, schema_editor):
             'api_rate_limit',
             'hsts_max_age',
         ]
-        
+
         for col_name in varchar_columns:
             cursor.execute("""
                 SELECT EXISTS (
-                    SELECT FROM information_schema.columns 
-                    WHERE table_name = 'properties_sitesettings' 
+                    SELECT FROM information_schema.columns
+                    WHERE table_name = 'properties_sitesettings'
                     AND column_name = %s
                     AND data_type = 'integer'
                 );
             """, [col_name])
             if cursor.fetchone()[0]:
                 cursor.execute(f"""
-                    ALTER TABLE properties_sitesettings 
-                    ALTER COLUMN {col_name} TYPE VARCHAR(50) 
+                    ALTER TABLE properties_sitesettings
+                    ALTER COLUMN {col_name} TYPE VARCHAR(50)
                     USING {col_name}::text;
                 """)
                 print(f"Fixed {col_name} column type from INTEGER to VARCHAR")
