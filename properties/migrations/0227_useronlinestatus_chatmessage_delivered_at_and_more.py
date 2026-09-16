@@ -15,20 +15,3 @@ class Migration(migrations.Migration):
     operations = [
         # Skip all operations - models may not exist in current database
     ]
-            name='typing_conversation',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='typing_users', to='properties.conversation', verbose_name='المحادثة التي يكتب فيها'),
-        ),
-        migrations.AddField(
-            model_name='useronlinestatus',
-            name='user',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='online_status', to=settings.AUTH_USER_MODEL, verbose_name='المستخدم'),
-        ),
-        migrations.AddIndex(
-            model_name='useronlinestatus',
-            index=models.Index(fields=['status', '-last_activity'], name='properties__status_83881c_idx'),
-        ),
-        migrations.AddIndex(
-            model_name='useronlinestatus',
-            index=models.Index(fields=['-last_activity'], name='properties__last_ac_3cd42c_idx'),
-        ),
-    ]
