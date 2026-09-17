@@ -1,0 +1,375 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام إدارة العقود والاتفاقيات المتقدم - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.contracts-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-contract {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-contract:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.chart-title {
+    color: #FF7A00;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.contracts-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.contract-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.contract-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-draft {
+    border-left-color: #6b7280;
+}
+
+.status-pending {
+    border-left-color: #FF9800;
+}
+
+.status-active {
+    border-left-color: #4CAF50;
+}
+
+.status-completed {
+    border-left-color: #2196F3;
+}
+
+.status-terminated {
+    border-left-color: #F44336;
+}
+
+.status-expired {
+    border-left-color: #9E9E9E;
+}
+
+.expiring-soon {
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.priority-badge {
+    background: rgba(255, 122, 0, 0.2);
+    color: #FF7A00;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contracts-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">📄 نظام إدارة العقود والاتفاقيات المتقدم</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_contracts|intcomma }}</div>
+            <div class="stat-label">إجمالي العقود</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ active_contracts|intcomma }}</div>
+            <div class="stat-label">عقود نشطة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_contracts|intcomma }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ expiring_soon|intcomma }}</div>
+            <div class="stat-label">تنتهي قريباً</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_value|intcomma }}</div>
+            <div class="stat-label">إجمالي القيمة (د.ع)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_signatures|intcomma }}</div>
+            <div class="stat-label">توقيعات معلقة</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-contract" onclick="createContract()">
+            ➕ عقد جديد
+        </button>
+        <button class="btn-contract" onclick="useTemplate()">
+            📋 استخدام قالب
+        </button>
+        <button class="btn-contract" onclick="batchSign()">
+            ✍️ توقيع جماعي
+        </button>
+        <button class="btn-contract" onclick="paymentTracking()">
+            💰 تتبع المدفوعات
+        </button>
+        <button class="btn-contract" onclick="exportReport()">
+            📊 تصدير تقرير
+        </button>
+        <button class="btn-contract" onclick="alerts()">
+            🔔 التنبيهات
+        </button>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="chart-box">
+            <div class="chart-title">📊 توزيع العقود حسب الحالة</div>
+            <canvas id="statusChart" height="200"></canvas>
+        </div>
+        <div class="chart-box">
+            <div class="chart-title">📈 قيمة العقود حسب النوع</div>
+            <canvas id="typeChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Expiring Contracts -->
+    <div class="contracts-list">
+        <h3 class="text-white mb-3">⚠️ العقود التي تنتهي قريباً</h3>
+        {% for contract in expiring_contracts %}
+        <div class="contract-item expiring-soon">
+            <div>
+                <h5 class="text-white mb-1">{{ contract.contract_title }}</h5>
+                <p class="text-muted mb-0">{{ contract.contract_number }}</p>
+                <div class="text-muted small">
+                    📅 ينتهي: {{ contract.end_date|date:"Y-m-d" }}
+                    ({% if contract.days_until_expiry %}{{ contract.days_until_expiry }} يوم{% endif %})
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="priority-badge">{{ contract.get_contract_type_display }}</span>
+                <div class="text-muted small mt-1">
+                    💰 {{ contract.amount|intcomma }} {{ contract.currency }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد عقود تنتهي قريباً
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Contracts -->
+    <div class="contracts-list" style="margin-top: 2rem;">
+        <h3 class="text-white mb-3">📋 العقود الأخيرة</h3>
+        {% for contract in recent_contracts %}
+        <div class="contract-item status-{{ contract.status }}" onclick="viewContract({{ contract.id }})">
+            <div>
+                <h5 class="text-white mb-1">{{ contract.contract_title }}</h5>
+                <p class="text-muted mb-0">{{ contract.contract_number }}</p>
+                <div class="text-muted small">
+                    📅 {{ contract.signing_date|date:"Y-m-d"|default:"لم يُوقع" }}
+                    | 👤 {{ contract.broker.display_name if contract.broker else 'غير معين' }}
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="priority-badge">{{ contract.get_status_display }}</span>
+                <div class="text-muted small mt-1">
+                    💰 {{ contract.amount|intcomma }} {{ contract.currency }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد عقود حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Status Chart
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ status_labels|safe }},
+        datasets: [{
+            data: {{ status_data|safe }},
+            backgroundColor: [
+                'rgba(107, 114, 128, 0.8)',
+                'rgba(255, 152, 0, 0.8)',
+                'rgba(76, 175, 80, 0.8)',
+                'rgba(33, 150, 243, 0.8)',
+                'rgba(244, 67, 54, 0.8)',
+                'rgba(158, 158, 158, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        }
+    }
+});
+
+// Type Chart
+const typeCtx = document.getElementById('typeChart').getContext('2d');
+new Chart(typeCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ type_labels|safe }},
+        datasets: [{
+            label: 'القيمة',
+            data: {{ type_data|safe }},
+            backgroundColor: 'rgba(255, 122, 0, 0.8)',
+            borderColor: '#FF7A00',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        },
+        scales: {
+            y: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+
+function createContract() {
+    window.location.href = '{% url "contract_create" %}';
+}
+
+function useTemplate() {
+    alert('سيتم إضافة وظيفة استخدام القوالب قريباً');
+}
+
+function batchSign() {
+    alert('سيتم إضافة وظيفة التوقيع الجماعي قريباً');
+}
+
+function paymentTracking() {
+    alert('سيتم إضافة وظيفة تتبع المدفوعات قريباً');
+}
+
+function exportReport() {
+    alert('سيتم إضافة وظيفة تصدير التقارير قريباً');
+}
+
+function alerts() {
+    alert('سيتم إضافة وظيفة التنبيهات قريباً');
+}
+
+function viewContract(contractId) {
+    window.location.href = `/contracts/${contractId}/`;
+}
+</script>
+{% endblock %}

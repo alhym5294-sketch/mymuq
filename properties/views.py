@@ -28252,3 +28252,97 @@ def tasks_dashboard(request):
         'last_updated': last_updated
     })
 
+
+
+@login_required
+def contracts_dashboard(request):
+    """نظام إدارة العقود والاتفاقيات المتقدم"""
+    from .permissions import is_platform_admin
+    from .models import RealEstateContract
+    from django.db.models import Sum, Count, Q, F, ExpressionWrapper, DurationField
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_contracts = RealEstateContract.objects.count()
+    active_contracts = RealEstateContract.objects.filter(status='active').count()
+    pending_contracts = RealEstateContract.objects.filter(status='pending').count()
+    
+    # Expiring soon (within 30 days)
+    thirty_days_from_now = timezone.now() + timedelta(days=30)
+    expiring_soon = RealEstateContract.objects.filter(
+        status='active',
+        end_date__lte=thirty_days_from_now,
+        end_date__gte=timezone.now()
+    ).count()
+    
+    # Total value
+    total_value = RealEstateContract.objects.aggregate(total=Sum('amount'))['total'] or 0
+    
+    # Pending signatures (contracts with unsigned parties)
+    pending_signatures = RealEstateContract.objects.filter(
+        status='pending'
+    ).count()
+    
+    # Get expiring contracts
+    expiring_contracts = RealEstateContract.objects.filter(
+        status='active',
+        end_date__lte=thirty_days_from_now,
+        end_date__gte=timezone.now()
+    ).annotate(
+        days_until_expiry=ExpressionWrapper(
+            F('end_date') - timezone.now(),
+            output_field=DurationField()
+        )
+    ).order_by('end_date')[:10]
+    
+    # Calculate days until expiry for each contract
+    for contract in expiring_contracts:
+        if contract.end_date:
+            contract.days_until_expiry = (contract.end_date - timezone.now()).days
+    
+    # Get recent contracts
+    recent_contracts = RealEstateContract.objects.all().order_by('-created_at')[:10]
+    
+    # Status distribution for chart
+    status_data = []
+    status_labels = []
+    for status, label in RealEstateContract.STATUS_CHOICES:
+        count = RealEstateContract.objects.filter(status=status).count()
+        if count > 0:
+            status_data.append(count)
+            status_labels.append(label)
+    
+    # Type distribution for chart
+    type_data = []
+    type_labels = []
+    for contract_type, label in RealEstateContract.CONTRACT_TYPE_CHOICES:
+        value = RealEstateContract.objects.filter(contract_type=contract).aggregate(
+            total=Sum('amount')
+        )['total'] or 0
+        if value > 0:
+            type_data.append(value)
+            type_labels.append(label)
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/contracts_dashboard.html', {
+        'total_contracts': total_contracts,
+        'active_contracts': active_contracts,
+        'pending_contracts': pending_contracts,
+        'expiring_soon': expiring_soon,
+        'total_value': total_value,
+        'pending_signatures': pending_signatures,
+        'expiring_contracts': expiring_contracts,
+        'recent_contracts': recent_contracts,
+        'status_data': status_data,
+        'status_labels': status_labels,
+        'type_data': type_data,
+        'type_labels': type_labels,
+        'last_updated': last_updated
+    })
+

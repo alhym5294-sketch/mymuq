@@ -868,6 +868,9 @@ urlpatterns = [
     
     # Task Management System
     path('tasks/dashboard/', views.tasks_dashboard, name='tasks_dashboard'),
+    
+    # Contracts Management System
+    path('contracts/dashboard/', views.contracts_dashboard, name='contracts_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)
