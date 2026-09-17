@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-11-00 - Fix job form display issues
+# Force rebuild - 2026-09-17-11-15 - Add push notifications VAPID endpoint
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
