@@ -28,7 +28,11 @@ class PushNotificationManager {
             console.log('Service Worker registered:', registration);
 
             // Get VAPID public key
-            await this.getVapidPublicKey();
+            const vapidKey = await this.getVapidPublicKey();
+            if (!vapidKey) {
+                console.warn('VAPID key not available, push notifications disabled');
+                return false;
+            }
 
             // Check existing subscription
             this.subscription = await registration.pushManager.getSubscription();
@@ -41,7 +45,7 @@ class PushNotificationManager {
 
             return true;
         } catch (error) {
-            console.error('Push notification init error:', error);
+            console.warn('Push notifications not available:', error.message);
             return false;
         }
     }
@@ -49,11 +53,20 @@ class PushNotificationManager {
     async getVapidPublicKey() {
         try {
             const response = await fetch('/api/push/vapid-key/');
+            if (!response.ok) {
+                console.warn('VAPID key endpoint not available, push notifications disabled');
+                return null;
+            }
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                console.warn('VAPID key endpoint returned non-JSON response, push notifications disabled');
+                return null;
+            }
             const data = await response.json();
             this.vapidPublicKey = data.publicKey;
             return this.vapidPublicKey;
         } catch (error) {
-            console.error('Error getting VAPID key:', error);
+            console.warn('Push notifications not available:', error.message);
             return null;
         }
     }
