@@ -18243,6 +18243,8 @@ def mark_all_read(request):
     return redirect('notification_center')
 
 
+from django.http import JsonResponse
+
 def get_unread_count(request):
     """الحصول على عدد الإشعارات غير المقروءة (AJAX)"""
     from .models import NotificationRecipient

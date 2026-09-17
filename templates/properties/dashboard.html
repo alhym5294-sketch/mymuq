@@ -8238,36 +8238,8 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function createContact() {
-    const name = document.getElementById('contactName').value;
-    const email = document.getElementById('contactEmail').value;
-    const phone = document.getElementById('contactPhone').value;
-    
-    if (!name || !email) {
-      alert('يرجى إدخال الاسم والبريد الإلكتروني');
-      return;
-    }
-    
-    fetch('/api/crm/management/', {
-      method: 'POST',
-      headers: {
-        'X-CSRFToken': getCSRFToken(),
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        phone: phone
-      })
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        alert('تم إنشاء جهة الاتصال بنجاح');
-        loadContacts();
-      } else {
-        alert('حدث خطأ: ' + data.error);
-      }
-    });
+    // Redirect to CRM dashboard to create contact
+    window.location.href = '/crm/dashboard/';
   }
 
   // Automation Management Functions
