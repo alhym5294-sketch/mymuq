@@ -14231,19 +14231,23 @@ def handle_media_uploads(request, property):
     """Handle media uploads for properties (images, videos, 360°)"""
     from .models import PropertyImage, PropertyVideo
     
-    # Handle cover image (main property field)
+    # Handle cover image (main property field) - choose the valid uploaded file
     if 'cover_image' in request.FILES:
-        property.cover_image = request.FILES['cover_image']
-        property.save(update_fields=['cover_image'])
+        cover_files = [f for f in request.FILES.getlist('cover_image') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        if cover_files:
+            property.cover_image = cover_files[-1]
+            property.save(update_fields=['cover_image'])
     
     # Handle personal image
     if 'personal_image' in request.FILES:
-        property.personal_image = request.FILES['personal_image']
-        property.save(update_fields=['personal_image'])
+        personal_files = [f for f in request.FILES.getlist('personal_image') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        if personal_files:
+            property.personal_image = personal_files[-1]
+            property.save(update_fields=['personal_image'])
     
     # Handle additional images (max 10) - stored in PropertyImage model
     if 'additional_images' in request.FILES:
-        additional_files = request.FILES.getlist('additional_images')
+        additional_files = [f for f in request.FILES.getlist('additional_images') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
         for idx, img_file in enumerate(additional_files[:10]):  # Limit to 10 images
             PropertyImage.objects.create(
                 property=property,
@@ -14255,16 +14259,17 @@ def handle_media_uploads(request, property):
     
     # Handle property video
     if 'property_video' in request.FILES:
-        video_file = request.FILES['property_video']
-        PropertyVideo.objects.create(
-            property=property,
-            video=video_file,
-            sort_order=0
-        )
+        video_files = [f for f in request.FILES.getlist('property_video') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        if video_files:
+            PropertyVideo.objects.create(
+                property=property,
+                video=video_files[-1],
+                sort_order=0
+            )
     
     # Handle 360° images
     if '360_images' in request.FILES:
-        files_360 = request.FILES.getlist('360_images')
+        files_360 = [f for f in request.FILES.getlist('360_images') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
         for idx, img_360 in enumerate(files_360):
             PropertyImage.objects.create(
                 property=property,

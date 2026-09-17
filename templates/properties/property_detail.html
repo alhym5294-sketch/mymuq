@@ -26,7 +26,7 @@
       {% if images|length > 1 or videos %}
       <div class="gallery-thumbs">
         {% for img in images %}
-        <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
+        <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy" onerror="this.style.display='none';">
         {% endfor %}
         {% for video in videos %}
         {% if video.video %}
@@ -3042,8 +3042,18 @@ document.addEventListener('DOMContentLoaded', function() {
     currentIndex = index;
   }
   
-  // Click on thumbnail
+  // Click & error handling on thumbnail
   thumbs.forEach((thumb, index) => {
+    thumb.addEventListener('error', function() {
+      this.style.display = 'none';
+      const visible = Array.from(thumbs).filter(t => t.style.display !== 'none');
+      if (visible.length <= 1) {
+        const thumbsBar = document.querySelector('.gallery-thumbs');
+        if (thumbsBar) thumbsBar.style.display = 'none';
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+      }
+    });
     thumb.addEventListener('click', () => updateMainMedia(index));
   });
   

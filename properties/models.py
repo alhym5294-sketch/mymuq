@@ -3088,26 +3088,36 @@ class Property(models.Model):
         if hasattr(self, 'cover_image') and self.cover_image:
             try:
                 if self.cover_image.name:
-                    urls.append(self.cover_image.url)
+                    try:
+                        if self.cover_image.storage.exists(self.cover_image.name):
+                            urls.append(self.cover_image.url)
+                    except Exception:
+                        urls.append(self.cover_image.url)
             except Exception:
                 pass
         for img in self.gallery_images.all():
             if img.image:
                 try:
-                    if img.image.name and img.image.url not in urls:
-                        urls.append(img.image.url)
+                    if img.image.name:
+                        try:
+                            if img.image.storage.exists(img.image.name):
+                                if img.image.url not in urls:
+                                    urls.append(img.image.url)
+                        except Exception:
+                            if img.image.url not in urls:
+                                urls.append(img.image.url)
                 except Exception:
                     pass
         if self.images:
             for url in self.images.split(','):
                 url = url.strip()
-                if url and url not in urls:
+                if url and url not in urls and not url.endswith('placeholder-property.svg'):
                     urls.append(url)
         return urls or ['/static/img/placeholder-property.svg']
 
     def get_main_image(self):
         imgs = self.get_all_images()
-        return imgs[0] if imgs else None
+        return imgs[0] if imgs else '/static/img/placeholder-property.svg'
     
     def get_relevant_fields(self):
         """Get relevant fields based on property type for conditional display"""
