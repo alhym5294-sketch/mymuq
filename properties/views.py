@@ -1180,14 +1180,16 @@ def property_detail(request, slug):
             related = []
 
         message_form = MessageForm()
-        logger.info("About to render property_detail.html")
-        return render(request, 'properties/property_detail.html', {
+        logger.info("About to render property_detail_premium.html")
+        return render(request, 'properties/property_detail_premium.html', {
             'property': property_obj,
             'images': images,
             'videos': videos,
             'virtual_tours': virtual_tours,
             'related_properties': related,
             'message_form': message_form,
+            'property_lat': property_obj.latitude,
+            'property_lng': property_obj.longitude,
         })
     except Exception as e:
         logger.error(f"Error in property_detail view: {e}", exc_info=True)

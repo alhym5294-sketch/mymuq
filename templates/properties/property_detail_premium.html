@@ -1,0 +1,542 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/property-detail-premium.css' %}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block title %}{{ property.display_title }} | دلال{% endblock %}
+{% block og_title %}{{ property.display_title }}{% endblock %}
+{% block meta_description %}{{ property.description|truncatewords:30|default:'' }}{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ property.get_main_image }}">{% endblock %}
+
+{% block content %}
+<div class="premium-property-detail">
+    <!-- ========== HERO GALLERY ========== -->
+    <div class="premium-gallery">
+        <div class="premium-gallery-main">
+            {% if images %}
+                <img src="{{ images.0 }}" alt="{{ property.display_title }}" class="premium-gallery-image" id="premium-gallery-main-img">
+            {% else %}
+                <div class="premium-gallery-placeholder">🏠</div>
+            {% endif %}
+            
+            {% if images|length > 1 %}
+                <button type="button" class="premium-gallery-nav prev" aria-label="السابق">‹</button>
+                <button type="button" class="premium-gallery-nav next" aria-label="التالي">›</button>
+            {% endif %}
+        </div>
+        
+        <!-- Gallery Controls -->
+        <div class="premium-gallery-controls">
+            <button type="button" class="premium-gallery-btn" title="تكبير" onclick="toggleGalleryFullscreen()">⛶</button>
+            <button type="button" class="premium-gallery-btn" title="عرض الكل" onclick="showAllImages()">🖼</button>
+        </div>
+        
+        <!-- Gallery Badges -->
+        <div class="premium-gallery-overlay">
+            {% if property.is_featured %}
+                <span class="premium-gallery-badge featured">مميز</span>
+            {% endif %}
+            {% if property.created_at|timesince == '0 minutes' %}
+                <span class="premium-gallery-badge new">جديد</span>
+            {% endif %}
+            {% if property.type == 'auction' or property.status == 'auction' %}
+                <span class="premium-gallery-badge auction">مزاد</span>
+            {% endif %}
+        </div>
+        
+        <!-- Gallery Thumbnails -->
+        {% if images|length > 1 %}
+        <div class="premium-gallery-thumbs">
+            {% for img in images %}
+            <div class="premium-gallery-thumb {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+                <img src="{{ img }}" alt="صورة {{ forloop.counter }}" loading="lazy">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ========== PROPERTY HEADER ========== -->
+    <div class="premium-property-header">
+        <div class="container">
+            <h1 class="premium-property-title">{{ property.display_title }}</h1>
+            
+            <div class="premium-property-location">
+                <span class="premium-property-location-icon">📍</span>
+                <span>
+                    {% if property.country %}{{ property.country.name_ar }}{% endif %}
+                    {% if property.governorate %}، {{ property.governorate }}{% endif %}
+                    {% if property.city %}، {{ property.city }}{% endif %}
+                    {% if property.district %}، {{ property.district }}{% endif %}
+                </span>
+            </div>
+            
+            <!-- Quick Info -->
+            <div class="premium-property-quick-info">
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">السعر</span>
+                    <span class="premium-quick-info-value price">
+                        {% if property.price %}
+                            {{ property.price|floatformat:0 }} {{ property.currency|default:'IQD' }}
+                        {% else %}
+                            غير محدد
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">المساحة</span>
+                    <span class="premium-quick-info-value">
+                        {% if property.area %}
+                            {{ property.area }} م²
+                        {% else %}
+                            غير محدد
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">غرف النوم</span>
+                    <span class="premium-quick-info-value">
+                        {% if property.bedrooms %}
+                            {{ property.bedrooms }}
+                        {% else %}
+                            غير محدد
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">الحمامات</span>
+                    <span class="premium-quick-info-value">
+                        {% if property.bathrooms %}
+                            {{ property.bathrooms }}
+                        {% else %}
+                            غير محدد
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">نوع العقار</span>
+                    <span class="premium-quick-info-value">
+                        {{ property.get_type_display|default:'غير محدد' }}
+                    </span>
+                </div>
+                
+                <div class="premium-quick-info-item">
+                    <span class="premium-quick-info-label">الحالة</span>
+                    <span class="premium-quick-info-value">
+                        {{ property.get_status_display|default:'غير محدد' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN LAYOUT ========== -->
+    <div class="premium-property-layout">
+        <div class="container">
+            <div class="premium-property-layout">
+                <!-- MAIN CONTENT -->
+                <div class="premium-property-main">
+                    <!-- DESCRIPTION -->
+                    <div class="premium-section">
+                        <div class="premium-section-header">
+                            <span class="premium-section-icon">📝</span>
+                            <h2 class="premium-section-title">عن هذا العقار</h2>
+                        </div>
+                        <div class="premium-description" id="premium-description">
+                            {% if property.description %}
+                                {{ property.description|linebreaks }}
+                            {% else %}
+                                <p>لا يوجد وصف متاح لهذا العقار.</p>
+                            {% endif %}
+                        </div>
+                        {% if property.description and property.description|length > 500 %}
+                        <button type="button" class="premium-description-toggle" onclick="toggleDescription()">
+                            <span>عرض المزيد</span>
+                            <span>↓</span>
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <!-- FEATURES -->
+                    <div class="premium-section">
+                        <div class="premium-section-header">
+                            <span class="premium-section-icon">🏠</span>
+                            <h2 class="premium-section-title">مميزات العقار</h2>
+                        </div>
+                        <div class="premium-features-grid">
+                            {% if property.type %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🏠</span>
+                                <div>
+                                    <div class="premium-feature-label">نوع العقار</div>
+                                    <div class="premium-feature-value">{{ property.get_type_display }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.area %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">📐</span>
+                                <div>
+                                    <div class="premium-feature-label">المساحة</div>
+                                    <div class="premium-feature-value">{{ property.area }} م²</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.bedrooms %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🛏</span>
+                                <div>
+                                    <div class="premium-feature-label">غرف النوم</div>
+                                    <div class="premium-feature-value">{{ property.bedrooms }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.bathrooms %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🛁</span>
+                                <div>
+                                    <div class="premium-feature-label">الحمامات</div>
+                                    <div class="premium-feature-value">{{ property.bathrooms }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.parking_spaces %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🚗</span>
+                                <div>
+                                    <div class="premium-feature-label">مواقف السيارات</div>
+                                    <div class="premium-feature-value">{{ property.parking_spaces }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.floor_number %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🏢</span>
+                                <div>
+                                    <div class="premium-feature-label">الطابق</div>
+                                    <div class="premium-feature-value">{{ property.floor_number }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.year_built %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">📅</span>
+                                <div>
+                                    <div class="premium-feature-label">سنة البناء</div>
+                                    <div class="premium-feature-value">{{ property.year_built }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.has_elevator %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🛗</span>
+                                <div>
+                                    <div class="premium-feature-label">مصعد</div>
+                                    <div class="premium-feature-value">متوفر</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.has_air_conditioners %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">❄️</span>
+                                <div>
+                                    <div class="premium-feature-label">تكييف</div>
+                                    <div class="premium-feature-value">متوفر</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.has_heating %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🔥</span>
+                                <div>
+                                    <div class="premium-feature-label">تدفئة</div>
+                                    <div class="premium-feature-value">متوفر</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.has_garden %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🌳</span>
+                                <div>
+                                    <div class="premium-feature-label">حديقة</div>
+                                    <div class="premium-feature-value">متوفر</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.has_pool %}
+                            <div class="premium-feature-item">
+                                <span class="premium-feature-icon">🏊</span>
+                                <div>
+                                    <div class="premium-feature-label">مسبح</div>
+                                    <div class="premium-feature-value">متوفر</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- LOCATION -->
+                    <div class="premium-section">
+                        <div class="premium-section-header">
+                            <span class="premium-section-icon">📍</span>
+                            <h2 class="premium-section-title">موقع العقار</h2>
+                        </div>
+                        
+                        <div class="premium-location-details">
+                            {% if property.country %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">الدولة</span>
+                                <span class="premium-location-value">{{ property.country.name_ar }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.governorate %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">المحافظة</span>
+                                <span class="premium-location-value">{{ property.governorate }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.city %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">المدينة</span>
+                                <span class="premium-location-value">{{ property.city }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.district %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">المنطقة</span>
+                                <span class="premium-location-value">{{ property.district }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.neighborhood %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">الحي</span>
+                                <span class="premium-location-value">{{ property.neighborhood }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if property.street %}
+                            <div class="premium-location-item">
+                                <span class="premium-location-label">الشارع</span>
+                                <span class="premium-location-value">{{ property.street }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Map -->
+                        {% if property_lat and property_lng %}
+                        <div class="premium-map-container" id="premium-property-map" data-lat="{{ property_lat }}" data-lng="{{ property_lng }}"></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- SIDEBAR -->
+                <div class="premium-property-sidebar">
+                    <div class="premium-broker-card">
+                        {% if property.broker %}
+                        <div class="premium-broker-header">
+                            <img src="{{ property.broker.profile.image.url|default:'/static/images/pwa-icon-192.png' }}" 
+                                 alt="{{ property.broker.username }}" 
+                                 class="premium-broker-avatar">
+                            <div class="premium-broker-info">
+                                <div class="premium-broker-name">{{ property.broker.username }}</div>
+                                {% if property.broker.is_verified %}
+                                <div class="premium-broker-verified">✓ موثق</div>
+                                {% endif %}
+                                <div class="premium-broker-rating">
+                                    <span class="premium-broker-rating-stars">⭐⭐⭐⭐⭐</span>
+                                    <span>4.8</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="premium-broker-actions">
+                            <button type="button" class="premium-action-btn primary" onclick="toggleAppointmentModal({{ property.id }})">
+                                <span>📅</span>
+                                <span>حجز معاينة</span>
+                            </button>
+                            
+                            <button type="button" class="premium-action-btn secondary" onclick="toggleOfferModal({{ property.id }})">
+                                <span>💰</span>
+                                <span>عرض سعر</span>
+                            </button>
+                            
+                            <button type="button" class="premium-action-btn secondary" onclick="toggleNegotiationModal({{ property.id }})">
+                                <span>🤝</span>
+                                <span>تفاوض</span>
+                            </button>
+                            
+                            <a href="tel:{{ property.phone }}" class="premium-action-btn call">
+                                <span>📞</span>
+                                <span>اتصال</span>
+                            </a>
+                            
+                            <a href="https://wa.me/{{ property.whatsapp|default:'' }}" class="premium-action-btn whatsapp" target="_blank">
+                                <span>💬</span>
+                                <span>واتساب</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MOBILE BOTTOM BAR ========== -->
+    <div class="premium-mobile-bottom-bar">
+        <a href="tel:{{ property.phone }}" class="premium-mobile-action-btn primary">
+            <span>📞</span>
+            <span>اتصال</span>
+        </a>
+        <a href="https://wa.me/{{ property.whatsapp|default:'' }}" class="premium-mobile-action-btn secondary" target="_blank">
+            <span>💬</span>
+            <span>واتساب</span>
+        </a>
+        <button type="button" class="premium-mobile-action-btn primary" onclick="toggleAppointmentModal({{ property.id }})">
+            <span>📅</span>
+            <span>حجز</span>
+        </button>
+    </div>
+</div>
+
+<!-- ========== OFFER MODAL ========== -->
+<div class="premium-modal" id="premium-offer-modal">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">عرض سعر</h3>
+            <button type="button" class="premium-modal-close" onclick="closeOfferModal()">×</button>
+        </div>
+        <div class="premium-modal-body">
+            <form id="premium-offer-form">
+                <div class="premium-form-group">
+                    <label class="premium-form-label">السعر الحالي</label>
+                    <div class="premium-form-input" style="background: var(--bg-secondary);">
+                        {{ property.price|floatformat:0 }} {{ property.currency|default:'IQD' }}
+                    </div>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">السعر المقدم</label>
+                    <input type="number" class="premium-form-input" name="offered_price" required>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">طريقة التمويل</label>
+                    <select class="premium-form-select" name="financing_method">
+                        <option value="cash">نقداً</option>
+                        <option value="installment">أقساط</option>
+                        <option value="bank">بنكي</option>
+                    </select>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">رسالة العرض</label>
+                    <textarea class="premium-form-textarea" name="offer_message" rows="4"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="premium-modal-footer">
+            <button type="button" class="premium-action-btn secondary" onclick="closeOfferModal()">إلغاء</button>
+            <button type="button" class="premium-action-btn primary" onclick="submitOffer()">إرسال العرض</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== APPOINTMENT MODAL ========== -->
+<div class="premium-modal" id="premium-appointment-modal">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">حجز معاينة</h3>
+            <button type="button" class="premium-modal-close" onclick="closeAppointmentModal()">×</button>
+        </div>
+        <div class="premium-modal-body">
+            <form id="premium-appointment-form">
+                <div class="premium-form-group">
+                    <label class="premium-form-label">التاريخ</label>
+                    <input type="date" class="premium-form-input" name="appointment_date" required>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">الوقت</label>
+                    <input type="time" class="premium-form-input" name="appointment_time" required>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">رقم الهاتف</label>
+                    <input type="tel" class="premium-form-input" name="phone" required>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">ملاحظات</label>
+                    <textarea class="premium-form-textarea" name="notes" rows="3"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="premium-modal-footer">
+            <button type="button" class="premium-action-btn secondary" onclick="closeAppointmentModal()">إلغاء</button>
+            <button type="button" class="premium-action-btn primary" onclick="submitAppointment()">تأكيد الحجز</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== NEGOTIATION MODAL ========== -->
+<div class="premium-modal" id="premium-negotiation-modal">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">تفاوض</h3>
+            <button type="button" class="premium-modal-close" onclick="closeNegotiationModal()">×</button>
+        </div>
+        <div class="premium-modal-body">
+            <form id="premium-negotiation-form">
+                <div class="premium-form-group">
+                    <label class="premium-form-label">السعر الحالي</label>
+                    <div class="premium-form-input" style="background: var(--bg-secondary);">
+                        {{ property.price|floatformat:0 }} {{ property.currency|default:'IQD' }}
+                    </div>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">السعر المقترح</label>
+                    <input type="number" class="premium-form-input" name="proposed_price" required>
+                </div>
+                
+                <div class="premium-form-group">
+                    <label class="premium-form-label">رسالة التفاوض</label>
+                    <textarea class="premium-form-textarea" name="negotiation_message" rows="4"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="premium-modal-footer">
+            <button type="button" class="premium-action-btn secondary" onclick="closeNegotiationModal()">إلغاء</button>
+            <button type="button" class="premium-action-btn primary" onclick="submitNegotiation()">إرسال التفاوض</button>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/property-detail-premium.js' %}" defer></script>
+{% endblock %}
+{% endblock %}
