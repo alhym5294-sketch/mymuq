@@ -3047,7 +3047,12 @@ document.addEventListener('DOMContentLoaded', function() {
   // Update notification badge count
   function updateDashboardNotificationBadge() {
     fetch('/api/notifications/unread-count/')
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
         .then(data => {
           const badge = document.getElementById('dashboard-notification-badge');
           if (badge) {
@@ -3058,6 +3063,10 @@ document.addEventListener('DOMContentLoaded', function() {
               badge.style.display = 'none';
             }
           }
+        })
+        .catch(error => {
+          console.log('Notification count fetch error:', error);
+          // Silent error - don't break the page
         });
   }
 

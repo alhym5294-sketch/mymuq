@@ -116,7 +116,12 @@
 // Update notification badge count
 function updateNotificationBadge() {
     fetch('/api/notifications/unread-count/')
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
         .then(data => {
             const badge = document.getElementById('unread-badge');
             if (badge) {
@@ -127,6 +132,10 @@ function updateNotificationBadge() {
                     badge.style.display = 'none';
                 }
             }
+        })
+        .catch(error => {
+            console.log('Notification count fetch error:', error);
+            // Silent error - don't break the page
         });
 }
 
