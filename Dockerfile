@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-09-40 - Improve contact buttons layout
+# Force rebuild - 2026-09-17-09-45 - Fix property lookup and verify data persistence
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
