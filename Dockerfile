@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-40 - Fix 403 Forbidden error when deleting properties
+# Force rebuild - 2026-09-17-10-45 - Fix property delete permissions for owners
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
