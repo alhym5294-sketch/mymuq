@@ -66,12 +66,12 @@
                         <h5 class="mb-3">المعلومات الأساسية</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-12">
-                                <label class="form-label">المسمى الوظيفي *</label>
-                                <input type="text" name="title" class="form-control" required>
+                                <label class="form-label" for="title">المسمى الوظيفي *</label>
+                                <input type="text" name="title" id="title" class="form-control" required autocomplete="off">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">التصنيف</label>
-                                <select name="category" class="form-select" id="categorySelect">
+                                <label class="form-label" for="category">التصنيف</label>
+                                <select name="category" id="category" class="form-select" autocomplete="off">
                                     <option value="">اختر التصنيف أو اكتب يدوياً</option>
                                     {% for category in categories %}
                                     <option value="{{ category.id }}">{{ category.icon }} {{ category.name_ar }}</option>
@@ -80,12 +80,12 @@
                                 </select>
                             </div>
                             <div class="col-md-6" id="customCategoryDiv" style="display: none;">
-                                <label class="form-label">اكتب التصنيف يدوياً</label>
-                                <input type="text" name="custom_category" class="form-control" placeholder="اكتب التصنيف المطلوب">
+                                <label class="form-label" for="custom_category">اكتب التصنيف يدوياً</label>
+                                <input type="text" name="custom_category" id="custom_category" class="form-control" placeholder="اكتب التصنيف المطلوب" autocomplete="off">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">نوع الوظيفة *</label>
-                                <select name="job_type" class="form-select" required>
+                                <label class="form-label" for="job_type">نوع الوظيفة *</label>
+                                <select name="job_type" id="job_type" class="form-select" required autocomplete="off">
                                     <option value="full_time">دوام كامل</option>
                                     <option value="part_time">دوام جزئي</option>
                                     <option value="contract">عقد</option>
@@ -94,8 +94,8 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">مستوى الخبرة *</label>
-                                <select name="experience_level" class="form-select" required>
+                                <label class="form-label" for="experience_level">مستوى الخبرة *</label>
+                                <select name="experience_level" id="experience_level" class="form-select" required autocomplete="off">
                                     <option value="entry">مبتدئ</option>
                                     <option value="junior">جونيور</option>
                                     <option value="mid" selected>متوسط</option>
@@ -105,24 +105,24 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">تاريخ انتهاء الإعلان</label>
-                                <input type="date" name="expiry_date" class="form-control">
+                                <label class="form-label" for="expiry_date">تاريخ انتهاء الإعلان</label>
+                                <input type="date" name="expiry_date" id="expiry_date" class="form-control" autocomplete="off">
                             </div>
                         </div>
                         
                         <h5 class="mb-3">معلومات الشركة</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-12">
-                                <label class="form-label">اسم الشركة *</label>
-                                <input type="text" name="company_name" class="form-control" required>
+                                <label class="form-label" for="company_name">اسم الشركة *</label>
+                                <input type="text" name="company_name" id="company_name" class="form-control" required autocomplete="organization">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">شعار الشركة</label>
-                                <input type="file" name="company_logo" class="form-control" accept="image/*">
+                                <label class="form-label" for="company_logo">شعار الشركة</label>
+                                <input type="file" name="company_logo" id="company_logo" class="form-control" accept="image/*">
                             </div>
                             <div class="col-12">
-                                <label class="form-label">وصف الشركة</label>
-                                <textarea name="company_description" class="form-control" rows="3"></textarea>
+                                <label class="form-label" for="company_description">وصف الشركة</label>
+                                <textarea name="company_description" id="company_description" class="form-control" rows="3" autocomplete="off"></textarea>
                             </div>
                         </div>
                         
@@ -139,8 +139,8 @@
                                 </div>
                             </div>
                             <div class="col-md-4" id="governorateDiv">
-                                <label class="form-label">المحافظة *</label>
-                                <select name="governorate" class="form-select" required>
+                                <label class="form-label" for="governorate">المحافظة *</label>
+                                <select name="governorate" id="governorate" class="form-select" required autocomplete="address-level1">
                                     <option value="">اختر المحافظة</option>
                                     {% for gov in governorates %}
                                     <option value="{{ gov.0 }}">{{ gov.1 }}</option>
@@ -148,12 +148,12 @@
                                 </select>
                             </div>
                             <div class="col-md-4" id="cityDiv">
-                                <label class="form-label">المدينة *</label>
-                                <input type="text" name="city" class="form-control" required>
+                                <label class="form-label" for="city">المدينة *</label>
+                                <input type="text" name="city" id="city" class="form-control" required autocomplete="address-level2">
                             </div>
                             <div class="col-md-4" id="countryDiv" style="display: none;">
-                                <label class="form-label">الدولة *</label>
-                                <select name="country" class="form-select">
+                                <label class="form-label" for="country">الدولة *</label>
+                                <select name="country" id="country" class="form-select" autocomplete="country">
                                     <option value="">اختر الدولة</option>
                                     <option value="uae">الإمارات العربية المتحدة</option>
                                     <option value="saudi">السعودية</option>
@@ -171,16 +171,16 @@
                                 </select>
                             </div>
                             <div class="col-md-4" id="otherCountryDiv" style="display: none;">
-                                <label class="form-label">اسم الدولة الأخرى</label>
-                                <input type="text" name="other_country_name" class="form-control">
+                                <label class="form-label" for="other_country_name">اسم الدولة الأخرى</label>
+                                <input type="text" name="other_country_name" id="other_country_name" class="form-control" autocomplete="country">
                             </div>
                             <div class="col-md-4" id="outsideCityDiv" style="display: none;">
-                                <label class="form-label">المدينة *</label>
-                                <input type="text" name="outside_city" class="form-control">
+                                <label class="form-label" for="outside_city">المدينة *</label>
+                                <input type="text" name="outside_city" id="outside_city" class="form-control" autocomplete="address-level2">
                             </div>
                             <div class="col-12">
-                                <label class="form-label">العنوان</label>
-                                <input type="text" name="address" class="form-control">
+                                <label class="form-label" for="address">العنوان</label>
+                                <input type="text" name="address" id="address" class="form-control" autocomplete="street-address">
                             </div>
                             <div class="col-12">
                                 <label class="form-label">موقع GPS (اختياري)</label>
@@ -205,12 +205,12 @@
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-md-6">
-                                        <label class="form-label text-muted small">خط العرض (Latitude)</label>
-                                        <input type="number" name="latitude" class="form-control" placeholder="مثال: 33.2232" step="any">
+                                        <label class="form-label text-muted small" for="latitude">خط العرض (Latitude)</label>
+                                        <input type="number" name="latitude" id="latitude" class="form-control" placeholder="مثال: 33.2232" step="any" autocomplete="off">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label text-muted small">خط الطول (Longitude)</label>
-                                        <input type="number" name="longitude" class="form-control" placeholder="مثال: 43.6793" step="any">
+                                        <label class="form-label text-muted small" for="longitude">خط الطول (Longitude)</label>
+                                        <input type="number" name="longitude" id="longitude" class="form-control" placeholder="مثال: 43.6793" step="any" autocomplete="off">
                                     </div>
                                 </div>
                                 <div class="mt-2">
@@ -262,23 +262,23 @@
                         <h5 class="mb-3">الراتب</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-3">
-                                <label class="form-label">الحد الأدنى</label>
-                                <input type="number" name="salary_min" class="form-control" step="0.01">
+                                <label class="form-label" for="salary_min">الحد الأدنى</label>
+                                <input type="number" name="salary_min" id="salary_min" class="form-control" step="0.01" autocomplete="off">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">الحد الأقصى</label>
-                                <input type="number" name="salary_max" class="form-control" step="0.01">
+                                <label class="form-label" for="salary_max">الحد الأقصى</label>
+                                <input type="number" name="salary_max" id="salary_max" class="form-control" step="0.01" autocomplete="off">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">العملة</label>
-                                <select name="salary_currency" class="form-select">
+                                <label class="form-label" for="salary_currency">العملة</label>
+                                <select name="salary_currency" id="salary_currency" class="form-select" autocomplete="off">
                                     <option value="IQD" selected>دينار عراقي</option>
                                     <option value="USD">دولار أمريكي</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">الفترة</label>
-                                <select name="salary_period" class="form-select">
+                                <label class="form-label" for="salary_period">الفترة</label>
+                                <select name="salary_period" id="salary_period" class="form-select" autocomplete="off">
                                     <option value="hourly">بالساعة</option>
                                     <option value="daily">يومي</option>
                                     <option value="monthly" selected>شهري</option>
@@ -296,37 +296,37 @@
                         <h5 class="mb-3">الوصف والمتطلبات</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-12">
-                                <label class="form-label">وصف الوظيفة *</label>
-                                <textarea name="description" class="form-control" rows="4" required></textarea>
+                                <label class="form-label" for="description">وصف الوظيفة *</label>
+                                <textarea name="description" id="description" class="form-control" rows="4" required autocomplete="off"></textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">المتطلبات *</label>
-                                <textarea name="requirements" class="form-control" rows="4" required></textarea>
+                                <label class="form-label" for="requirements">المتطلبات *</label>
+                                <textarea name="requirements" id="requirements" class="form-control" rows="4" required autocomplete="off"></textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">المسؤوليات *</label>
-                                <textarea name="responsibilities" class="form-control" rows="4" required></textarea>
+                                <label class="form-label" for="responsibilities">المسؤوليات *</label>
+                                <textarea name="responsibilities" id="responsibilities" class="form-control" rows="4" required autocomplete="off"></textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">المزايا</label>
-                                <textarea name="benefits" class="form-control" rows="3"></textarea>
+                                <label class="form-label" for="benefits">المزايا</label>
+                                <textarea name="benefits" id="benefits" class="form-control" rows="3" autocomplete="off"></textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">المهارات المطلوبة *</label>
-                                <textarea name="skills" class="form-control" rows="2" placeholder="فصل المهارات بفاصلة (مثال: Python, Django, SQL)" required></textarea>
+                                <label class="form-label" for="skills">المهارات المطلوبة *</label>
+                                <textarea name="skills" id="skills" class="form-control" rows="2" placeholder="فصل المهارات بفاصلة (مثال: Python, Django, SQL)" required autocomplete="off"></textarea>
                             </div>
                         </div>
                         
                         <h5 class="mb-3">الصور</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-12">
-                                <label class="form-label">صورة موقع العمل الرئيسية</label>
-                                <input type="file" name="workplace_image" class="form-control" accept="image/*">
+                                <label class="form-label" for="workplace_image">صورة موقع العمل الرئيسية</label>
+                                <input type="file" name="workplace_image" id="workplace_image" class="form-control" accept="image/*">
                                 <small class="text-muted">صورة تعطي فكرة عن بيئة العمل</small>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">صور إضافية</label>
-                                <input type="file" name="additional_images" class="form-control" accept="image/*" multiple>
+                                <label class="form-label" for="additional_images">صور إضافية</label>
+                                <input type="file" name="additional_images" id="additional_images" class="form-control" accept="image/*" multiple>
                                 <small class="text-muted">يمكنك رفع عدة صور إضافية في نفس الوقت (مكتب، اجتماعات، إلخ)</small>
                             </div>
                         </div>
@@ -334,16 +334,16 @@
                         <h5 class="mb-3">معلومات الاتصال</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-4">
-                                <label class="form-label">اسم جهة الاتصال *</label>
-                                <input type="text" name="contact_name" class="form-control" required>
+                                <label class="form-label" for="contact_name">اسم جهة الاتصال *</label>
+                                <input type="text" name="contact_name" id="contact_name" class="form-control" required autocomplete="name">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">البريد الإلكتروني *</label>
-                                <input type="email" name="contact_email" class="form-control" required>
+                                <label class="form-label" for="contact_email">البريد الإلكتروني *</label>
+                                <input type="email" name="contact_email" id="contact_email" class="form-control" required autocomplete="email">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">رقم الهاتف *</label>
-                                <input type="text" name="contact_phone" class="form-control" required>
+                                <label class="form-label" for="contact_phone">رقم الهاتف *</label>
+                                <input type="text" name="contact_phone" id="contact_phone" class="form-control" required autocomplete="tel">
                             </div>
                         </div>
                         
@@ -366,14 +366,14 @@
                                 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <label class="form-label">مدة النشر بالأيام</label>
-                                        <input type="number" name="posting_duration_days" class="form-control" 
-                                               value="{{ available_days }}" min="1" max="{{ available_days }}" required>
+                                        <label class="form-label" for="posting_duration_days">مدة النشر بالأيام</label>
+                                        <input type="number" name="posting_duration_days" id="posting_duration_days" class="form-control" 
+                                               value="{{ available_days }}" min="1" max="{{ available_days }}" required autocomplete="off">
                                         <small class="text-muted">الحد الأقصى: {{ available_days }} يوم</small>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">تاريخ الانتهاء المتوقع</label>
-                                        <input type="text" class="form-control" id="expectedExpiry" readonly>
+                                        <label class="form-label" for="expectedExpiry">تاريخ الانتهاء المتوقع</label>
+                                        <input type="text" class="form-control" id="expectedExpiry" readonly autocomplete="off">
                                         <small class="text-muted">يتم حسابه تلقائياً</small>
                                     </div>
                                 </div>
@@ -383,28 +383,28 @@
                         <h5 class="mb-3">تفاصيل إضافية</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label">لغة الوظيفة</label>
-                                <select name="language" class="form-select">
+                                <label class="form-label" for="language">لغة الوظيفة</label>
+                                <select name="language" id="language" class="form-select" autocomplete="off">
                                     <option value="arabic">عربي</option>
                                     <option value="english">إنجليزي</option>
                                     <option value="both">عربي وإنجليزي</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">بيئة العمل</label>
-                                <select name="work_environment" class="form-select">
+                                <label class="form-label" for="work_environment">بيئة العمل</label>
+                                <select name="work_environment" id="work_environment" class="form-select" autocomplete="off">
                                     <option value="onsite">في الموقع</option>
                                     <option value="remote">عن بعد</option>
                                     <option value="hybrid">هجين</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">ساعات العمل</label>
-                                <input type="text" name="work_hours" class="form-control" placeholder="مثال: 9-5, 8-4, مرن">
+                                <label class="form-label" for="work_hours">ساعات العمل</label>
+                                <input type="text" name="work_hours" id="work_hours" class="form-control" placeholder="مثال: 9-5, 8-4, مرن" autocomplete="off">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">الحد الأدنى للتعليم</label>
-                                <select name="education_requirement" class="form-select">
+                                <label class="form-label" for="education_requirement">الحد الأدنى للتعليم</label>
+                                <select name="education_requirement" id="education_requirement" class="form-select" autocomplete="off">
                                     <option value="not_required">غير مطلوب</option>
                                     <option value="high_school">شهادة ثانوية</option>
                                     <option value="diploma">دبلوم</option>
@@ -414,16 +414,16 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">سنوات الخبرة المطلوبة</label>
-                                <input type="number" name="experience_years" class="form-control" placeholder="عدد السنوات">
+                                <label class="form-label" for="experience_years">سنوات الخبرة المطلوبة</label>
+                                <input type="number" name="experience_years" id="experience_years" class="form-control" placeholder="عدد السنوات" autocomplete="off">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">عدد الموظفين المطلوبين</label>
-                                <input type="number" name="number_of_positions" class="form-control" value="1" min="1">
+                                <label class="form-label" for="number_of_positions">عدد الموظفين المطلوبين</label>
+                                <input type="number" name="number_of_positions" id="number_of_positions" class="form-control" value="1" min="1" autocomplete="off">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">الجنس المطلوب</label>
-                                <select name="gender_requirement" class="form-select">
+                                <label class="form-label" for="gender_requirement">الجنس المطلوب</label>
+                                <select name="gender_requirement" id="gender_requirement" class="form-select" autocomplete="off">
                                     <option value="not_specified">غير محدد</option>
                                     <option value="male">ذكر</option>
                                     <option value="female">أنثى</option>
@@ -431,8 +431,8 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">تاريخ بدء العمل</label>
-                                <input type="date" name="start_date" class="form-control">
+                                <label class="form-label" for="start_date">تاريخ بدء العمل</label>
+                                <input type="date" name="start_date" id="start_date" class="form-control" autocomplete="off">
                             </div>
                         </div>
                         
@@ -461,16 +461,16 @@
                         <h5 class="mb-3">معلومات الاتصال</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label">رقم الهاتف للاتصال</label>
-                                <input type="tel" name="phone_number" class="form-control" placeholder="رقم الهاتف">
+                                <label class="form-label" for="phone_number">رقم الهاتف للاتصال</label>
+                                <input type="tel" name="phone_number" id="phone_number" class="form-control" placeholder="رقم الهاتف" autocomplete="tel">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">البريد الإلكتروني للاتصال</label>
-                                <input type="email" name="email_address" class="form-control" placeholder="البريد الإلكتروني">
+                                <label class="form-label" for="email_address">البريد الإلكتروني للاتصال</label>
+                                <input type="email" name="email_address" id="email_address" class="form-control" placeholder="البريد الإلكتروني" autocomplete="email">
                             </div>
                             <div class="col-12">
-                                <label class="form-label">رابط التقديم الخارجي (اختياري)</label>
-                                <input type="url" name="external_application_url" class="form-control" placeholder="رابط التقديم إذا كان على موقع آخر">
+                                <label class="form-label" for="external_application_url">رابط التقديم الخارجي (اختياري)</label>
+                                <input type="url" name="external_application_url" id="external_application_url" class="form-control" placeholder="رابط التقديم إذا كان على موقع آخر" autocomplete="url">
                             </div>
                         </div>
                         
@@ -505,7 +505,7 @@
 <script>
 // Handle custom category selection
 (function() {
-    const categorySelect = document.getElementById('categorySelect');
+    const categorySelect = document.getElementById('category');
     const customCategoryDiv = document.getElementById('customCategoryDiv');
     
     if (categorySelect) {
