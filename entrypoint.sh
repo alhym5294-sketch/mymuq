@@ -28,9 +28,10 @@ if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
 fi
 
 echo "Running Django migrations..."
-# Add missing columns while preserving user data (broker table)
-echo "Adding missing columns while preserving user data..."
-python add_missing_columns.py || echo "Column addition failed, continuing..."
+# SKIP add_missing_columns.py - it recreates tables and deletes data!
+# We'll use Django migrations only to preserve existing data
+echo "Skipping add_missing_columns.py to prevent data loss during deployments..."
+# python add_missing_columns.py || echo "Column addition failed, continuing..."
 
 # Fix BrokerChannel empty slugs to prevent duplicate key errors
 echo "Fixing BrokerChannel empty slugs..."
