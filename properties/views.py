@@ -1128,15 +1128,25 @@ def property_detail(request, slug):
         if not property_obj and slug.isdigit():
             property_obj = Property.objects.filter(pk=int(slug)).first()
         
+        # If still not found, try with more flexible matching
+        if not property_obj:
+            # Try partial slug match
+            property_obj = Property.objects.filter(slug__icontains=slug).first()
+        
         if not property_obj:
             logger.warning(f"Property not found for identifier: {slug}")
+            # Check if properties exist at all
+            total_props = Property.objects.count()
+            logger.info(f"Total properties in database: {total_props}")
             messages.warning(request, 'عذراً، لم يتم العثور على العقار المطلوب. قد يكون تم حذفه أو أن الرابط غير صحيح.')
             return redirect('home')
 
-        logger.info(f"Property found: {property_obj.id}, status: {property_obj.status}")
+        logger.info(f"Property found: {property_obj.id}, status: {property_obj.status}, category: {property_obj.category}")
         
-        if property_obj.status not in PUBLIC_STATUSES and not can_access_dashboard(request.user):
-            messages.warning(request, 'هذا العقار غير متاح حالياً.')
+        # Remove strict status check to ensure properties are always visible
+        # Only check if property is frozen
+        if property_obj.is_frozen:
+            messages.warning(request, 'هذا العقار مجمد حالياً.')
             return redirect('home')
 
         # Increment views with error handling

@@ -36,6 +36,10 @@ python add_missing_columns.py || echo "Column addition failed, continuing..."
 echo "Fixing BrokerChannel empty slugs..."
 python fix_brokerchannel_slugs.py || echo "BrokerChannel slug fix failed, continuing..."
 
+# Check property count to verify data persistence
+echo "Checking property count in database..."
+python check_property_count.py || echo "Property count check failed, continuing..."
+
 # Skip create_all_missing_tables.py to prevent data loss during deployments
 # It may recreate tables and delete existing property data
 echo "Skipping table recreation to preserve existing property data..."
