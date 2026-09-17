@@ -19500,3 +19500,113 @@ class ContractTemplate(models.Model):
     def __str__(self):
         return self.name
 
+
+
+class PaperContractDocument(models.Model):
+    """نظام تخزين النسخ الورقية للعقود"""
+    
+    DOCUMENT_TYPE_CHOICES = [
+        ('original', 'الأصلية'),
+        ('copy', 'نسخة'),
+        ('scanned', 'نسخة مسح ضوئي'),
+        ('fax', 'فاكس'),
+        ('certified', 'معتمدة'),
+        ('other', 'أخرى'),
+    ]
+    
+    STORAGE_LOCATION_CHOICES = [
+        ('office', 'المكتب'),
+        ('safe', 'الخزنة'),
+        ('archive', 'الأرشيف'),
+        ('digital', 'رقمي'),
+        ('offsite', 'خارج الموقع'),
+        ('other', 'أخرى'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('in_storage', 'في التخزين'),
+        ('checked_out', 'مستعارة'),
+        ('lost', 'مفقودة'),
+        ('destroyed', 'ملغاة'),
+    ]
+    
+    contract = models.ForeignKey(
+        RealEstateContract,
+        on_delete=models.CASCADE,
+        related_name='paper_documents',
+        verbose_name='العقد'
+    )
+    
+    # معلومات المستند
+    document_number = models.CharField(max_length=50, unique=True, verbose_name='رقم المستند')
+    document_type = models.CharField(max_length=20, choices=DOCUMENT_TYPE_CHOICES, verbose_name='نوع المستند')
+    storage_location = models.CharField(max_length=20, choices=STORAGE_LOCATION_CHOICES, verbose_name='مكان التخزين')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_storage', verbose_name='الحالة')
+    
+    # النسخ الرقمية
+    scanned_image = models.ImageField(upload_to='paper_contracts/scanned/', null=True, blank=True, verbose_name='صورة مسح ضوئي')
+    pdf_document = models.FileField(upload_to='paper_contracts/pdf/', null=True, blank=True, verbose_name='ملف PDF')
+    
+    # معلومات إضافية
+    physical_location = models.CharField(max_length=200, blank=True, verbose_name='الموقع الفعلي')
+    shelf_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الرف')
+    box_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الصندوق')
+    
+    # تتبع الحركة
+    checked_out_by = models.ForeignKey(
+        'auth.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='checked_out_documents',
+        verbose_name='استعارتها'
+    )
+    checked_out_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاستعارة')
+    checked_in_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الإرجاع')
+    
+    # ملاحظات
+    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'paper_contract_documents'
+        verbose_name = 'مستند ورقي'
+        verbose_name_plural = 'المستندات الورقية'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['contract']),
+            models.Index(fields=['document_type']),
+            models.Index(fields=['storage_location']),
+            models.Index(fields=['status']),
+            models.Index(fields=['document_number']),
+        ]
+    
+    def __str__(self):
+        return f'{self.document_number} - {self.get_document_type_display()}'
+    
+    def check_out(self, user):
+        """استعارة المستند"""
+        self.status = 'checked_out'
+        self.checked_out_by = user
+        self.checked_out_date = timezone.now()
+        self.save(update_fields=['status', 'checked_out_by', 'checked_out_date'])
+    
+    def check_in(self):
+        """إرجاع المستند"""
+        self.status = 'in_storage'
+        self.checked_in_date = timezone.now()
+        self.save(update_fields=['status', 'checked_in_date'])
+    
+    def is_available(self):
+        """التحقق من توفر المستند"""
+        return self.status == 'in_storage'
+    
+    def get_checkout_duration(self):
+        """حساب مدة الاستعارة"""
+        if self.checked_out_date and self.checked_in_date:
+            return self.checked_in_date - self.checked_out_date
+        return None
+

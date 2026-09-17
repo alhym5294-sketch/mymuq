@@ -1,0 +1,340 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام تخزين المستندات الورقية - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.paper-docs-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.search-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.search-bar input,
+.search-bar select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 122, 0, 0.2);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-bar select option {
+    background: #0B0B0B;
+    color: #fff;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-doc {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-doc:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.documents-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.document-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.document-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-in_storage {
+    border-left-color: #4CAF50;
+}
+
+.status-checked_out {
+    border-left-color: #FF9800;
+}
+
+.status-lost {
+    border-left-color: #F44336;
+}
+
+.type-original {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.type-copy {
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.type-scanned {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196F3;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="paper-docs-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">📄 نظام تخزين المستندات الورقية</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_documents|intcomma }}</div>
+            <div class="stat-label">إجمالي المستندات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ in_storage|intcomma }}</div>
+            <div class="stat-label">في التخزين</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ checked_out|intcomma }}</div>
+            <div class="stat-label">مستعارة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ original_documents|intcomma }}</div>
+            <div class="stat-label">أصلية</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ scanned_documents|intcomma }}</div>
+            <div class="stat-label">مسح ضوئي</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ lost_documents|intcomma }}</div>
+            <div class="stat-label">مفقودة</div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 بحث برقم المستند أو العقد...">
+        <select id="typeFilter">
+            <option value="all">كل الأنواع</option>
+            <option value="original">أصلية</option>
+            <option value="copy">نسخة</option>
+            <option value="scanned">مسح ضوئي</option>
+            <option value="fax">فاكس</option>
+            <option value="certified">معتمدة</option>
+        </select>
+        <select id="locationFilter">
+            <option value="all">كل المواقع</option>
+            <option value="office">المكتب</option>
+            <option value="safe">الخزنة</option>
+            <option value="archive">الأرشيف</option>
+            <option value="digital">رقمي</option>
+            <option value="offsite">خارج الموقع</option>
+        </select>
+        <select id="statusFilter">
+            <option value="all">كل الحالات</option>
+            <option value="in_storage">في التخزين</option>
+            <option value="checked_out">مستعارة</option>
+            <option value="lost">مفقودة</option>
+        </select>
+        <button class="btn-doc" onclick="applyFilters()">تطبيق</button>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-doc" onclick="uploadDocument()">
+            📤 رفع مستند
+        </button>
+        <button class="btn-doc" onclick="bulkUpload()">
+            📦 رفع جماعي
+        </button>
+        <button class="btn-doc" onclick="printLabels()">
+            🏷️ طباعة بطاقات
+        </button>
+        <button class="btn-doc" onclick="exportList()">
+            📊 تصدير القائمة
+        </button>
+        <button class="btn-doc" onclick="auditLog()">
+            📋 سجل التدقيق
+        </button>
+    </div>
+
+    <!-- Documents List -->
+    <div class="documents-list">
+        <h3 class="text-white mb-3">📋 المستندات</h3>
+        {% for document in documents %}
+        <div class="document-item status-{{ document.status }}">
+            <div>
+                <h5 class="text-white mb-1">{{ document.document_number }}</h5>
+                <p class="text-muted mb-0">{{ document.contract.contract_title }}</p>
+                <div class="text-muted small">
+                    📍 {{ document.get_storage_location_display }}
+                    {% if document.physical_location %}| {{ document.physical_location }}{% endif %}
+                    {% if document.shelf_number %}| رف: {{ document.shelf_number }}{% endif %}
+                    {% if document.box_number %}| صندوق: {{ document.box_number }}{% endif %}
+                </div>
+                {% if document.checked_out_by %}
+                <div class="text-muted small">
+                    👤 مستعارة: {{ document.checked_out_by.username }}
+                    {% if document.checked_out_date %}| منذ: {{ document.checked_out_date|timesince }}{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <span class="type-{{ document.document_type }}">{{ document.get_document_type_display }}</span>
+                <div class="text-muted small mt-1">
+                    {% if document.scanned_image %}🖼️ صورة مسح ضوئي{% endif %}
+                    {% if document.pdf_document %}📄 PDF{% endif %}
+                </div>
+                <div class="mt-2">
+                    {% if document.is_available %}
+                    <button class="btn-doc" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="checkOut({{ document.id }})">استعارة</button>
+                    {% else %}
+                    <button class="btn-doc" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="checkIn({{ document.id }})">إرجاع</button>
+                    {% endif %}
+                    {% if document.scanned_image %}
+                    <button class="btn-doc" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="viewScanned({{ document.id }})">عرض</button>
+                    {% endif %}
+                    {% if document.pdf_document %}
+                    <button class="btn-doc" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="downloadPDF({{ document.id }})">تحميل</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد مستندات حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function uploadDocument() {
+    window.location.href = '{% url "paper_document_upload" %}';
+}
+
+function bulkUpload() {
+    alert('سيتم إضافة وظيفة الرفع الجماعي قريباً');
+}
+
+function printLabels() {
+    alert('سيتم إضافة وظيفة طباعة البطاقات قريباً');
+}
+
+function exportList() {
+    alert('سيتم إضافة وظيفة تصدير القائمة قريباً');
+}
+
+function auditLog() {
+    alert('سيتم إضافة وظيفة سجل التدقيق قريباً');
+}
+
+function applyFilters() {
+    alert('سيتم إضافة وظيفة التصفية قريباً');
+}
+
+function checkOut(documentId) {
+    if (confirm('هل أنت متأكد من استعارة هذا المستند؟')) {
+        window.location.href = `/paper-documents/${documentId}/check-out/`;
+    }
+}
+
+function checkIn(documentId) {
+    if (confirm('هل أنت متأكد من إرجاع هذا المستند؟')) {
+        window.location.href = `/paper-documents/${documentId}/check-in/`;
+    }
+}
+
+function viewScanned(documentId) {
+    window.open(`/paper-documents/${documentId}/view/`, '_blank');
+}
+
+function downloadPDF(documentId) {
+    window.location.href = `/paper-documents/${documentId}/download/`;
+}
+</script>
+{% endblock %}

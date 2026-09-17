@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate, PaperContractDocument
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28400,6 +28400,45 @@ def contract_payments(request):
         'total_pending': total_pending,
         'overdue_payments_list': overdue_payments_list,
         'recent_payments': recent_payments,
+        'last_updated': last_updated
+    })
+
+
+
+@login_required
+def paper_documents_dashboard(request):
+    """نظام تخزين المستندات الورقية"""
+    from .permissions import is_platform_admin
+    from .models import PaperContractDocument
+    from django.utils import timezone
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_documents = PaperContractDocument.objects.count()
+    in_storage = PaperContractDocument.objects.filter(status='in_storage').count()
+    checked_out = PaperContractDocument.objects.filter(status='checked_out').count()
+    original_documents = PaperContractDocument.objects.filter(document_type='original').count()
+    scanned_documents = PaperContractDocument.objects.filter(document_type='scanned').count()
+    lost_documents = PaperContractDocument.objects.filter(status='lost').count()
+    
+    # Get documents
+    documents = PaperContractDocument.objects.select_related(
+        'contract', 'checked_out_by'
+    ).order_by('-created_at')[:50]
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/paper_documents_dashboard.html', {
+        'total_documents': total_documents,
+        'in_storage': in_storage,
+        'checked_out': checked_out,
+        'original_documents': original_documents,
+        'scanned_documents': scanned_documents,
+        'lost_documents': lost_documents,
+        'documents': documents,
         'last_updated': last_updated
     })
 
