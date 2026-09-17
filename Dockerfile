@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-14-00 - Add contract renewal automation and history
+# Force rebuild - 2026-09-17-14-15 - Fix dashboard JavaScript errors
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
