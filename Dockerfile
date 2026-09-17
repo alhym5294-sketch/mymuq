@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-09-20 - Add logging to debug property publishing redirect
+# Force rebuild - 2026-09-17-09-25 - Fix area field validation error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
