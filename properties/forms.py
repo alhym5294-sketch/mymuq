@@ -878,7 +878,7 @@ class PropertyInsideIraqForm(forms.ModelForm):
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
-            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'step': '1'}),
             'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
             'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
@@ -889,6 +889,16 @@ class PropertyInsideIraqForm(forms.ModelForm):
         # Make all fields optional for smooth publishing
         for field_name, field in self.fields.items():
             field.required = False
+    
+    def clean_area(self):
+        """Custom clean for area field to handle empty or invalid values"""
+        area = self.cleaned_data.get('area')
+        if area is None or area == '':
+            return 100  # Default value
+        try:
+            return int(float(area)) if area else 100
+        except (ValueError, TypeError):
+            return 100  # Default value if conversion fails
 
 
 class PropertyOutsideIraqForm(forms.ModelForm):
@@ -900,7 +910,7 @@ class PropertyOutsideIraqForm(forms.ModelForm):
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
-            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'step': '1'}),
             'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
             'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
@@ -911,7 +921,16 @@ class PropertyOutsideIraqForm(forms.ModelForm):
         # Make all fields optional for smooth publishing
         for field_name, field in self.fields.items():
             field.required = False
-            field.required = False
+    
+    def clean_area(self):
+        """Custom clean for area field to handle empty or invalid values"""
+        area = self.cleaned_data.get('area')
+        if area is None or area == '':
+            return 100  # Default value
+        try:
+            return int(float(area)) if area else 100
+        except (ValueError, TypeError):
+            return 100  # Default value if conversion fails
 
 
 class PropertyHotelForm(forms.ModelForm):
@@ -923,7 +942,7 @@ class PropertyHotelForm(forms.ModelForm):
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان الإعلان'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'وصف العقار'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
-            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'area': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'step': '1'}),
             'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الحي'}),
             'location': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'العنوان التفصيلي'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم التواصل'}),
@@ -934,8 +953,16 @@ class PropertyHotelForm(forms.ModelForm):
         # Make all fields optional for smooth publishing
         for field_name, field in self.fields.items():
             field.required = False
-        for field_name, field in self.fields.items():
-            field.required = False
+    
+    def clean_area(self):
+        """Custom clean for area field to handle empty or invalid values"""
+        area = self.cleaned_data.get('area')
+        if area is None or area == '':
+            return 100  # Default value
+        try:
+            return int(float(area)) if area else 100
+        except (ValueError, TypeError):
+            return 100  # Default value if conversion fails
 
 
 class PropertyResortForm(forms.ModelForm):
