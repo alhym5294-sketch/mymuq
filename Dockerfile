@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-13-00 - Update admin panel theme
+# Force rebuild - 2026-09-17-13-15 - Create advanced contracts management dashboard
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
