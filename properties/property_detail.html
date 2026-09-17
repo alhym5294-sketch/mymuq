@@ -1,4 +1,9 @@
 {% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/floor-plan.css' %}">
+{% endblock %}
 
 {% block title %}{{ property.display_title }}{% endblock %}
 {% block og_title %}{{ property.display_title }}{% endblock %}
@@ -6,54 +11,6 @@
 {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ property.get_main_image }}">{% endblock %}
 
 {% block body_class %}has-call-bar{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
-<style>
-.pnlm-container {
-  width: 100%;
-  height: 400px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.virtual-tours-section {
-  margin: 30px 0;
-  padding: 25px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.virtual-tours-section h2 {
-  color: white;
-  margin-bottom: 20px;
-  font-size: 1.5rem;
-}
-.virtual-tours-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-}
-.virtual-tour-card {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  padding: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.virtual-tour-info {
-  margin-top: 15px;
-}
-.virtual-tour-info h3 {
-  color: white;
-  font-size: 1.1rem;
-  margin-bottom: 8px;
-}
-.virtual-tour-info p {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
-  margin: 0;
-}
-</style>
-{% endblock %}
 
 {% block content %}
 <div class="container detail-layout">
@@ -97,6 +54,71 @@
     </div>
     {% endif %}
 
+    <!-- Floor Plan Section -->
+    {% if floor_plans %}
+    <div class="floor-plan-section">
+      <div class="section-header">
+        <span class="section-icon">📐</span>
+        <h2>مخطط العقار</h2>
+      </div>
+      <div class="floor-plan-container">
+        <div class="floor-plan-main">
+          <div class="floor-plan-toolbar">
+            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('in')" title="تكبير">
+              <span>+</span>
+            </button>
+            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('out')" title="تصغير">
+              <span>−</span>
+            </button>
+            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('reset')" title="إعادة تعيين">
+              <span>↺</span>
+            </button>
+            <button type="button" class="floor-plan-tool-btn" onclick="toggleFloorPlanFullscreen()" title="ملء الشاشة">
+              <span>⛶</span>
+            </button>
+            <button type="button" class="floor-plan-tool-btn" onclick="downloadFloorPlan()" title="تحميل">
+              <span>⬇</span>
+            </button>
+          </div>
+          <img src="{{ floor_plans.0.image.url }}" 
+               alt="مخطط الطابق - {{ floor_plans.0.title }}" 
+               class="floor-plan-image"
+               id="floor-plan-main"
+               loading="lazy">
+          {% if floor_plans|length > 1 %}
+          <div class="floor-plan-controls">
+            <button type="button" class="floor-plan-nav prev" onclick="changeFloorPlan(-1)">
+              <span>‹</span>
+            </button>
+            <button type="button" class="floor-plan-nav next" onclick="changeFloorPlan(1)">
+              <span>›</span>
+            </button>
+          </div>
+          {% endif %}
+        </div>
+        {% if floor_plans|length > 1 %}
+        <div class="floor-plan-thumbs">
+          {% for plan in floor_plans %}
+          <div class="floor-plan-thumb {% if forloop.first %}active{% endif %}" 
+               onclick="setFloorPlan({{ forloop.counter0 }})"
+               data-index="{{ forloop.counter0 }}">
+            <img src="{{ plan.image.url }}" 
+                 alt="{{ plan.title }}" 
+                 loading="lazy">
+            <span class="floor-plan-title">{{ plan.title }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if floor_plans.0.description %}
+        <div class="floor-plan-description">
+          <p>{{ floor_plans.0.description }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
     <div class="detail-info">
       <div class="detail-badges">
         <span class="badge badge-type">{{ property.get_type_display }}</span>
@@ -136,6 +158,20 @@
           <span class="btn-icon">⚖️</span>
           <span>مقارنة</span>
         </button>
+        <button type="button" class="btn btn-outline rating-btn" onclick="toggleRatingModal({{ property.id }}, 'property')">
+          <span class="btn-icon">⭐</span>
+          <span>تقييم</span>
+        </button>
+        <button type="button" class="btn btn-outline appointment-btn" onclick="toggleAppointmentModal({{ property.id }}, 'property_viewing')">
+          <span class="btn-icon">📅</span>
+          <span>جدولة معاينة</span>
+        </button>
+        {% if request.user.is_superuser or request.user.is_staff %}
+        <a href="{% url 'property_contracts' property.id %}" class="btn btn-outline contract-btn">
+          <span class="btn-icon">📄</span>
+          <span>عقود العقار</span>
+        </a>
+        {% endif %}
         <a href="tel:{{ property.phone }}" class="btn btn-primary call-btn">
           <span class="btn-icon">📞</span>
           <span>اتصال</span>
@@ -861,7 +897,7 @@
         <span class="btn-icon">📞</span>
         <span>اتصال مباشر</span>
       </a>
-      {% if site_settings.whatsapp %}
+      {% if site_settings and site_settings.whatsapp %}
       <a href="https://wa.me/{{ site_settings.whatsapp }}" class="btn btn-accent btn-lg whatsapp-btn-full" target="_blank" rel="noopener">
         <span class="btn-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -869,6 +905,99 @@
         <span>واتساب</span>
       </a>
       {% endif %}
+    </div>
+
+    <div class="sidebar-card interactive-property-card">
+      <div class="card-header">
+        <span class="card-icon">💼</span>
+        <h3>تفاعل مع العقار</h3>
+      </div>
+      <div class="interactive-tabs">
+        <button class="tab-btn active" data-tab="offer">عرض سعر</button>
+        <button class="tab-btn" data-tab="negotiate">مفاوضة</button>
+        <button class="tab-btn" data-tab="reserve">حجز</button>
+      </div>
+      
+      <!-- Offer Tab -->
+      <div class="tab-content active" id="offer-tab">
+        <form id="offer-form" class="interaction-form">
+          <div class="form-group">
+            <label>السعر المقدم (IQD)</label>
+            <input type="number" name="offered_price" class="form-control" placeholder="أدخل السعر المقدم" required>
+          </div>
+          <div class="form-group">
+            <label>رسالة العرض</label>
+            <textarea name="message" class="form-control" rows="3" placeholder="اكتب رسالة للبائع..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>طريقة التمويل</label>
+            <select name="financing_method" class="form-control">
+              <option value="">اختر طريقة التمويل</option>
+              <option value="cash">نقداً</option>
+              <option value="installment">أقساط</option>
+              <option value="bank">قروض بنكية</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">
+            <span class="btn-icon">💰</span>
+            <span>إرسال العرض</span>
+          </button>
+        </form>
+      </div>
+      
+      <!-- Negotiate Tab -->
+      <div class="tab-content" id="negotiate-tab">
+        <form id="negotiation-form" class="interaction-form">
+          <div class="form-group">
+            <label>السعر المستهدف (IQD)</label>
+            <input type="number" name="target_price" class="form-control" placeholder="السعر الذي تفاوض عليه" required>
+          </div>
+          <div class="form-group">
+            <label>رسالة المفاوضة</label>
+            <textarea name="message" class="form-control" rows="3" placeholder="اشرح موقفك التفاوضي..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent btn-lg">
+            <span class="btn-icon">🤝</span>
+            <span>بدء المفاوضة</span>
+          </button>
+        </form>
+      </div>
+      
+      <!-- Reserve Tab -->
+      <div class="tab-content" id="reserve-tab">
+        <form id="reservation-form" class="interaction-form">
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="tel" name="contact_phone" class="form-control" placeholder="رقم التواصل" required>
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" name="contact_email" class="form-control" placeholder="البريد الإلكتروني" required>
+          </div>
+          <div class="form-group">
+            <label>غرض الزيارة</label>
+            <textarea name="visit_purpose" class="form-control" rows="2" placeholder="سبب زيارة العقار..." required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>التاريخ المفضل</label>
+              <input type="date" name="preferred_date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>الوقت المفضل</label>
+              <input type="time" name="preferred_time" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>عدد الزوار</label>
+            <input type="number" name="number_of_visitors" class="form-control" value="1" min="1" max="10">
+          </div>
+          <button type="submit" class="btn btn-secondary btn-lg">
+            <span class="btn-icon">📅</span>
+            <span>حجز موعد</span>
+          </button>
+        </form>
+      </div>
     </div>
 
     <div class="sidebar-card message-card">
@@ -1820,6 +1949,94 @@
   text-decoration: none;
 }
 
+/* ===== Interactive Property Card ===== */
+.interactive-property-card {
+  margin-bottom: 24px;
+}
+
+.interactive-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-light);
+  transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+  color: var(--primary);
+  background: var(--bg-alt);
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.interaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.interaction-form .form-group {
+  margin-bottom: 0;
+}
+
+.interaction-form .form-control {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color 0.3s ease;
+}
+
+.interaction-form .form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.interaction-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.interaction-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.interaction-form textarea.form-control {
+  resize: vertical;
+  min-height: 80px;
+}
+
 .call-btn-full,
 .whatsapp-btn-full,
 .submit-btn {
@@ -2093,6 +2310,14 @@
     font-size: 1rem;
   }
 
+  .interactive-tabs {
+    flex-direction: column;
+  }
+
+  .interaction-form .form-row {
+    grid-template-columns: 1fr;
+  }
+
   .message-form input,
   .message-form textarea {
     padding: 12px;
@@ -2209,7 +2434,354 @@
   width: 100%;
 }
 </style>
-{% endblock %}
+
+<!-- Rating Modal -->
+<div class="modal" id="rating-modal" style="display: none;">
+  <div class="modal-content rating-modal-content">
+    <div class="modal-header">
+      <h3>⭐ تقييم العقار</h3>
+      <button class="modal-close" onclick="closeRatingModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="rating-target-id" value="{{ property.id }}">
+      <input type="hidden" id="rating-type" value="property">
+      <input type="hidden" id="rating-value">
+      
+      <div class="rating-stars">
+        <span class="rating-star" onclick="setRating(1)">☆</span>
+        <span class="rating-star" onclick="setRating(2)">☆</span>
+        <span class="rating-star" onclick="setRating(3)">☆</span>
+        <span class="rating-star" onclick="setRating(4)">☆</span>
+        <span class="rating-star" onclick="setRating(5)">☆</span>
+      </div>
+      
+      <div class="review-section">
+        <label>مراجعتك:</label>
+        <textarea id="review-text" rows="4" placeholder="اكتب مراجعتك هنا..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeRatingModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="submitRating()">إرسال التقييم</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal" id="appointment-modal" style="display: none;">
+  <div class="modal-content appointment-modal-content">
+    <div class="modal-header">
+      <h3>📅 جدولة معاينة العقار</h3>
+      <button class="modal-close" onclick="closeAppointmentModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="appointment-target-id" value="{{ property.id }}">
+      <input type="hidden" id="appointment-type" value="property_viewing">
+      
+      <div class="appointment-form">
+        <div class="form-group">
+          <label>نوع الموعد:</label>
+          <select id="appointment-type-display" disabled>
+            <option value="property_viewing" selected>معاينة عقار</option>
+            <option value="phone_call">مكالمة هاتفية</option>
+            <option value="meeting">اجتماع</option>
+            <option value="video_call">مكالمة فيديو</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>التاريخ:</label>
+          <input type="date" id="appointment-date">
+        </div>
+        
+        <div class="form-group">
+          <label>الوقت:</label>
+          <input type="time" id="appointment-time">
+        </div>
+        
+        <div class="form-group">
+          <label>ملاحظات:</label>
+          <textarea id="appointment-notes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAppointmentModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="submitAppointment()">جدولة الموعد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Rating and Appointment Functions
+function toggleRatingModal(targetId, targetType) {
+  document.getElementById('rating-modal').style.display = 'flex';
+  document.getElementById('rating-target-id').value = targetId;
+  document.getElementById('rating-type').value = targetType;
+}
+
+function closeRatingModal() {
+  document.getElementById('rating-modal').style.display = 'none';
+}
+
+function setRating(rating) {
+  const stars = document.querySelectorAll('.rating-star');
+  stars.forEach((star, index) => {
+    if (index < rating) {
+      star.classList.add('active');
+      star.textContent = '⭐';
+    } else {
+      star.classList.remove('active');
+      star.textContent = '☆';
+    }
+  });
+  document.getElementById('rating-value').value = rating;
+}
+
+function submitRating() {
+  const ratingValue = document.getElementById('rating-value').value;
+  const targetType = document.getElementById('rating-type').value;
+  const targetId = document.getElementById('rating-target-id').value;
+  const reviewText = document.getElementById('review-text').value;
+  
+  if (!ratingValue) {
+    alert('يرجى اختيار تقييم');
+    return;
+  }
+  
+  fetch('/api/ratings/submit/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCsrfToken()
+    },
+    body: JSON.stringify({
+      rating_type: targetType,
+      target_id: targetId,
+      rating: ratingValue,
+      review: reviewText
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert('تم إرسال التقييم بنجاح');
+      closeRatingModal();
+    } else {
+      alert('حدث خطأ في إرسال التقييم');
+    }
+  })
+  .catch(error => {
+    console.error('Rating error:', error);
+    alert('حدث خطأ في إرسال التقييم');
+  });
+}
+
+function toggleAppointmentModal(targetId, appointmentType) {
+  document.getElementById('appointment-modal').style.display = 'flex';
+  document.getElementById('appointment-target-id').value = targetId;
+  document.getElementById('appointment-type').value = appointmentType;
+}
+
+function closeAppointmentModal() {
+  document.getElementById('appointment-modal').style.display = 'none';
+}
+
+function submitAppointment() {
+  const targetId = document.getElementById('appointment-target-id').value;
+  const appointmentType = document.getElementById('appointment-type').value;
+  const appointmentDate = document.getElementById('appointment-date').value;
+  const appointmentTime = document.getElementById('appointment-time').value;
+  const notes = document.getElementById('appointment-notes').value;
+  
+  if (!appointmentDate || !appointmentTime) {
+    alert('يرجى اختيار التاريخ والوقت');
+    return;
+  }
+  
+  fetch('/api/appointments/create/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCsrfToken()
+    },
+    body: JSON.stringify({
+      appointment_type: appointmentType,
+      target_id: targetId,
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
+      notes: notes
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert('تم إنشاء الموعد بنجاح');
+      closeAppointmentModal();
+    } else {
+      alert('حدث خطأ في إنشاء الموعد');
+    }
+  })
+  .catch(error => {
+    console.error('Appointment error:', error);
+    alert('حدث خطأ في إنشاء الموعد');
+  });
+}
+
+function getCsrfToken() {
+  return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+}
+</script>
+
+<style>
+/* Rating Modal Styles */
+.rating-modal-content {
+  max-width: 500px;
+}
+
+.rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.rating-star {
+  font-size: 2rem;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.rating-star:hover {
+  color: #ff9500;
+  transform: scale(1.1);
+}
+
+.rating-star.active {
+  color: #ff9500;
+}
+
+.review-section {
+  margin-top: 20px;
+}
+
+.review-section label {
+  display: block;
+  margin-bottom: 8px;
+  color: #a0a0a0;
+  font-weight: 600;
+}
+
+.review-section textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #404040;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #ffffff;
+  resize: vertical;
+}
+
+/* Appointment Modal Styles */
+.appointment-modal-content {
+  max-width: 500px;
+}
+
+.appointment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #a0a0a0;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid #404040;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #ffffff;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #FF7A00;
+}
+
+/* Modal Styles */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #2d2d2d;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  padding: 20px;
+  border-bottom: 1px solid #404040;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #ffffff;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #a0a0a0;
+  cursor: pointer;
+  font-size: 1.5rem;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.modal-footer {
+  padding: 20px;
+  border-top: 1px solid #404040;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+</style>
 
 <!-- Fullscreen Map Modal -->
 <div id="detail-map-modal" class="fullscreen-map-modal" style="display: none;">
@@ -2221,41 +2793,173 @@
     <div id="detail-fullscreen-map" style="height: calc(100vh - 80px);"></div>
   </div>
 </div>
+{% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="{% static 'js/floor-plan.js' %}" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="{% static 'js/virtual-tour-360.js' %}"></script>
 <script>
 window.PROPERTY_PRICE = {{ property.price }};
 
-// Initialize Pannellum 360° viewers
+// Helper function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Interactive Property Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.dataset.tab + '-tab';
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) targetContent.classList.add('active');
+        });
+    });
+    
+    // Property ID for API calls
+    const propertyId = {{ property.id }};
+    const apiBaseUrl = '/api';
+    
+    // Offer Form Submission
+    const offerForm = document.getElementById('offer-form');
+    if (offerForm) {
+        offerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(offerForm);
+            const data = Object.fromEntries(formData);
+            data.property_id = propertyId;
+            try {
+                const response = await fetch(`${apiBaseUrl}/offers/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('تم إرسال العرض بنجاح!');
+                    offerForm.reset();
+                } else {
+                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
+                }
+            } catch (error) {
+                alert('حدث خطأ في الاتصال');
+                console.error(error);
+            }
+        });
+    }
+    
+    // Negotiation Form Submission
+    const negotiationForm = document.getElementById('negotiation-form');
+    if (negotiationForm) {
+        negotiationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(negotiationForm);
+            const data = Object.fromEntries(formData);
+            data.property_id = propertyId;
+            try {
+                const response = await fetch(`${apiBaseUrl}/negotiations/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('تم بدء المفاوضة بنجاح!');
+                    negotiationForm.reset();
+                } else {
+                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
+                }
+            } catch (error) {
+                alert('حدث خطأ في الاتصال');
+                console.error(error);
+            }
+        });
+    }
+    
+    // Reservation Form Submission
+    const reservationForm = document.getElementById('reservation-form');
+    if (reservationForm) {
+        reservationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(reservationForm);
+            const data = Object.fromEntries(formData);
+            data.property_id = propertyId;
+            try {
+                const response = await fetch(`${apiBaseUrl}/reservations/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('تم حجز الموعد بنجاح!');
+                    reservationForm.reset();
+                } else {
+                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
+                }
+            } catch (error) {
+                alert('حدث خطأ في الاتصال');
+                console.error(error);
+            }
+        });
+    }
+});
+
+// Initialize Virtual Tour 360 viewer
 {% if virtual_tours %}
 document.addEventListener('DOMContentLoaded', function() {
   {% for tour in virtual_tours %}
-  {% if tour.image %}
   if (document.getElementById('panorama-{{ tour.id }}')) {
-    pannellum.viewer('panorama-{{ tour.id }}', {
-      type: 'equirectangular',
-      panorama: "{{ tour.image.url }}",
-      autoRotate: {{ tour.auto_rotate|lower }},
-      autoRotateSpeed: {{ tour.auto_rotate_speed }},
-      mouseZoom: {{ tour.enable_zoom|lower }},
-      minZoom: {{ tour.min_zoom }},
-      maxZoom: {{ tour.max_zoom }},
-      showFullscreenCtrl: {{ tour.enable_fullscreen|lower }},
-      showControls: true,
-      keyboardControls: true,
-      mouseControls: true,
-      touchControls: true,
-      draggable: true,
-      disableKeyboardCtrl: false,
-      pitch: {{ tour.initial_view_pitch }},
-      yaw: {{ tour.initial_view_yaw }},
-      hfov: 100,
-      minHfov: 50,
-      maxHfov: 120
+    {% if tour.tour_type == 'external' and tour.external_url %}
+    document.getElementById('panorama-{{ tour.id }}').innerHTML =
+      '<iframe src="{{ tour.external_url }}" style="width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>';
+    {% elif tour.image %}
+    new VirtualTour360('#panorama-{{ tour.id }}', {
+      imageUrl: "{{ tour.image.url }}",
+      autoRotate: {{ tour.auto_rotate|yesno:"true,false" }},
+      autoRotateSpeed: {{ tour.auto_rotate_speed|default:1 }},
+      enableZoom: {{ tour.enable_zoom|yesno:"true,false" }},
+      minZoom: {{ tour.min_zoom|default:0.5 }},
+      maxZoom: {{ tour.max_zoom|default:3 }},
+      enableFullscreen: {{ tour.enable_fullscreen|yesno:"true,false" }},
+      enableVR: {{ tour.enable_vr|yesno:"true,false" }},
+      initialPitch: {{ tour.initial_view_pitch|default:0 }},
+      initialYaw: {{ tour.initial_view_yaw|default:0 }},
+      startInAutoplay: {{ tour.start_in_autoplay|yesno:"true,false" }},
+      autoplayDuration: {{ tour.autoplay_duration|default:10 }}
     });
+    {% else %}
+    document.getElementById('panorama-{{ tour.id }}').innerHTML =
+      '<div style="display:grid;place-items:center;height:100%;opacity:.7;">لا تتوفر صورة 360° لهذه الجولة</div>';
+    {% endif %}
   }
-  {% endif %}
   {% endfor %}
 });
 {% endif %}
@@ -2387,7 +3091,7 @@ document.addEventListener('DOMContentLoaded', function() {
       detailMap = L.map('property-detail-map').setView([lat, lng], 15);
       
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap contributors'
+        attribution: '© OpenStreetMap contributors © CartoDB'
       }).addTo(detailMap);
 
       detailMarker = L.marker([lat, lng]).addTo(detailMap);
@@ -2397,7 +3101,7 @@ document.addEventListener('DOMContentLoaded', function() {
         detailFullscreenMap = L.map('detail-fullscreen-map').setView([lat, lng], 15);
         
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '© OpenStreetMap contributors'
+          attribution: '© OpenStreetMap contributors © CartoDB'
         }).addTo(detailFullscreenMap);
 
         detailFullscreenMarker = L.marker([lat, lng]).addTo(detailFullscreenMap);
