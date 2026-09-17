@@ -893,7 +893,10 @@ def home(request):
     }
     
     try:
-        stats['total_properties'] = Property.objects.filter(status='published').count()
+        # Use category filtering instead of status filtering to show all published properties
+        stats['total_properties'] = Property.objects.filter(
+            category__in=['property_iraq', 'property_outside']
+        ).count()
         stats['total_brokers'] = Broker.objects.filter(is_active=True).count()
         stats['total_channels'] = BrokerChannel.objects.filter(status='active').count()
         stats['total_users'] = User.objects.filter(is_active=True).count()
@@ -903,24 +906,28 @@ def home(request):
             from .models import Country
             iraq_country = Country.objects.filter(code='IQ').first()
             if iraq_country:
-                stats['iraq_properties'] = Property.objects.filter(status='published', country=iraq_country).count()
-                stats['foreign_properties'] = Property.objects.filter(status='published').exclude(country=iraq_country).count()
+                stats['iraq_properties'] = Property.objects.filter(
+                    category='property_iraq', country=iraq_country
+                ).count()
+                stats['foreign_properties'] = Property.objects.filter(
+                    category='property_outside'
+                ).exclude(country=iraq_country).count()
                 stats['iraq_hotels'] = Hotel.objects.filter(country=iraq_country).count()
                 stats['foreign_hotels'] = Hotel.objects.exclude(country=iraq_country).count()
                 stats['iraq_resorts'] = Resort.objects.filter(country=iraq_country).count()
                 stats['foreign_resorts'] = Resort.objects.exclude(country=iraq_country).count()
             else:
                 # Fallback if Iraq country doesn't exist
-                stats['iraq_properties'] = 0
-                stats['foreign_properties'] = Property.objects.filter(status='published').count()
+                stats['iraq_properties'] = Property.objects.filter(category='property_iraq').count()
+                stats['foreign_properties'] = Property.objects.filter(category='property_outside').count()
                 stats['iraq_hotels'] = 0
                 stats['foreign_hotels'] = Hotel.objects.count()
                 stats['iraq_resorts'] = 0
                 stats['foreign_resorts'] = Resort.objects.count()
         except Exception as e:
             logger.warning(f"Error calculating location stats: {e}")
-            stats['iraq_properties'] = 0
-            stats['foreign_properties'] = Property.objects.filter(status='published').count()
+            stats['iraq_properties'] = Property.objects.filter(category='property_iraq').count()
+            stats['foreign_properties'] = Property.objects.filter(category='property_outside').count()
             stats['iraq_hotels'] = 0
             stats['foreign_hotels'] = Hotel.objects.count()
             stats['iraq_resorts'] = 0

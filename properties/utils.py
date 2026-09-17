@@ -25,12 +25,17 @@ def get_public_properties():
             Broker.objects.filter(page_display_mode='standalone_only').values_list('id', flat=True)
         )
 
+        # Use category filtering instead of status filtering to show all published properties
         qs = (
-            Property.objects.filter(status__in=PUBLIC_STATUSES)
+            Property.objects.filter(
+                category__in=['property_iraq', 'property_outside']
+            )
             .exclude(is_frozen=True)
+            .exclude(broker_id__in=inactive_broker_ids)
+            .exclude(broker_id__in=standalone_only_ids)
             .filter(Q(publication_end_date__isnull=True) | Q(publication_end_date__gt=now))
             .filter(Q(expiry_date__isnull=True) | Q(expiry_date__gt=now))
-            .select_related('broker', 'owner')
+            .select_related('broker', 'owner', 'country')
             .prefetch_related('gallery_images', 'outside_details')
             .order_by('-is_pinned', '-is_featured', '-is_promoted', '-created_at')
         )
