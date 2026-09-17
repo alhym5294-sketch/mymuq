@@ -40,9 +40,9 @@ python fix_brokerchannel_slugs.py || echo "BrokerChannel slug fix failed, contin
 # It may recreate tables and delete existing property data
 echo "Skipping table recreation to preserve existing property data..."
 
-# Use --run-syncdb to handle unmigrated apps
-echo "Applying migrations with --run-syncdb flag to handle sync issues..."
-timeout 600 python manage.py migrate --run-syncdb --noinput || echo "Migration failed"
+# Use safe migrations without --run-syncdb to prevent data loss
+echo "Applying safe migrations to preserve existing data..."
+timeout 600 python manage.py migrate --noinput || echo "Migration failed"
 
 # Don't exit on migration failure - we'll try to continue anyway
 # The app may still work even if some migrations fail

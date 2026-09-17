@@ -1,22 +1,13 @@
-# Migration to fix inconsistent migration history on Railway
+# Migration to fix inconsistent migration history on Railway - DISABLED
+# This migration is now disabled to prevent data loss during deployments
 
 from django.db import migrations
 
 
 def fix_migration_conflict(apps, schema_editor):
-    """Fix inconsistent migration history by removing conflicting records"""
-    from django.db import connection
-    
-    if connection.vendor != 'postgresql':
-        return
-    
-    with connection.cursor() as cursor:
-        # Remove both conflicting migration records to allow clean reapplication
-        cursor.execute("""
-            DELETE FROM django_migrations 
-            WHERE app = 'properties' AND name IN ('0228_clear_old_comprehensive_fix', '0229_comprehensive_fix');
-        """)
-        print("Cleared conflicting migration records (0228 and 0229)")
+    """DISABLED: This migration was causing data loss by altering migration history"""
+    # Skip this operation to prevent any database modifications
+    pass
 
 
 def reverse_migration(apps, schema_editor):
@@ -31,5 +22,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(fix_migration_conflict, reverse_migration),
+        # DISABLED: This operation was causing data loss
+        # migrations.RunPython(fix_migration_conflict, reverse_migration),
     ]
