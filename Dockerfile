@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-50 - Add csrf_exempt to fix 403 error
+# Force rebuild - 2026-09-17-11-00 - Fix job form display issues
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
