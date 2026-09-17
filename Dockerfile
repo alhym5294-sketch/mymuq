@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-12-00 - Create advanced advertisements dashboard
+# Force rebuild - 2026-09-17-12-15 - Create advanced CRM dashboard
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
