@@ -884,6 +884,11 @@ urlpatterns = [
     
     # Contract Expiration Reminders
     path('reminders/dashboard/', views.contract_reminders_dashboard, name='contract_reminders_dashboard'),
+    
+    # Real Estate API endpoints
+    path('api/real-estate/clients/', views.api_real_estate_clients, name='api_real_estate_clients'),
+    path('api/real-estate/offers/', views.api_real_estate_offers, name='api_real_estate_offers'),
+    path('api/real-estate/auctions/', views.api_real_estate_auctions, name='api_real_estate_auctions'),
 ]
 
 # Enterprise API endpoints (only if available)

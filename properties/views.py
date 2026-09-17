@@ -28664,3 +28664,92 @@ def contract_reminders_dashboard(request):
         'recent_reminders': recent_reminders,
         'last_updated': last_updated
     })
+
+@login_required
+def api_real_estate_clients(request):
+    """API لجلب بيانات العملاء للواجهة الأمامية"""
+    from .models import CRMContact
+    from django.db.models import Sum, Count
+    from django.http import JsonResponse
+    
+    # Get statistics
+    total_clients = CRMContact.objects.count()
+    active_clients = CRMContact.objects.filter(is_active=True).count()
+    potential_clients = CRMContact.objects.filter(stage='lead').count()
+    total_budget = CRMContact.objects.aggregate(total=Sum('value'))['total'] or 0
+    
+    # Get clients list
+    clients = CRMContact.objects.all().select_related('assigned_to', 'created_by').order_by('-created_at')[:20]
+    
+    clients_data = []
+    for client in clients:
+        clients_data.append({
+            'id': client.id,
+            'name': client.name,
+            'type': client.get_contact_type_display() if hasattr(client, 'get_contact_type_display') else 'عميل',
+            'status': 'نشط' if client.is_active else 'غير نشط',
+            'preferred_city': client.city if hasattr(client, 'city') else '-',
+            'budget': float(client.value) if client.value else 0,
+            'stage': client.get_stage_display() if hasattr(client, 'get_stage_display') else '-',
+        })
+    
+    return JsonResponse({
+        'success': True,
+        'statistics': {
+            'total': total_clients,
+            'active': active_clients,
+            'potential': potential_clients,
+            'total_budget': total_budget
+        },
+        'clients': clients_data
+    })
+
+@login_required
+def api_real_estate_offers(request):
+    """API لجلب بيانات العروض للواجهة الأمامية"""
+    from django.http import JsonResponse
+    
+    # Get statistics
+    total_offers = 0
+    pending_offers = 0
+    accepted_offers = 0
+    total_value = 0
+    
+    # Get offers list
+    offers_data = []
+    
+    return JsonResponse({
+        'success': True,
+        'statistics': {
+            'total': total_offers,
+            'pending': pending_offers,
+            'accepted': accepted_offers,
+            'total_value': total_value
+        },
+        'offers': offers_data
+    })
+
+@login_required
+def api_real_estate_auctions(request):
+    """API لجلب بيانات المزادات للواجهة الأمامية"""
+    from django.http import JsonResponse
+    
+    # Get statistics
+    total_auctions = 0
+    live_auctions = 0
+    completed_auctions = 0
+    total_bids = 0
+    
+    # Get auctions list
+    auctions_data = []
+    
+    return JsonResponse({
+        'success': True,
+        'statistics': {
+            'total': total_auctions,
+            'live': live_auctions,
+            'completed': completed_auctions,
+            'total_bids': total_bids
+        },
+        'auctions': auctions_data
+    })

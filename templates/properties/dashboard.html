@@ -9383,17 +9383,33 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function loadRealEstateClients() {
     try {
+      const container = document.getElementById('real-estate-clients-list');
+      if (container) {
+        container.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">جاري تحميل العملاء...</div>';
+      }
+      
       fetch('/api/real-estate/clients/')
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
         .then(data => {
           if (data.success) {
             updateRealEstateClientStatistics(data.statistics);
             renderRealEstateClients(data.clients);
           } else {
             console.error('Error loading clients:', data.error);
+            if (container) {
+              container.innerHTML = '<div style="text-align: center; padding: 20px; color: #f44;">خطأ في تحميل العملاء</div>';
+            }
           }
         }).catch(error => {
           console.error('Error fetching clients:', error);
+          if (container) {
+            container.innerHTML = '<div style="text-align: center; padding: 20px; color: #f44;">خطأ في الاتصال بالخادم</div>';
+          }
         });
     } catch (error) {
       console.error('Error in loadRealEstateClients:', error);
@@ -9413,6 +9429,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     container.innerHTML = '';
     
+    if (clients.length === 0) {
+      container.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">لا يوجد عملاء حالياً</div>';
+      return;
+    }
+    
     clients.forEach(client => {
       const item = document.createElement('div');
       item.className = 'activity-item';
@@ -9430,7 +9451,12 @@ document.addEventListener('DOMContentLoaded', function() {
   function loadRealEstateOffers() {
     try {
       fetch('/api/real-estate/offers/')
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
         .then(data => {
           if (data.success) {
             updateRealEstateOfferStatistics(data.statistics);
@@ -9459,6 +9485,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     container.innerHTML = '';
     
+    if (offers.length === 0) {
+      container.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">لا يوجد عروض حالياً</div>';
+      return;
+    }
+    
     offers.forEach(offer => {
       const item = document.createElement('div');
       item.className = 'activity-item';
@@ -9476,7 +9507,12 @@ document.addEventListener('DOMContentLoaded', function() {
   function loadRealEstateAuctions() {
     try {
       fetch('/api/real-estate/auctions/')
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
         .then(data => {
           if (data.success) {
             updateRealEstateAuctionStatistics(data.statistics);
