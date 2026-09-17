@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28183,6 +28183,72 @@ def brokers_management_dashboard(request):
         'governorate_data': governorate_data,
         'governate_labels': governorate_labels,
         'performance_data': performance_data,
+        'last_updated': last_updated
+    })
+
+
+
+@login_required
+def tasks_dashboard(request):
+    """نظام إدارة المهام المتقدم"""
+    from .permissions import is_platform_admin
+    from django.db.models import Count, Q
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_tasks = Task.objects.count()
+    pending_tasks = Task.objects.filter(status='pending').count()
+    in_progress_tasks = Task.objects.filter(status='in_progress').count()
+    completed_tasks = Task.objects.filter(status='completed').count()
+    
+    # Overdue tasks
+    from django.utils import timezone
+    overdue_tasks = Task.objects.filter(
+        due_date__lt=timezone.now(),
+        status__in=['pending', 'in_progress']
+    ).count()
+    
+    # Urgent tasks
+    urgent_tasks = Task.objects.filter(priority='urgent', status__in=['pending', 'in_progress']).count()
+    
+    # Get tasks for kanban board
+    pending_task_list = Task.objects.filter(status='pending').annotate(
+        subtask_count=Count('subtasks'),
+        completed_subtasks=Count('subtasks', filter=Q(subtasks__status='completed'))
+    ).order_by('-priority', 'due_date')[:10]
+    
+    in_progress_task_list = Task.objects.filter(status='in_progress').annotate(
+        subtask_count=Count('subtasks'),
+        completed_subtasks=Count('subtasks', filter=Q(subtasks__status='completed'))
+    ).order_by('-priority', 'due_date')[:10]
+    
+    completed_task_list = Task.objects.filter(status='completed').annotate(
+        subtask_count=Count('subtasks'),
+        completed_subtasks=Count('subtasks', filter=Q(subtasks__status='completed'))
+    ).order_by('-completed_at')[:10]
+    
+    # Add progress calculation to tasks
+    for task in pending_task_list:
+        task.is_overdue = task.is_overdue()
+    
+    for task in in_progress_task_list:
+        task.is_overdue = task.is_overdue()
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/tasks_dashboard.html', {
+        'total_tasks': total_tasks,
+        'pending_tasks': pending_tasks,
+        'in_progress_tasks': in_progress_tasks,
+        'completed_tasks': completed_tasks,
+        'overdue_tasks': overdue_tasks,
+        'urgent_tasks': urgent_tasks,
+        'pending_task_list': pending_task_list,
+        'in_progress_task_list': in_progress_task_list,
+        'completed_task_list': completed_task_list,
         'last_updated': last_updated
     })
 

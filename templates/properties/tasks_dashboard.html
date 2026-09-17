@@ -1,0 +1,329 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام إدارة المهام المتقدم - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.tasks-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-task {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-task:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kanban-column {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border-top: 4px solid #FF7A00;
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.column-count {
+    background: #FF7A00;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.task-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.task-card:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(5px);
+}
+
+.priority-urgent {
+    border-left-color: #F44336;
+}
+
+.priority-high {
+    border-left-color: #FF9800;
+}
+
+.priority-medium {
+    border-left-color: #2196F3;
+}
+
+.priority-low {
+    border-left-color: #4CAF50;
+}
+
+.task-title {
+    color: white;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.task-meta {
+    color: #888;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.task-progress {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    height: 6px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF7A00 0%, #FF9F1C 100%);
+    transition: width 0.3s ease;
+}
+
+.overdue {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tasks-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">📋 نظام إدارة المهام المتقدم</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_tasks|intcomma }}</div>
+            <div class="stat-label">إجمالي المهام</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_tasks|intcomma }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ in_progress_tasks|intcomma }}</div>
+            <div class="stat-label">قيد التنفيذ</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ completed_tasks|intcomma }}</div>
+            <div class="stat-label">مكتملة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ overdue_tasks|intcomma }}</div>
+            <div class="stat-label">متأخرة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ urgent_tasks|intcomma }}</div>
+            <div class="stat-label">عاجلة</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-task" onclick="createTask()">
+            ➕ مهمة جديدة
+        </button>
+        <button class="btn-task" onclick="bulkAssign()">
+            👥 تعيين جماعي
+        </button>
+        <button class="btn-task" onclick="calendarView()">
+            📅 عرض التقويم
+        </button>
+        <button class="btn-task" onclick="exportReport()">
+            📊 تصدير تقرير
+        </button>
+        <button class="btn-task" onclick="timeTracking()">
+            ⏱️ تتبع الوقت
+        </button>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="kanban-board">
+        <!-- Pending Column -->
+        <div class="kanban-column">
+            <div class="column-header">
+                <h4 class="text-white">قيد الانتظار</h4>
+                <span class="column-count">{{ pending_tasks }}</span>
+            </div>
+            {% for task in pending_task_list %}
+            <div class="task-card priority-{{ task.priority }}" onclick="viewTask({{ task.id }})">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    📅 {% if task.due_date %}{{ task.due_date|date:"Y-m-d" }}{% else %}بدون موعد{% endif %}
+                    {% if task.is_overdue %}<span class="overdue">متأخرة</span>{% endif %}
+                </div>
+                <div class="task-meta">
+                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                </div>
+                <div class="task-progress">
+                    <div class="progress-fill" style="width: {{ task.get_progress }}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-4">لا توجد مهام</div>
+            {% endfor %}
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="kanban-column">
+            <div class="column-header">
+                <h4 class="text-white">قيد التنفيذ</h4>
+                <span class="column-count">{{ in_progress_tasks }}</span>
+            </div>
+            {% for task in in_progress_task_list %}
+            <div class="task-card priority-{{ task.priority }}" onclick="viewTask({{ task.id }})">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    📅 {% if task.due_date %}{{ task.due_date|date:"Y-m-d" }}{% else %}بدون موعد{% endif %}
+                    {% if task.is_overdue %}<span class="overdue">متأخرة</span>{% endif %}
+                </div>
+                <div class="task-meta">
+                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                </div>
+                <div class="task-progress">
+                    <div class="progress-fill" style="width: {{ task.get_progress }}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-4">لا توجد مهام</div>
+            {% endfor %}
+        </div>
+
+        <!-- Completed Column -->
+        <div class="kanban-column">
+            <div class="column-header">
+                <h4 class="text-white">مكتملة</h4>
+                <span class="column-count">{{ completed_tasks }}</span>
+            </div>
+            {% for task in completed_task_list %}
+            <div class="task-card priority-{{ task.priority }}" onclick="viewTask({{ task.id }})">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    ✅ {{ task.completed_at|date:"Y-m-d" }}
+                </div>
+                <div class="task-meta">
+                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                </div>
+                <div class="task-progress">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-4">لا توجد مهام</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+function createTask() {
+    window.location.href = '{% url "task_create" %}';
+}
+
+function bulkAssign() {
+    alert('سيتم إضافة وظيفة التعيين الجماعي قريباً');
+}
+
+function calendarView() {
+    alert('سيتم إضافة وظيفة عرض التقويم قريباً');
+}
+
+function exportReport() {
+    alert('سيتم إضافة وظيفة تصدير التقارير قريباً');
+}
+
+function timeTracking() {
+    alert('سيتم إضافة وظيفة تتبع الوقت قريباً');
+}
+
+function viewTask(taskId) {
+    window.location.href = `/tasks/${taskId}/`;
+}
+</script>
+{% endblock %}

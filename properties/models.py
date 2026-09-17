@@ -19120,3 +19120,257 @@ class HeatmapData(models.Model):
         if not self.next_followup:
             return False
         return timezone.now() >= self.next_followup
+
+
+class Task(models.Model):
+    """نظام إدارة المهام المتقدم"""
+    
+    # Status choices
+    STATUS_PENDING = 'pending'
+    STATUS_IN_PROGRESS = 'in_progress'
+    STATUS_COMPLETED = 'completed'
+    STATUS_CANCELLED = 'cancelled'
+    STATUS_ON_HOLD = 'on_hold'
+    
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'قيد الانتظار'),
+        (STATUS_IN_PROGRESS, 'قيد التنفيذ'),
+        (STATUS_COMPLETED, 'مكتمل'),
+        (STATUS_CANCELLED, 'ملغي'),
+        (STATUS_ON_HOLD, 'معلق'),
+    ]
+    
+    # Priority choices
+    PRIORITY_LOW = 'low'
+    PRIORITY_MEDIUM = 'medium'
+    PRIORITY_HIGH = 'high'
+    PRIORITY_URGENT = 'urgent'
+    
+    PRIORITY_CHOICES = [
+        (PRIORITY_LOW, 'منخفضة'),
+        (PRIORITY_MEDIUM, 'متوسطة'),
+        (PRIORITY_HIGH, 'عالية'),
+        (PRIORITY_URGENT, 'عاجلة'),
+    ]
+    
+    # Task category
+    CATEGORY_PROPERTY = 'property'
+    CATEGORY_CUSTOMER = 'customer'
+    CATEGORY_BROKER = 'broker'
+    CATEGORY_MARKETING = 'marketing'
+    CATEGORY_GENERAL = 'general'
+    
+    CATEGORY_CHOICES = [
+        (CATEGORY_PROPERTY, 'عقارات'),
+        (CATEGORY_CUSTOMER, 'عملاء'),
+        (CATEGORY_BROKER, 'وكلاء'),
+        (CATEGORY_MARKETING, 'تسويق'),
+        (CATEGORY_GENERAL, 'عام'),
+    ]
+    
+    # Fields
+    title = models.CharField(max_length=200, verbose_name='عنوان المهمة')
+    description = models.TextField(blank=True, verbose_name='وصف المهمة')
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+        verbose_name='الحالة'
+    )
+    priority = models.CharField(
+        max_length=10,
+        choices=PRIORITY_CHOICES,
+        default=PRIORITY_MEDIUM,
+        verbose_name='الأولوية'
+    )
+    category = models.CharField(
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default=CATEGORY_GENERAL,
+        verbose_name='التصنيف'
+    )
+    
+    # Assignment
+    assigned_to = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_tasks',
+        verbose_name='معين إلى'
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_tasks',
+        verbose_name='أنشأ بواسطة'
+    )
+    
+    # Dates
+    due_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاستحقاق')
+    started_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ البدء')
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الإكمال')
+    
+    # Time tracking
+    estimated_hours = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='الوقت المقدر (ساعات)'
+    )
+    actual_hours = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='الوقت الفعلي (ساعات)'
+    )
+    
+    # Metadata
+    tags = models.JSONField(default=list, blank=True, verbose_name='الوسوم')
+    metadata = models.JSONField(default=dict, blank=True, verbose_name='بيانات إضافية')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'tasks'
+        verbose_name = 'مهمة'
+        verbose_name_plural = 'المهام'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status']),
+            models.Index(fields=['priority']),
+            models.Index(fields=['due_date']),
+            models.Index(fields=['assigned_to']),
+            models.Index(fields=['category']),
+        ]
+    
+    def __str__(self):
+        return self.title
+    
+    def start(self):
+        """بدء المهمة"""
+        if self.status == self.STATUS_PENDING:
+            self.status = self.STATUS_IN_PROGRESS
+            self.started_at = timezone.now()
+            self.save(update_fields=['status', 'started_at'])
+    
+    def complete(self):
+        """إكمال المهمة"""
+        if self.status != self.STATUS_COMPLETED:
+            self.status = self.STATUS_COMPLETED
+            self.completed_at = timezone.now()
+            self.save(update_fields=['status', 'completed_at'])
+    
+    def cancel(self):
+        """إلغاء المهمة"""
+        self.status = self.STATUS_CANCELLED
+        self.save(update_fields=['status'])
+    
+    def is_overdue(self):
+        """التحقق مما إذا كانت المهمة متأخرة"""
+        if not self.due_date:
+            return False
+        return timezone.now() > self.due_date and self.status != self.STATUS_COMPLETED
+    
+    def get_days_until_due(self):
+        """حساب الأيام حتى الاستحقاق"""
+        if not self.due_date:
+            return None
+        delta = self.due_date - timezone.now()
+        return delta.days
+    
+    def get_progress(self):
+        """حساب نسبة الإنجاز"""
+        total_subtasks = self.subtasks.count()
+        if total_subtasks == 0:
+            return 100 if self.status == self.STATUS_COMPLETED else 0
+        completed_subtasks = self.subtasks.filter(status=Subtask.STATUS_COMPLETED).count()
+        return int((completed_subtasks / total_subtasks) * 100)
+
+
+class Subtask(models.Model):
+    """المهام الفرعية"""
+    
+    # Status choices
+    STATUS_PENDING = 'pending'
+    STATUS_IN_PROGRESS = 'in_progress'
+    STATUS_COMPLETED = 'completed'
+    
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'قيد الانتظار'),
+        (STATUS_IN_PROGRESS, 'قيد التنفيذ'),
+        (STATUS_COMPLETED, 'مكتمل'),
+    ]
+    
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name='subtasks',
+        verbose_name='المهمة الرئيسية'
+    )
+    title = models.CharField(max_length=200, verbose_name='عنوان المهمة الفرعية')
+    description = models.TextField(blank=True, verbose_name='وصف')
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+        verbose_name='الحالة'
+    )
+    due_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاستحقاق')
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الإكمال')
+    order = models.IntegerField(default=0, verbose_name='الترتيب')
+    
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'subtasks'
+        verbose_name = 'مهمة فرعية'
+        verbose_name_plural = 'المهام الفرعية'
+        ordering = ['order', 'created_at']
+    
+    def __str__(self):
+        return self.title
+    
+    def complete(self):
+        """إكمال المهمة الفرعية"""
+        self.status = self.STATUS_COMPLETED
+        self.completed_at = timezone.now()
+        self.save(update_fields=['status', 'completed_at'])
+
+
+class TaskComment(models.Model):
+    """التعليقات على المهام"""
+    
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='المهمة'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='المستخدم'
+    )
+    content = models.TextField(verbose_name='المحتوى')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'task_comments'
+        verbose_name = 'تعليق مهمة'
+        verbose_name_plural = 'تعليقات المهام'
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f'{self.user.username if self.user else "مجهول"}: {self.content[:50]}'
+

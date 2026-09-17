@@ -865,6 +865,9 @@ urlpatterns = [
     
     # Brokers Management System
     path('brokers/dashboard/', views.brokers_management_dashboard, name='brokers_management_dashboard'),
+    
+    # Task Management System
+    path('tasks/dashboard/', views.tasks_dashboard, name='tasks_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)
