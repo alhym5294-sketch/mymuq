@@ -1193,8 +1193,8 @@ def property_detail(request, slug):
             related = []
 
         message_form = MessageForm()
-        logger.info("About to render property_detail_premium.html")
-        return render(request, 'properties/property_detail_premium.html', {
+        logger.info("About to render property_detail.html (legacy template)")
+        return render(request, 'properties/property_detail.html', {
             'property': property_obj,
             'images': images,
             'videos': videos,
