@@ -12937,6 +12937,9 @@ def admin_users_list(request):
     if date_to:
         users = users.filter(date_joined__lte=date_to)
     
+    # Order by date_joined to fix pagination warning
+    users = users.order_by('-date_joined')
+    
     # Pagination
     paginator = Paginator(users, 25)
     page = request.GET.get('page', 1)
