@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-08-55 - Add BrokerChannel slug fix script
+# Force rebuild - 2026-09-17-09-00 - Update property detail theme to match site
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
