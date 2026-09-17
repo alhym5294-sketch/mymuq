@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-11-05 - Add detailed logging for debugging
+# Force rebuild - 2026-09-16-11-10 - Fix duplicate extra_js block
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
