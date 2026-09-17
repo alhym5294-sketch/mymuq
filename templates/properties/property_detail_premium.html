@@ -1,15 +1,296 @@
 {% extends 'properties/base.html' %}
 {% load static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/property-detail-premium.css' %}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-{% endblock %}
-
 {% block title %}{{ property.display_title }} | دلال{% endblock %}
 {% block og_title %}{{ property.display_title }}{% endblock %}
 {% block meta_description %}{{ property.description|truncatewords:30|default:'' }}{% endblock %}
 {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ property.get_main_image }}">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+/* Property Detail Page Styles - Match Dalal Theme */
+.premium-property-detail {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.premium-gallery {
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--border);
+}
+
+.premium-gallery-placeholder {
+    background: linear-gradient(135deg, var(--bg-alt) 0%, var(--bg-elevated) 100%);
+    color: var(--text-muted);
+}
+
+.premium-gallery-nav {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.premium-gallery-nav:hover {
+    background: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.premium-gallery-btn {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.premium-gallery-btn:hover {
+    background: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.premium-gallery-badge {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.premium-gallery-badge.featured {
+    background: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.premium-gallery-badge.new {
+    background: var(--success);
+    color: var(--primary-contrast);
+}
+
+.premium-gallery-badge.auction {
+    background: var(--danger);
+    color: var(--primary-contrast);
+}
+
+.premium-property-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.premium-property-title {
+    color: var(--text);
+}
+
+.premium-property-location {
+    color: var(--text-muted);
+}
+
+.premium-quick-info-label {
+    color: var(--text-muted);
+}
+
+.premium-quick-info-value {
+    color: var(--text);
+}
+
+.premium-quick-info-value.price {
+    color: var(--primary);
+}
+
+.premium-property-layout {
+    background: var(--bg);
+}
+
+.premium-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+}
+
+.premium-section-header {
+    color: var(--text);
+}
+
+.premium-section-title {
+    color: var(--text);
+}
+
+.premium-broker-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+}
+
+.premium-broker-name {
+    color: var(--text);
+}
+
+.premium-broker-verified {
+    color: var(--success);
+}
+
+.premium-broker-rating {
+    color: var(--text-muted);
+}
+
+.premium-broker-rating-stars {
+    color: #FFD700;
+}
+
+.premium-action-btn.primary {
+    background: var(--gradient-primary);
+    color: var(--primary-contrast);
+    border: none;
+}
+
+.premium-action-btn.primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-primary);
+}
+
+.premium-action-btn.secondary {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.premium-action-btn.secondary:hover {
+    background: var(--bg-alt);
+    border-color: var(--border-strong);
+}
+
+.premium-action-btn.whatsapp {
+    background: #25D366;
+    color: white;
+}
+
+.premium-action-btn.whatsapp:hover {
+    background: #20BA5A;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-primary);
+}
+
+.premium-action-btn.call {
+    background: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.premium-action-btn.call:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-primary);
+}
+
+.premium-feature-item {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+}
+
+.premium-feature-item:hover {
+    background: var(--bg-elevated);
+    transform: translateY(-2px);
+}
+
+.premium-feature-icon {
+    color: var(--primary);
+}
+
+.premium-feature-label {
+    color: var(--text);
+}
+
+.premium-feature-value {
+    color: var(--text-muted);
+}
+
+.premium-description {
+    color: var(--text-muted);
+}
+
+.premium-description-toggle {
+    background: var(--bg-elevated);
+    color: var(--primary);
+    border: 1px solid var(--border);
+}
+
+.premium-description-toggle:hover {
+    background: var(--bg-alt);
+    border-color: var(--border-strong);
+}
+
+.premium-location-label {
+    color: var(--text-muted);
+}
+
+.premium-location-value {
+    color: var(--text);
+}
+
+.premium-map-container {
+    border: 1px solid var(--border);
+}
+
+.premium-modal {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.premium-modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+}
+
+.premium-modal-header {
+    border-bottom: 1px solid var(--border);
+}
+
+.premium-modal-title {
+    color: var(--text);
+}
+
+.premium-modal-close {
+    background: var(--bg-elevated);
+    color: var(--text);
+}
+
+.premium-modal-close:hover {
+    background: var(--bg-alt);
+}
+
+.premium-modal-footer {
+    border-top: 1px solid var(--border);
+}
+
+.premium-form-label {
+    color: var(--text);
+}
+
+.premium-form-input,
+.premium-form-select,
+.premium-form-textarea {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.premium-form-input:focus,
+.premium-form-select:focus,
+.premium-form-textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.2);
+}
+
+.premium-mobile-bottom-bar {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+}
+
+.premium-mobile-action-btn.primary {
+    background: var(--gradient-primary);
+    color: var(--primary-contrast);
+}
+
+.premium-mobile-action-btn.secondary {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="premium-property-detail">
@@ -421,7 +702,211 @@
     </div>
 </div>
 
-<!-- ========== OFFER MODAL ========== -->
+<!-- ========== MODALS ========== -->
+<!-- Booking Modal -->
+<div id="booking-modal" class="premium-modal" style="display: none;">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">حجز معاينة</h3>
+            <button type="button" class="premium-modal-close" onclick="toggleBookingModal()">✕</button>
+        </div>
+        <form id="booking-form" method="post" action="{% url 'property_booking' property.id %}">
+            {% csrf_token %}
+            <div class="premium-form-group">
+                <label class="premium-form-label">التاريخ</label>
+                <input type="date" name="date" class="premium-form-input" required>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">الوقت</label>
+                <input type="time" name="time" class="premium-form-input" required>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">رقم الهاتف</label>
+                <input type="tel" name="phone" class="premium-form-input" required>
+            </div>
+            <div class="premium-modal-footer">
+                <button type="button" class="premium-action-btn secondary" onclick="toggleBookingModal()">إلغاء</button>
+                <button type="submit" class="premium-action-btn primary">تأكيد الحجز</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Offer Modal -->
+<div id="offer-modal" class="premium-modal" style="display: none;">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">عرض سعر</h3>
+            <button type="button" class="premium-modal-close" onclick="toggleOfferModal()">✕</button>
+        </div>
+        <form id="offer-form" method="post" action="{% url 'property_offer' property.id %}">
+            {% csrf_token %}
+            <div class="premium-form-group">
+                <label class="premium-form-label">السعر المقترح</label>
+                <input type="number" name="offered_price" class="premium-form-input" required>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">طريقة التمويل</label>
+                <select name="financing_method" class="premium-form-select">
+                    <option value="cash">نقداً</option>
+                    <option value="installment">أقساط</option>
+                    <option value="bank">تمويل بنكي</option>
+                </select>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">رسالة</label>
+                <textarea name="message" class="premium-form-textarea" rows="3"></textarea>
+            </div>
+            <div class="premium-modal-footer">
+                <button type="button" class="premium-action-btn secondary" onclick="toggleOfferModal()">إلغاء</button>
+                <button type="submit" class="premium-action-btn primary">إرسال العرض</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Negotiation Modal -->
+<div id="negotiation-modal" class="premium-modal" style="display: none;">
+    <div class="premium-modal-content">
+        <div class="premium-modal-header">
+            <h3 class="premium-modal-title">تفاوض</h3>
+            <button type="button" class="premium-modal-close" onclick="toggleNegotiationModal()">✕</button>
+        </div>
+        <form id="negotiation-form" method="post" action="{% url 'property_negotiation' property.id %}">
+            {% csrf_token %}
+            <div class="premium-form-group">
+                <label class="premium-form-label">السعر الحالي</label>
+                <input type="text" class="premium-form-input" value="{{ property.price|default:'غير محدد' }}" disabled>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">السعر المقترح</label>
+                <input type="number" name="proposed_price" class="premium-form-input" required>
+            </div>
+            <div class="premium-form-group">
+                <label class="premium-form-label">رسالة</label>
+                <textarea name="message" class="premium-form-textarea" rows="3"></textarea>
+            </div>
+            <div class="premium-modal-footer">
+                <button type="button" class="premium-action-btn secondary" onclick="toggleNegotiationModal()">إلغاء</button>
+                <button type="submit" class="premium-action-btn primary">إرسال المقترح</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Gallery Navigation
+let currentImageIndex = 0;
+const images = [
+    {% for img in images %}
+    '{{ img }}',
+    {% endfor %}
+];
+
+function changeImage(direction) {
+    if (images.length === 0) return;
+    
+    currentImageIndex += direction;
+    if (currentImageIndex < 0) currentImageIndex = images.length - 1;
+    if (currentImageIndex >= images.length) currentImageIndex = 0;
+    
+    const mainImg = document.getElementById('premium-gallery-main-img');
+    if (mainImg) {
+        mainImg.src = images[currentImageIndex];
+    }
+    
+    // Update thumbnails
+    document.querySelectorAll('.premium-gallery-thumb').forEach((thumb, index) => {
+        thumb.classList.toggle('active', index === currentImageIndex);
+    });
+}
+
+// Thumbnail click
+document.querySelectorAll('.premium-gallery-thumb').forEach(thumb => {
+    thumb.addEventListener('click', function() {
+        currentImageIndex = parseInt(this.dataset.index);
+        changeImage(0);
+    });
+});
+
+// Navigation buttons
+document.querySelector('.premium-gallery-nav.prev')?.addEventListener('click', () => changeImage(-1));
+document.querySelector('.premium-gallery-nav.next')?.addEventListener('click', () => changeImage(1));
+
+// Gallery fullscreen
+function toggleGalleryFullscreen() {
+    const gallery = document.querySelector('.premium-gallery');
+    if (gallery) {
+        gallery.classList.toggle('fullscreen');
+    }
+}
+
+// Show all images
+function showAllImages() {
+    alert('سيتم عرض جميع الصور في معرض منفصل');
+}
+
+// Description toggle
+function toggleDescription() {
+    const description = document.getElementById('premium-description');
+    const toggle = document.querySelector('.premium-description-toggle');
+    
+    if (description && toggle) {
+        const isExpanded = description.classList.toggle('expanded');
+        toggle.querySelector('span:first-child').textContent = isExpanded ? 'عرض أقل' : 'عرض المزيد';
+        toggle.querySelector('span:last-child').textContent = isExpanded ? '↑' : '↓';
+    }
+}
+
+// Modal functions
+function toggleBookingModal() {
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+        modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+    }
+}
+
+function toggleOfferModal() {
+    const modal = document.getElementById('offer-modal');
+    if (modal) {
+        modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+    }
+}
+
+function toggleNegotiationModal() {
+    const modal = document.getElementById('negotiation-modal');
+    if (modal) {
+        modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+    }
+}
+
+// Close modal on outside click
+document.querySelectorAll('.premium-modal').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+});
+
+// Initialize map if coordinates available
+{% if map_coordinates %}
+setTimeout(function() {
+    if (typeof L !== 'undefined') {
+        const map = L.map('premium-map').setView([{{ map_coordinates.0 }}, {{ map_coordinates.1 }}], 15);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+        
+        L.marker([{{ map_coordinates.0 }}, {{ map_coordinates.1 }}]).addTo(map);
+    }
+}, 1000);
+{% endif %}
+</script>
+{% endblock %}<!-- ========== OFFER MODAL ========== -->
 <div class="premium-modal" id="premium-offer-modal">
     <div class="premium-modal-content">
         <div class="premium-modal-header">
