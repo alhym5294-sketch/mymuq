@@ -6896,7 +6896,6 @@ def property_statistics(request):
 
 
 @login_required
-@staff_required
 @require_POST
 def delete_property(request, property_id):
     try:
@@ -6960,7 +6959,7 @@ def delete_property(request, property_id):
 
 
 @login_required
-@staff_required
+@login_required
 @require_POST
 def delete_property_image(request, image_id):
     img = get_object_or_404(PropertyImage, pk=image_id)
