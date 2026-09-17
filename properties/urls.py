@@ -871,6 +871,7 @@ urlpatterns = [
     
     # Contracts Management System
     path('contracts/dashboard/', views.contracts_dashboard, name='contracts_dashboard'),
+    path('contracts/payments/', views.contract_payments, name='contract_payments'),
 ]
 
 # Enterprise API endpoints (only if available)

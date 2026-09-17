@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28343,6 +28343,63 @@ def contracts_dashboard(request):
         'status_labels': status_labels,
         'type_data': type_data,
         'type_labels': type_labels,
+        'last_updated': last_updated
+    })
+
+
+
+@login_required
+def contract_payments(request):
+    """تتبع المدفوعات المرتبطة بالعقود"""
+    from .permissions import is_platform_admin
+    from .models import ContractPayment
+    from django.db.models import Sum
+    from django.utils import timezone
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_payments = ContractPayment.objects.count()
+    paid_payments = ContractPayment.objects.filter(status='paid').count()
+    pending_payments = ContractPayment.objects.filter(status='pending').count()
+    overdue_payments = ContractPayment.objects.filter(status='overdue').count()
+    
+    # Total collected
+    total_collected = ContractPayment.objects.filter(status='paid').aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+    
+    # Total pending
+    total_pending = ContractPayment.objects.filter(status__in=['pending', 'partial']).aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+    
+    # Get overdue payments
+    overdue_payments_list = ContractPayment.objects.filter(
+        status='overdue'
+    ).select_related('contract').order_by('due_date')[:10]
+    
+    # Calculate days overdue for each payment
+    for payment in overdue_payments_list:
+        if payment.due_date:
+            payment.days_until_due = (timezone.now().date() - payment.due_date).days
+    
+    # Get recent payments
+    recent_payments = ContractPayment.objects.all().select_related('contract').order_by('-created_at')[:10]
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/contract_payments.html', {
+        'total_payments': total_payments,
+        'paid_payments': paid_payments,
+        'pending_payments': pending_payments,
+        'overdue_payments': overdue_payments,
+        'total_collected': total_collected,
+        'total_pending': total_pending,
+        'overdue_payments_list': overdue_payments_list,
+        'recent_payments': recent_payments,
         'last_updated': last_updated
     })
 

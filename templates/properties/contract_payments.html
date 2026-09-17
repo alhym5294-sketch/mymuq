@@ -1,0 +1,220 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}تتبع المدفوعات - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.payments-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.payments-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.payment-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.payment-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-paid {
+    border-left-color: #4CAF50;
+}
+
+.status-pending {
+    border-left-color: #FF9800;
+}
+
+.status-overdue {
+    border-left-color: #F44336;
+    background: rgba(244, 67, 54, 0.1);
+}
+
+.priority-badge {
+    background: rgba(255, 122, 0, 0.2);
+    color: #FF7A00;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payments-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">💰 تتبع المدفوعات</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_payments|intcomma }}</div>
+            <div class="stat-label">إجمالي المدفوعات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ paid_payments|intcomma }}</div>
+            <div class="stat-label">مدفوعة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_payments|intcomma }}</div>
+            <div class="stat-label">معلقة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ overdue_payments|intcomma }}</div>
+            <div class="stat-label">متأخرة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_collected|intcomma }}</div>
+            <div class="stat-label">إجمالي المحصل (د.ع)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_pending|intcomma }}</div>
+            <div class="stat-label">معلق للتحصيل (د.ع)</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar" style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <button class="btn-contract" style="background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; transition: all 0.3s ease; cursor: pointer;" onclick="addPayment()">
+            ➕ إضافة دفع
+        </button>
+        <button class="btn-contract" style="background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; transition: all 0.3s ease; cursor: pointer;" onclick="bulkPayment()">
+            ⚡ دفع جماعي
+        </button>
+        <button class="btn-contract" style="background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; transition: all 0.3s ease; cursor: pointer;" onclick="paymentSchedule()">
+            📅 جدول المدفوعات
+        </button>
+        <button class="btn-contract" style="background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; transition: all 0.3s ease; cursor: pointer;" onclick="exportReport()">
+            📊 تصدير تقرير
+        </button>
+    </div>
+
+    <!-- Overdue Payments -->
+    <div class="payments-list">
+        <h3 class="text-white mb-3">⚠️ المدفوعات المتأخرة</h3>
+        {% for payment in overdue_payments_list %}
+        <div class="payment-item status-overdue">
+            <div>
+                <h5 class="text-white mb-1">{{ payment.payment_number }}</h5>
+                <p class="text-muted mb-0">{{ payment.contract.contract_title }}</p>
+                <div class="text-muted small">
+                    📅 الاستحقاق: {{ payment.due_date|date:"Y-m-d" }}
+                    ({% if payment.days_until_due %}{{ payment.days_until_due }} يوم متأخر{% endif %})
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="priority-badge">{{ payment.get_payment_method_display }}</span>
+                <div class="text-muted small mt-1">
+                    💰 {{ payment.amount|intcomma }} {{ payment.currency }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد مدفوعات متأخرة
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="payments-list" style="margin-top: 2rem;">
+        <h3 class="text-white mb-3">📋 المدفوعات الأخيرة</h3>
+        {% for payment in recent_payments %}
+        <div class="payment-item status-{{ payment.status }}" onclick="viewPayment({{ payment.id }})">
+            <div>
+                <h5 class="text-white mb-1">{{ payment.payment_number }}</h5>
+                <p class="text-muted mb-0">{{ payment.contract.contract_title }}</p>
+                <div class="text-muted small">
+                    📅 {% if payment.paid_date %}مدفوع: {{ payment.paid_date|date:"Y-m-d" }}{% else %}الاستحقاق: {{ payment.due_date|date:"Y-m-d" }}{% endif %}
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="priority-badge">{{ payment.get_status_display }}</span>
+                <div class="text-muted small mt-1">
+                    💰 {{ payment.amount|intcomma }} {{ payment.currency }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد مدفوعات حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function addPayment() {
+    window.location.href = '{% url "payment_create" %}';
+}
+
+function bulkPayment() {
+    alert('سيتم إضافة وظيفة الدفع الجماعي قريباً');
+}
+
+function paymentSchedule() {
+    alert('سيتم إضافة وظيفة جدول المدفوعات قريباً');
+}
+
+function exportReport() {
+    alert('سيتم إضافة وظيفة تصدير التقارير قريباً');
+}
+
+function viewPayment(paymentId) {
+    window.location.href = `/payments/${paymentId}/`;
+}
+</script>
+{% endblock %}

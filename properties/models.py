@@ -19374,3 +19374,129 @@ class TaskComment(models.Model):
     def __str__(self):
         return f'{self.user.username if self.user else "مجهول"}: {self.content[:50]}'
 
+
+
+class ContractPayment(models.Model):
+    """تتبع المدفوعات المرتبطة بالعقود"""
+    
+    PAYMENT_STATUS_CHOICES = [
+        ('pending', 'معلق'),
+        ('partial', 'جزئي'),
+        ('paid', 'مدفوع'),
+        ('overdue', 'متأخر'),
+        ('cancelled', 'ملغي'),
+    ]
+    
+    PAYMENT_METHOD_CHOICES = [
+        ('cash', 'نقداً'),
+        ('bank_transfer', 'تحويل بنكي'),
+        ('check', 'شيك'),
+        ('card', 'بطاقة'),
+        ('online', 'دفع إلكتروني'),
+        ('other', 'أخرى'),
+    ]
+    
+    contract = models.ForeignKey(
+        RealEstateContract,
+        on_delete=models.CASCADE,
+        related_name='payments',
+        verbose_name='العقد'
+    )
+    
+    # معلومات الدفع
+    payment_number = models.CharField(max_length=50, unique=True, verbose_name='رقم الدفع')
+    amount = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='المبلغ')
+    currency = models.CharField(max_length=3, choices=RealEstateContract.CURRENCY_CHOICES, verbose_name='العملة')
+    status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending', verbose_name='الحالة')
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, verbose_name='طريقة الدفع')
+    
+    # التواريخ
+    due_date = models.DateField(verbose_name='تاريخ الاستحقاق')
+    paid_date = models.DateField(null=True, blank=True, verbose_name='تاريخ الدفع')
+    
+    # معلومات إضافية
+    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    receipt = models.ImageField(upload_to='payment_receipts/', null=True, blank=True, verbose_name='صورة الإيصال')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'contract_payments'
+        verbose_name = 'دفع عقد'
+        verbose_name_plural = 'دفعات العقود'
+        ordering = ['-due_date']
+        indexes = [
+            models.Index(fields=['contract']),
+            models.Index(fields=['status']),
+            models.Index(fields=['due_date']),
+        ]
+    
+    def __str__(self):
+        return f'{self.payment_number} - {self.amount} {self.currency}'
+    
+    def mark_as_paid(self):
+        """تعليم الدفع كمدفوع"""
+        self.status = 'paid'
+        self.paid_date = timezone.now().date()
+        self.save(update_fields=['status', 'paid_date'])
+    
+    def is_overdue(self):
+        """التحقق مما إذا كان الدفع متأخراً"""
+        if self.status in ['paid', 'cancelled']:
+            return False
+        return timezone.now().date() > self.due_date
+    
+    def get_days_until_due(self):
+        """حساب الأيام حتى الاستحقاق"""
+        delta = self.due_date - timezone.now().date()
+        return delta.days
+
+
+class ContractTemplate(models.Model):
+    """قوالب العقود الجاهزة"""
+    
+    TEMPLATE_TYPE_CHOICES = [
+        ('sale', 'عقد بيع'),
+        ('rent', 'عقد إيجار'),
+        ('investment', 'عقد استثمار'),
+        ('partnership', 'عقد شراكة'),
+        ('custom', 'مخصص'),
+    ]
+    
+    name = models.CharField(max_length=200, verbose_name='اسم القالب')
+    template_type = models.CharField(max_length=20, choices=TEMPLATE_TYPE_CHOICES, verbose_name='نوع القالب')
+    description = models.TextField(blank=True, verbose_name='الوصف')
+    
+    # محتوى القالب
+    content = models.TextField(verbose_name='محتوى القالب')
+    terms_and_conditions = models.TextField(blank=True, verbose_name='الشروط والأحكام')
+    special_clauses = models.TextField(blank=True, verbose_name='البنود الخاصة')
+    
+    # إعدادات
+    is_active = models.BooleanField(default=True, verbose_name='نشط')
+    is_default = models.BooleanField(default=False, verbose_name='افتراضي')
+    
+    # Metadata
+    created_by = models.ForeignKey(
+        'auth.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_templates',
+        verbose_name='أنشأ بواسطة'
+    )
+    
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'contract_templates'
+        verbose_name = 'قالب عقد'
+        verbose_name_plural = 'قوالب العقود'
+        ordering = ['-is_default', 'name']
+    
+    def __str__(self):
+        return self.name
+
