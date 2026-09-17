@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-14-45 - Add filterProperties function
+# Force rebuild - 2026-09-17-15-00 - Add contract PDF and reminders
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
