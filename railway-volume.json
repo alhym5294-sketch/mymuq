@@ -1,0 +1,8 @@
+{
+  "volumes": [
+    {
+      "name": "media",
+      "mountPath": "/data/media"
+    }
+  ]
+}

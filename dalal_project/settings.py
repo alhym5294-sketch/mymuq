@@ -321,8 +321,14 @@ else:
     WHITENOISE_USE_FINDERS = True
     WHITENOISE_MANIFEST_STRICT = False
 
+# Use persistent volume for media files on Railway
+import os
+if os.environ.get('RAILWAY_ENVIRONMENT'):
+    MEDIA_ROOT = '/data/media'
+else:
+    MEDIA_ROOT = BASE_DIR / 'media'
+
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
