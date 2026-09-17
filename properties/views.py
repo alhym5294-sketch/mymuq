@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28025,6 +28025,80 @@ def advertisements_dashboard(request):
         'chart_views': chart_views,
         'status_data': status_data,
         'status_labels': status_labels,
+        'last_updated': last_updated
+    })
+
+
+
+@login_required
+def crm_dashboard(request):
+    """نظام إدارة العلاقات العامة CRM"""
+    from .permissions import is_platform_admin
+    from .models import CRMContact
+    from django.db.models import Count, Sum, Avg
+    from django.utils import timezone
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_contacts = CRMContact.objects.count()
+    leads_count = CRMContact.objects.filter(stage='lead').count()
+    prospects_count = CRMContact.objects.filter(stage='prospect').count()
+    customers_count = CRMContact.objects.filter(stage='customer').count()
+    
+    # Calculate conversion rate
+    conversion_rate = 0
+    if total_contacts > 0:
+        conversion_rate = round((customers_count / total_contacts) * 100, 2)
+    
+    # Calculate total expected value
+    total_value = CRMContact.objects.aggregate(total=Sum('value'))['total'] or 0
+    
+    # Get recent contacts
+    recent_contacts = CRMContact.objects.all().order_by('-created_at')[:10]
+    
+    # Pipeline data
+    leads = CRMContact.objects.filter(stage='lead')[:5]
+    prospects = CRMContact.objects.filter(stage='prospect')[:5]
+    customers = CRMContact.objects.filter(stage='customer')[:5]
+    
+    # Stage distribution for chart
+    stage_data = []
+    stage_labels = []
+    for stage, label in CRMContact.STAGES:
+        count = CRMContact.objects.filter(stage=stage).count()
+        if count > 0:
+            stage_data.append(count)
+            stage_labels.append(label)
+    
+    # Priority distribution for chart
+    priority_data = []
+    priority_labels = []
+    for priority, label in CRMContact.PRIORITIES:
+        count = CRMContact.objects.filter(priority=priority).count()
+        if count > 0:
+            priority_data.append(count)
+            priority_labels.append(label)
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/crm_dashboard.html', {
+        'total_contacts': total_contacts,
+        'leads_count': leads_count,
+        'prospects_count': prospects_count,
+        'customers_count': customers_count,
+        'conversion_rate': conversion_rate,
+        'total_value': total_value,
+        'recent_contacts': recent_contacts,
+        'leads': leads,
+        'prospects': prospects,
+        'customers': customers,
+        'stage_data': stage_data,
+        'stage_labels': stage_labels,
+        'priority_data': priority_data,
+        'priority_labels': priority_labels,
         'last_updated': last_updated
     })
 

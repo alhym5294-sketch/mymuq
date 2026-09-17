@@ -859,6 +859,9 @@ urlpatterns = [
     # Push Notifications API
     path('api/push/vapid-key/', views.vapid_public_key, name='vapid_public_key'),
     path('api/push/subscribe/', views.push_subscribe, name='push_subscribe'),
+    
+    # CRM System
+    path('crm/dashboard/', views.crm_dashboard, name='crm_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)
