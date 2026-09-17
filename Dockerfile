@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-10 - Fix price field null constraint violation
+# Force rebuild - 2026-09-17-10-15 - Add detailed logging for property debugging
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
