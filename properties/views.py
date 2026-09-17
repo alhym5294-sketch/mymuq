@@ -6906,15 +6906,17 @@ def delete_property(request, property_id):
             messages.error(request, 'ليس لديك صلاحية حذف هذا العقار')
             return redirect('dashboard')
         
-        # Check subscription status before deleting property
+        # Check subscription status before deleting property (only for brokers)
         broker = get_broker(request.user)
         if broker:
             broker.check_subscription_status()
             if not broker.can_delete_properties and not is_platform_admin(request.user):
-                if request.headers.get('Content-Type') == 'application/json':
-                    return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية حذف العقارات.'})
-                messages.error(request, 'ليس لديك صلاحية حذف العقارات.')
-                return redirect('dashboard')
+                # Allow property owners to delete their own properties regardless of subscription
+                if prop.owner_id != request.user.id:
+                    if request.headers.get('Content-Type') == 'application/json':
+                        return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية حذف العقارات.'})
+                    messages.error(request, 'ليس لديك صلاحية حذف العقارات.')
+                    return redirect('dashboard')
         
         title = prop.display_title
         

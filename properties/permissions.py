@@ -328,6 +328,11 @@ def can_delete_property(user, prop):
         return True
     if is_main_broker(user):
         return can_edit_property(user, prop)
+    
+    # Allow property owners to delete their own properties (even without broker profile)
+    if prop.owner_id == user.id:
+        return True
+    
     broker = get_broker(user)
     return broker and (prop.owner_id == user.id or prop.broker_id == broker.id)
 
