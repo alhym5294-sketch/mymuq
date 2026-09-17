@@ -5145,6 +5145,21 @@ window.createContact = function() {
   window.location.href = '/crm/dashboard/';
 };
 
+window.filterProperties = function() {
+  // Filter properties based on search and status
+  // This is a placeholder - actual filtering is handled server-side
+  const searchInput = document.getElementById('propertySearch');
+  const statusFilter = document.getElementById('propertyStatusFilter');
+  
+  if (searchInput && statusFilter) {
+    // Reload page with filter parameters
+    const params = new URLSearchParams();
+    if (searchInput.value) params.set('search', searchInput.value);
+    if (statusFilter.value) params.set('status', statusFilter.value);
+    window.location.href = `/dashboard/?${params.toString()}`;
+  }
+};
+
 document.addEventListener('DOMContentLoaded', function() {
   // Update notification badge count
   function updateDashboardNotificationBadge() {
