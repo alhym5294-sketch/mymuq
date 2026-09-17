@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-13-30 - Add contract payment tracking and templates
+# Force rebuild - 2026-09-17-13-45 - Add paper contract documents storage system
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
