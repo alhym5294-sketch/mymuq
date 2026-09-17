@@ -899,6 +899,16 @@ class PropertyInsideIraqForm(forms.ModelForm):
             return int(float(area)) if area else 100
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
+    
+    def clean_price(self):
+        """Custom clean for price field to handle empty or invalid values"""
+        price = self.cleaned_data.get('price')
+        if price is None or price == '':
+            return 0  # Default value
+        try:
+            return float(price) if price else 0
+        except (ValueError, TypeError):
+            return 0  # Default value if conversion fails
 
 
 class PropertyOutsideIraqForm(forms.ModelForm):
@@ -931,6 +941,16 @@ class PropertyOutsideIraqForm(forms.ModelForm):
             return int(float(area)) if area else 100
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
+    
+    def clean_price(self):
+        """Custom clean for price field to handle empty or invalid values"""
+        price = self.cleaned_data.get('price')
+        if price is None or price == '':
+            return 0  # Default value
+        try:
+            return float(price) if price else 0
+        except (ValueError, TypeError):
+            return 0  # Default value if conversion fails
 
 
 class PropertyHotelForm(forms.ModelForm):
@@ -963,6 +983,16 @@ class PropertyHotelForm(forms.ModelForm):
             return int(float(area)) if area else 100
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
+    
+    def clean_price(self):
+        """Custom clean for price field to handle empty or invalid values"""
+        price = self.cleaned_data.get('price')
+        if price is None or price == '':
+            return 0  # Default value
+        try:
+            return float(price) if price else 0
+        except (ValueError, TypeError):
+            return 0  # Default value if conversion fails
 
 
 class PropertyResortForm(forms.ModelForm):
