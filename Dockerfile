@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-09-45 - Fix property lookup and verify data persistence
+# Force rebuild - 2026-09-17-09-50 - Remove contact buttons from property detail
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
