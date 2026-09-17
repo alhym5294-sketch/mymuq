@@ -32,6 +32,10 @@ echo "Running Django migrations..."
 echo "Adding missing columns while preserving user data..."
 python add_missing_columns.py || echo "Column addition failed, continuing..."
 
+# Fix BrokerChannel empty slugs to prevent duplicate key errors
+echo "Fixing BrokerChannel empty slugs..."
+python fix_brokerchannel_slugs.py || echo "BrokerChannel slug fix failed, continuing..."
+
 # Skip create_all_missing_tables.py to prevent data loss during deployments
 # It may recreate tables and delete existing property data
 echo "Skipping table recreation to preserve existing property data..."
