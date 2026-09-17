@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-15-15 - Fix Real Estate Clients API
+# Force rebuild - 2026-09-17-15-20 - Fix related_name migration
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
