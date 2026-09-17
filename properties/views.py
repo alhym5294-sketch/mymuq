@@ -1023,20 +1023,69 @@ def home(request):
 
 def property_detail(request, slug):
     try:
+        logger.info(f"property_detail called with slug: {slug}")
         property_obj = get_object_or_404(Property, slug=slug)
+        logger.info(f"Property found: {property_obj.id}, status: {property_obj.status}")
         
-        # Simplified check - allow all properties for now
-        # if property_obj.status not in PUBLIC_STATUSES and not can_access_dashboard(request.user):
-        #     messages.warning(request, 'هذا العقار غير متاح حالياً.')
-        #     return redirect('home')
+        if property_obj.status not in PUBLIC_STATUSES and not can_access_dashboard(request.user):
+            messages.warning(request, 'هذا العقار غير متاح حالياً.')
+            return redirect('home')
 
-        # Get basic data only
-        images = []
-        videos = []
-        virtual_tours = []
-        related = []
+        # Increment views with error handling
+        try:
+            property_obj.increment_views()
+            logger.info("Views incremented successfully")
+        except Exception as e:
+            logger.error(f"Error incrementing views: {e}")
+        
+        # Get images with error handling
+        try:
+            images = property_obj.get_all_images()
+            logger.info(f"Got {len(images)} images")
+        except Exception as e:
+            logger.error(f"Error getting images: {e}")
+            images = []
+        
+        # Get videos with error handling
+        try:
+            videos = property_obj.gallery_videos.all()
+            logger.info(f"Got {len(videos)} videos")
+        except Exception as e:
+            logger.error(f"Error getting videos: {e}")
+            videos = []
+        
+        # Track views for broker statistics
+        if property_obj.broker:
+            try:
+                from .models import BrokerIndividualStats
+                stats, created = BrokerIndividualStats.objects.get_or_create(broker=property_obj.broker)
+                stats.update_views_stats()
+                logger.info("Broker stats updated successfully")
+            except Exception as e:
+                logger.error(f"Error updating broker stats: {e}")
+        
+        # Get virtual tours
+        try:
+            virtual_tours = property_obj.virtual_tours.filter(is_active=True)
+            logger.info(f"Got {len(virtual_tours)} virtual tours")
+        except Exception as e:
+            logger.error(f"Error getting virtual tours: {e}")
+            virtual_tours = []
+
+        # Get related properties with error handling
+        try:
+            public_props = get_public_properties()
+            related = [
+                p for p in public_props
+                if p.pk != property_obj.pk and (p.district == property_obj.district or p.type == property_obj.type)
+            ][:4]
+            logger.info(f"Got {len(related)} related properties")
+        except Exception as e:
+            logger.error(f"Error getting related properties: {e}")
+            related = []
 
         message_form = MessageForm()
+        logger.info("About to render property_detail.html")
         return render(request, 'properties/property_detail.html', {
             'property': property_obj,
             'images': images,
@@ -1046,8 +1095,8 @@ def property_detail(request, slug):
             'message_form': message_form,
         })
     except Exception as e:
-        logger.error(f"Error in property_detail view: {e}")
-        messages.error(request, f'حدث خطأ: {str(e)}')
+        logger.error(f"Error in property_detail view: {e}", exc_info=True)
+        messages.error(request, f'حدث خطأ في تحميل صفحة العقار: {str(e)}')
         return redirect('home')
 
 
