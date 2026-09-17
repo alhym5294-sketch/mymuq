@@ -1288,7 +1288,7 @@ class SubscriptionRenewalRequest(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='الحالة')
     rejection_reason = models.TextField(blank=True, verbose_name='سبب الرفض')
     
-    approved_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_renewals', verbose_name='تمت الموافقة بواسطة')
+    approved_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_subscription_renewals', verbose_name='تمت الموافقة بواسطة')
     approved_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الموافقة')
     approval_ip = models.GenericIPAddressField(null=True, blank=True, verbose_name='IP الموافقة')
     
@@ -19674,7 +19674,7 @@ class ContractRenewal(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='approved_renewals',
+        related_name='approved_contract_renewals',
         verbose_name='وافق عليه'
     )
     approval_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الموافقة')
@@ -19783,15 +19783,41 @@ class ContractHistory(models.Model):
     class Meta:
         db_table = 'contract_history'
         verbose_name = 'سجل عقد'
-        verbose_name_plural = 'سجلات العقود'
-        ordering = ['-created_at']
-        indexes = [
-            models.Index(fields=['contract']),
-            models.Index(fields=['action']),
-            models.Index(fields=['performed_by']),
-            models.Index(fields=['created_at']),
-        ]
+
+class ContractExpirationReminder(models.Model):
+    """تنبيهات انتهاء العقود"""
+    contract = models.ForeignKey(RealEstateContract, on_delete=models.CASCADE, related_name='expiration_reminders', verbose_name='العقد')
+    reminder_date = models.DateField(verbose_name='تاريخ التنبيه')
+    reminder_type = models.CharField(
+        max_length=20,
+        choices=[
+            ('email', 'إيميل'),
+            ('sms', 'رسالة نصية'),
+            ('push', 'إشعار'),
+            ('system', 'تنبيه نظام')
+        ],
+        default='system',
+        verbose_name='نوع التنبيه'
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('pending', 'قيد الانتظار'),
+            ('sent', 'تم الإرسال'),
+            ('failed', 'فشل'),
+            ('dismissed', 'تم التجاهل')
+        ],
+        default='pending',
+        verbose_name='الحالة'
+    )
+    message = models.TextField(verbose_name='الرسالة', blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الإرسال')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    
+    class Meta:
+        verbose_name = 'تنبيه انتهاء عقد'
+        verbose_name_plural = 'تنبيهات انتهاء العقود'
+        ordering = ['reminder_date']
     
     def __str__(self):
-        return f'{self.contract.contract_number} - {self.get_action_display}'
-
+        return f'{self.contract.contract_number} - {self.reminder_date}'

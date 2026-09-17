@@ -28494,3 +28494,173 @@ def contract_renewals_dashboard(request):
         'last_updated': last_updated
     })
 
+
+
+@login_required
+def generate_contract_pdf(request, contract_id):
+    """توليد PDF للعقد"""
+    from .permissions import is_platform_admin
+    from .models import RealEstateContract
+    from django.http import HttpResponse
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    contract = get_object_or_404(RealEstateContract, id=contract_id)
+    
+    # Prepare data for HTML template
+    signing_date_str = contract.signing_date.strftime('%Y-%m-%d') if contract.signing_date else '-'
+    start_date_str = contract.start_date.strftime('%Y-%m-%d') if contract.start_date else '-'
+    end_date_str = contract.end_date.strftime('%Y-%m-%d') if contract.end_date else '-'
+    broker_name = contract.broker.display_name if contract.broker else '-'
+    client_name = contract.client.username if contract.client else '-'
+    current_date = timezone.now().strftime('%Y-%m-%d')
+    
+    # Simple HTML template for PDF
+    html_content = f'''
+    <!DOCTYPE html>
+    <html dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <title>عقد: {contract.contract_title}</title>
+        <style>
+            body {{ font-family: Arial, sans-serif; padding: 40px; }}
+            .header {{ text-align: center; margin-bottom: 40px; }}
+            .contract-number {{ font-size: 24px; font-weight: bold; color: #FF7A00; }}
+            .contract-title {{ font-size: 32px; font-weight: bold; margin: 20px 0; }}
+            .section {{ margin: 30px 0; padding: 20px; border: 1px solid #ddd; }}
+            .section-title {{ font-size: 20px; font-weight: bold; color: #FF7A00; margin-bottom: 15px; }}
+            .field {{ margin: 10px 0; }}
+            .label {{ font-weight: bold; }}
+            .value {{ margin-left: 10px; }}
+            .signature {{ margin-top: 60px; text-align: center; }}
+            .signature-line {{ border-top: 1px solid #000; margin-top: 20px; padding-top: 10px; }}
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <div class="contract-number">رقم العقد: {contract.contract_number}</div>
+            <div class="contract-title">{contract.contract_title}</div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">معلومات العقد</div>
+            <div class="field">
+                <span class="label">نوع العقد:</span>
+                <span class="value">{contract.get_contract_type_display()}</span>
+            </div>
+            <div class="field">
+                <span class="label">الحالة:</span>
+                <span class="value">{contract.get_status_display()}</span>
+            </div>
+            <div class="field">
+                <span class="label">تاريخ التوقيع:</span>
+                <span class="value">{signing_date_str}</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">الأطراف</div>
+            <div class="field">
+                <span class="label">الدلال:</span>
+                <span class="value">{broker_name}</span>
+            </div>
+            <div class="field">
+                <span class="label">العميل:</span>
+                <span class="value">{client_name}</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">المعلومات المالية</div>
+            <div class="field">
+                <span class="label">قيمة العقد:</span>
+                <span class="value">{contract.amount:,} {contract.currency}</span>
+            </div>
+            <div class="field">
+                <span class="label">العربون:</span>
+                <span class="value">{contract.deposit:,} {contract.currency}</span>
+            </div>
+            <div class="field">
+                <span class="label">نسبة العمولة:</span>
+                <span class="value">{contract.commission_rate}%</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">التواريخ</div>
+            <div class="field">
+                <span class="label">تاريخ البدء:</span>
+                <span class="value">{start_date_str}</span>
+            </div>
+            <div class="field">
+                <span class="label">تاريخ الانتهاء:</span>
+                <span class="value">{end_date_str}</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">الشروط والأحكام</div>
+            <div class="field">
+                <span class="label">شروط الدفع:</span>
+                <span class="value">{contract.payment_terms}</span>
+            </div>
+        </div>
+        
+        <div class="signature">
+            <div class="signature-line">
+                <div>توقيع الدلال: _________________</div>
+                <div>توقيع العميل: _________________</div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; color: #888; font-size: 12px;">
+            تم إنشاؤه بواسطة نظام دلال - {current_date}
+        </div>
+    </body>
+    </html>
+    '''
+    
+    response = HttpResponse(html_content, content_type='text/html')
+    response['Content-Disposition'] = f'attachment; filename="contract_{contract.contract_number}.html"'
+    return response
+
+
+@login_required
+def contract_reminders_dashboard(request):
+    """Dashboard تنبيهات انتهاء العقود"""
+    from .permissions import is_platform_admin
+    from .models import ContractExpirationReminder
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Statistics
+    total_reminders = ContractExpirationReminder.objects.count()
+    pending_reminders = ContractExpirationReminder.objects.filter(status='pending').count()
+    sent_reminders = ContractExpirationReminder.objects.filter(status='sent').count()
+    failed_reminders = ContractExpirationReminder.objects.filter(status='failed').count()
+    
+    # Pending reminders
+    pending_reminders_list = ContractExpirationReminder.objects.filter(
+        status='pending'
+    ).select_related('contract').order_by('reminder_date')[:10]
+    
+    # Recent reminders
+    recent_reminders = ContractExpirationReminder.objects.all().select_related(
+        'contract'
+    ).order_by('-created_at')[:10]
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/contract_reminders_dashboard.html', {
+        'total_reminders': total_reminders,
+        'pending_reminders': pending_reminders,
+        'sent_reminders': sent_reminders,
+        'failed_reminders': failed_reminders,
+        'pending_reminders_list': pending_reminders_list,
+        'recent_reminders': recent_reminders,
+        'last_updated': last_updated
+    })

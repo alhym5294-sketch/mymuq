@@ -35,9 +35,9 @@ class Migration(migrations.Migration):
                 'db_table': 'contract_payments',
                 'ordering': ['-due_date'],
                 'indexes': [
-                    models.Index(fields=['contract']),
-                    models.Index(fields=['status']),
-                    models.Index(fields=['due_date']),
+                    models.Index(fields=['contract'], name='idx_contract_payment_contract'),
+                    models.Index(fields=['status'], name='idx_contract_payment_status'),
+                    models.Index(fields=['due_date'], name='idx_contract_payment_due_date'),
                 ],
             },
         ),

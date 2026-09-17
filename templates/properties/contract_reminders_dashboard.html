@@ -1,0 +1,339 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}تنبيهات انتهاء العقود - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.reminders-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-reminder {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF5500 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-reminder:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.reminders-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.reminder-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.reminder-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: #FF7A00;
+}
+
+.reminder-item.expiring-soon {
+    border-left: 4px solid #F44336;
+}
+
+.reminder-item.pending {
+    border-left: 4px solid #FF9800;
+}
+
+.reminder-item.sent {
+    border-left: 4px solid #4CAF50;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-pending {
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+}
+
+.status-sent {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.status-failed {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+}
+
+.filter-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-bar input,
+.filter-bar select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-bar input::placeholder {
+    color: #888;
+}
+
+.text-white {
+    color: white;
+}
+
+.text-muted {
+    color: #888;
+}
+
+.mb-3 {
+    margin-bottom: 1rem;
+}
+
+.py-4 {
+    padding: 1rem 0;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-1 {
+    margin-top: 0.25rem;
+}
+
+.text-end {
+    text-align: left;
+}
+
+.small {
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reminders-dashboard">
+    <div class="header">
+        <h1 class="text-white">🔔 تنبيهات انتهاء العقود</h1>
+        <p class="text-muted">إدارة تنبيهات انتهاء العقود وإرسال الإشعارات</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_reminders }}</div>
+            <div class="stat-label">إجمالي التنبيهات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_reminders }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ sent_reminders }}</div>
+            <div class="stat-label">تم الإرسال</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ failed_reminders }}</div>
+            <div class="stat-label">فشل</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-reminder" onclick="createReminder()">
+            ➕ تنبيه جديد
+        </button>
+        <button class="btn-reminder" onclick="autoGenerate()">
+            🤖 توليد تلقائي
+        </button>
+        <button class="btn-reminder" onclick="batchSend()">
+            📧 إرسال جماعي
+        </button>
+        <button class="btn-reminder" onclick="exportReminders()">
+            📊 تصدير
+        </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="بحث بالعقد..." onkeyup="filterReminders()">
+        <select id="statusFilter" onchange="filterReminders()">
+            <option value="">كل الحالات</option>
+            <option value="pending">قيد الانتظار</option>
+            <option value="sent">تم الإرسال</option>
+            <option value="failed">فشل</option>
+        </select>
+        <select id="typeFilter" onchange="filterReminders()">
+            <option value="">كل الأنواع</option>
+            <option value="email">إيميل</option>
+            <option value="sms">رسالة نصية</option>
+            <option value="push">إشعار</option>
+            <option value="system">تنبيه نظام</option>
+        </select>
+    </div>
+
+    <!-- Pending Reminders -->
+    <div class="reminders-list">
+        <h3 class="text-white mb-3">⏰ التنبيهات المعلقة</h3>
+        {% for reminder in pending_reminders_list %}
+        <div class="reminder-item pending">
+            <div>
+                <h5 class="text-white mb-1">{{ reminder.contract.contract_title }}</h5>
+                <p class="text-muted mb-0">{{ reminder.contract.contract_number }}</p>
+                <div class="text-muted small">
+                    📅 تاريخ التنبيه: {{ reminder.reminder_date|date:"Y-m-d" }}
+                    | 📧 {{ reminder.get_reminder_type_display }}
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="status-badge status-pending">{{ reminder.get_status_display }}</span>
+                <div class="text-muted small mt-1">
+                    {{ reminder.message|truncatewords:10 }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد تنبيهات معلقة
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Reminders -->
+    <div class="reminders-list" style="margin-top: 2rem;">
+        <h3 class="text-white mb-3">📋 التنبيهات الأخيرة</h3>
+        {% for reminder in recent_reminders %}
+        <div class="reminder-item status-{{ reminder.status }}">
+            <div>
+                <h5 class="text-white mb-1">{{ reminder.contract.contract_title }}</h5>
+                <p class="text-muted mb-0">{{ reminder.contract.contract_number }}</p>
+                <div class="text-muted small">
+                    📅 تاريخ التنبيه: {{ reminder.reminder_date|date:"Y-m-d" }}
+                    | 📧 {{ reminder.get_reminder_type_display }}
+                </div>
+            </div>
+            <div class="text-end">
+                <span class="status-badge status-{{ reminder.status }}">{{ reminder.get_status_display }}</span>
+                <div class="text-muted small mt-1">
+                    {% if reminder.sent_at %}
+                    🕒 {{ reminder.sent_at|date:"Y-m-d H:i" }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد تنبيهات
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function createReminder() {
+    alert('سيتم إضافة وظيفة إنشاء تنبيه جديد قريباً');
+}
+
+function autoGenerate() {
+    alert('سيتم إضافة وظيفة التوليد التلقائي قريباً');
+}
+
+function batchSend() {
+    alert('سيتم إضافة وظيفة الإرسال الجماعي قريباً');
+}
+
+function exportReminders() {
+    alert('سيتم إضافة وظيفة التصدير قريباً');
+}
+
+function filterReminders() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    
+    document.querySelectorAll('.reminder-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        const matchesSearch = !search || text.includes(search);
+        const matchesStatus = !status || text.includes(status);
+        const matchesType = !type || text.includes(type);
+        
+        item.style.display = matchesSearch && matchesStatus && matchesType ? 'flex' : 'none';
+    });
+}
+</script>
+{% endblock %}

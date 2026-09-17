@@ -211,6 +211,9 @@
         <button class="btn-contract" onclick="alerts()">
             🔔 التنبيهات
         </button>
+        <button class="btn-contract" onclick="generatePDF()">
+            📄 توليد PDF
+        </button>
     </div>
 
     <!-- Charts Section -->
@@ -366,6 +369,13 @@ function exportReport() {
 
 function alerts() {
     alert('سيتم إضافة وظيفة التنبيهات قريباً');
+}
+
+function generatePDF() {
+    const contractId = prompt('أدخل رقم العقد لتوليد PDF:');
+    if (contractId) {
+        window.location.href = `/contracts/${contractId}/generate-pdf/`;
+    }
 }
 
 function viewContract(contractId) {

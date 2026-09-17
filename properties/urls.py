@@ -878,6 +878,12 @@ urlpatterns = [
     
     # Contract Renewal System
     path('renewals/dashboard/', views.contract_renewals_dashboard, name='contract_renewals_dashboard'),
+    
+    # Contract Document Generation
+    path('contracts/<int:contract_id>/generate-pdf/', views.generate_contract_pdf, name='generate_contract_pdf'),
+    
+    # Contract Expiration Reminders
+    path('reminders/dashboard/', views.contract_reminders_dashboard, name='contract_reminders_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)
