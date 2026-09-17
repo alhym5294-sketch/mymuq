@@ -45,6 +45,32 @@
 {% endblock %}
 
 {% block extra_css %}
+<script>
+// Global function definitions - MUST be available immediately for onclick handlers
+window.showCreatePropertyModal = function() {
+  window.location.href = '/dashboard/add/enhanced/';
+};
+
+window.refreshProperties = function() {
+  location.reload();
+};
+
+window.createContact = function() {
+  window.location.href = '/crm/dashboard/';
+};
+
+window.filterProperties = function() {
+  const searchInput = document.getElementById('propertySearch');
+  const statusFilter = document.getElementById('propertyStatusFilter');
+  
+  if (searchInput && statusFilter) {
+    const params = new URLSearchParams();
+    if (searchInput.value) params.set('search', searchInput.value);
+    if (statusFilter.value) params.set('status', statusFilter.value);
+    window.location.href = `/dashboard/?${params.toString()}`;
+  }
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
