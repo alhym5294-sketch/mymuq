@@ -7851,7 +7851,17 @@ class BrokerChannel(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            from django.utils.text import slugify
+            import random
+            import string
+            
+            base_slug = slugify(self.name)
+            if not base_slug:
+                base_slug = 'channel'
+            
+            # Add random suffix to ensure uniqueness
+            random_suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+            self.slug = f"{base_slug}-{random_suffix}"
         super().save(*args, **kwargs)
     
     def get_absolute_url(self):

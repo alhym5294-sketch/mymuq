@@ -3753,11 +3753,22 @@ def my_channel_view(request):
         messages.error(request, 'ليس لديك قناة')
         return redirect('dashboard')
     
-    # Get or create channel
+    # Get or create channel with slug generation
+    from django.utils.text import slugify
+    import random
+    import string
+    
+    base_slug = slugify(f'قناة-{broker.display_name}')
+    if not base_slug:
+        base_slug = 'channel'
+    random_suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+    unique_slug = f"{base_slug}-{random_suffix}"
+    
     channel, created = BrokerChannel.objects.get_or_create(
         broker=broker,
         defaults={
             'name': f'قناة {broker.display_name}',
+            'slug': unique_slug,
             'description': f'قناة الدلال {broker.display_name}',
             'status': 'active',
             'category': 'properties_iraq',
@@ -3770,6 +3781,9 @@ def my_channel_view(request):
         channel.status = 'active'
         channel.category = 'properties_iraq'
         channel.channel_type = 'basic'
+        # Update slug if it's empty
+        if not channel.slug:
+            channel.slug = unique_slug
         channel.save()
     
     # Get channel properties first
