@@ -1114,7 +1114,13 @@ def find_property_by_identifier(slug):
 def property_detail(request, slug):
     try:
         logger.info(f"property_detail called with slug: {slug}")
-        property_obj = find_property_by_identifier(slug)
+        # Use simple direct lookup first
+        property_obj = Property.objects.filter(slug=slug).first()
+        
+        # If not found by slug, try by ID
+        if not property_obj and slug.isdigit():
+            property_obj = Property.objects.filter(pk=int(slug)).first()
+        
         if not property_obj:
             logger.warning(f"Property not found for identifier: {slug}")
             messages.warning(request, 'عذراً، لم يتم العثور على العقار المطلوب. قد يكون تم حذفه أو أن الرابط غير صحيح.')
