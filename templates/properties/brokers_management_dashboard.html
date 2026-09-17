@@ -1,0 +1,359 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام إدارة العملاء والوكلاء المتقدم - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.brokers-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.overview-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.overview-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.card-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.card-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.chart-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.chart-title {
+    color: #FF7A00;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.management-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-management {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-management:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.brokers-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.broker-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.broker-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-active {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-inactive {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.role-badge {
+    background: rgba(255, 122, 0, 0.2);
+    color: #FF7A00;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.performance-bar {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    height: 8px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+}
+
+.performance-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF7A00 0%, #FF9F1C 100%);
+    transition: width 0.3s ease;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="brokers-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">👥 نظام إدارة العملاء والوكلاء المتقدم</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Overview Statistics -->
+    <div class="overview-grid">
+        <div class="overview-card">
+            <div class="card-value">{{ total_brokers|intcomma }}</div>
+            <div class="card-label">إجمالي الوكلاء</div>
+        </div>
+        <div class="overview-card">
+            <div class="card-value">{{ active_brokers|intcomma }}</div>
+            <div class="card-label">وكلاء نشطين</div>
+        </div>
+        <div class="overview-card">
+            <div class="card-value">{{ verified_brokers|intcomma }}</div>
+            <div class="card-label">وكلاء موثقين</div>
+        </div>
+        <div class="overview-card">
+            <div class="card-value">{{ total_properties|intcomma }}</div>
+            <div class="card-label">إجمالي العقارات</div>
+        </div>
+        <div class="overview-card">
+            <div class="card-value">{{ total_revenue|intcomma }}</div>
+            <div class="card-label">إجمالي العمولات (د.ع)</div>
+        </div>
+        <div class="overview-card">
+            <div class="card-value">{{ avg_rating }}</div>
+            <div class="card-label">متوسط التقييم</div>
+        </div>
+    </div>
+
+    <!-- Management Bar -->
+    <div class="management-bar">
+        <button class="btn-management" onclick="addNewBroker()">
+            ➕ إضافة وكيج جديد
+        </button>
+        <button class="btn-management" onclick="bulkActivate()">
+            ✅ تفعيل جماعي
+        </button>
+        <button class="btn-management" onclick="manageSubscriptions()">
+            💰 إدارة الاشتراكات
+        </button>
+        <button class="btn-management" onclick="commissionsReport()">
+            💵 تقرير العمولات
+        </button>
+        <button class="btn-management" onclick="exportReport()">
+            📊 تصدير تقرير
+        </button>
+        <button class="btn-management" onclick="teamAnalytics()">
+            📈 تحليل الفريق
+        </button>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="chart-section">
+        <div class="chart-container">
+            <div class="chart-title">📊 توزيع الوكلاء حسب المحافظة</div>
+            <canvas id="governorateChart" height="200"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">📈 أداء الوكلاء</div>
+            <canvas id="performanceChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="brokers-list">
+        <h3 class="text-white mb-3">🏆 أفضل الوكلاء أداءً</h3>
+        {% for broker in top_performers %}
+        <div class="broker-item">
+            <div style="flex: 1;">
+                <div class="d-flex align-items-center mb-2">
+                    <h5 class="text-white mb-0">{{ broker.display_name }}</h5>
+                    <span class="role-badge ms-2">{{ broker.get_role_display }}</span>
+                    <span class="{% if broker.is_active %}status-active{% else %}status-inactive{% endif %} ms-2">
+                        {% if broker.is_active %}نشط{% else %}غير نشط{% endif %}
+                    </span>
+                </div>
+                <div class="text-muted small">
+                    📍 {{ broker.governorate }} | 📱 {{ broker.phone }}
+                </div>
+                <div class="performance-bar">
+                    <div class="performance-fill" style="width: {{ broker.performance_percentage }}%"></div>
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="text-white">{{ broker.property_count }} عقار</div>
+                <div class="text-muted small">{{ broker.total_commissions|intcomma }} د.ع</div>
+                <div class="text-muted small">⭐ {{ broker.performance_rating|floatformat:1 }}</div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا يوجد وكلاء حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Governorate Chart
+const governorateCtx = document.getElementById('governorateChart').getContext('2d');
+new Chart(governorateCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ governorate_labels|safe }},
+        datasets: [{
+            label: 'عدد الوكلاء',
+            data: {{ governorate_data|safe }},
+            backgroundColor: 'rgba(255, 122, 0, 0.7)',
+            borderColor: '#FF7A00',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        },
+        scales: {
+            y: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+
+// Performance Chart
+const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+new Chart(performanceCtx, {
+    type: 'radar',
+    data: {
+        labels: ['عدد العقارات', 'العمولات', 'التقييم', 'النشاط', 'الاعتماد'],
+        datasets: [{
+            label: 'الأداء المتوسط',
+            data: {{ performance_data|safe }},
+            backgroundColor: 'rgba(255, 122, 0, 0.2)',
+            borderColor: '#FF7A00',
+            borderWidth: 2,
+            pointBackgroundColor: '#FF7A00'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        },
+        scales: {
+            r: {
+                ticks: { color: '#888', backdropColor: 'transparent' },
+                grid: { color: 'rgba(255,255,255,0.1)' },
+                pointLabels: { color: '#888' }
+            }
+        }
+    }
+});
+
+function addNewBroker() {
+    window.location.href = '{% url "admin_brokers_management" %}';
+}
+
+function bulkActivate() {
+    alert('سيتم إضافة وظيفة التفعيل الجماعي قريباً');
+}
+
+function manageSubscriptions() {
+    window.location.href = '{% url "admin_broker_subscriptions" %}';
+}
+
+function commissionsReport() {
+    alert('سيتم إضافة وظيفة تقرير العمولات قريباً');
+}
+
+function exportReport() {
+    alert('سيتم إضافة وظيفة تصدير التقارير قريباً');
+}
+
+function teamAnalytics() {
+    alert('سيتم إضافة وظيفة تحليل الفريق قريباً');
+}
+</script>
+{% endblock %}

@@ -862,6 +862,9 @@ urlpatterns = [
     
     # CRM System
     path('crm/dashboard/', views.crm_dashboard, name='crm_dashboard'),
+    
+    # Brokers Management System
+    path('brokers/dashboard/', views.brokers_management_dashboard, name='brokers_management_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)

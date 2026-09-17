@@ -28102,3 +28102,87 @@ def crm_dashboard(request):
         'last_updated': last_updated
     })
 
+
+
+@login_required
+def brokers_management_dashboard(request):
+    """نظام إدارة العملاء والوكلاء المتقدم"""
+    from .permissions import is_platform_admin
+    from .models import Broker, Property
+    from django.db.models import Count, Sum, Avg
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_brokers = Broker.objects.count()
+    active_brokers = Broker.objects.filter(is_active=True).count()
+    verified_brokers = Broker.objects.filter(is_verified=True).count()
+    total_properties = Property.objects.filter(broker__isnull=False).count()
+    
+    # Calculate total revenue
+    total_revenue = Broker.objects.aggregate(total=Sum('total_commissions'))['total'] or 0
+    
+    # Calculate average rating
+    avg_rating = Broker.objects.aggregate(avg=Avg('performance_rating'))['avg'] or 0
+    
+    # Get top performers
+    top_performers = Broker.objects.annotate(
+        property_count=Count('property')
+    ).filter(
+        is_active=True,
+        property_count__gt=0
+    ).order_by('-performance_rating')[:10]
+    
+    # Calculate performance percentage for each broker
+    for broker in top_performers:
+        if broker.performance_rating:
+            broker.performance_percentage = min(broker.performance_rating * 10, 100)
+        else:
+            broker.performance_percentage = 0
+    
+    # Governorate distribution
+    from .constants import IRAQ_GOVERNORATES
+    governorate_data = []
+    governorate_labels = []
+    for code, name in IRAQ_GOVERNORATES:
+        count = Broker.objects.filter(governorate=code).count()
+        if count > 0:
+            governorate_data.append(count)
+            governorate_labels.append(name)
+    
+    # Performance data for radar chart
+    performance_data = []
+    if top_performers.exists():
+        avg_properties = top_performers.aggregate(avg=Avg('property_count'))['avg'] or 0
+        avg_commissions = top_performers.aggregate(avg=Avg('total_commissions'))['avg'] or 0
+        avg_rating = top_performers.aggregate(avg=Avg('performance_rating'))['avg'] or 0
+        
+        # Normalize to 0-100 scale
+        performance_data = [
+            min((avg_properties / 10) * 100, 100) if avg_properties else 0,
+            min((avg_commissions / 1000000) * 100, 100) if avg_commissions else 0,
+            min(avg_rating * 10, 100),
+            85,  # Activity placeholder
+            70   # Engagement placeholder
+        ]
+    else:
+        performance_data = [0, 0, 0, 0, 0]
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/brokers_management_dashboard.html', {
+        'total_brokers': total_brokers,
+        'active_brokers': active_brokers,
+        'verified_brokers': verified_brokers,
+        'total_properties': total_properties,
+        'total_revenue': total_revenue,
+        'avg_rating': round(avg_rating, 1),
+        'top_performers': top_performers,
+        'governorate_data': governorate_data,
+        'governate_labels': governorate_labels,
+        'performance_data': performance_data,
+        'last_updated': last_updated
+    })
+
