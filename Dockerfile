@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-16-11-00 - Add error handling to property_detail
+# Force rebuild - 2026-09-16-11-05 - Simplify property_detail view
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
