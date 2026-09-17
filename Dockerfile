@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-12-30 - Create advanced brokers management dashboard
+# Force rebuild - 2026-09-17-12-45 - Create advanced task management system
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
