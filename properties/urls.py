@@ -894,6 +894,7 @@ urlpatterns += [
     path('advertisements/<int:ad_id>/matches/', views.advertisement_matches, name='advertisement_matches'),
     path('my-advertisements/', views.user_advertisements, name='user_advertisements'),
     path('advertisements/notification-settings/', views.notification_settings, name='notification_settings'),
+    path('advertisements/dashboard/', views.advertisements_dashboard, name='advertisements_dashboard'),
 ]
 
 # Enhanced Channel System

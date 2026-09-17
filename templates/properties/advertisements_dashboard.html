@@ -1,0 +1,321 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام إدارة الإعلانات المتقدم - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-container {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.chart-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.chart-title {
+    color: #FF7A00;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-action {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-action:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.ad-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.ad-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 3px solid #FF7A00;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.ad-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-pending {
+    background: rgba(255, 193, 7, 0.2);
+    color: #FFC107;
+}
+
+.status-active {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.status-completed {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196F3;
+}
+
+.status-expired {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">📊 نظام إدارة الإعلانات المتقدم</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_ads|intcomma }}</div>
+            <div class="stat-label">إجمالي الإعلانات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ active_ads|intcomma }}</div>
+            <div class="stat-label">إعلانات نشطة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_views|intcomma }}</div>
+            <div class="stat-label">إجمالي المشاهدات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_responses|intcomma }}</div>
+            <div class="stat-label">إجمالي الردود</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ conversion_rate }}%</div>
+            <div class="stat-label">معدل التحويل</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ avg_response_time }}</div>
+            <div class="stat-label">متوسط وقت الرد</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-action" onclick="createNewAd()">
+            ➕ إنشاء إعلان جديد
+        </button>
+        <button class="btn-action" onclick="bulkPublish()">
+            📤 نشر جماعي
+        </button>
+        <button class="btn-action" onclick="schedulePublish()">
+            📅 جدولة النشر
+        </button>
+        <button class="btn-action" onclick="exportReport()">
+            📊 تصدير تقرير
+        </button>
+        <button class="btn-action" onclick="createCampaign()">
+            🎯 إنشاء حملة
+        </button>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">📈 إحصائيات المشاهدات</div>
+                <canvas id="viewsChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">📊 توزيع الإعلانات حسب الحالة</div>
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Ads List -->
+    <div class="ad-list">
+        <h3 class="text-white mb-3">📋 الإعلانات الأخيرة</h3>
+        {% for ad in recent_ads %}
+        <div class="ad-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="text-white mb-1">{{ ad.title }}</h5>
+                    <p class="text-muted mb-0">{{ ad.project_type }} - {{ ad.get_property_type_display }}</p>
+                </div>
+                <div class="text-end">
+                    <span class="status-badge status-{{ ad.status }}">{{ ad.get_status_display }}</span>
+                    <div class="text-muted small mt-1">
+                        👁️ {{ ad.views_count }} | 💬 {{ ad.responses_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد إعلانات حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Views Chart
+const viewsCtx = document.getElementById('viewsChart').getContext('2d');
+new Chart(viewsCtx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+            label: 'المشاهدات',
+            data: {{ chart_views|safe }},
+            borderColor: '#FF7A00',
+            backgroundColor: 'rgba(255, 122, 0, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        },
+        scales: {
+            y: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#888' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+
+// Status Chart
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ status_labels|safe }},
+        datasets: [{
+            data: {{ status_data|safe }},
+            backgroundColor: [
+                '#FFC107',
+                '#4CAF50',
+                '#2196F3',
+                '#F44336',
+                '#9E9E9E'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#888' }
+            }
+        }
+    }
+});
+
+function createNewAd() {
+    window.location.href = '{% url "create_advertisement" %}';
+}
+
+function bulkPublish() {
+    alert('سيتم إضافة وظيفة النشر الجماعي قريباً');
+}
+
+function schedulePublish() {
+    alert('سيتم إضافة وظيفة جدولة النشر قريباً');
+}
+
+function exportReport() {
+    alert('سيتم إضافة وظيفة تصدير التقارير قريباً');
+}
+
+function createCampaign() {
+    alert('سيتم إضافة وظيفة إنشاء الحملات قريباً');
+}
+</script>
+{% endblock %}
