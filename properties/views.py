@@ -1742,15 +1742,16 @@ def broker_standalone_settings(request):
 from django.views.decorators.csrf import csrf_exempt
 
 @csrf_exempt
-@csrf_exempt
 def login_view(request):
     """Login view with CSRF protection temporarily disabled for debugging"""
     from .permissions import get_redirect_after_login, get_user_type, can_access_dashboard, get_broker
     from django.core.cache import cache
     from django.utils import timezone
 
+    # Redirect authenticated users to avoid them seeing login page
     if request.user.is_authenticated:
         redirect_url = get_redirect_after_login(request.user)
+        logger.info(f'User {request.user.username} already authenticated, redirecting to {redirect_url}')
         return redirect(redirect_url)
 
     # Rate limiting - prevent brute force attacks
