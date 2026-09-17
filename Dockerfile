@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-20 - CRITICAL FIX: Disable add_missing_columns.py to prevent data loss
+# Force rebuild - 2026-09-17-10-30 - Modernize property detail page with premium design
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
