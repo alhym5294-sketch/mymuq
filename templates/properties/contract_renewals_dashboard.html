@@ -1,0 +1,279 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظام تجديد العقود - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.renewals-dashboard {
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FF7A00;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(255, 122, 0, 0.3);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #FF7A00;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.action-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-renewal {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-renewal:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+}
+
+.renewals-list {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.renewal-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    border-left: 3px solid #FF7A00;
+}
+
+.renewal-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(5px);
+}
+
+.status-pending {
+    border-left-color: #FF9800;
+}
+
+.status-approved {
+    border-left-color: #4CAF50;
+}
+
+.status-rejected {
+    border-left-color: #F44336;
+}
+
+.status-completed {
+    border-left-color: #2196F3;
+}
+
+.is-automatic {
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: #4CAF50;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="renewals-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">🔄 نظام تجديد العقود</h1>
+        <div class="text-muted">آخر تحديث: {{ last_updated|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_renewals|intcomma }}</div>
+            <div class="stat-label">إجمالي التجديدات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_renewals|intcomma }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ approved_renewals|intcomma }}</div>
+            <div class="stat-label">موافق عليها</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ completed_renewals|intcomma }}</div>
+            <div class="stat-label">مكتملة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ automatic_renewals|intcomma }}</div>
+            <div class="stat-label">تجديدات آلية</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_renewal_value|intcomma }}</div>
+            <div class="stat-label">إجمالي قيمة التجديدات (د.ع)</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <button class="btn-renewal" onclick="requestRenewal()">
+            ➕ طلب تجديد
+        </button>
+        <button class="btn-renewal" onclick="bulkApprove()">
+            ✅ موافقة جماعية
+        </button>
+        <button class="btn-renewal" onclick="setupAutoRenewal()">
+            ⚙️ إعداد تجديد آلي
+        </button>
+        <button class="btn-renewal" onclick="renewalReport()">
+            📊 تقرير التجديدات
+        </button>
+        <button class="btn-renewal" onclick="upcomingRenewals()">
+            📅 التجديدات القادمة
+        </button>
+    </div>
+
+    <!-- Pending Renewals -->
+    <div class="renewals-list">
+        <h3 class="text-white mb-3">⏳ طلبات التجديد المعلقة</h3>
+        {% for renewal in pending_renewals_list %}
+        <div class="renewal-item status-{{ renewal.status }}">
+            <div>
+                <h5 class="text-white mb-1">{{ renewal.renewal_number }}</h5>
+                <p class="text-muted mb-0">{{ renewal.original_contract.contract_title }}</p>
+                <div class="text-muted small">
+                    📅 البدء المقترح: {{ renewal.proposed_start_date|date:"Y-m-d" }}
+                    | 💰 {{ renewal.proposed_amount|intcomma }} {{ renewal.currency }}
+                </div>
+                {% if renewal.is_automatic %}
+                <span class="is-automatic">🤖 تجديد آلي</span>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <div class="text-muted small">
+                    طلب من: {{ renewal.requested_by.username if renewal.requested_by else 'مجهول' }}
+                </div>
+                <div class="mt-2">
+                    <button class="btn-renewal" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="approveRenewal({{ renewal.id }})">موافقة</button>
+                    <button class="btn-renewal" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; background: linear-gradient(135deg, #F44336 0%, #FF5252 100%);" onclick="rejectRenewal({{ renewal.id }})">رفض</button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد طلبات تجديد معلقة
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Renewals -->
+    <div class="renewals-list" style="margin-top: 2rem;">
+        <h3 class="text-white mb-3">📋 التجديدات الأخيرة</h3>
+        {% for renewal in recent_renewals %}
+        <div class="renewal-item status-{{ renewal.status }}" onclick="viewRenewal({{ renewal.id }})">
+            <div>
+                <h5 class="text-white mb-1">{{ renewal.renewal_number }}</h5>
+                <p class="text-muted mb-0">{{ renewal.original_contract.contract_title }}</p>
+                <div class="text-muted small">
+                    📅 {% if renewal.actual_start_date %}البدء الفعلي: {{ renewal.actual_start_date|date:"Y-m-d" }}{% else %}البدء المقترح: {{ renewal.proposed_start_date|date:"Y-m-d" }}{% endif %}
+                    | 💰 {% if renewal.actual_amount %}{{ renewal.actual_amount|intcomma }}{% else %}{{ renewal.proposed_amount|intcomma }}{% endif %} {{ renewal.currency }}
+                </div>
+                {% if renewal.is_automatic %}
+                <span class="is-automatic">🤖 تجديد آلي</span>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <span class="priority-badge" style="background: rgba(255, 122, 0, 0.2); color: #FF7A00; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">{{ renewal.get_status_display }}</span>
+                <div class="text-muted small mt-1">
+                    {% if renewal.approved_by %}وافق: {{ renewal.approved_by.username }}{% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            لا توجد تجديدات حالياً
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function requestRenewal() {
+    window.location.href = '{% url "renewal_request" %}';
+}
+
+function bulkApprove() {
+    alert('سيتم إضافة وظيفة الموافقة الجماعية قريباً');
+}
+
+function setupAutoRenewal() {
+    alert('سيتم إضافة وظيفة إعداد التجديد الآلي قريباً');
+}
+
+function renewalReport() {
+    alert('سيتم إضافة وظيفة تقرير التجديدات قريباً');
+}
+
+function upcomingRenewals() {
+    alert('سيتم إضافة وظيفة التجديدات القادمة قريباً');
+}
+
+function approveRenewal(renewalId) {
+    if (confirm('هل أنت متأكد من الموافقة على هذا التجديد؟')) {
+        window.location.href = `/renewals/${renewalId}/approve/`;
+    }
+}
+
+function rejectRenewal(renewalId) {
+    const reason = prompt('سبب الرفض:');
+    if (reason) {
+        window.location.href = `/renewals/${renewalId}/reject/?reason=${encodeURIComponent(reason)}`;
+    }
+}
+
+function viewRenewal(renewalId) {
+    window.location.href = `/renewals/${renewalId}/`;
+}
+</script>
+{% endblock %}

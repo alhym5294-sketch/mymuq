@@ -875,6 +875,9 @@ urlpatterns = [
     
     # Paper Documents Storage System
     path('paper-documents/dashboard/', views.paper_documents_dashboard, name='paper_documents_dashboard'),
+    
+    # Contract Renewal System
+    path('renewals/dashboard/', views.contract_renewals_dashboard, name='contract_renewals_dashboard'),
 ]
 
 # Enterprise API endpoints (only if available)

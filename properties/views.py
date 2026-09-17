@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate, PaperContractDocument
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate, PaperContractDocument, ContractRenewal, ContractHistory
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28439,6 +28439,56 @@ def paper_documents_dashboard(request):
         'scanned_documents': scanned_documents,
         'lost_documents': lost_documents,
         'documents': documents,
+        'last_updated': last_updated
+    })
+
+
+
+@login_required
+def contract_renewals_dashboard(request):
+    """نظام تجديد العقود"""
+    from .permissions import is_platform_admin
+    from .models import ContractRenewal
+    from django.db.models import Sum
+    from django.utils import timezone
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    # Calculate statistics
+    total_renewals = ContractRenewal.objects.count()
+    pending_renewals = ContractRenewal.objects.filter(status='pending').count()
+    approved_renewals = ContractRenewal.objects.filter(status='approved').count()
+    completed_renewals = ContractRenewal.objects.filter(status='completed').count()
+    automatic_renewals = ContractRenewal.objects.filter(is_automatic=True).count()
+    
+    # Total renewal value
+    total_renewal_value = ContractRenewal.objects.aggregate(
+        total=Sum('proposed_amount')
+    )['total'] or 0
+    
+    # Get pending renewals
+    pending_renewals_list = ContractRenewal.objects.filter(
+        status='pending'
+    ).select_related('original_contract', 'requested_by').order_by('proposed_start_date')[:10]
+    
+    # Get recent renewals
+    recent_renewals = ContractRenewal.objects.all().select_related(
+        'original_contract', 'requested_by', 'approved_by'
+    ).order_by('-created_at')[:10]
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/contract_renewals_dashboard.html', {
+        'total_renewals': total_renewals,
+        'pending_renewals': pending_renewals,
+        'approved_renewals': approved_renewals,
+        'completed_renewals': completed_renewals,
+        'automatic_renewals': automatic_renewals,
+        'total_renewal_value': total_renewal_value,
+        'pending_renewals_list': pending_renewals_list,
+        'recent_renewals': recent_renewals,
         'last_updated': last_updated
     })
 

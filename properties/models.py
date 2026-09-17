@@ -19610,3 +19610,188 @@ class PaperContractDocument(models.Model):
             return self.checked_in_date - self.checked_out_date
         return None
 
+
+
+class ContractRenewal(models.Model):
+    """نظام تجديد العقود الآلي"""
+    
+    RENEWAL_STATUS_CHOICES = [
+        ('pending', 'قيد الانتظار'),
+        ('approved', 'موافق عليه'),
+        ('rejected', 'مرفوض'),
+        ('completed', 'مكتمل'),
+        ('cancelled', 'ملغي'),
+    ]
+    
+    original_contract = models.ForeignKey(
+        RealEstateContract,
+        on_delete=models.CASCADE,
+        related_name='renewals',
+        verbose_name='العقد الأصلي'
+    )
+    
+    renewed_contract = models.ForeignKey(
+        RealEstateContract,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='renewed_from',
+        verbose_name='العقد المجدد'
+    )
+    
+    # معلومات التجديد
+    renewal_number = models.CharField(max_length=50, unique=True, verbose_name='رقم التجديد')
+    status = models.CharField(max_length=20, choices=RENEWAL_STATUS_CHOICES, default='pending', verbose_name='الحالة')
+    
+    # التواريخ
+    original_end_date = models.DateField(verbose_name='تاريخ انتهاء الأصلي')
+    proposed_start_date = models.DateField(verbose_name='تاريخ البدء المقترح')
+    proposed_end_date = models.DateField(verbose_name='تاريخ الانتهاء المقترح')
+    actual_start_date = models.DateField(null=True, blank=True, verbose_name='تاريخ البدء الفعلي')
+    actual_end_date = models.DateField(null=True, blank=True, verbose_name='تاريخ الانتهاء الفعلي')
+    
+    # المعلومات المالية
+    original_amount = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='المبلغ الأصلي')
+    proposed_amount = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='المبلغ المقترح')
+    actual_amount = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, verbose_name='المبلغ الفعلي')
+    currency = models.CharField(max_length=3, choices=RealEstateContract.CURRENCY_CHOICES, verbose_name='العملة')
+    
+    # شروط التجديد
+    renewal_terms = models.TextField(blank=True, verbose_name='شروط التجديد')
+    changes_summary = models.TextField(blank=True, verbose_name='ملخص التغييرات')
+    
+    # الموافقة
+    requested_by = models.ForeignKey(
+        'auth.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='renewal_requests',
+        verbose_name='طلب من'
+    )
+    approved_by = models.ForeignKey(
+        'auth.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_renewals',
+        verbose_name='وافق عليه'
+    )
+    approval_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الموافقة')
+    rejection_reason = models.TextField(blank=True, verbose_name='سبب الرفض')
+    
+    # الأتمتة
+    is_automatic = models.BooleanField(default=False, verbose_name='تجديد آلي')
+    auto_renewal_date = models.DateField(null=True, blank=True, verbose_name='تاريخ التجديد الآلي')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        db_table = 'contract_renewals'
+        verbose_name = 'تجديد عقد'
+        verbose_name_plural = 'تجديدات العقود'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['original_contract']),
+            models.Index(fields=['status']),
+            models.Index(fields=['proposed_start_date']),
+            models.Index(fields=['is_automatic']),
+        ]
+    
+    def __str__(self):
+        return f'{self.renewal_number} - {self.original_contract.contract_number}'
+    
+    def approve(self, user):
+        """موافقة على التجديد"""
+        self.status = 'approved'
+        self.approved_by = user
+        self.approval_date = timezone.now()
+        self.save(update_fields=['status', 'approved_by', 'approval_date'])
+    
+    def reject(self, reason):
+        """رفض التجديد"""
+        self.status = 'rejected'
+        self.rejection_reason = reason
+        self.save(update_fields=['status', 'rejection_reason'])
+    
+    def complete(self, renewed_contract):
+        """إكمال التجديد"""
+        self.status = 'completed'
+        self.renewed_contract = renewed_contract
+        self.actual_start_date = renewed_contract.start_date
+        self.actual_end_date = renewed_contract.end_date
+        self.actual_amount = renewed_contract.amount
+        self.save(update_fields=['status', 'renewed_contract', 'actual_start_date', 'actual_end_date', 'actual_amount'])
+    
+    def get_days_until_renewal(self):
+        """حساب الأيام حتى التجديد"""
+        if self.proposed_start_date:
+            delta = self.proposed_start_date - timezone.now().date()
+            return delta.days
+        return None
+
+
+class ContractHistory(models.Model):
+    """سجل تاريخ العقود وتتبع التغييرات"""
+    
+    ACTION_CHOICES = [
+        ('created', 'إنشاء'),
+        ('updated', 'تحديث'),
+        ('status_changed', 'تغيير الحالة'),
+        ('renewed', 'تجديد'),
+        ('terminated', 'إنهاء'),
+        ('signed', 'توقيع'),
+        ('payment_added', 'إضافة دفع'),
+        ('document_added', 'إضافة مستند'),
+        ('other', 'أخرى'),
+    ]
+    
+    contract = models.ForeignKey(
+        RealEstateContract,
+        on_delete=models.CASCADE,
+        related_name='history',
+        verbose_name='العقد'
+    )
+    
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES, verbose_name='الإجراء')
+    description = models.TextField(verbose_name='الوصف')
+    
+    # معلومات التغيير
+    field_name = models.CharField(max_length=100, blank=True, verbose_name='اسم الحقل')
+    old_value = models.TextField(blank=True, verbose_name='القيمة القديمة')
+    new_value = models.TextField(blank=True, verbose_name='القيمة الجديدة')
+    
+    # المستخدم
+    performed_by = models.ForeignKey(
+        'auth.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='contract_history_actions',
+        verbose_name='نفذ بواسطة'
+    )
+    
+    # Metadata
+    ip_address = models.GenericIPAddressField(null=True, blank=True, verbose_name='عنوان IP')
+    user_agent = models.TextField(blank=True, verbose_name='User Agent')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإجراء')
+    
+    class Meta:
+        db_table = 'contract_history'
+        verbose_name = 'سجل عقد'
+        verbose_name_plural = 'سجلات العقود'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['contract']),
+            models.Index(fields=['action']),
+            models.Index(fields=['performed_by']),
+            models.Index(fields=['created_at']),
+        ]
+    
+    def __str__(self):
+        return f'{self.contract.contract_number} - {self.get_action_display}'
+
