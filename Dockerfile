@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-09-25 - Fix area field validation error
+# Force rebuild - 2026-09-17-09-30 - Fix property detail page loading error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
