@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-45 - Fix property delete permissions for owners
+# Force rebuild - 2026-09-17-10-50 - Add csrf_exempt to fix 403 error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
