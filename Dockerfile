@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-08-30 - Fix BrokerChannel slug generation
+# Force rebuild - 2026-09-17-08-55 - Add BrokerChannel slug fix script
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
