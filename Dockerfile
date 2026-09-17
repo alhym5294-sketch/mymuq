@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-09-00 - Update property detail theme to match site
+# Force rebuild - 2026-09-17-09-15 - CRITICAL FIX: Prevent data loss during deployments
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
