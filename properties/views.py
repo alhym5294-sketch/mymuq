@@ -14317,6 +14317,9 @@ def dynamic_add_property(request):
     from django.utils import timezone
     from datetime import timedelta
     from django.core.exceptions import ValidationError
+    import logging
+    
+    logger = logging.getLogger(__name__)
     
     category_form = DynamicPropertyForm(request.POST or None)
     property_form = None
@@ -14326,7 +14329,9 @@ def dynamic_add_property(request):
     broker = None
     try:
         broker = Broker.objects.get(user=request.user)
+        logger.info(f"Dynamic add property: User {request.user.username}, Broker found: {broker.id if broker else None}")
     except Broker.DoesNotExist:
+        logger.warning(f"Dynamic add property: User {request.user.username} has no broker account")
         pass
     
     if request.method == 'POST':
@@ -14334,8 +14339,11 @@ def dynamic_add_property(request):
         publication_type = request.POST.get('publication_type', 'normal')
         publication_days = request.POST.get('publication_days')
         
+        logger.info(f"Dynamic add property POST: category={category}, publication_type={publication_type}")
+        
         # Check if user has broker account
         if not broker:
+            logger.error(f"Dynamic add property: No broker account for user {request.user.username}")
             messages.error(request, 'يجب أن يكون لديك حساب دلال لإضافة عقارات')
             return render(request, template_name, {
                 'category_form': category_form,
@@ -14355,7 +14363,10 @@ def dynamic_add_property(request):
             user_agent
         )
         
+        logger.info(f"Subscription check: is_allowed={is_allowed}, message={message}")
+        
         if not is_allowed:
+            logger.error(f"Dynamic add property: Subscription check failed: {message}")
             messages.error(request, message)
             return render(request, template_name, {
                 'category_form': category_form,
@@ -14365,7 +14376,10 @@ def dynamic_add_property(request):
         
         # Check property limit using SubscriptionService
         can_add, limit_message = SubscriptionService.can_add_property(broker)
+        logger.info(f"Property limit check: can_add={can_add}, message={limit_message}")
+        
         if not can_add:
+            logger.error(f"Dynamic add property: Property limit check failed: {limit_message}")
             messages.error(request, limit_message)
             return render(request, template_name, {
                 'category_form': category_form,
@@ -14376,8 +14390,10 @@ def dynamic_add_property(request):
         # Check if user has premium subscription for featured/pinned ads
         if publication_type in ['featured', 'pinned']:
             active_subscription = SubscriptionService.get_broker_subscription(broker)
+            logger.info(f"Premium check: active_subscription={active_subscription}, tier={active_subscription.plan.tier if active_subscription else None}")
             
             if not active_subscription or active_subscription.plan.tier != 'premium':
+                logger.error(f"Dynamic add property: Premium subscription required for {publication_type}")
                 messages.error(request, 'يتطلب الإعلان المميز أو المثبت اشتراك مميز. يرجى ترقية اشتراكك.')
                 return render(request, template_name, {
                     'category_form': category_form,
@@ -14437,20 +14453,48 @@ def dynamic_add_property(request):
                 # Increment property count using SubscriptionService
                 try:
                     SubscriptionService.increment_property_count(broker)
+                    logger.info(f"Property count incremented successfully")
                 except Exception as e:
+                    logger.error(f"Property count increment failed: {e}")
                     messages.error(request, str(e))
                     return render(request, template_name, {
                         'category_form': category_form,
                         'property_form': property_form,
                         'category': category,
                     })
-                property.save()
+                
+                try:
+                    property.save()
+                    logger.info(f"Property saved successfully: ID={property.id}, slug={property.slug}")
+                except Exception as e:
+                    logger.error(f"Property save failed: {e}")
+                    messages.error(request, f'خطأ في حفظ العقار: {str(e)}')
+                    return render(request, template_name, {
+                        'category_form': category_form,
+                        'property_form': property_form,
+                        'category': category,
+                    })
                 
                 # Handle media uploads
-                handle_media_uploads(request, property)
+                try:
+                    handle_media_uploads(request, property)
+                    logger.info(f"Media uploads handled successfully")
+                except Exception as e:
+                    logger.error(f"Media uploads failed: {e}")
+                    # Continue even if media fails
                 
                 messages.success(request, 'تم إضافة العقار داخل العراق بنجاح')
+                logger.info(f"Redirecting to category_inside_iraq")
                 return redirect('category_inside_iraq')
+                
+            else:
+                logger.error(f"Inside Iraq form validation failed: {property_form.errors}")
+                messages.error(request, f'خطأ في النموذج: {property_form.errors}')
+                return render(request, template_name, {
+                    'category_form': category_form,
+                    'property_form': property_form,
+                    'category': category,
+                })
                 
         elif category == 'outside_iraq':
             property_form = PropertyOutsideIraqForm(request.POST, request.FILES)
