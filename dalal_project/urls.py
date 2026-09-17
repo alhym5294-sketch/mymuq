@@ -98,8 +98,28 @@ urlpatterns = [
     ),
 ]
 
-# Serve static and media files in DEBUG mode only
-# In production, WhiteNoise handles static files
+import os
+from django.views.static import serve
+from django.http import Http404, FileResponse
+from django.urls import re_path
+
+def serve_media_with_fallback(request, path, document_root=None, show_indexes=False):
+    """Serve media files in all environments; if file does not exist, return placeholder image"""
+    doc_root = document_root or settings.MEDIA_ROOT
+    full_path = os.path.join(doc_root, path)
+    if os.path.exists(full_path) and os.path.isfile(full_path):
+        return serve(request, path, document_root=doc_root, show_indexes=show_indexes)
+    
+    # Fallback to placeholder image
+    placeholder_path = os.path.join(settings.BASE_DIR, 'static', 'img', 'placeholder-property.svg')
+    if os.path.exists(placeholder_path):
+        return FileResponse(open(placeholder_path, 'rb'), content_type='image/svg+xml')
+    raise Http404("Media file not found")
+
+# Serve media files in all environments (development & production on Railway)
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', serve_media_with_fallback, {'document_root': settings.MEDIA_ROOT}),
+]
+
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])

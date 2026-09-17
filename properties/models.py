@@ -3083,12 +3083,19 @@ class Property(models.Model):
 
     def get_all_images(self):
         urls = []
+        if hasattr(self, 'cover_image') and self.cover_image:
+            try:
+                if self.cover_image.name:
+                    urls.append(self.cover_image.url)
+            except Exception:
+                pass
         for img in self.gallery_images.all():
             if img.image:
-                urls.append(img.image.url)
-        # image field removed - column does not exist in database
-        # if self.image and self.image.url not in urls:
-        #     urls.insert(0, self.image.url)
+                try:
+                    if img.image.name and img.image.url not in urls:
+                        urls.append(img.image.url)
+                except Exception:
+                    pass
         if self.images:
             for url in self.images.split(','):
                 url = url.strip()

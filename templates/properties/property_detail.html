@@ -17,7 +17,7 @@
   <div class="detail-main">
     <div class="gallery">
       <div class="gallery-main" id="gallery-main-container">
-        <img src="{{ images.0 }}" alt="{{ property.display_title }}" id="gallery-main-img">
+        <img src="{{ images.0 }}" alt="{{ property.display_title }}" id="gallery-main-img" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
         {% if images|length > 1 or videos %}
         <button type="button" class="gallery-nav prev" aria-label="السابق">‹</button>
         <button type="button" class="gallery-nav next" aria-label="التالي">›</button>
@@ -26,7 +26,7 @@
       {% if images|length > 1 or videos %}
       <div class="gallery-thumbs">
         {% for img in images %}
-        <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy">
+        <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
         {% endfor %}
         {% for video in videos %}
         <video src="{{ video.video.url }}" data-full="{{ video.video.url }}" data-type="video" muted preload="metadata" loading="lazy"></video>
@@ -3017,7 +3017,6 @@ document.addEventListener('DOMContentLoaded', function() {
       
       mainContainer.appendChild(video);
     } else {
-      // Create image element
       const img = document.createElement('img');
       img.src = src;
       img.alt = '{{ property.display_title }}';
@@ -3025,6 +3024,10 @@ document.addEventListener('DOMContentLoaded', function() {
       img.style.width = '100%';
       img.style.height = '100%';
       img.style.objectFit = 'cover';
+      img.onerror = function() {
+        this.onerror = null;
+        this.src = '/static/img/placeholder-property.svg';
+      };
       mainContainer.appendChild(img);
     }
     

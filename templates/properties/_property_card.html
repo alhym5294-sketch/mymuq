@@ -18,7 +18,7 @@
     </div>
     <a href="{{ property.get_absolute_url }}" class="property-card-image-link">
       {% if property.get_main_image %}
-      <img src="{{ property.get_main_image }}" alt="{{ property.display_title }}" loading="lazy">
+      <img src="{{ property.get_main_image }}" alt="{{ property.display_title }}" loading="lazy" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
       {% else %}
       <div class="property-card-placeholder">
         <span class="placeholder-icon">🏠</span>
