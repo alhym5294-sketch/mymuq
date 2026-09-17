@@ -17812,7 +17812,11 @@ def user_monitoring_panel(request):
         messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
         return redirect('dashboard')
     
-    users = User.objects.all().select_related('user_profile', 'broker_profile').order_by('-date_joined')
+    try:
+        users = User.objects.all().order_by('-date_joined')
+    except Exception as e:
+        logger.error(f'Error fetching users: {e}')
+        users = User.objects.all()
     
     # Get additional info for each user
     users_data = []
