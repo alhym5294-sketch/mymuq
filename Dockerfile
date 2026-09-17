@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-10-30 - Modernize property detail page with premium design
+# Force rebuild - 2026-09-17-10-35 - Add persistent Railway volume for media files
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
