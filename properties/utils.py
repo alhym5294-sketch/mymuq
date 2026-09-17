@@ -1,5 +1,4 @@
 import logging
-from django.db.models import Q
 from django.utils import timezone
 
 from .models import Property, PropertyImage, PropertyVideo, Notification
@@ -18,29 +17,22 @@ def get_public_properties():
 
     try:
         now = timezone.now()
-        inactive_broker_ids = list(
-            Broker.objects.filter(Q(is_active=False) | Q(is_suspended=True)).values_list('id', flat=True)
-        )
-        standalone_only_ids = list(
-            Broker.objects.filter(page_display_mode='standalone_only').values_list('id', flat=True)
-        )
-
-        # Use category filtering instead of status filtering to show all published properties
+        
+        # Simplified query to show all properties regardless of broker status
+        # This ensures properties appear even if broker status or dates are problematic
         qs = (
             Property.objects.filter(
                 category__in=['property_iraq', 'property_outside']
             )
             .exclude(is_frozen=True)
-            .exclude(broker_id__in=inactive_broker_ids)
-            .exclude(broker_id__in=standalone_only_ids)
-            .filter(Q(publication_end_date__isnull=True) | Q(publication_end_date__gt=now))
-            .filter(Q(expiry_date__isnull=True) | Q(expiry_date__gt=now))
             .select_related('broker', 'owner', 'country')
             .prefetch_related('gallery_images', 'outside_details')
             .order_by('-is_pinned', '-is_featured', '-is_promoted', '-created_at')
         )
 
-        return list(qs)
+        result = list(qs)
+        logger.info(f"get_public_properties returned {len(result)} properties")
+        return result
     except Exception as e:
         logger.error(f"Error in get_public_properties: {e}")
         # Fallback: return empty list if there's a database schema issue
