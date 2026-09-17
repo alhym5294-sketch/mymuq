@@ -1120,28 +1120,42 @@ def find_property_by_identifier(slug):
 
 def property_detail(request, slug):
     try:
+        logger.info(f"=== PROPERTY DETAIL START ===")
         logger.info(f"property_detail called with slug: {slug}")
+        
+        # Check total properties in database
+        total_props = Property.objects.count()
+        logger.info(f"Total properties in database: {total_props}")
+        
         # Use simple direct lookup first
         property_obj = Property.objects.filter(slug=slug).first()
+        logger.info(f"Direct slug lookup result: {property_obj}")
         
         # If not found by slug, try by ID
         if not property_obj and slug.isdigit():
             property_obj = Property.objects.filter(pk=int(slug)).first()
+            logger.info(f"ID lookup result: {property_obj}")
         
         # If still not found, try with more flexible matching
         if not property_obj:
             # Try partial slug match
             property_obj = Property.objects.filter(slug__icontains=slug).first()
+            logger.info(f"Partial slug lookup result: {property_obj}")
         
         if not property_obj:
             logger.warning(f"Property not found for identifier: {slug}")
+            logger.warning(f"=== PROPERTY NOT FOUND ===")
             # Check if properties exist at all
-            total_props = Property.objects.count()
             logger.info(f"Total properties in database: {total_props}")
+            # Show some recent properties for debugging
+            recent = Property.objects.all()[:5]
+            logger.info(f"Recent properties in database:")
+            for prop in recent:
+                logger.info(f"  - ID: {prop.id}, Slug: {prop.slug}, Title: {prop.display_title}")
             messages.warning(request, 'عذراً، لم يتم العثور على العقار المطلوب. قد يكون تم حذفه أو أن الرابط غير صحيح.')
             return redirect('home')
 
-        logger.info(f"Property found: {property_obj.id}, status: {property_obj.status}, category: {property_obj.category}")
+        logger.info(f"Property found: {property_obj.id}, slug: {property_obj.slug}, status: {property_obj.status}, category: {property_obj.category}")
         
         # Remove strict status check to ensure properties are always visible
         # Only check if property is frozen
