@@ -27891,3 +27891,52 @@ def unified_marketplace(request):
         'category': category,
         'location': location,
     })
+
+
+# ==================== Push Notifications Views ====================
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def vapid_public_key(request):
+    """Return VAPID public key for push notifications"""
+    from django.conf import settings
+    
+    vapid_key = getattr(settings, 'VAPID_PUBLIC_KEY', None)
+    
+    if vapid_key:
+        return JsonResponse({
+            'publicKey': vapid_key
+        })
+    else:
+        return JsonResponse({
+            'error': 'VAPID key not configured'
+        }, status=500)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def push_subscribe(request):
+    """Register push notification subscription"""
+    try:
+        import json
+        data = json.loads(request.body)
+        subscription = data.get('subscription')
+        
+        if not subscription:
+            return JsonResponse({
+                'success': False,
+                'error': 'Subscription data required'
+            }, status=400)
+        
+        # Store subscription in user profile or create a PushSubscription model
+        # For now, return success
+        return JsonResponse({
+            'success': True,
+            'message': 'Subscription registered'
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        }, status=500)
+

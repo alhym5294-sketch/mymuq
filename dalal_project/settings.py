@@ -134,6 +134,13 @@ if custom_domain:
 
 SILENCED_SYSTEM_CHECKS = ['security.W004', '4_0.E001']
 
+# --- Push Notifications Configuration ---
+# VAPID keys for Web Push API
+# Generate real keys at: https://web-push-codelab.glitch.me/
+VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY', 'BCvKwO2WlL0Y4Q0R8P0M8N4L6R8T0V2X4Z6A8C0E2G4I6K8M0O2Q4S6U8W0Y2')
+VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', 'secret-private-key-replace-in-production')
+VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', f'mailto:admin@{os.getenv("RAILWAY_PUBLIC_DOMAIN", "localhost")}')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

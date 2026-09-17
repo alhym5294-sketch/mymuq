@@ -855,6 +855,10 @@ urlpatterns = [
     path('api/contracts/<int:contract_id>/restore/', contract_api_views.api_contract_restore, name='api_contract_restore'),
     path('api/contracts/statistics/', contract_api_views.api_contract_statistics, name='api_contract_statistics'),
     path('api/contracts/expiring/', contract_api_views.api_expiring_contracts, name='api_expiring_contracts'),
+    
+    # Push Notifications API
+    path('api/push/vapid-key/', views.vapid_public_key, name='vapid_public_key'),
+    path('api/push/subscribe/', views.push_subscribe, name='push_subscribe'),
 ]
 
 # Enterprise API endpoints (only if available)
