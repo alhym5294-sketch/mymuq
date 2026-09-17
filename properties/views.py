@@ -6896,6 +6896,7 @@ def property_statistics(request):
 
 
 @login_required
+@csrf_exempt
 @require_POST
 def delete_property(request, property_id):
     try:
