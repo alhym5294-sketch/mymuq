@@ -9315,7 +9315,7 @@ class ResortAmenity(models.Model):
     class Meta:
         verbose_name = 'مرفق منتجع'
         verbose_name_plural = 'مرافق المنتجع'
-        unique_together = ['resort', 'amenity_type']
+        unique_together = [['resort', 'amenity_type']]
     
     def __str__(self):
         return f'{self.resort.name} - {self.get_amenity_type_display()}'
