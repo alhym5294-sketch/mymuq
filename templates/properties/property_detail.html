@@ -29,7 +29,9 @@
         <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
         {% endfor %}
         {% for video in videos %}
+        {% if video.video %}
         <video src="{{ video.video.url }}" data-full="{{ video.video.url }}" data-type="video" muted preload="metadata" loading="lazy"></video>
+        {% endif %}
         {% endfor %}
       </div>
       {% endif %}

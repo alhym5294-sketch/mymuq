@@ -3077,9 +3077,11 @@ class Property(models.Model):
             self.slug = slug
 
     def get_absolute_url(self):
-        if not self.slug:
-            return '/#'
-        return reverse('property_detail', kwargs={'slug': self.slug})
+        if self.slug:
+            return reverse('property_detail', kwargs={'slug': self.slug})
+        if self.pk:
+            return reverse('property_detail', kwargs={'slug': str(self.pk)})
+        return '/#'
 
     def get_all_images(self):
         urls = []

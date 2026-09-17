@@ -1021,10 +1021,105 @@ def home(request):
         })
 
 
+def find_property_by_identifier(slug):
+    """
+    البحث عن العقار باستخدام معرّفات متعددة:
+    1. الرقم التعريفي المباشر (ID/pk) إذا كان slug رقماً
+    2. المطابقة التامة للـ slug
+    3. المطابقة بعد فك ترميز الرابط unquote (للروابط العربية المشفرة من المتصفح)
+    4. رمز المشاركة المختصر short_share_code
+    5. رقم الإعلان property_number
+    6. معرفات تبدأ بـ id- أو prop- متبوعة بأرقام
+    7. المعرفات المنتهية برقم بعد شرطة (-id)
+    8. مطابقة غير حساسة للأحرف iexact
+    """
+    import urllib.parse
+    import re
+
+    if not slug:
+        return None
+
+    raw_slug = str(slug).strip()
+    try:
+        unquoted_slug = urllib.parse.unquote(raw_slug).strip()
+    except Exception:
+        unquoted_slug = raw_slug
+
+    # 1. إذا كان رقم المعرف المباشر
+    if raw_slug.isdigit():
+        prop = Property.objects.filter(pk=int(raw_slug)).first()
+        if prop:
+            return prop
+
+    if unquoted_slug.isdigit():
+        prop = Property.objects.filter(pk=int(unquoted_slug)).first()
+        if prop:
+            return prop
+
+    # 2. البحث بالـ slug المباشر
+    prop = Property.objects.filter(slug=raw_slug).first()
+    if prop:
+        return prop
+
+    # 3. البحث بالـ slug بعد فك الترميز
+    if unquoted_slug != raw_slug:
+        prop = Property.objects.filter(slug=unquoted_slug).first()
+        if prop:
+            return prop
+
+    # 4. البحث برمز المشاركة المختصر short_share_code
+    prop = Property.objects.filter(short_share_code=raw_slug).first()
+    if prop:
+        return prop
+    if unquoted_slug != raw_slug:
+        prop = Property.objects.filter(short_share_code=unquoted_slug).first()
+        if prop:
+            return prop
+
+    # 5. البحث برقم الإعلان property_number
+    prop = Property.objects.filter(property_number=raw_slug).first()
+    if prop:
+        return prop
+    if unquoted_slug != raw_slug:
+        prop = Property.objects.filter(property_number=unquoted_slug).first()
+        if prop:
+            return prop
+
+    # 6. إذا كان slug بنمط id-<number> أو prop-<number>
+    prefix_match = re.match(r'^(?:id|prop|property)-(\d+)$', raw_slug, re.IGNORECASE)
+    if prefix_match:
+        prop = Property.objects.filter(pk=int(prefix_match.group(1))).first()
+        if prop:
+            return prop
+
+    # 7. إذا كان slug ينتهي برقم بعد شرطة (مثال: villa-baghdad-5)
+    suffix_match = re.search(r'-(\d+)$', unquoted_slug)
+    if suffix_match:
+        prop = Property.objects.filter(pk=int(suffix_match.group(1))).first()
+        if prop:
+            return prop
+
+    # 8. مطابقة غير حساسة لحالة الأحرف
+    prop = Property.objects.filter(slug__iexact=raw_slug).first()
+    if prop:
+        return prop
+    if unquoted_slug != raw_slug:
+        prop = Property.objects.filter(slug__iexact=unquoted_slug).first()
+        if prop:
+            return prop
+
+    return None
+
+
 def property_detail(request, slug):
     try:
         logger.info(f"property_detail called with slug: {slug}")
-        property_obj = get_object_or_404(Property, slug=slug)
+        property_obj = find_property_by_identifier(slug)
+        if not property_obj:
+            logger.warning(f"Property not found for identifier: {slug}")
+            messages.warning(request, 'عذراً، لم يتم العثور على العقار المطلوب. قد يكون تم حذفه أو أن الرابط غير صحيح.')
+            return redirect('home')
+
         logger.info(f"Property found: {property_obj.id}, status: {property_obj.status}")
         
         if property_obj.status not in PUBLIC_STATUSES and not can_access_dashboard(request.user):
@@ -1096,7 +1191,7 @@ def property_detail(request, slug):
         })
     except Exception as e:
         logger.error(f"Error in property_detail view: {e}", exc_info=True)
-        messages.error(request, f'حدث خطأ في تحميل صفحة العقار: {str(e)}')
+        messages.error(request, 'حدث خطأ أثناء تحميل صفحة العقار. يرجى المحاولة مرة أخرى.')
         return redirect('home')
 
 
