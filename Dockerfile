@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-11-30 - Fix accessibility issues in job form
+# Force rebuild - 2026-09-17-11-35 - Fix pagination warning
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
