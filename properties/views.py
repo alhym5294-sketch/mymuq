@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,6 +25,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.utils import timezone
 from decimal import Decimal
+from datetime import timedelta
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
@@ -27947,4 +27948,83 @@ def push_subscribe(request):
             'success': False,
             'error': str(e)
         }, status=500)
+
+
+
+@login_required
+def advertisements_dashboard(request):
+    """نظام إدارة الإعلانات المتقدم"""
+    from .permissions import is_platform_admin
+    
+    if not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
+    from .models import BuildingAdvertisement, AdResponse
+    from django.db.models import Count, Sum, Avg
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    # Calculate statistics
+    total_ads = BuildingAdvertisement.objects.count()
+    active_ads = BuildingAdvertisement.objects.filter(status='active').count()
+    total_views = BuildingAdvertisement.objects.aggregate(total=Sum('views_count'))['total'] or 0
+    total_responses = AdResponse.objects.count()
+    
+    # Calculate conversion rate
+    conversion_rate = 0
+    if total_views > 0:
+        conversion_rate = round((total_responses / total_views) * 100, 2)
+    
+    # Calculate average response time (in hours)
+    avg_response_time = 'N/A'
+    try:
+        from .models import AdResponse
+        responses_with_time = AdResponse.objects.filter(response_time__isnull=False)
+        if responses_with_time.exists():
+            avg_minutes = responses_with_time.aggregate(avg=Avg('response_time'))['avg']
+            if avg_minutes:
+                avg_response_time = f'{round(avg_minutes / 60, 1)}h'
+    except:
+        pass
+    
+    # Get recent ads
+    recent_ads = BuildingAdvertisement.objects.all().order_by('-created_at')[:10]
+    
+    # Chart data - views over last 7 days
+    chart_labels = []
+    chart_views = []
+    for i in range(7):
+        date = timezone.now() - timedelta(days=6-i)
+        chart_labels.append(date.strftime('%Y-%m-%d'))
+        views_on_date = BuildingAdvertisement.objects.filter(
+            created_at__date=date.date()
+        ).aggregate(total=Sum('views_count'))['total'] or 0
+        chart_views.append(views_on_date)
+    
+    # Status distribution
+    status_data = []
+    status_labels = []
+    for status, label in BuildingAdvertisement.STATUS_CHOICES:
+        count = BuildingAdvertisement.objects.filter(status=status).count()
+        if count > 0:
+            status_data.append(count)
+            status_labels.append(label)
+    
+    last_updated = timezone.now()
+    
+    return render(request, 'properties/advertisements_dashboard.html', {
+        'total_ads': total_ads,
+        'active_ads': active_ads,
+        'total_views': total_views,
+        'total_responses': total_responses,
+        'conversion_rate': conversion_rate,
+        'avg_response_time': avg_response_time,
+        'recent_ads': recent_ads,
+        'chart_labels': chart_labels,
+        'chart_views': chart_views,
+        'status_data': status_data,
+        'status_labels': status_labels,
+        'last_updated': last_updated
+    })
 
