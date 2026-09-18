@@ -14007,75 +14007,99 @@ def approve_property_payment(request, payment_id):
 
 def properties_inside_iraq_view(request):
     """View for properties inside Iraq with category selection"""
-    # Get filters from query parameters
-    property_type = request.GET.get('property_type', 'all')
-    listing_type = request.GET.get('listing_type', 'all')
-    governorate = request.GET.get('governorate', '')
-    city = request.GET.get('city', '')
-    price_min = request.GET.get('price_min', '')
-    price_max = request.GET.get('price_max', '')
-    area_min = request.GET.get('area_min', '')
-    area_max = request.GET.get('area_max', '')
-    
-    # Query properties directly from database to ensure we get all properties
-    from properties.models import Property
-    properties = Property.objects.filter(
-        category='property_iraq'
-    ).select_related('broker', 'owner').order_by('-created_at')
-    
-    # Convert to list for filtering
-    properties = list(properties)
-    
-    # Debug: log property count
-    import logging
-    logger = logging.getLogger(__name__)
-    logger.info(f"Total properties inside Iraq found: {len(properties)}")
-    
-    # Apply filters
-    if property_type != 'all':
-        properties = [p for p in properties if p.type == property_type]
-    
-    if listing_type == 'sale':
-        properties = [p for p in properties if p.status in PUBLIC_STATUSES]
-    elif listing_type == 'rent':
-        properties = [p for p in properties if p.status == 'rent']
-    elif listing_type == 'collective_rent':
-        properties = [p for p in properties if p.status == 'collective_rent']
-    
-    if governorate:
-        properties = [p for p in properties if p.governorate == governorate]
-    
-    if city:
-        properties = [p for p in properties if p.city == city]
-    
-    if price_min:
-        properties = [p for p in properties if p.price >= int(price_min)]
-    if price_max:
-        properties = [p for p in properties if p.price <= int(price_max)]
-    
-    if area_min:
-        properties = [p for p in properties if p.area >= int(area_min)]
-    if area_max:
-        properties = [p for p in properties if p.area <= int(area_max)]
-    
-    # Get user's likes and saves if authenticated
-    user_likes = set()
-    user_saves = set()
-    if request.user.is_authenticated:
-        user_likes = set(PropertyLike.objects.filter(user=request.user).values_list('property_id', flat=True))
-        user_saves = set(PropertySave.objects.filter(user=request.user).values_list('property_id', flat=True))
-    
-    return render(request, 'properties/categories/inside_iraq.html', {
-        'properties': properties,
-        'property_type': property_type,
-        'listing_type': listing_type,
-        'governorate': governorate,
-        'city': city,
-        'user_likes': user_likes,
-        'user_saves': user_saves,
-        'category_title': 'عقارات داخل العراق',
-        'category_icon': '🏠',
-    })
+    try:
+        # Get filters from query parameters
+        property_type = request.GET.get('property_type', 'all')
+        listing_type = request.GET.get('listing_type', 'all')
+        governorate = request.GET.get('governorate', '')
+        city = request.GET.get('city', '')
+        price_min = request.GET.get('price_min', '')
+        price_max = request.GET.get('price_max', '')
+        area_min = request.GET.get('area_min', '')
+        area_max = request.GET.get('area_max', '')
+        
+        # Query properties directly from database to ensure we get all properties
+        from properties.models import Property
+        properties = Property.objects.filter(
+            category='property_iraq'
+        ).select_related('broker', 'owner').order_by('-created_at')
+        
+        # Convert to list for filtering
+        properties = list(properties)
+        
+        # Debug: log property count
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.info(f"Total properties inside Iraq found: {len(properties)}")
+        
+        # Apply filters
+        if property_type != 'all':
+            properties = [p for p in properties if p.type == property_type]
+        
+        if listing_type == 'sale':
+            properties = [p for p in properties if p.status in PUBLIC_STATUSES]
+        elif listing_type == 'rent':
+            properties = [p for p in properties if p.status == 'rent']
+        elif listing_type == 'collective_rent':
+            properties = [p for p in properties if p.status == 'collective_rent']
+        
+        if governorate:
+            properties = [p for p in properties if p.governorate == governorate]
+        
+        if city:
+            properties = [p for p in properties if p.city == city]
+        
+        if price_min:
+            try:
+                properties = [p for p in properties if p.price >= int(price_min)]
+            except (ValueError, TypeError):
+                pass
+        
+        if price_max:
+            try:
+                properties = [p for p in properties if p.price <= int(price_max)]
+            except (ValueError, TypeError):
+                pass
+        
+        if area_min:
+            try:
+                properties = [p for p in properties if p.area >= int(area_min)]
+            except (ValueError, TypeError):
+                pass
+        
+        if area_max:
+            try:
+                properties = [p for p in properties if p.area <= int(area_max)]
+            except (ValueError, TypeError):
+                pass
+        
+        # Get user's likes and saves if authenticated
+        user_likes = set()
+        user_saves = set()
+        if request.user.is_authenticated:
+            try:
+                user_likes = set(PropertyLike.objects.filter(user=request.user).values_list('property_id', flat=True))
+                user_saves = set(PropertySave.objects.filter(user=request.user).values_list('property_id', flat=True))
+            except Exception as e:
+                logger.warning(f"Error getting user likes/saves: {e}")
+        
+        return render(request, 'properties/categories/inside_iraq.html', {
+            'properties': properties,
+            'property_type': property_type,
+            'listing_type': listing_type,
+            'governorate': governorate,
+            'city': city,
+            'user_likes': user_likes,
+            'user_saves': user_saves,
+            'category_title': 'عقارات داخل العراق',
+            'category_icon': '🏠',
+        })
+    except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"Error in properties_inside_iraq_view: {e}", exc_info=True)
+        messages.error(request, 'حدث خطأ في تحميل العقارات. يرجى المحاولة مرة أخرى.')
+        return redirect('home')
 
 
 def hotels_category_view(request):
