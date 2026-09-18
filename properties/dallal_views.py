@@ -226,14 +226,19 @@ def dallal_travel_company_create(request):
             try:
                 form = TravelCompanyForm()
             except Exception as form_error:
-                logger.error(f"Failed to initialize TravelCompanyForm: {form_error}")
+                logger.error(f"Failed to initialize TravelCompanyForm: {form_error}", exc_info=True)
                 messages.error(request, 'حدث خطأ في تهيئة النموذج')
                 return redirect('dashboard')
 
-        return render(request, 'properties/dallal_travel_company_form.html', {
-            'form': form,
-            'title': 'إضافة شركة سفر جديدة',
-        })
+        try:
+            return render(request, 'properties/dallal_travel_company_form.html', {
+                'form': form,
+                'title': 'إضافة شركة سفر جديدة',
+            })
+        except Exception as render_error:
+            logger.error(f"Template rendering failed: {render_error}", exc_info=True)
+            messages.error(request, 'حدث خطأ في عرض الصفحة')
+            return redirect('dashboard')
     except Exception as e:
         logger.error(f"Error in dallal_travel_company_create: {e}", exc_info=True)
         messages.error(request, f'حدث خطأ: {str(e)}')
