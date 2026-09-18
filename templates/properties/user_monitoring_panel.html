@@ -1,10 +1,12 @@
-{% extends "base.html" %}
+{% extends "properties/dashboard_base.html" %}
 {% load static %}
 
 {% block title %}مراقبة المستخدمين{% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block dashboard_title %}مراقبة المستخدمين{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-4">
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -57,9 +59,11 @@
                                     </td>
                                     <td>
                                         {% if data.subscription %}
-                                            <span class="badge bg-success">{{ data.subscription.plan.name }}</span>
-                                            <br>
-                                            <small>{{ data.subscription.get_seconds_remaining }} ثانية متبقية</small>
+                                            {% if data.subscription.plan %}
+                                                <span class="badge bg-success">{{ data.subscription.plan.name }}</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">غير محدد</span>
+                                            {% endif %}
                                         {% else %}
                                             <span class="badge bg-secondary">لا يوجد</span>
                                         {% endif %}
