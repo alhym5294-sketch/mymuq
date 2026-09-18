@@ -14007,6 +14007,9 @@ def approve_property_payment(request, payment_id):
 
 def properties_inside_iraq_view(request):
     """View for properties inside Iraq with category selection"""
+    import logging
+    logger = logging.getLogger(__name__)
+    
     try:
         # Get filters from query parameters
         property_type = request.GET.get('property_type', 'all')
@@ -14035,8 +14038,6 @@ def properties_inside_iraq_view(request):
         properties = list(properties)
         
         # Debug: log property count
-        import logging
-        logger = logging.getLogger(__name__)
         logger.info(f"Total properties inside Iraq found: {len(properties)}")
         logger.info(f"PUBLIC_STATUSES: {PUBLIC_STATUSES}")
         logger.info(f"Property type filter: {property_type}")
@@ -14105,9 +14106,7 @@ def properties_inside_iraq_view(request):
             'category_icon': '🏠',
         })
     except Exception as e:
-        import logging
         import traceback
-        logger = logging.getLogger(__name__)
         logger.error(f"Error in properties_inside_iraq_view: {e}", exc_info=True)
         logger.error(f"Traceback: {traceback.format_exc()}")
         logger.error(f"Request parameters: property_type={request.GET.get('property_type')}, listing_type={request.GET.get('listing_type')}")
