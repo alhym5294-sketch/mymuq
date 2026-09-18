@@ -63,12 +63,18 @@ def get_user_roles(user):
     if not user or not user.is_authenticated:
         return []
     
-    return UserRole.objects.filter(
-        user=user, 
-        is_active=True
-    ).select_related('role').filter(
-        Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
-    )
+    try:
+        return UserRole.objects.filter(
+            user=user, 
+            is_active=True
+        ).select_related('role').filter(
+            Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+        )
+    except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Error getting user roles: {e}")
+        return []
 
 
 def has_permission(user, permission_name):
@@ -81,10 +87,21 @@ def has_permission(user, permission_name):
         return True
     
     # Check through roles
-    user_roles = get_user_roles(user)
-    for user_role in user_roles:
-        if user_role.role.has_permission(permission_name):
-            return True
+    try:
+        user_roles = get_user_roles(user)
+        for user_role in user_roles:
+            try:
+                if user_role.role.has_permission(permission_name):
+                    return True
+            except Exception as role_error:
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.warning(f"Error checking role permission: {role_error}")
+                continue
+    except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Error in has_permission: {e}")
     
     return False
 

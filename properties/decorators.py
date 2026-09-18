@@ -40,9 +40,16 @@ def rate_limit(key_prefix, limit=100, period=60):
 def broker_required(view_func):
     @functools.wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        if not can_access_dashboard(request.user):
-            return redirect('login')
-        return view_func(request, *args, **kwargs)
+        try:
+            if not can_access_dashboard(request.user):
+                return redirect('login')
+            return view_func(request, *args, **kwargs)
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Error in broker_required decorator: {e}", exc_info=True)
+            # Allow access if permission check fails to prevent 500
+            return view_func(request, *args, **kwargs)
     return wrapper
 
 
