@@ -1285,6 +1285,26 @@ class SubscriptionRenewalRequest(models.Model):
     # Pricing
     estimated_cost = models.DecimalField(max_digits=15, decimal_places=0, verbose_name='التكلفة التقديرية')
     
+    # Publication Limits
+    allowed_property_types = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='أنواع المنشورات المسموح بها',
+        help_text='قائمة أنواع المنشورات المسموح بها من خلال الاشتراك'
+    )
+    remaining_regular_posts = models.PositiveIntegerField(
+        default=0,
+        verbose_name='المنشورات العادية المتبقية'
+    )
+    remaining_premium_posts = models.PositiveIntegerField(
+        default=0,
+        verbose_name='المنشورات المميزة المتبقية'
+    )
+    remaining_publication_days = models.PositiveIntegerField(
+        default=0,
+        verbose_name='أيام النشر المتبقية'
+    )
+    
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='الحالة')
     rejection_reason = models.TextField(blank=True, verbose_name='سبب الرفض')
     
@@ -6933,6 +6953,27 @@ class Broker(models.Model):
     can_delete_properties = models.BooleanField(
         default=False, verbose_name='يمكن حذف عقارات'
     )
+    
+    # Subscription Publication Limits
+    allowed_property_types = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='أنواع المنشورات المسموح بها',
+        help_text='قائمة أنواع المنشورات المسموح بها من خلال الاشتراك'
+    )
+    remaining_regular_posts = models.PositiveIntegerField(
+        default=0,
+        verbose_name='المنشورات العادية المتبقية'
+    )
+    remaining_premium_posts = models.PositiveIntegerField(
+        default=0,
+        verbose_name='المنشورات المميزة المتبقية'
+    )
+    remaining_publication_days = models.PositiveIntegerField(
+        default=0,
+        verbose_name='أيام النشر المتبقية'
+    )
+    
     is_suspended = models.BooleanField(
         default=False, verbose_name='مجمد'
     )
@@ -7145,6 +7186,46 @@ class Broker(models.Model):
         # Check property limit
         remaining = self.get_remaining_properties()
         return remaining > 0
+    
+    def can_publish_post_type(self, post_type, publication_days=1):
+        """Check if broker can publish specific type of post for given duration."""
+        if self.is_suspended:
+            return False, 'تم تعطيل حسابك مؤقتاً'
+        
+        if not self.is_subscription_active():
+            return False, 'انتهى اشتراكك'
+        
+        # Check if post type is allowed
+        if self.allowed_property_types and post_type not in self.allowed_property_types:
+            return False, f'نوع المنشور "{post_type}" غير مشمول في اشتراكك الحالي'
+        
+        # Check if there are enough publication days
+        if publication_days > self.remaining_publication_days:
+            return False, f'مدة النشر المطلوبة ({publication_days} يوم) تتجاوز الأيام المتبقية في اشتراكك ({self.remaining_publication_days} يوم)'
+        
+        # Check if there are enough posts of the requested type
+        if post_type == 'premium' or post_type == 'featured':
+            if self.remaining_premium_posts <= 0:
+                return False, 'وصلت للحد الأقصى من المنشورات المميزة'
+        else:
+            if self.remaining_regular_posts <= 0:
+                return False, 'وصلت للحد الأقصى من المنشورات العادية'
+        
+        return True, 'يمكن النشر'
+    
+    def consume_post_publication(self, post_type, publication_days=1):
+        """Consume post publication quota."""
+        if post_type == 'premium' or post_type == 'featured':
+            if self.remaining_premium_posts > 0:
+                self.remaining_premium_posts -= 1
+        else:
+            if self.remaining_regular_posts > 0:
+                self.remaining_regular_posts -= 1
+        
+        if self.remaining_publication_days >= publication_days:
+            self.remaining_publication_days -= publication_days
+        
+        self.save()
 
     def save(self, *args, **kwargs):
         """Override save to auto-suspend if expired."""

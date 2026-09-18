@@ -17462,6 +17462,15 @@ def subscription_renewal_request(request):
             subscription_types = request.POST.getlist('subscription_type')
             additional_services = request.POST.getlist('additional_services')
 
+            # Store the allowed property types
+            allowed_types = []
+            if property_types:
+                allowed_types.extend(property_types)
+            if subscription_types:
+                allowed_types.extend(subscription_types)
+            if additional_services:
+                allowed_types.extend(additional_services)
+            
             # Validate at least one option is selected for submission
             if not property_types and not subscription_types and not additional_services and regular_count == 0 and premium_count == 0:
                 raise ValidationError('يجب اختيار نوع اشتراك أو نوع عقار أو خدمة إضافية أو تحديد عدد العقارات')
@@ -17530,6 +17539,7 @@ def subscription_renewal_request(request):
                 property_types=property_types,
                 subscription_types=subscription_types,  # Now handles multiple subscription types
                 additional_services=additional_services,
+                allowed_property_types=allowed_types,  # Store allowed types
                 estimated_cost=estimated_cost,
                 notes=notes,
                 payment_method=payment_method,
