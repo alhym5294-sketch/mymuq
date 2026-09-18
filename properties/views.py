@@ -14299,23 +14299,31 @@ def handle_media_uploads(request, property):
     """Handle media uploads for properties (images, videos, 360°)"""
     from .models import PropertyImage, PropertyVideo
     
+    logger.info(f"Handling media uploads for property {property.id}")
+    logger.info(f"FILES in request: {list(request.FILES.keys())}")
+    
     # Handle cover image (main property field) - choose the valid uploaded file
     if 'cover_image' in request.FILES:
         cover_files = [f for f in request.FILES.getlist('cover_image') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        logger.info(f"Cover files found: {len(cover_files)}")
         if cover_files:
             property.cover_image = cover_files[-1]
             property.save(update_fields=['cover_image'])
+            logger.info(f"Cover image saved: {property.cover_image.name if property.cover_image else 'None'}")
     
     # Handle personal image
     if 'personal_image' in request.FILES:
         personal_files = [f for f in request.FILES.getlist('personal_image') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        logger.info(f"Personal image files found: {len(personal_files)}")
         if personal_files:
             property.personal_image = personal_files[-1]
             property.save(update_fields=['personal_image'])
+            logger.info(f"Personal image saved: {property.personal_image.name if property.personal_image else 'None'}")
     
     # Handle additional images (max 10) - stored in PropertyImage model
     if 'additional_images' in request.FILES:
         additional_files = [f for f in request.FILES.getlist('additional_images') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        logger.info(f"Additional images found: {len(additional_files)}")
         for idx, img_file in enumerate(additional_files[:10]):  # Limit to 10 images
             PropertyImage.objects.create(
                 property=property,
@@ -14324,20 +14332,24 @@ def handle_media_uploads(request, property):
                 image_type='photo',
                 sort_order=idx + 1
             )
+            logger.info(f"Additional image {idx+1} saved")
     
     # Handle property video
     if 'property_video' in request.FILES:
         video_files = [f for f in request.FILES.getlist('property_video') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        logger.info(f"Video files found: {len(video_files)}")
         if video_files:
             PropertyVideo.objects.create(
                 property=property,
                 video=video_files[-1],
                 sort_order=0
             )
+            logger.info(f"Video saved")
     
     # Handle 360° images
     if '360_images' in request.FILES:
         files_360 = [f for f in request.FILES.getlist('360_images') if getattr(f, 'name', '') and getattr(f, 'size', 0) > 0]
+        logger.info(f"360 images found: {len(files_360)}")
         for idx, img_360 in enumerate(files_360):
             PropertyImage.objects.create(
                 property=property,
@@ -14346,6 +14358,9 @@ def handle_media_uploads(request, property):
                 image_type='360',
                 sort_order=idx + 100  # Use higher sort order for 360 images
             )
+            logger.info(f"360 image {idx+1} saved")
+    
+    logger.info(f"Media uploads completed for property {property.id}")
 
 
 @login_required
