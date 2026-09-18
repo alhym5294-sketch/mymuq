@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-01-45 - Fix user monitoring panel error
+# Force rebuild - 2026-09-18-02-00 - Add user management actions
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
