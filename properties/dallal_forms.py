@@ -116,6 +116,22 @@ class TravelCompanyForm(forms.ModelForm):
         # Add empty label for select fields
         self.fields['company_type'].empty_label = 'اختر نوع الشركة'
         self.fields['governorate'].empty_label = 'اختر المحافظة'
+        
+        # Ensure choices are loaded
+        try:
+            from .constants import IRAQ_GOVERNORATES, TRAVEL_COMPANY_TYPES
+            if self.fields['governorate'].choices:
+                pass  # Choices already loaded
+            else:
+                self.fields['governorate'].choices = IRAQ_GOVERNORATES
+            if self.fields['company_type'].choices:
+                pass  # Choices already loaded
+            else:
+                self.fields['company_type'].choices = TRAVEL_COMPANY_TYPES
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.warning(f"Failed to load choices for TravelCompanyForm: {e}")
 
 
 class ServiceProviderPageForm(forms.ModelForm):
