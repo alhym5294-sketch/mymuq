@@ -10,6 +10,40 @@
 .btn-group-sm .btn {
     margin: 2px;
     white-space: nowrap;
+    min-width: 80px;
+    font-size: 0.85rem;
+    padding: 5px 10px;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+table {
+    width: 100%;
+}
+
+td {
+    vertical-align: middle;
+}
+
+/* Force buttons to be visible */
+.action-buttons-cell {
+    min-width: 400px;
+}
+
+@media (max-width: 768px) {
+    .btn-group-sm .btn {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        min-width: 60px;
+    }
+    
+    .action-buttons-cell {
+        min-width: 200px;
+    }
 }
 </style>
 {% endblock %}
@@ -92,7 +126,7 @@
                                             لم يسجل دخول
                                         {% endif %}
                                     </td>
-                                    <td>
+                                    <td class="action-buttons-cell">
                                         <div class="btn-group btn-group-sm">
                                             <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm">
                                                 👁️ عرض
