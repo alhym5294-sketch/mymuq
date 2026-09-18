@@ -184,7 +184,14 @@ def dallal_travel_company_create(request):
     """إنشاء شركة سفر جديدة للدلال"""
     try:
         from .dallal_forms import TravelCompanyForm
-        from .models import TravelCompany, TravelCompanyRatingBreakdown
+        
+        # Check if models exist
+        try:
+            from .models import TravelCompany, TravelCompanyRatingBreakdown
+        except ImportError as model_error:
+            logger.error(f"TravelCompany models not available: {model_error}")
+            messages.error(request, 'ميزة شركات السفر غير مفعلة حالياً')
+            return redirect('dashboard')
 
         # Get broker (no subscription check for company creation)
         broker = get_broker(request.user)
