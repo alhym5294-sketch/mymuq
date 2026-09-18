@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-02-15 - Show action buttons for all users
+# Force rebuild - 2026-09-18-02-30 - Fix dynamic_add_property 500 error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
