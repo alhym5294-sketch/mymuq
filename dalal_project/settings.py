@@ -331,7 +331,7 @@ else:
 # Use persistent volume for media files on Railway
 import os
 if os.environ.get('RAILWAY_ENVIRONMENT'):
-    MEDIA_ROOT = '/data/media'
+    MEDIA_ROOT = '/app/media'  # Use symlink to /data/media
 else:
     MEDIA_ROOT = BASE_DIR / 'media'
 

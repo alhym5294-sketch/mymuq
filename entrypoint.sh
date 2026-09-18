@@ -10,6 +10,40 @@ echo "DATABASE_URL exists: $(if [ -n "$DATABASE_URL" ]; then echo "YES"; else ec
 echo "SECRET_KEY exists: $(if [ -n "$SECRET_KEY" ]; then echo "YES"; else echo "NO"; fi)"
 echo ""
 
+# Check media volume mount
+echo "=== MEDIA STORAGE CHECK ==="
+echo "MEDIA_ROOT: /data/media"
+echo "MEDIA Symlink: /app/media"
+if [ -d "/data/media" ]; then
+    echo "✅ /data/media directory exists"
+    echo "   Total files: $(find /data/media -type f 2>/dev/null | wc -l)"
+    echo "   Total size: $(du -sh /data/media 2>/dev/null | cut -f1)"
+else
+    echo "❌ /data/media directory DOES NOT exist"
+fi
+
+if [ -L "/app/media" ]; then
+    echo "✅ /app/media symlink exists"
+    echo "   Points to: $(readlink /app/media)"
+else
+    echo "❌ /app/media symlink DOES NOT exist"
+fi
+
+if [ -d "/app/media" ]; then
+    echo "✅ /app/media directory accessible"
+    echo "   Total files: $(find /app/media -type f 2>/dev/null | wc -l)"
+else
+    echo "❌ /app/media directory NOT accessible"
+fi
+
+# Create symlink if it doesn't exist
+if [ ! -L "/app/media" ] && [ -d "/data/media" ]; then
+    echo "Creating symlink from /app/media to /data/media..."
+    ln -s /data/media /app/media
+    echo "✅ Symlink created"
+fi
+echo ""
+
 # Check if this is production
 if [ "$DEBUG" = "False" ] || [ "$DEBUG" = "false" ] || [ -z "$DEBUG" ]; then
     echo "=== PRODUCTION MODE ==="

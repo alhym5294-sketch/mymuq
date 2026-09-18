@@ -3104,36 +3104,41 @@ class Property(models.Model):
         return '/#'
 
     def get_all_images(self):
+        """Get all image URLs for this property with fallback for missing files"""
         urls = []
+        
+        # Always add cover image URL regardless of file existence
+        # Let the browser/HTTP handle 404s gracefully
         if hasattr(self, 'cover_image') and self.cover_image:
             try:
                 if self.cover_image.name:
-                    try:
-                        if self.cover_image.storage.exists(self.cover_image.name):
-                            urls.append(self.cover_image.url)
-                    except Exception:
-                        urls.append(self.cover_image.url)
-            except Exception:
-                pass
+                    logger.info(f"Property {self.id}: cover_image.name = {self.cover_image.name}")
+                    logger.info(f"Property {self.id}: cover_image.url = {self.cover_image.url}")
+                    urls.append(self.cover_image.url)
+            except Exception as e:
+                logger.warning(f"Property {self.id}: Error getting cover image URL: {e}")
+        
+        # Add gallery images
+        gallery_count = 0
         for img in self.gallery_images.all():
             if img.image:
                 try:
                     if img.image.name:
-                        try:
-                            if img.image.storage.exists(img.image.name):
-                                if img.image.url not in urls:
-                                    urls.append(img.image.url)
-                        except Exception:
-                            if img.image.url not in urls:
-                                urls.append(img.image.url)
-                except Exception:
-                    pass
-        if self.images:
-            for url in self.images.split(','):
-                url = url.strip()
-                if url and url not in urls and not url.endswith('placeholder-property.svg'):
-                    urls.append(url)
-        return urls or ['/static/img/placeholder-property.svg']
+                        logger.info(f"Property {self.id}: gallery image {gallery_count}: {img.image.name}")
+                        urls.append(img.image.url)
+                        gallery_count += 1
+                except Exception as e:
+                    logger.warning(f"Property {self.id}: Error getting gallery image URL: {e}")
+        
+        logger.info(f"Property {self.id}: Total images found: {len(urls)}")
+        
+        # If no images, add default placeholder
+        if not urls:
+            from django.conf import settings
+            urls.append(f"{settings.STATIC_URL}img/placeholder-property.svg")
+            logger.warning(f"Property {self.id}: No images found, using placeholder")
+        
+        return urls
 
     def get_main_image(self):
         imgs = self.get_all_images()
