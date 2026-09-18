@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-15-30 - Add global functions in extra_css
+# Force rebuild - 2026-09-17-15-45 - Add advanced settings section
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
