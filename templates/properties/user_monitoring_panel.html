@@ -333,48 +333,70 @@ function executeActionSimple(userId, actionType, userInput) {
         data.reason = userInput;
     }
     
+    console.log('Sending action request:', data);
+    
     fetch('/admin-panel/user-action/', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRFToken': getCookie('csrftoken')
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        credentials: 'same-origin'
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(result => {
+        console.log('Response result:', result);
         if (result.success) {
             alert('تم تنفيذ الإجراء بنجاح');
             location.reload();
         } else {
-            alert('حدث خطأ: ' + result.error);
+            alert('حدث خطأ: ' + (result.error || 'Unknown error'));
         }
     })
     .catch(error => {
-        alert('حدث خطأ في الاتصال: ' + error);
+        console.error('Fetch error:', error);
+        alert('حدث خطأ في الاتصال: ' + error.message);
     });
 }
 
 function executeDeleteSimple(userId) {
+    console.log('Sending delete request for user:', userId);
+    
     fetch('/admin-panel/user-delete/', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRFToken': getCookie('csrftoken')
         },
-        body: JSON.stringify({ user_id: userId })
+        body: JSON.stringify({ user_id: userId }),
+        credentials: 'same-origin'
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('Delete response status:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(result => {
+        console.log('Delete result:', result);
         if (result.success) {
             alert('تم حذف المستخدم بنجاح');
             location.reload();
         } else {
-            alert('حدث خطأ: ' + result.error);
+            alert('حدث خطأ: ' + (result.error || 'Unknown error'));
         }
     })
     .catch(error => {
-        alert('حدث خطأ في الاتصال: ' + error);
+        console.error('Delete fetch error:', error);
+        alert('حدث خطأ في الاتصال: ' + error.message);
     });
 }
 
