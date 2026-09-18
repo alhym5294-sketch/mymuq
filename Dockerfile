@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-04-30 - Fix fetch errors
+# Force rebuild - 2026-09-18-05-00 - Add comprehensive AI table safety checks
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
