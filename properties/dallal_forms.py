@@ -89,8 +89,6 @@ class TravelCompanyForm(forms.ModelForm):
             'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'العنوان التفصيلي'}),
             'cover_image': forms.FileInput(attrs={'class': 'form-control'}),
             'logo': forms.FileInput(attrs={'class': 'form-control'}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'is_verified': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -104,8 +102,8 @@ class TravelCompanyForm(forms.ModelForm):
         self.fields['governorate'].required = True
         self.fields['city'].required = True
         self.fields['address'].required = True
-        self.fields['logo'].required = True
-        self.fields['cover_image'].required = True
+        self.fields['logo'].required = False  # Optional for flexibility
+        self.fields['cover_image'].required = False  # Optional for flexibility
         
         # Optional fields
         self.fields['website'].required = False

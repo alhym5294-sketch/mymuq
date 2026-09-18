@@ -14021,7 +14021,7 @@ def properties_inside_iraq_view(request):
     from properties.models import Property
     properties = Property.objects.filter(
         category='property_iraq'
-    ).select_related('broker', 'owner', 'country').order_by('-created_at')
+    ).select_related('broker', 'owner').order_by('-created_at')
     
     # Convert to list for filtering
     properties = list(properties)
