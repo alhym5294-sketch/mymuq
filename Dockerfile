@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-05-45 - Fix area field validation
+# Force rebuild - 2026-09-18-06-00 - Fix travel company create error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
