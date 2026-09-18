@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-05-00 - Add comprehensive AI table safety checks
+# Force rebuild - 2026-09-18-05-30 - Fix subscription type mapping
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
