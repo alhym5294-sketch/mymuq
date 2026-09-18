@@ -81,7 +81,12 @@ echo "Skipping table recreation to preserve existing property data..."
 
 # Use safe migrations without --run-syncdb to prevent data loss
 echo "Applying safe migrations to preserve existing data..."
-timeout 600 python manage.py migrate --noinput || echo "Migration failed"
+timeout 600 python manage.py migrate --noinput
+if [ $? -ne 0 ]; then
+    echo "⚠️ WARNING: Migration failed - this may cause schema/code mismatch issues"
+    echo "Consider running migrations manually and reviewing the changes"
+    # Continue despite migration failure to preserve production data
+fi
 
 # Don't exit on migration failure - we'll try to continue anyway
 # The app may still work even if some migrations fail
