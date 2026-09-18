@@ -14097,7 +14097,7 @@ class TravelCompany(models.Model):
     # Basic Info
     name = models.CharField(max_length=200, verbose_name='اسم الشركة')
     name_en = models.CharField(max_length=200, blank=True, verbose_name='اسم الشركة بالإنجليزية')
-    description = models.TextField(verbose_name='وصف الشركة')
+    description = models.TextField(blank=True, verbose_name='وصف الشركة')
     description_en = models.TextField(blank=True, verbose_name='وصف الشركة بالإنجليزية')
     
     # Company Type

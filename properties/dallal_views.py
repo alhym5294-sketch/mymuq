@@ -214,6 +214,14 @@ def dallal_travel_company_create(request):
 
                 messages.success(request, f'تم إنشاء شركة {company.name} بنجاح')
                 return redirect('travel_companies')
+            else:
+                # Form validation failed
+                logger.error(f"TravelCompanyForm validation failed: {form.errors}")
+                messages.error(request, f'خطأ في النموذج: {form.errors}')
+                return render(request, 'properties/dallal_travel_company_form.html', {
+                    'form': form,
+                    'title': 'إضافة شركة سفر جديدة',
+                })
         else:
             try:
                 form = TravelCompanyForm()
@@ -227,7 +235,7 @@ def dallal_travel_company_create(request):
             'title': 'إضافة شركة سفر جديدة',
         })
     except Exception as e:
-        logger.error(f"Error in dallal_travel_company_create: {e}")
+        logger.error(f"Error in dallal_travel_company_create: {e}", exc_info=True)
         messages.error(request, f'حدث خطأ: {str(e)}')
         return redirect('dashboard')
 
