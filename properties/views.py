@@ -9958,13 +9958,20 @@ def user_settings(request):
 @login_required
 def settings_hub_enhanced_view(request):
     """Enhanced settings hub with modern design"""
-    from properties.models import PropertySave, UserProfile
+    from properties.models import PropertySave, UserProfile, Broker
     
     # Get user profile
     try:
         user_profile = request.user.profile
     except UserProfile.DoesNotExist:
         user_profile = UserProfile.objects.create(user=request.user)
+    
+    # Get broker information
+    broker = None
+    try:
+        broker = Broker.objects.get(user=request.user)
+    except Broker.DoesNotExist:
+        pass
     
     # Get favorites
     try:
@@ -9975,6 +9982,7 @@ def settings_hub_enhanced_view(request):
     context = {
         'user': request.user,
         'unread_count': 0,
+        'broker': broker,
     }
     
     return render(request, 'properties/settings_hub_enhanced.html', context)

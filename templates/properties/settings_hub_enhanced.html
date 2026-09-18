@@ -197,6 +197,52 @@
     font-weight: 600;
   }
 
+  .publishing-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .publishing-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255, 122, 0, 0.05);
+    border: 1px solid rgba(255, 122, 0, 0.2);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+  }
+
+  .publishing-link:hover {
+    background: rgba(255, 122, 0, 0.1);
+    border-color: var(--accent-orange);
+    transform: translateX(5px);
+  }
+
+  .publishing-icon {
+    font-size: 1.3rem;
+    margin-right: 12px;
+  }
+
+  .publishing-label {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .publishing-arrow {
+    color: var(--accent-orange);
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .publishing-link:hover .publishing-arrow {
+    transform: translateX(5px);
+  }
+
   .progress-container {
     margin: 20px 0;
   }
@@ -508,6 +554,9 @@
     </button>
     <button class="settings-nav-item" data-section="preferences">
       <i class="fas fa-cog"></i> التفضيلات
+    </button>
+    <button class="settings-nav-item" data-section="publishing">
+      <i class="fas fa-pen"></i> النشر
     </button>
     <button class="settings-nav-item" data-section="favorites">
       <i class="fas fa-heart"></i> المفضلة
@@ -859,41 +908,173 @@
         <a href="{% url 'preferences_settings' %}" class="btn-primary" style="margin-top: 15px;">تعديل التفضيلات</a>
       </div>
 
+      <!-- Publishing Section -->
+      <div class="settings-section" id="publishing-section">
+        <div class="settings-card">
+          <h3><span class="icon">📝</span> إعدادات النشر</h3>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-list"></i> أنواع المنشورات المسموح بها:</span>
+            <span class="info-value">{{ broker.allowed_property_types|default:"غير محدد" }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-newspaper"></i> المنشورات العادية المتبقية:</span>
+            <span class="info-value status-active">{{ broker.remaining_regular_posts|default:"0" }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-star"></i> المنشورات المميزة المتبقية:</span>
+            <span class="info-value status-active">{{ broker.remaining_premium_posts|default:"0" }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-calendar"></i> أيام النشر المتبقية:</span>
+            <span class="info-value status-active">{{ broker.remaining_publication_days|default:"0" }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-check-circle"></i> حالة الاشتراك:</span>
+            <span class="info-value {% if broker.is_subscription_active %}status-active{% else %}status-inactive{% endif %}">
+              {% if broker.is_subscription_active %}نشط{% else %}منتهي{% endif %}
+            </span>
+          </div>
+
+          <a href="{% url 'subscription_renewal_request' %}" class="btn-primary" style="margin-top: 15px;">
+            <i class="fas fa-plus-circle"></i> تجديد الاشتراك أو شراء حصص
+          </a>
+        </div>
+
+        <div class="settings-card">
+          <h3><span class="icon">🏠</span> فئات النشر</h3>
+
+          <div class="publishing-categories">
+            <a href="{% url 'dynamic_add_property' %}" class="publishing-link">
+              <span class="publishing-icon">🏠</span>
+              <span class="publishing-label">عقارات داخل العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="{% url 'property_outside_create' %}" class="publishing-link">
+              <span class="publishing-icon">🌍</span>
+              <span class="publishing-label">عقارات خارج العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/hotels/create/inside-iraq/" class="publishing-link">
+              <span class="publishing-icon">🏨</span>
+              <span class="publishing-label">فنادق داخل العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/hotels/create/outside-iraq/" class="publishing-link">
+              <span class="publishing-icon">🏨</span>
+              <span class="publishing-label">فنادق خارج العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/resorts-inside-iraq/create/" class="publishing-link">
+              <span class="publishing-icon">🏝️</span>
+              <span class="publishing-label">منتجعات داخل العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/resorts-outside-iraq/create/" class="publishing-link">
+              <span class="publishing-icon">🏝️</span>
+              <span class="publishing-label">منتجعات خارج العراق</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/dashboard/dallal/travel-companies/create/" class="publishing-link">
+              <span class="publishing-icon">✈️</span>
+              <span class="publishing-label">شركة سفر</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/jobs/create/" class="publishing-link">
+              <span class="publishing-icon">➕</span>
+              <span class="publishing-label">وظيفة</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/service-provider/advertisement/create/" class="publishing-link">
+              <span class="publishing-icon">🔧</span>
+              <span class="publishing-label">خدمة</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+
+            <a href="/broker/auctions/create/" class="publishing-link">
+              <span class="publishing-icon">🔨</span>
+              <span class="publishing-label">مزاد</span>
+              <span class="publishing-arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3><span class="icon">🗺️</span> خرائط العقارات</h3>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-map"></i> خريطة العقارات العامة:</span>
+            <a href="/map/" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+              <i class="fas fa-external-link-alt"></i> فتح الخريطة
+            </a>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-map-marked-alt"></i> خريطة لوحة التحكم:</span>
+            <a href="/dashboard/map/" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+              <i class="fas fa-external-link-alt"></i> فتح الخريطة
+            </a>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-layer-group"></i> عرض الخريطة:</span>
+            <span class="info-value">إعطالياً: خريطة الشوارع</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fas fa-map-pin"></i> العقارات على الخريطة:</span>
+            <span class="info-value">{{ user.properties.count|default:"0" }} عقار</span>
+          </div>
+        </div>
+      </div>
+
       <div class="settings-card">
         <h3><span class="icon">📱</span> الإعدادات السريعة</h3>
 
         <div class="quick-settings-grid">
-          <button class="quick-setting-btn" onclick="toggleSetting('location')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'location')">
             <span class="quick-setting-icon">📍</span>
             <span class="quick-setting-label">الموقع</span>
             <span class="quick-setting-status">مفعل</span>
           </button>
 
-          <button class="quick-setting-btn" onclick="toggleSetting('camera')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'camera')">
             <span class="quick-setting-icon">📷</span>
             <span class="quick-setting-label">الكاميرا</span>
             <span class="quick-setting-status">مفعل</span>
           </button>
 
-          <button class="quick-setting-btn" onclick="toggleSetting('microphone')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'microphone')">
             <span class="quick-setting-icon">🎤</span>
             <span class="quick-setting-label">الميكروفون</span>
             <span class="quick-setting-status">معطل</span>
           </button>
 
-          <button class="quick-setting-btn" onclick="toggleSetting('storage')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'storage')">
             <span class="quick-setting-icon">💾</span>
             <span class="quick-setting-label">التخزين</span>
             <span class="quick-setting-status">مفعل</span>
           </button>
 
-          <button class="quick-setting-btn" onclick="toggleSetting('cookies')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'cookies')">
             <span class="quick-setting-icon">🍪</span>
             <span class="quick-setting-label">الكوكيز</span>
             <span class="quick-setting-status">مفعل</span>
           </button>
 
-          <button class="quick-setting-btn" onclick="toggleSetting('cache')">
+          <button class="quick-setting-btn" onclick="toggleSetting(event, 'cache')">
             <span class="quick-setting-icon">🗄️</span>
             <span class="quick-setting-label">الذاكرة المؤقتة</span>
             <span class="quick-setting-status">مفعل</span>
@@ -1213,7 +1394,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Quick settings toggle
-  window.toggleSetting = function(setting) {
+  window.toggleSetting = function(event, setting) {
     const btn = event.currentTarget;
     const status = btn.querySelector('.quick-setting-status');
     
