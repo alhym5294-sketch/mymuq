@@ -7195,8 +7195,22 @@ class Broker(models.Model):
         if not self.is_subscription_active():
             return False, 'انتهى اشتراكك'
         
+        # Normalize post type to match subscription form values
+        # Map form categories to subscription types
+        type_mapping = {
+            'inside_iraq': 'properties_iraq',
+            'outside_iraq': 'properties_outside',
+            'hotel_iraq': 'hotels_iraq',
+            'hotel_outside': 'hotels_outside',
+            'resort_iraq': 'resorts_iraq',
+            'resort_outside': 'resorts_outside',
+        }
+        
+        # Use mapped type or original if no mapping
+        normalized_type = type_mapping.get(post_type, post_type)
+        
         # Check if post type is allowed
-        if self.allowed_property_types and post_type not in self.allowed_property_types:
+        if self.allowed_property_types and normalized_type not in self.allowed_property_types:
             return False, f'نوع المنشور "{post_type}" غير مشمول في اشتراكك الحالي'
         
         # Check if there are enough publication days
@@ -7215,6 +7229,19 @@ class Broker(models.Model):
     
     def consume_post_publication(self, post_type, publication_days=1):
         """Consume post publication quota."""
+        # Normalize post type to match subscription form values
+        type_mapping = {
+            'inside_iraq': 'properties_iraq',
+            'outside_iraq': 'properties_outside',
+            'hotel_iraq': 'hotels_iraq',
+            'hotel_outside': 'hotels_outside',
+            'resort_iraq': 'resorts_iraq',
+            'resort_outside': 'resorts_outside',
+        }
+        
+        # Use mapped type or original if no mapping
+        normalized_type = type_mapping.get(post_type, post_type)
+        
         if post_type == 'premium' or post_type == 'featured':
             if self.remaining_premium_posts > 0:
                 self.remaining_premium_posts -= 1

@@ -17811,8 +17811,23 @@ def approve_subscription_renewal(request, request_id):
             # Sync classic broker subscription dates
             broker = renewal_request.broker
             
+            # Normalize property types to match form values
+            normalized_types = []
+            type_mapping = {
+                'inside_iraq': 'properties_iraq',
+                'outside_iraq': 'properties_outside',
+                'hotel_iraq': 'hotels_iraq',
+                'hotel_outside': 'hotels_outside',
+                'resort_iraq': 'resorts_iraq',
+                'resort_outside': 'resorts_outside',
+            }
+            
+            if renewal_request.allowed_property_types:
+                for prop_type in renewal_request.allowed_property_types:
+                    normalized_types.append(type_mapping.get(prop_type, prop_type))
+            
             # Update broker publication limits based on renewal request
-            broker.allowed_property_types = renewal_request.allowed_property_types or []
+            broker.allowed_property_types = normalized_types or []
             broker.remaining_regular_posts = renewal_request.regular_count or 0
             broker.remaining_premium_posts = renewal_request.premium_count or 0
             broker.remaining_publication_days = renewal_request.days_requested or 0
