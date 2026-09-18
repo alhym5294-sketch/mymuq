@@ -217,8 +217,7 @@ def dallal_travel_company_create(request):
             if form.is_valid():
                 company = form.save(commit=False)
                 company.user = request.user
-                company.broker = broker
-                company.is_active = True  # Ensure company is active by default
+                # Note: TravelCompany model has 'user' field, not 'broker' or 'is_active'
                 company.save()
 
                 # Create rating breakdown for the new company
