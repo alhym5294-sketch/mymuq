@@ -5,6 +5,15 @@
 
 {% block dashboard_title %}مراقبة المستخدمين{% endblock %}
 
+{% block extra_css %}
+<style>
+.btn-group-sm .btn {
+    margin: 2px;
+    white-space: nowrap;
+}
+</style>
+{% endblock %}
+
 {% block dashboard_content %}
 <div class="container-fluid py-4">
     <div class="row">
@@ -212,58 +221,62 @@
 </div>
 
 <script>
+// Simple functions without Bootstrap dependency
 function showActionModal(userId, username, actionType) {
-    document.getElementById('actionUserId').value = userId;
-    document.getElementById('actionType').value = actionType;
-    document.getElementById('targetUsername').textContent = username;
+    const actionNames = {
+        'alert': 'إرسال تنبيه',
+        'restrict': 'تقييد المستخدم',
+        'ban': 'حظر المستخدم'
+    };
     
-    // Hide all sections
-    document.getElementById('alertSection').style.display = 'none';
-    document.getElementById('restrictSection').style.display = 'none';
-    document.getElementById('banSection').style.display = 'none';
+    let message = '';
+    let inputRequired = false;
     
-    // Show relevant section
     if (actionType === 'alert') {
-        document.getElementById('alertSection').style.display = 'block';
-        document.getElementById('actionModalTitle').textContent = 'إرسال تنبيه للمستخدم';
+        message = 'اكتب رسالة التنبيه:';
+        inputRequired = true;
     } else if (actionType === 'restrict') {
-        document.getElementById('restrictSection').style.display = 'block';
-        document.getElementById('actionModalTitle').textContent = 'تقييد المستخدم';
+        message = 'اكتب سبب التقييد:';
+        inputRequired = true;
     } else if (actionType === 'ban') {
-        document.getElementById('banSection').style.display = 'block';
-        document.getElementById('actionModalTitle').textContent = 'حظر المستخدم';
+        message = 'اكتب سبب الحظر:';
+        inputRequired = true;
     }
     
-    var modal = new bootstrap.Modal(document.getElementById('actionModal'));
-    modal.show();
+    const result = confirm(`هل تريد ${actionNames[actionType]} للمستخدم ${username}؟`);
+    
+    if (result) {
+        let userInput = '';
+        if (inputRequired) {
+            userInput = prompt(message);
+            if (userInput === null) return;
+        }
+        executeActionSimple(userId, actionType, userInput);
+    }
 }
 
 function confirmDelete(userId, username) {
-    document.getElementById('deleteUserId').value = userId;
-    document.getElementById('deleteUsername').textContent = username;
-    document.getElementById('confirmDelete').checked = false;
+    const result = confirm(`هل أنت متأكد من حذف المستخدم ${username} نهائياً؟\n\nهذا الإجراء لا يمكن التراجع عنه!`);
     
-    var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    modal.show();
+    if (result) {
+        executeDeleteSimple(userId);
+    }
 }
 
-function executeAction() {
-    const userId = document.getElementById('actionUserId').value;
-    const actionType = document.getElementById('actionType').value;
-    
+function executeActionSimple(userId, actionType, userInput) {
     let data = {
         user_id: userId,
         action_type: actionType
     };
     
     if (actionType === 'alert') {
-        data.message = document.getElementById('alertMessage').value;
+        data.message = userInput;
     } else if (actionType === 'restrict') {
-        data.restrict_type = document.getElementById('restrictType').value;
-        data.reason = document.getElementById('restrictReason').value;
+        data.restrict_type = 'temp_restrict';
+        data.reason = userInput;
     } else if (actionType === 'ban') {
-        data.ban_type = document.getElementById('banType').value;
-        data.reason = document.getElementById('banReason').value;
+        data.ban_type = 'temp_ban';
+        data.reason = userInput;
     }
     
     fetch('/admin-panel/user-action/', {
@@ -284,20 +297,11 @@ function executeAction() {
         }
     })
     .catch(error => {
-        alert('حدث خطأ في الاتصال');
+        alert('حدث خطأ في الاتصال: ' + error);
     });
-    
-    bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide();
 }
 
-function executeDelete() {
-    if (!document.getElementById('confirmDelete').checked) {
-        alert('يجب تأكيد الحذف');
-        return;
-    }
-    
-    const userId = document.getElementById('deleteUserId').value;
-    
+function executeDeleteSimple(userId) {
     fetch('/admin-panel/user-delete/', {
         method: 'POST',
         headers: {
@@ -316,10 +320,8 @@ function executeDelete() {
         }
     })
     .catch(error => {
-        alert('حدث خطأ في الاتصال');
+        alert('حدث خطأ في الاتصال: ' + error);
     });
-    
-    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
 }
 
 function getCookie(name) {
