@@ -184,6 +184,7 @@ def dallal_travel_company_create(request):
     """إنشاء شركة سفر جديدة للدلال"""
     try:
         from .dallal_forms import TravelCompanyForm
+        from .models import TravelCompany, TravelCompanyRatingBreakdown
 
         # Get broker (no subscription check for company creation)
         broker = get_broker(request.user)
@@ -207,7 +208,12 @@ def dallal_travel_company_create(request):
                 messages.success(request, f'تم إنشاء شركة {company.name} بنجاح')
                 return redirect('travel_companies')
         else:
-            form = TravelCompanyForm()
+            try:
+                form = TravelCompanyForm()
+            except Exception as form_error:
+                logger.error(f"Failed to initialize TravelCompanyForm: {form_error}")
+                messages.error(request, 'حدث خطأ في تهيئة النموذج')
+                return redirect('dashboard')
 
         return render(request, 'properties/dallal_travel_company_form.html', {
             'form': form,
