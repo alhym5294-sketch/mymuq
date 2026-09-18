@@ -17935,66 +17935,77 @@ def user_monitoring_panel(request):
 @login_required
 def user_monitoring_detail(request, user_id):
     """تفاصيل مراقبة مستخدم محدد"""
-    from .permissions import is_platform_admin
-    
-    if not is_platform_admin(request.user):
-        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
-        return redirect('dashboard')
-    
-    user = get_object_or_404(User, id=user_id)
-    
-    # Get broker info
-    broker = None
     try:
-        broker = Broker.objects.get(user=user)
-    except Broker.DoesNotExist:
-        pass
-    
-    # Get subscription info
-    subscriptions = []
-    if broker:
-        subscriptions = BrokerPlanSubscription.objects.filter(
-            broker=broker
-        ).order_by('-created_at')
-    
-    # Get properties
-    properties = []
-    if broker:
-        properties = Property.objects.filter(
-            broker=broker
-        ).order_by('-created_at')[:20]
-    
-    # Get activity logs
-    activity_logs = []
-    try:
-        activity_logs = ActivityLog.objects.filter(
-            user=user
-        ).order_by('-created_at')[:50]
-    except:
-        pass
-    
-    # Get messages
-    messages_sent = []
-    messages_received = []
-    try:
-        messages_sent = Message.objects.filter(
-            sender=user
-        ).order_by('-created_at')[:20]
-        messages_received = Message.objects.filter(
-            recipient=user
-        ).order_by('-created_at')[:20]
-    except:
-        pass
-    
-    return render(request, 'properties/user_monitoring_detail.html', {
-        'user': user,
-        'broker': broker,
-        'subscriptions': subscriptions,
-        'properties': properties,
-        'activity_logs': activity_logs,
-        'messages_sent': messages_sent,
-        'messages_received': messages_received,
-    })
+        from .permissions import is_platform_admin
+        
+        if not is_platform_admin(request.user):
+            messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+            return redirect('dashboard')
+        
+        user = get_object_or_404(User, id=user_id)
+        
+        # Get broker info
+        broker = None
+        try:
+            broker = Broker.objects.get(user=user)
+        except Broker.DoesNotExist:
+            pass
+        
+        # Get subscription info
+        subscriptions = []
+        if broker:
+            try:
+                subscriptions = BrokerPlanSubscription.objects.filter(
+                    broker=broker
+                ).order_by('-created_at')
+            except Exception as e:
+                logger.error(f"Error fetching subscriptions: {e}")
+        
+        # Get properties
+        properties = []
+        if broker:
+            try:
+                properties = Property.objects.filter(
+                    broker=broker
+                ).order_by('-created_at')[:20]
+            except Exception as e:
+                logger.error(f"Error fetching properties: {e}")
+        
+        # Get activity logs
+        activity_logs = []
+        try:
+            activity_logs = ActivityLog.objects.filter(
+                user=user
+            ).order_by('-created_at')[:50]
+        except Exception as e:
+            logger.error(f"Error fetching activity logs: {e}")
+        
+        # Get messages
+        messages_sent = []
+        messages_received = []
+        try:
+            messages_sent = Message.objects.filter(
+                sender=user
+            ).order_by('-created_at')[:20]
+            messages_received = Message.objects.filter(
+                recipient=user
+            ).order_by('-created_at')[:20]
+        except Exception as e:
+            logger.error(f"Error fetching messages: {e}")
+        
+        return render(request, 'properties/user_monitoring_detail.html', {
+            'user': user,
+            'broker': broker,
+            'subscriptions': subscriptions,
+            'properties': properties,
+            'activity_logs': activity_logs,
+            'messages_sent': messages_sent,
+            'messages_received': messages_received
+        })
+    except Exception as e:
+        logger.error(f"Error in user_monitoring_detail: {e}")
+        messages.error(request, f'حدث خطأ: {str(e)}')
+        return redirect('user_monitoring_panel')
 
 
 @login_required
