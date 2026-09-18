@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-05-30 - Fix subscription type mapping
+# Force rebuild - 2026-09-18-05-45 - Fix area field validation
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
