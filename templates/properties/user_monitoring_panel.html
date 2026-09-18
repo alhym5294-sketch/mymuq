@@ -8,48 +8,41 @@
 {% block extra_css %}
 <style>
 .btn-group-sm .btn {
-    margin: 2px !important;
-    white-space: nowrap !important;
-    min-width: 80px !important;
-    font-size: 0.85rem !important;
-    padding: 5px 10px !important;
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
+    margin: 2px;
+    white-space: nowrap;
+    min-width: 80px;
+    font-size: 0.85rem;
+    padding: 5px 10px;
 }
 
 .btn-group {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 5px !important;
-    visibility: visible !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 table {
-    width: 100% !important;
+    width: 100%;
 }
 
 td {
-    vertical-align: middle !important;
+    vertical-align: middle;
 }
 
 /* Force buttons to be visible */
 .action-buttons-cell {
-    min-width: 500px !important;
-    width: 500px !important;
-    max-width: none !important;
+    min-width: 400px;
 }
 
 @media (max-width: 768px) {
     .btn-group-sm .btn {
-        font-size: 0.75rem !important;
-        padding: 4px 8px !important;
-        min-width: 60px !important;
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        min-width: 60px;
     }
     
     .action-buttons-cell {
-        min-width: 200px !important;
-        width: 200px !important;
+        min-width: 200px;
     }
 }
 </style>
@@ -133,28 +126,33 @@ td {
                                             لم يسجل دخول
                                         {% endif %}
                                     </td>
-                                    <td class="action-buttons-cell" style="min-width: 500px !important; width: 500px !important;">
+                                    <td class="action-buttons-cell" style="min-width: 450px; padding: 10px;">
+                                        <!-- DEBUG: Action buttons start -->
                                         <div class="btn-group btn-group-sm" style="display: flex; flex-wrap: wrap; gap: 5px;">
-                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm" style="display: inline-block !important;">
+                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
                                                 👁️ عرض
                                             </a>
+                                            <!-- DEBUG: User is {{ data.user.username }}, Current user is {{ request.user.username }} -->
                                             {% if data.user.username != request.user.username %}
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm" style="display: inline-block !important;">
-                                                🔔 تنبيه
+                                                <!-- DEBUG: Action buttons allowed -->
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                    🔔 تنبيه
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm" style="display: inline-block !important;">
-                                                🔒 تقييد
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                    🔒 تقييد
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm" style="display: inline-block !important;">
-                                                🚫 حظر
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                    🚫 حظر
                                                 </button>
-                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm" style="display: inline-block !important;">
-                                                🗑️ حذف
+                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                    🗑️ حذف
                                                 </button>
                                             {% else %}
-                                                <span class="text-muted small" style="display: inline-block !important;">لا يمكن تنفيذ إجراءات على نفسك</span>
+                                                <!-- DEBUG: Self user, no actions -->
+                                                <span class="text-muted small" style="display: inline-block; margin: 2px;">لا يمكن تنفيذ إجراءات على نفسك</span>
                                             {% endif %}
                                         </div>
+                                        <!-- DEBUG: Action buttons end -->
                                     </td>
                                 </tr>
                                 {% empty %}
