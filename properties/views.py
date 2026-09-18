@@ -17634,6 +17634,20 @@ def subscription_renewal_request(request):
             if additional_services:
                 estimated_cost += regular_price_per_day * len(additional_services) * days_requested
             
+            # Apply discounts to match frontend calculation
+            # Frontend: 365+ days = 10% discount, 180+ days = 5% discount
+            if days_requested >= 365:
+                discount_percent = 10
+            elif days_requested >= 180:
+                discount_percent = 5
+            else:
+                discount_percent = 0
+            
+            if discount_percent > 0:
+                discount_amount = (estimated_cost * discount_percent) / 100
+                estimated_cost = estimated_cost - discount_amount
+                logger.info(f"Applied {discount_percent}% discount: {discount_amount} IQD, final cost: {estimated_cost} IQD")
+            
             # Validate cost doesn't exceed reasonable limits
             if estimated_cost > 10000000:  # 10 million IQD max
                 raise ValidationError('التكلفة تتجاوز الحد المسموح')
@@ -17692,15 +17706,20 @@ def subscription_renewal_request(request):
                     messages.info(request, 'تم إضافة اشتراك نشر وظائف')
             
             # Log the renewal request
-            from django.contrib.admin.models import LogEntry
-            LogEntry.objects.log_action(
-                user_id=request.user.id,
-                content_type_id=None,
-                object_id=renewal_request.id,
-                object_repr=f'Renewal request for {broker.display_name}',
-                action_flag=1,  # ADDITION
-                change_message=f'Subscription renewal request: {estimated_cost} IQD for {days_requested} days'
-            )
+            try:
+                from django.contrib.admin.models import LogEntry
+                from django.contrib.contenttypes.models import ContentType
+                LogEntry.objects.create(
+                    user_id=request.user.id,
+                    content_type_id=ContentType.objects.get_for_model(renewal_request).id,
+                    object_id=str(renewal_request.id),
+                    object_repr=f'Renewal request for {broker.display_name}',
+                    action_flag=1,  # ADDITION
+                    change_message=f'Subscription renewal request: {estimated_cost} IQD for {days_requested} days'
+                )
+            except Exception as log_error:
+                logger.warning(f"Failed to log renewal request: {log_error}")
+                # Continue without logging - don't fail the request
             
             messages.success(request, 'تم إرسال طلب التجديد بنجاح')
             return redirect('dashboard')
@@ -17789,6 +17808,8 @@ def subscription_renewal_requests_list(request):
 @require_http_methods(["POST"])
 def approve_subscription_renewal(request, request_id):
     """الموافقة على طلب تجديد اشتراك"""
+    import logging
+    logger = logging.getLogger(__name__)
     from .permissions import is_platform_admin
     from django.utils import timezone
     from datetime import timedelta
@@ -17816,26 +17837,37 @@ def approve_subscription_renewal(request, request_id):
         with transaction.atomic():
             subscription = renewal_request.current_subscription
             if not subscription:
-                plan = renewal_request.plan
-                if not plan:
-                    # Try to find an active plan, if none exists, create a default one
-                    plan = AdvancedSubscriptionPlan.objects.filter(is_active=True).order_by('price_per_day').first()
+                # Check for expired subscription to preserve original plan
+                expired_subscription = BrokerPlanSubscription.objects.filter(
+                    broker=renewal_request.broker,
+                    status='expired'
+                ).order_by('-end_date').first()
+                
+                if expired_subscription and expired_subscription.plan:
+                    # Use the expired subscription's plan to preserve original plan
+                    plan = expired_subscription.plan
+                    logger.info(f"Using expired subscription's plan: {plan.name}")
+                else:
+                    plan = renewal_request.plan
                     if not plan:
-                        # Create a default plan if none exists
-                        plan = AdvancedSubscriptionPlan.objects.create(
-                            name='خطة افتراضية',
-                            plan_type='combined',
-                            tier='regular',
-                            price_per_day=50,
-                            price_per_month=1500,
-                            price_per_year=18000,
-                            max_properties=10,
-                            max_auctions=5,
-                            max_building_requests=5,
-                            is_active=True,
-                            description='خطة اشتراك افتراضية تم إنشاؤها تلقائياً'
-                        )
-                        logger.info(f'Created default subscription plan: {plan.id}')
+                        # Try to find an active plan, if none exists, create a default one
+                        plan = AdvancedSubscriptionPlan.objects.filter(is_active=True).order_by('price_per_day').first()
+                        if not plan:
+                            # Create a default plan if none exists
+                            plan = AdvancedSubscriptionPlan.objects.create(
+                                name='خطة افتراضية',
+                                plan_type='combined',
+                                tier='regular',
+                                price_per_day=50,
+                                price_per_month=1500,
+                                price_per_year=18000,
+                                max_properties=10,
+                                max_auctions=5,
+                                max_building_requests=5,
+                                is_active=True,
+                                description='خطة اشتراك افتراضية تم إنشاؤها تلقائياً'
+                            )
+                            logger.info(f'Created default subscription plan: {plan.id}')
 
                 subscription = BrokerPlanSubscription.objects.create(
                     broker=renewal_request.broker,
@@ -17846,16 +17878,29 @@ def approve_subscription_renewal(request, request_id):
                     total_paid=renewal_request.estimated_cost,
                 )
                 renewal_request.current_subscription = subscription
+                
+                # Synchronize Broker.subscription_plan for system-wide consistency
+                broker = renewal_request.broker
+                broker.subscription_plan = plan
+                broker.subscription_start_date = timezone.now()
+                broker.subscription_end_date = timezone.now() + timedelta(days=renewal_request.days_requested)
+                broker.save()
             else:
                 subscription.renew(renewal_request.days_requested)
                 subscription.total_paid = (subscription.total_paid or 0) + renewal_request.estimated_cost
                 subscription.save()
 
             dallal_sub_type = None
-            if renewal_request.subscription_type:
+            # Use subscription_types (plural) which is the actual field being stored
+            subscription_types = renewal_request.subscription_types if renewal_request.subscription_types else []
+            if subscription_types:
+                # Handle travel_company and job_posting subscription types
                 allowed = {c[0] for c in DallalSubscription.SUBSCRIPTION_TYPE_CHOICES}
-                if renewal_request.subscription_type in allowed:
-                    dallal_sub_type = renewal_request.subscription_type
+                # Check if any valid subscription type is in the list
+                for sub_type in subscription_types:
+                    if sub_type in allowed:
+                        dallal_sub_type = sub_type
+                        break
             elif renewal_request.property_types or renewal_request.premium_count or renewal_request.regular_count:
                 dallal_sub_type = 'premium' if renewal_request.premium_count > 0 else 'basic'
 
@@ -17881,6 +17926,52 @@ def approve_subscription_renewal(request, request_id):
                         end_date=end_date,
                         auto_renewal=False,
                     )
+            
+            # Handle travel_company and job_posting subscription types specifically
+            # Use DallalSubscription for these since dedicated models don't exist
+            if 'travel_company' in subscription_types:
+                # Create or update travel company subscription using DallalSubscription
+                travel_sub = DallalSubscription.objects.filter(
+                    broker=renewal_request.broker,
+                    subscription_type='travel_company',
+                ).first()
+                end_date = timezone.now() + timedelta(days=renewal_request.days_requested)
+                if travel_sub:
+                    travel_sub.start_date = timezone.now()
+                    travel_sub.end_date = end_date
+                    travel_sub.is_active = True
+                    travel_sub.save()
+                else:
+                    DallalSubscription.objects.create(
+                        broker=renewal_request.broker,
+                        subscription_type='travel_company',
+                        start_date=timezone.now(),
+                        end_date=end_date,
+                        auto_renewal=False,
+                    )
+                logger.info(f"Activated travel_company subscription for broker {renewal_request.broker.id}")
+            
+            if 'job_posting' in subscription_types:
+                # Create or update job posting subscription using DallalSubscription
+                job_sub = DallalSubscription.objects.filter(
+                    broker=renewal_request.broker,
+                    subscription_type='job_posting',
+                ).first()
+                end_date = timezone.now() + timedelta(days=renewal_request.days_requested)
+                if job_sub:
+                    job_sub.start_date = timezone.now()
+                    job_sub.end_date = end_date
+                    job_sub.is_active = True
+                    job_sub.save()
+                else:
+                    DallalSubscription.objects.create(
+                        broker=renewal_request.broker,
+                        subscription_type='job_posting',
+                        start_date=timezone.now(),
+                        end_date=end_date,
+                        auto_renewal=False,
+                    )
+                logger.info(f"Activated job_posting subscription for broker {renewal_request.broker.id}")
 
             # Sync classic broker subscription dates
             broker = renewal_request.broker
