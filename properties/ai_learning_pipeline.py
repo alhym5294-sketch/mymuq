@@ -554,6 +554,25 @@ class DataCollector:
             Training example creation result
         """
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'success': False,
+                    'error': 'AI training system not initialized',
+                    'example_id': None
+                }
+            
             # Normalize text
             normalized_text = self.arabic_normalizer.normalize_text(message)
             
@@ -743,6 +762,25 @@ class DataCollector:
             Correction recording result
         """
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'success': False,
+                    'error': 'AI training system not initialized',
+                    'correction_id': None
+                }
+            
             # Create training example with source as correction
             example = TrainingExample.objects.create(
                 text=message,
@@ -1009,6 +1047,27 @@ class DatasetManager:
             Dataset statistics
         """
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'success': False,
+                    'error': 'AI training system not initialized',
+                    'total_examples': 0,
+                    'train_examples': 0,
+                    'test_examples': 0
+                }
+            
             query = TrainingExample.objects.filter(status='approved')
             
             # Apply filters if provided
@@ -1051,6 +1110,25 @@ class DatasetManager:
             Export result with file path
         """
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'success': False,
+                    'error': 'AI training system not initialized',
+                    'file_path': None
+                }
+            
             query = TrainingExample.objects.filter(status='approved')
             if not include_test:
                 query = query.filter(is_test=False)
@@ -1093,6 +1171,29 @@ class DatasetManager:
     def get_dataset_statistics(self) -> Dict[str, Any]:
         """Get comprehensive dataset statistics"""
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'total_examples': 0,
+                    'approved_examples': 0,
+                    'pending_examples': 0,
+                    'test_examples': 0,
+                    'intent_distribution': {},
+                    'dataset_type_distribution': {},
+                    'average_quality': 0
+                }
+            
             total_examples = TrainingExample.objects.count()
             approved_examples = TrainingExample.objects.filter(status='approved').count()
             pending_examples = TrainingExample.objects.filter(status='pending').count()
@@ -1525,11 +1626,30 @@ class AIHealthChecker:
             
             # Check learning pipeline
             try:
-                health_report['components']['learning_pipeline'] = {
-                    'status': 'operational',
-                    'training_examples': TrainingExample.objects.count(),
-                    'user_feedback': UserFeedback.objects.count()
-                }
+                from django.db import connection
+                
+                # Check if table exists
+                with connection.cursor() as cursor:
+                    cursor.execute("""
+                        SELECT EXISTS (
+                            SELECT FROM information_schema.tables 
+                            WHERE table_name = 'ai_training_examples'
+                        )
+                    """)
+                    table_exists = cursor.fetchone()[0]
+                
+                if table_exists:
+                    health_report['components']['learning_pipeline'] = {
+                        'status': 'operational',
+                        'training_examples': TrainingExample.objects.count(),
+                        'user_feedback': UserFeedback.objects.count()
+                    }
+                else:
+                    health_report['components']['learning_pipeline'] = {
+                        'status': 'not_initialized',
+                        'training_examples': 0,
+                        'user_feedback': 0
+                    }
             except Exception as e:
                 health_report['components']['learning_pipeline'] = {
                     'status': 'error',
