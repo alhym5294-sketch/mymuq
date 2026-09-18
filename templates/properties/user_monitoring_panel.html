@@ -8,76 +8,48 @@
 {% block extra_css %}
 <style>
 .btn-group-sm .btn {
-    margin: 2px;
-    white-space: nowrap;
-    min-width: 80px;
-    font-size: 0.85rem;
-    padding: 5px 10px;
-}
-
-/* Ensure dashboard sidebar is visible */
-.dashboard-shell {
-    display: flex !important;
-    min-height: 100vh;
-}
-
-.dashboard-sidebar {
-    display: block !important;
-    width: 280px;
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    background: var(--card-bg, #1a1a1a);
-    border-right: 1px solid var(--border, rgba(255, 122, 0, 0.15));
-    overflow-y: auto;
-    z-index: 1000;
-}
-
-.dashboard-main {
-    margin-left: 280px;
-    min-height: 100vh;
-    padding: 20px;
+    margin: 2px !important;
+    white-space: nowrap !important;
+    min-width: 80px !important;
+    font-size: 0.85rem !important;
+    padding: 5px 10px !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 .btn-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    visibility: visible !important;
 }
 
 table {
-    width: 100%;
+    width: 100% !important;
 }
 
 td {
-    vertical-align: middle;
+    vertical-align: middle !important;
 }
 
 /* Force buttons to be visible */
 .action-buttons-cell {
-    min-width: 400px;
+    min-width: 500px !important;
+    width: 500px !important;
+    max-width: none !important;
 }
 
 @media (max-width: 768px) {
     .btn-group-sm .btn {
-        font-size: 0.75rem;
-        padding: 4px 8px;
-        min-width: 60px;
+        font-size: 0.75rem !important;
+        padding: 4px 8px !important;
+        min-width: 60px !important;
     }
     
     .action-buttons-cell {
-        min-width: 200px;
-    }
-    
-    .dashboard-sidebar {
-        width: 0;
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-    }
-    
-    .dashboard-main {
-        margin-left: 0;
+        min-width: 200px !important;
+        width: 200px !important;
     }
 }
 </style>
@@ -161,26 +133,26 @@ td {
                                             لم يسجل دخول
                                         {% endif %}
                                     </td>
-                                    <td class="action-buttons-cell">
-                                        <div class="btn-group btn-group-sm">
-                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm">
+                                    <td class="action-buttons-cell" style="min-width: 500px !important; width: 500px !important;">
+                                        <div class="btn-group btn-group-sm" style="display: flex; flex-wrap: wrap; gap: 5px;">
+                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm" style="display: inline-block !important;">
                                                 👁️ عرض
                                             </a>
                                             {% if data.user.username != request.user.username %}
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm" style="display: inline-block !important;">
                                                 🔔 تنبيه
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm" style="display: inline-block !important;">
                                                 🔒 تقييد
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm" style="display: inline-block !important;">
                                                 🚫 حظر
                                                 </button>
-                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm">
+                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm" style="display: inline-block !important;">
                                                 🗑️ حذف
                                                 </button>
                                             {% else %}
-                                                <span class="text-muted small">لا يمكن تنفيذ إجراءات على نفسك</span>
+                                                <span class="text-muted small" style="display: inline-block !important;">لا يمكن تنفيذ إجراءات على نفسك</span>
                                             {% endif %}
                                         </div>
                                     </td>
