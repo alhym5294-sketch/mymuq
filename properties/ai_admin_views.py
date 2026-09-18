@@ -75,6 +75,22 @@ def ai_admin_dashboard(request):
 def ai_training_examples(request):
     """Training Examples Management"""
     try:
+        from django.db import connection
+        
+        # Check if table exists
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT EXISTS (
+                    SELECT FROM information_schema.tables 
+                    WHERE table_name = 'ai_training_examples'
+                )
+            """)
+            table_exists = cursor.fetchone()[0]
+        
+        if not table_exists:
+            messages.warning(request, 'نظام التدريب الذكي غير مفعّل حالياً. يرجى تطبيق migrations أولاً.')
+            return render(request, 'admin/ai_training_examples.html', {'examples': None, 'page_title': 'أمثلة التدريب'})
+        
         status_filter = request.GET.get('status', 'all')
         intent_filter = request.GET.get('intent', 'all')
         
@@ -104,7 +120,7 @@ def ai_training_examples(request):
     except Exception as e:
         logger.error(f"Error loading training examples: {str(e)}")
         messages.error(f"حدث خطأ: {str(e)}")
-        return redirect('/admin/ai/')
+        return render(request, 'admin/ai_training_examples.html', {'examples': None, 'page_title': 'أمثلة التدريب'})
 
 
 @login_required
@@ -112,6 +128,22 @@ def ai_training_examples(request):
 def ai_review_examples(request):
     """Review pending training examples"""
     try:
+        from django.db import connection
+        
+        # Check if table exists
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT EXISTS (
+                    SELECT FROM information_schema.tables 
+                    WHERE table_name = 'ai_training_examples'
+                )
+            """)
+            table_exists = cursor.fetchone()[0]
+        
+        if not table_exists:
+            messages.warning(request, 'نظام التدريب الذكي غير مفعّل حالياً. يرجى تطبيق migrations أولاً.')
+            return render(request, 'admin/ai_review_examples.html', {'pending_examples': None, 'page_title': 'مراجعة الأمثلة'})
+        
         pending_examples = TrainingExample.objects.filter(status='pending').order_by('-created_at')
         
         if request.method == 'POST':
@@ -155,7 +187,7 @@ def ai_review_examples(request):
     except Exception as e:
         logger.error(f"Error reviewing examples: {str(e)}")
         messages.error(f"حدث خطأ: {str(e)}")
-        return redirect('/admin/ai/')
+        return render(request, 'admin/ai_review_examples.html', {'pending_examples': None, 'page_title': 'مراجعة الأمثلة'})
 
 
 @login_required

@@ -452,6 +452,25 @@ class DataCollector:
             Correction collection result
         """
         try:
+            from django.db import connection
+            
+            # Check if table exists
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT FROM information_schema.tables 
+                        WHERE table_name = 'ai_training_examples'
+                    )
+                """)
+                table_exists = cursor.fetchone()[0]
+            
+            if not table_exists:
+                return {
+                    'success': False,
+                    'error': 'AI training system not initialized',
+                    'correction_id': None
+                }
+            
             # Create training example with corrected data
             corrected_example = TrainingExample.objects.create(
                 text=user_message,
