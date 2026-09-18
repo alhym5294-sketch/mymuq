@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-02-45 - Replace Bootstrap modals with simple dialogs
+# Force rebuild - 2026-09-18-03-00 - Fix action buttons visibility
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
