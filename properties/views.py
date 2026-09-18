@@ -14405,6 +14405,17 @@ def dynamic_add_property(request):
                 'category': category,
             })
         
+        # Check if user can publish this specific post type for the requested duration
+        can_publish_type, type_message = broker.can_publish_post_type(category, publication_days)
+        if not can_publish_type:
+            logger.error(f"Dynamic add property: Post type check failed: {type_message}")
+            messages.error(request, type_message)
+            return render(request, template_name, {
+                'category_form': category_form,
+                'property_form': property_form,
+                'category': category,
+            })
+        
         # Check property limit using SubscriptionService
         can_add, limit_message = SubscriptionService.can_add_property(broker)
         logger.info(f"Property limit check: can_add={can_add}, message={limit_message}")
@@ -14493,6 +14504,14 @@ def dynamic_add_property(request):
                         'property_form': property_form,
                         'category': category,
                     })
+                
+                # Consume from broker publication quotas
+                try:
+                    broker.consume_post_publication(publication_type or 'regular', int(publication_days) if publication_days else 1)
+                    logger.info(f"Publication quota consumed: type={publication_type}, days={publication_days}")
+                except Exception as e:
+                    logger.error(f"Publication quota consumption failed: {e}")
+                    # Continue even if quota consumption fails
                 
                 try:
                     property.save()
@@ -17757,6 +17776,19 @@ def approve_subscription_renewal(request, request_id):
                     )
 
             # Sync classic broker subscription dates
+            broker = renewal_request.broker
+            
+            # Update broker publication limits based on renewal request
+            broker.allowed_property_types = renewal_request.allowed_property_types or []
+            broker.remaining_regular_posts = renewal_request.regular_count or 0
+            broker.remaining_premium_posts = renewal_request.premium_count or 0
+            broker.remaining_publication_days = renewal_request.days_requested or 0
+            broker.can_add_properties = True
+            broker.can_edit_properties = True
+            broker.is_suspended = False
+            broker.save()
+            
+            logger.info(f'Updated broker {broker.id} publication limits: types={broker.allowed_property_types}, regular={broker.remaining_regular_posts}, premium={broker.remaining_premium_posts}, days={broker.remaining_publication_days}')
             broker = renewal_request.broker
             broker.subscription_start_date = timezone.now().date()
             broker.subscription_end_date = (timezone.now() + timedelta(days=renewal_request.days_requested)).date()
