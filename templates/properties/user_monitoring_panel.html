@@ -34,6 +34,17 @@ td {
     min-width: 400px;
 }
 
+/* Fix horizontal scrollbar */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+.table {
+    min-width: 1200px;
+}
+
 @media (max-width: 768px) {
     .btn-group-sm .btn {
         font-size: 0.75rem;
@@ -43,6 +54,10 @@ td {
     
     .action-buttons-cell {
         min-width: 200px;
+    }
+    
+    .table {
+        min-width: 1000px;
     }
 }
 </style>
@@ -67,18 +82,18 @@ td {
                         {% endfor %}
                     {% endif %}
 
-                    <div class="table-responsive">
-                        <table class="table table-striped">
+                    <div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                        <table class="table table-striped" style="width: 100%; min-width: 1200px;">
                             <thead>
                                 <tr>
-                                    <th>المستخدم</th>
-                                    <th>البريد الإلكتروني</th>
-                                    <th>الدلال</th>
-                                    <th>الاشتراك</th>
-                                    <th>الحالة</th>
-                                    <th>تاريخ التسجيل</th>
-                                    <th>آخر دخول</th>
-                                    <th>إجراءات</th>
+                                    <th style="min-width: 120px;">المستخدم</th>
+                                    <th style="min-width: 200px;">البريد الإلكتروني</th>
+                                    <th style="min-width: 150px;">الدلال</th>
+                                    <th style="min-width: 150px;">الاشتراك</th>
+                                    <th style="min-width: 100px;">الحالة</th>
+                                    <th style="min-width: 150px;">تاريخ التسجيل</th>
+                                    <th style="min-width: 150px;">آخر دخول</th>
+                                    <th style="min-width: 500px;">إجراءات</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -126,30 +141,30 @@ td {
                                             لم يسجل دخول
                                         {% endif %}
                                     </td>
-                                    <td class="action-buttons-cell" style="min-width: 450px; padding: 10px;">
+                                    <td class="action-buttons-cell">
                                         <!-- DEBUG: Action buttons start -->
-                                        <div class="btn-group btn-group-sm" style="display: flex; flex-wrap: wrap; gap: 5px;">
-                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm">
                                                 👁️ عرض
                                             </a>
                                             <!-- DEBUG: User is {{ data.user.username }}, Current user is {{ request.user.username }} -->
                                             {% if data.user.username != request.user.username %}
                                                 <!-- DEBUG: Action buttons allowed -->
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm">
                                                     🔔 تنبيه
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm">
                                                     🔒 تقييد
                                                 </button>
-                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm">
                                                     🚫 حظر
                                                 </button>
-                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm" style="display: inline-block; margin: 2px; padding: 5px 10px; min-width: 70px;">
+                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm">
                                                     🗑️ حذف
                                                 </button>
                                             {% else %}
                                                 <!-- DEBUG: Self user, no actions -->
-                                                <span class="text-muted small" style="display: inline-block; margin: 2px;">لا يمكن تنفيذ إجراءات على نفسك</span>
+                                                <span class="text-muted small">لا يمكن تنفيذ إجراءات على نفسك</span>
                                             {% endif %}
                                         </div>
                                         <!-- DEBUG: Action buttons end -->
