@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-03-30 - Fix horizontal scrollbar
+# Force rebuild - 2026-09-18-03-45 - Fix AI training table errors
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
