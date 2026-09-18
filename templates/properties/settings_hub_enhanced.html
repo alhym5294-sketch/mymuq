@@ -518,6 +518,9 @@
     <button class="settings-nav-item" data-section="activity">
       <i class="fas fa-history"></i> النشاط
     </button>
+    <button class="settings-nav-item" data-section="advanced">
+      <i class="fas fa-tools"></i> متقدم
+    </button>
     <button class="settings-nav-item" data-section="account">
       <i class="fas fa-user-cog"></i> إدارة الحساب
     </button>
@@ -565,7 +568,66 @@
       </div>
 
       <div class="settings-card">
-        <h3><span class="icon">📊</span> إحصائيات الحساب</h3>
+        <h3><span class="icon">�</span> المصادقة الثنائية (2FA)</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-shield-alt"></i> الحالة:</span>
+          <span class="info-value status-inactive">غير مفعّل</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-mobile-alt"></i> الطريقة:</span>
+          <span class="info-value">تطبيق المصادقة</span>
+        </div>
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          تفعيل المصادقة الثنائية يضيف طبقة أمان إضافية لحسابك
+        </div>
+        <button class="btn-primary" onclick="alert('سيتم إضافة وظيفة المصادقة الثنائية قريباً')">
+          <i class="fas fa-plus"></i> تفعيل المصادقة الثنائية
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">💻</span> الجلسات النشطة</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-laptop"></i> الجهاز الحالي:</span>
+          <span class="info-value status-active">Chrome - Windows</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-clock"></i> آخر نشاط:</span>
+          <span class="info-value">الآن</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-map-marker-alt"></i> الموقع:</span>
+          <span class="info-value">بغداد، العراق</span>
+        </div>
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          لديك جلسة نشطة واحدة فقط
+        </div>
+        <button class="btn-warning" onclick="alert('سيتم إضافة وظيفة إدارة الجلسات قريباً')">
+          <i class="fas fa-sign-out-alt"></i> تسجيل الخروج من جميع الأجهزة
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">🔑</span> مفاتيح API</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-key"></i> مفاتيح نشطة:</span>
+          <span class="info-value">0</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-history"></i> آخر استخدام:</span>
+          <span class="info-value">-</span>
+        </div>
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          استخدم مفاتيح API للوصول إلى البيانات برمجياً
+        </div>
+        <button class="btn-primary" onclick="alert('سيتم إضافة وظيفة إدارة مفاتيح API قريباً')">
+          <i class="fas fa-plus"></i> إنشاء مفتاح API جديد
+        </button>
+      </div>
+
         <div class="info-item">
           <span class="info-label"><i class="fas fa-home"></i> العقارات:</span>
           <span class="info-value">0</span>
@@ -991,6 +1053,140 @@
             <i class="fas fa-trash"></i> حذف الحساب نهائياً
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Section -->
+  <div class="settings-section" id="advanced-section">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3><span class="icon">🔐</span> المصادقة الثنائية (2FA)</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-shield-alt"></i> الحالة:</span>
+          <span class="info-value status-inactive">غير مفعّل</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-mobile-alt"></i> الطريقة:</span>
+          <span class="info-value">تطبيق المصادقة</span>
+        </div>
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          تفعيل المصادقة الثنائية يضيف طبقة أمان إضافية لحسابك
+        </div>
+        <button class="btn-primary" onclick="alert('سيتم إضافة وظيفة المصادقة الثنائية قريباً')">
+          <i class="fas fa-plus"></i> تفعيل المصادقة الثنائية
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">💻</span> الجلسات النشطة</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-laptop"></i> الجهاز الحالي:</span>
+          <span class="info-value status-active">Chrome - Windows</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-clock"></i> آخر نشاط:</span>
+          <span class="info-value">الآن</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-map-marker-alt"></i> الموقع:</span>
+          <span class="info-value">بغداد، العراق</span>
+        </div>
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          لديك جلسة نشطة واحدة فقط
+        </div>
+        <button class="btn-warning" onclick="alert('سيتم إضافة وظيفة إدارة الجلسات قريباً')">
+          <i class="fas fa-sign-out-alt"></i> تسجيل الخروج من جميع الأجهزة
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">🔑</span> مفاتيح API</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-key"></i> مفاتيح نشطة:</span>
+          <span class="info-value">0</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-history"></i> آخر استخدام:</span>
+          <span class="info-value">-</span>
+        </div>
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          استخدم مفاتيح API للوصول إلى البيانات برمجياً
+        </div>
+        <button class="btn-primary" onclick="alert('سيتم إضافة وظيفة إدارة مفاتيح API قريباً')">
+          <i class="fas fa-plus"></i> إنشاء مفتاح API جديد
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">📊</span> استخدام التخزين</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-database"></i> قاعدة البيانات:</span>
+          <span class="info-value">50 MB</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-image"></i> الوسائط:</span>
+          <span class="info-value">200 MB</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-file"></i> الملفات:</span>
+          <span class="info-value">100 MB</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-text">
+            <span>إجمالي الاستخدام</span>
+            <span>350 MB / 1 GB</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 35%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">🌐</span> إعدادات الشبكة</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-globe"></i> اللغة:</span>
+          <span class="info-value">العربية (ar)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-dollar-sign"></i> العملة:</span>
+          <span class="info-value">دينار عراقي (IQD)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-map"></i> المنطقة:</span>
+          <span class="info-value">العراق</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-clock"></i> المنطقة الزمنية:</span>
+          <span class="info-value">UTC+3</span>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3><span class="icon">🔧</span> أدوات المطور</h3>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-code"></i> وضع المطور:</span>
+          <span class="info-value status-inactive">معطل</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-bug"></i> وضع التصحيح:</span>
+          <span class="info-value status-inactive">معطل</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fas fa-terminal"></i> سجلات النظام:</span>
+          <span class="info-value">متاح</span>
+        </div>
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          هذه الإعدادات متقدمة ولا تستخدم إلا من قبل المطورين
+        </div>
+        <button class="btn-warning" onclick="alert('سيتم إضافة وظيفة أدوات المطور قريباً')">
+          <i class="fas fa-terminal"></i> عرض السجلات
+        </button>
       </div>
     </div>
   </div>
