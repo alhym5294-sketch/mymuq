@@ -2649,7 +2649,7 @@ class Property(models.Model):
     # Area and Building
     total_area = models.PositiveIntegerField(null=True, blank=True, verbose_name='المساحة الكلية (م²)')
     building_area = models.PositiveIntegerField(null=True, blank=True, verbose_name='مساحة البناء (م²)')
-    area = models.PositiveIntegerField(verbose_name='المساحة (م²)')  # Keep for backward compatibility
+    area = models.PositiveIntegerField(null=True, blank=True, verbose_name='المساحة (م²)')  # Keep for backward compatibility
     price = models.BigIntegerField(verbose_name='السعر (د.ع)')
     
     # Currency for outside Iraq properties
@@ -2785,7 +2785,7 @@ class Property(models.Model):
     has_alarm = models.BooleanField(default=False, verbose_name='نظام الإنذار')
     
     # Description
-    description = models.TextField(verbose_name='وصف العقار')
+    description = models.TextField(blank=True, verbose_name='وصف العقار')
     phone = models.CharField(max_length=20, verbose_name='رقم التواصل')
     
     # Floors (keep for backward compatibility)
@@ -9340,7 +9340,8 @@ class ResortGallery(models.Model):
     """صور المنتجع"""
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='gallery', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='gallery', verbose_name='المنتجع',
+        null=True, blank=True
     )
     image = models.ImageField(upload_to=resort_gallery_path, verbose_name='الصورة')
     caption = models.CharField(max_length=200, blank=True, verbose_name='الوصف')
@@ -9385,7 +9386,8 @@ class ResortAmenity(models.Model):
     ]
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='amenities', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='amenities', verbose_name='المنتجع',
+        null=True, blank=True
     )
     amenity_type = models.CharField(
         max_length=50, choices=AMENITY_CHOICES, verbose_name='نوع المرفق'
@@ -9396,7 +9398,6 @@ class ResortAmenity(models.Model):
     class Meta:
         verbose_name = 'مرفق منتجع'
         verbose_name_plural = 'مرافق المنتجع'
-        unique_together = [['resort', 'amenity_type']]
     
     def __str__(self):
         return f'{self.resort.name} - {self.get_amenity_type_display()}'
@@ -9417,7 +9418,8 @@ class ResortService(models.Model):
     ]
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='services', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='services', verbose_name='المنتجع',
+        null=True, blank=True
     )
     service_type = models.CharField(
         max_length=50, choices=SERVICE_CHOICES, verbose_name='نوع الخدمة'
@@ -9431,7 +9433,6 @@ class ResortService(models.Model):
     class Meta:
         verbose_name = 'خدمة منتجع'
         verbose_name_plural = 'خدمات المنتجع'
-        unique_together = ['resort', 'service_type']
     
     def __str__(self):
         return f'{self.resort.name} - {self.get_service_type_display()}'
@@ -9441,10 +9442,12 @@ class ResortReview(models.Model):
     """تقييمات المنتجع"""
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='reviews', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='reviews', verbose_name='المنتجع',
+        null=True, blank=True
     )
     user = models.ForeignKey(
-        'auth.User', on_delete=models.CASCADE, related_name='resort_reviews', verbose_name='المستخدم'
+        'auth.User', on_delete=models.CASCADE, related_name='resort_reviews', verbose_name='المستخدم',
+        null=True, blank=True
     )
     rating = models.PositiveIntegerField(verbose_name='التقييم بالنجوم')
     comment = models.TextField(verbose_name='التعليق')
@@ -9458,7 +9461,6 @@ class ResortReview(models.Model):
         verbose_name = 'تقييم منتجع'
         verbose_name_plural = 'تقييمات المنتجع'
         ordering = ['-created_at']
-        unique_together = ['resort', 'user']
     
     def __str__(self):
         return f'{self.resort.name} - {self.user.username} - {self.rating}⭐'
@@ -9480,10 +9482,12 @@ class ResortBooking(models.Model):
     ]
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='bookings', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='bookings', verbose_name='المنتجع',
+        null=True, blank=True
     )
     user = models.ForeignKey(
-        'auth.User', on_delete=models.CASCADE, related_name='resort_bookings', verbose_name='المستخدم'
+        'auth.User', on_delete=models.CASCADE, related_name='resort_bookings', verbose_name='المستخدم',
+        null=True, blank=True
     )
     check_in = models.DateField(verbose_name='تاريخ الوصول')
     check_out = models.DateField(verbose_name='تاريخ المغادرة')
@@ -9512,7 +9516,8 @@ class ResortOffer(models.Model):
     """عروض المنتجع"""
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='offers', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='offers', verbose_name='المنتجع',
+        null=True, blank=True
     )
     title = models.CharField(max_length=200, verbose_name='عنوان العرض')
     description = models.TextField(verbose_name='وصف العرض')
@@ -9542,17 +9547,18 @@ class ResortLike(models.Model):
     """إعجابات المنتجع"""
     
     resort = models.ForeignKey(
-        Resort, on_delete=models.CASCADE, related_name='likes', verbose_name='المنتجع'
+        Resort, on_delete=models.CASCADE, related_name='likes', verbose_name='المنتجع',
+        null=True, blank=True
     )
     user = models.ForeignKey(
-        'auth.User', on_delete=models.CASCADE, related_name='resort_likes', verbose_name='المستخدم'
+        'auth.User', on_delete=models.CASCADE, related_name='resort_likes', verbose_name='المستخدم',
+        null=True, blank=True
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإعجاب')
     
     class Meta:
         verbose_name = 'إعجاب منتجع'
         verbose_name_plural = 'إعجابات المنتجع'
-        unique_together = ['resort', 'user']
     
     def __str__(self):
         return f'{self.user.username} - {self.resort.name}'
