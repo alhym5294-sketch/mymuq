@@ -893,10 +893,24 @@ class PropertyInsideIraqForm(forms.ModelForm):
     def clean_area(self):
         """Custom clean for area field to handle empty or invalid values"""
         area = self.cleaned_data.get('area')
-        if area is None or area == '':
+        if area is None or area == '' or area == 0:
             return 100  # Default value
         try:
-            return int(float(area)) if area else 100
+            # Handle string inputs
+            if isinstance(area, str):
+                area = area.strip()
+                if not area:
+                    return 100
+                # Remove commas and other non-numeric characters
+                area = ''.join(c for c in area if c.isdigit() or c == '.')
+                if not area:
+                    return 100
+            area_float = float(area)
+            if area_float <= 0:
+                return 100
+            return int(area_float)
+        except (ValueError, TypeError):
+            return 100  # Default value on any error
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
     
@@ -935,10 +949,24 @@ class PropertyOutsideIraqForm(forms.ModelForm):
     def clean_area(self):
         """Custom clean for area field to handle empty or invalid values"""
         area = self.cleaned_data.get('area')
-        if area is None or area == '':
+        if area is None or area == '' or area == 0:
             return 100  # Default value
         try:
-            return int(float(area)) if area else 100
+            # Handle string inputs
+            if isinstance(area, str):
+                area = area.strip()
+                if not area:
+                    return 100
+                # Remove commas and other non-numeric characters
+                area = ''.join(c for c in area if c.isdigit() or c == '.')
+                if not area:
+                    return 100
+            area_float = float(area)
+            if area_float <= 0:
+                return 100
+            return int(area_float)
+        except (ValueError, TypeError):
+            return 100  # Default value on any error
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
     
@@ -977,10 +1005,24 @@ class PropertyHotelForm(forms.ModelForm):
     def clean_area(self):
         """Custom clean for area field to handle empty or invalid values"""
         area = self.cleaned_data.get('area')
-        if area is None or area == '':
+        if area is None or area == '' or area == 0:
             return 100  # Default value
         try:
-            return int(float(area)) if area else 100
+            # Handle string inputs
+            if isinstance(area, str):
+                area = area.strip()
+                if not area:
+                    return 100
+                # Remove commas and other non-numeric characters
+                area = ''.join(c for c in area if c.isdigit() or c == '.')
+                if not area:
+                    return 100
+            area_float = float(area)
+            if area_float <= 0:
+                return 100
+            return int(area_float)
+        except (ValueError, TypeError):
+            return 100  # Default value on any error
         except (ValueError, TypeError):
             return 100  # Default value if conversion fails
     
