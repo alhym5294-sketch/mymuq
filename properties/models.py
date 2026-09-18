@@ -3071,9 +3071,8 @@ class Property(models.Model):
         if not self.title:
             self.title = f'{self.get_type_display()} - {self.district}'
         
-        # Generate unique short_share_code if not set
-        if not self.short_share_code or self.short_share_code == '':
-            import secrets
+        # Generate unique short_share_code if not set (null or empty)
+        if not self.short_share_code:
             import random
             import string
             # Generate random short code
@@ -3378,7 +3377,7 @@ class Property(models.Model):
     vr_tour_url = models.URLField(blank=True, verbose_name='رابط جولة VR')
     ar_available = models.BooleanField(default=False, verbose_name='دعم الواقع المعزز')
     qr_code = models.ImageField(upload_to='qr_codes/', null=True, blank=True, verbose_name='QR Code')
-    short_share_code = models.CharField(max_length=20, unique=True, blank=True, verbose_name='رمز المشاركة المختصر')
+    short_share_code = models.CharField(max_length=20, unique=True, null=True, blank=True, verbose_name='رمز المشاركة المختصر')
     
     # Live Streaming
     live_stream_enabled = models.BooleanField(default=False, verbose_name='تفعيل البث المباشر')
