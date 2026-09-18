@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-17-16-30 - Add publishing section to settings hub
+# Force rebuild - 2026-09-18-00-15 - Remove admin panels from dashboard
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
