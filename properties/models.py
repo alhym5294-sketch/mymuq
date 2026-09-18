@@ -3071,6 +3071,24 @@ class Property(models.Model):
         if not self.title:
             self.title = f'{self.get_type_display()} - {self.district}'
         
+        # Generate unique short_share_code if not set
+        if not self.short_share_code or self.short_share_code == '':
+            import secrets
+            import random
+            import string
+            # Generate random short code
+            chars = string.ascii_letters + string.digits
+            short_code = ''.join(random.choice(chars) for _ in range(8))
+            # Ensure uniqueness
+            counter = 1
+            while Property.objects.filter(short_share_code=short_code).exclude(pk=self.pk).exists():
+                short_code = ''.join(random.choice(chars) for _ in range(8))
+                counter += 1
+                if counter > 100:  # Safety limit
+                    short_code = f'prop-{self.pk if self.pk else random.randint(10000, 99999)}'
+                    break
+            self.short_share_code = short_code
+        
         # Auto-set subscription-based if broker has active subscription
         if is_new and self.broker:
             if self.broker.is_subscription_active():
