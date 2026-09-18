@@ -426,6 +426,83 @@
   font-size: 1.5rem;
 }
 
+/* Subscription Status Section */
+.subscription-status-section {
+  background: rgba(255, 122, 0, 0.05);
+  border: 2px solid rgba(255, 122, 0, 0.2);
+  border-radius: var(--radius-lg, 16px);
+  padding: 25px;
+  margin-bottom: 32px;
+}
+
+.subscription-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.subscription-icon {
+  font-size: 2.5rem;
+  margin-right: 15px;
+}
+
+.subscription-info h3 {
+  margin: 0 0 5px 0;
+  color: var(--text-primary, #ffffff);
+  font-size: 1.3rem;
+}
+
+.subscription-status {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subscription-status.active {
+  color: #10b981;
+}
+
+.subscription-status.expired {
+  color: #ef4444;
+}
+
+.subscription-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.subscription-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(255, 122, 0, 0.08);
+  border-radius: var(--radius-md, 12px);
+  transition: all 0.3s ease;
+}
+
+.subscription-detail:hover {
+  background: rgba(255, 122, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.detail-label {
+  color: var(--text-secondary, #b5b5b5);
+  font-size: 0.9rem;
+}
+
+.detail-value {
+  color: var(--text-primary, #ffffff);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
 @media (max-width: 768px) {
   .standalone-settings-container {
     margin: 20px auto;
@@ -489,6 +566,40 @@
       {% endfor %}
     </div>
     {% endif %}
+
+    <!-- Subscription Status Section -->
+    <div class="subscription-status-section">
+      <div class="subscription-header">
+        <div class="subscription-icon">💎</div>
+        <div class="subscription-info">
+          <h3>حالة الاشتراك</h3>
+          <p class="subscription-status {% if broker.is_subscription_active %}active{% else %}expired{% endif %}">
+            {% if broker.is_subscription_active %}🟢 اشتراك نشط{% else %}🔴 الاشتراك منتهي{% endif %}
+          </p>
+        </div>
+        <a href="{% url 'subscription_renewal_request' %}" class="btn btn-primary btn-sm">
+          {% if broker.is_subscription_active %}تجديد الاشتراك{% else %}اشترك الآن{% endif %}
+        </a>
+      </div>
+      <div class="subscription-details">
+        <div class="subscription-detail">
+          <span class="detail-label">المنشورات العادية:</span>
+          <span class="detail-value">{{ broker.remaining_regular_posts|default:0 }}</span>
+        </div>
+        <div class="subscription-detail">
+          <span class="detail-label">المنشورات المميزة:</span>
+          <span class="detail-value">{{ broker.remaining_premium_posts|default:0 }}</span>
+        </div>
+        <div class="subscription-detail">
+          <span class="detail-label">أيام النشر:</span>
+          <span class="detail-value">{{ broker.remaining_publication_days|default:0 }}</span>
+        </div>
+        <div class="subscription-detail">
+          <span class="detail-label">تاريخ الانتهاء:</span>
+          <span class="detail-value">{{ broker.subscription_end_date|date:"Y/m/d"|default:"غير محدد" }}</span>
+        </div>
+      </div>
+    </div>
     
     <form method="POST" action="{% url 'broker_standalone_settings' %}" enctype="multipart/form-data">
       {% csrf_token %}
