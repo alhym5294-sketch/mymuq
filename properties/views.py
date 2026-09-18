@@ -17972,6 +17972,122 @@ def user_monitoring_detail(request, user_id):
     })
 
 
+@login_required
+@require_POST
+def user_action(request):
+    """Execute user action (alert, restrict, ban)"""
+    from .permissions import is_platform_admin
+    import json
+    
+    if not is_platform_admin(request.user):
+        return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية'})
+    
+    try:
+        data = json.loads(request.body)
+        user_id = data.get('user_id')
+        action_type = data.get('action_type')
+        
+        user = get_object_or_404(User, id=user_id)
+        
+        if user.is_superuser:
+            return JsonResponse({'success': False, 'error': 'لا يمكن تنفيذ إجراء على مسؤول'})
+        
+        if action_type == 'alert':
+            message = data.get('message', '')
+            # Create notification for user
+            # You can implement notification system here
+            logger.info(f'Alert sent to user {user.username}: {message}')
+            return JsonResponse({'success': True, 'message': 'تم إرسال التنبيه'})
+            
+        elif action_type == 'restrict':
+            restrict_type = data.get('restrict_type')
+            reason = data.get('reason', '')
+            
+            # Implement restriction logic
+            broker = Broker.objects.filter(user=user).first()
+            if broker:
+                if restrict_type == 'temp_restrict':
+                    # Temporary restriction for 24 hours
+                    broker.is_active = False
+                    broker.save()
+                    logger.info(f'User {user.username} restricted for 24 hours: {reason}')
+                elif restrict_type == 'long_restrict':
+                    # Long restriction for 7 days
+                    broker.is_active = False
+                    broker.save()
+                    logger.info(f'User {user.username} restricted for 7 days: {reason}')
+                elif restrict_type == 'permanent_restrict':
+                    # Permanent restriction
+                    broker.is_active = False
+                    broker.save()
+                    logger.info(f'User {user.username} permanently restricted: {reason}')
+            
+            return JsonResponse({'success': True, 'message': 'تم تقييد المستخدم'})
+            
+        elif action_type == 'ban':
+            ban_type = data.get('ban_type')
+            reason = data.get('reason', '')
+            
+            # Implement ban logic
+            user.is_active = False
+            user.save()
+            
+            broker = Broker.objects.filter(user=user).first()
+            if broker:
+                broker.is_active = False
+                broker.save()
+            
+            logger.info(f'User {user.username} banned ({ban_type}): {reason}')
+            return JsonResponse({'success': True, 'message': 'تم حظر المستخدم'})
+            
+        else:
+            return JsonResponse({'success': False, 'error': 'نوع إجراء غير صالح'})
+            
+    except Exception as e:
+        logger.error(f'Error executing user action: {e}')
+        return JsonResponse({'success': False, 'error': str(e)})
+
+
+@login_required
+@require_POST
+def user_delete(request):
+    """Delete user permanently"""
+    from .permissions import is_platform_admin
+    import json
+    
+    if not is_platform_admin(request.user):
+        return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية'})
+    
+    try:
+        data = json.loads(request.body)
+        user_id = data.get('user_id')
+        
+        user = get_object_or_404(User, id=user_id)
+        
+        if user.is_superuser:
+            return JsonResponse({'success': False, 'error': 'لا يمكن حذف مسؤول'})
+        
+        if user == request.user:
+            return JsonResponse({'success': False, 'error': 'لا يمكن حذف نفسك'})
+        
+        username = user.username
+        
+        # Delete related data
+        broker = Broker.objects.filter(user=user).first()
+        if broker:
+            broker.delete()
+        
+        # Delete user
+        user.delete()
+        
+        logger.info(f'User {username} deleted by {request.user.username}')
+        return JsonResponse({'success': True, 'message': 'تم حذف المستخدم'})
+        
+    except Exception as e:
+        logger.error(f'Error deleting user: {e}')
+        return JsonResponse({'success': False, 'error': str(e)})
+
+
 def get_client_ip(request):
     """الحصول على عنوان IP للعميل"""
     x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')

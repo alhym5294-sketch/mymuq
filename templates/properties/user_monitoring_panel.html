@@ -84,9 +84,25 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm">
-                                            👁️ عرض التفاصيل
-                                        </a>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'user_monitoring_detail' data.user.id %}" class="btn btn-info btn-sm">
+                                                👁️ عرض
+                                            </a>
+                                            {% if not data.is_superuser %}
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'alert')" class="btn btn-warning btn-sm">
+                                                🔔 تنبيه
+                                                </button>
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'restrict')" class="btn btn-secondary btn-sm">
+                                                🔒 تقييد
+                                                </button>
+                                                <button onclick="showActionModal({{ data.user.id }}, '{{ data.user.username }}', 'ban')" class="btn btn-danger btn-sm">
+                                                🚫 حظر
+                                                </button>
+                                                <button onclick="confirmDelete({{ data.user.id }}, '{{ data.user.username }}')" class="btn btn-dark btn-sm">
+                                                🗑️ حذف
+                                                </button>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -102,4 +118,221 @@
         </div>
     </div>
 </div>
+
+<!-- Action Modal -->
+<div class="modal fade" id="actionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="actionModalTitle">إجراء على المستخدم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="actionUserId">
+                <input type="hidden" id="actionType">
+                
+                <div id="alertSection" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">رسالة التنبيه</label>
+                        <textarea class="form-control" id="alertMessage" rows="4" placeholder="اكتب رسالة التنبيه هنا..."></textarea>
+                    </div>
+                </div>
+                
+                <div id="restrictSection" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">نوع التقييد</label>
+                        <select class="form-select" id="restrictType">
+                            <option value="temp_restrict">تقييد مؤقت (24 ساعة)</option>
+                            <option value="long_restrict">تقييد طويل (7 أيام)</option>
+                            <option value="permanent_restrict">تقييد دائم</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">سبب التقييد</label>
+                        <textarea class="form-control" id="restrictReason" rows="3" placeholder="اكتب سبب التقييد..."></textarea>
+                    </div>
+                </div>
+                
+                <div id="banSection" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">نوع الحظر</label>
+                        <select class="form-select" id="banType">
+                            <option value="temp_ban">حظر مؤقت (24 ساعة)</option>
+                            <option value="long_ban">حظر طويل (7 أيام)</option>
+                            <option value="permanent_ban">حظر دائم</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">سبب الحظر</label>
+                        <textarea class="form-control" id="banReason" rows="3" placeholder="اكتب سبب الحظر..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <strong>تحذير:</strong> أنت على وشك تنفيذ إجراء على المستخدم <span id="targetUsername"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="executeAction()">تنفيذ الإجراء</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد الحذف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="deleteUserId">
+                <div class="alert alert-danger">
+                    <strong>تحذير خطير:</strong> أنت على وشك حذف المستخدم <span id="deleteUsername"></span> نهائياً!
+                </div>
+                <p>هذا الإجراء لا يمكن التراجع عنه. جميع بيانات المستخدم ستحذف.</p>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="confirmDelete">
+                    <label class="form-check-label" for="confirmDelete">
+                        أنا متأكد من حذف هذا المستخدم
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" onclick="executeDelete()">حذف نهائياً</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showActionModal(userId, username, actionType) {
+    document.getElementById('actionUserId').value = userId;
+    document.getElementById('actionType').value = actionType;
+    document.getElementById('targetUsername').textContent = username;
+    
+    // Hide all sections
+    document.getElementById('alertSection').style.display = 'none';
+    document.getElementById('restrictSection').style.display = 'none';
+    document.getElementById('banSection').style.display = 'none';
+    
+    // Show relevant section
+    if (actionType === 'alert') {
+        document.getElementById('alertSection').style.display = 'block';
+        document.getElementById('actionModalTitle').textContent = 'إرسال تنبيه للمستخدم';
+    } else if (actionType === 'restrict') {
+        document.getElementById('restrictSection').style.display = 'block';
+        document.getElementById('actionModalTitle').textContent = 'تقييد المستخدم';
+    } else if (actionType === 'ban') {
+        document.getElementById('banSection').style.display = 'block';
+        document.getElementById('actionModalTitle').textContent = 'حظر المستخدم';
+    }
+    
+    var modal = new bootstrap.Modal(document.getElementById('actionModal'));
+    modal.show();
+}
+
+function confirmDelete(userId, username) {
+    document.getElementById('deleteUserId').value = userId;
+    document.getElementById('deleteUsername').textContent = username;
+    document.getElementById('confirmDelete').checked = false;
+    
+    var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+
+function executeAction() {
+    const userId = document.getElementById('actionUserId').value;
+    const actionType = document.getElementById('actionType').value;
+    
+    let data = {
+        user_id: userId,
+        action_type: actionType
+    };
+    
+    if (actionType === 'alert') {
+        data.message = document.getElementById('alertMessage').value;
+    } else if (actionType === 'restrict') {
+        data.restrict_type = document.getElementById('restrictType').value;
+        data.reason = document.getElementById('restrictReason').value;
+    } else if (actionType === 'ban') {
+        data.ban_type = document.getElementById('banType').value;
+        data.reason = document.getElementById('banReason').value;
+    }
+    
+    fetch('/admin-panel/user-action/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('تم تنفيذ الإجراء بنجاح');
+            location.reload();
+        } else {
+            alert('حدث خطأ: ' + result.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ في الاتصال');
+    });
+    
+    bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide();
+}
+
+function executeDelete() {
+    if (!document.getElementById('confirmDelete').checked) {
+        alert('يجب تأكيد الحذف');
+        return;
+    }
+    
+    const userId = document.getElementById('deleteUserId').value;
+    
+    fetch('/admin-panel/user-delete/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('تم حذف المستخدم بنجاح');
+            location.reload();
+        } else {
+            alert('حدث خطأ: ' + result.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ في الاتصال');
+    });
+    
+    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
 {% endblock %}
