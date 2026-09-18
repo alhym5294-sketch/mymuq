@@ -14018,6 +14018,13 @@ def properties_inside_iraq_view(request):
         area_min = request.GET.get('area_min', '')
         area_max = request.GET.get('area_max', '')
         
+        # Fallback for PUBLIC_STATUSES in case of import error
+        try:
+            from .utils import PUBLIC_STATUSES
+        except ImportError:
+            PUBLIC_STATUSES = ['published', 'paid', 'ready', 'renewed']
+            logger.warning("PUBLIC_STATUSES import failed, using fallback value")
+        
         # Query properties directly from database to ensure we get all properties
         from properties.models import Property
         properties = Property.objects.filter(
@@ -14031,6 +14038,9 @@ def properties_inside_iraq_view(request):
         import logging
         logger = logging.getLogger(__name__)
         logger.info(f"Total properties inside Iraq found: {len(properties)}")
+        logger.info(f"PUBLIC_STATUSES: {PUBLIC_STATUSES}")
+        logger.info(f"Property type filter: {property_type}")
+        logger.info(f"Listing type filter: {listing_type}")
         
         # Apply filters
         if property_type != 'all':
@@ -14096,9 +14106,12 @@ def properties_inside_iraq_view(request):
         })
     except Exception as e:
         import logging
+        import traceback
         logger = logging.getLogger(__name__)
         logger.error(f"Error in properties_inside_iraq_view: {e}", exc_info=True)
-        messages.error(request, 'حدث خطأ في تحميل العقارات. يرجى المحاولة مرة أخرى.')
+        logger.error(f"Traceback: {traceback.format_exc()}")
+        logger.error(f"Request parameters: property_type={request.GET.get('property_type')}, listing_type={request.GET.get('listing_type')}")
+        messages.error(request, f'حدث خطأ في تحميل العقارات: {str(e)}')
         return redirect('home')
 
 
