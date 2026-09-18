@@ -196,6 +196,22 @@ def dallal_travel_company_create(request):
         # Get broker (no subscription check for company creation)
         broker = get_broker(request.user)
 
+        # Prepare context variables needed by dashboard_base
+        context = {
+            'form': None,
+            'title': 'إضافة شركة سفر جديدة',
+        }
+        
+        # Add context variables for dashboard sidebar
+        try:
+            from .models import BasicDallalSettings
+            context['site_settings'] = BasicDallalSettings.objects.first()
+        except Exception:
+            context['site_settings'] = None
+        
+        context['can_access_admin_panel'] = request.user.is_staff or request.user.is_superuser
+        context['can_manage_brokers'] = request.user.is_staff or request.user.is_superuser
+
         if request.method == 'POST':
             form = TravelCompanyForm(request.POST, request.FILES)
             if form.is_valid():
@@ -218,10 +234,8 @@ def dallal_travel_company_create(request):
                 # Form validation failed
                 logger.error(f"TravelCompanyForm validation failed: {form.errors}")
                 messages.error(request, f'خطأ في النموذج: {form.errors}')
-                return render(request, 'properties/dallal_travel_company_form.html', {
-                    'form': form,
-                    'title': 'إضافة شركة سفر جديدة',
-                })
+                context['form'] = form
+                return render(request, 'properties/dallal_travel_company_form.html', context)
         else:
             try:
                 form = TravelCompanyForm()
@@ -230,11 +244,10 @@ def dallal_travel_company_create(request):
                 messages.error(request, 'حدث خطأ في تهيئة النموذج')
                 return redirect('dashboard')
 
+        context['form'] = form
+        
         try:
-            return render(request, 'properties/dallal_travel_company_form.html', {
-                'form': form,
-                'title': 'إضافة شركة سفر جديدة',
-            })
+            return render(request, 'properties/dallal_travel_company_form.html', context)
         except Exception as render_error:
             logger.error(f"Template rendering failed: {render_error}", exc_info=True)
             messages.error(request, 'حدث خطأ في عرض الصفحة')
