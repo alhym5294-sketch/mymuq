@@ -634,6 +634,81 @@ body::before {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-30px) rotate(180deg); }
 }
+
+/* Subscription Banner */
+.subscription-banner {
+  background: rgba(255, 122, 0, 0.1);
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  border-radius: 20px;
+  padding: 25px;
+  margin: 2rem auto;
+  max-width: 1200px;
+  position: relative;
+  overflow: hidden;
+}
+
+.subscription-banner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: var(--gradient-primary);
+  animation: gradientMove 20s ease infinite;
+  opacity: 0.05;
+  z-index: -1;
+}
+
+.subscription-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.subscription-icon {
+  font-size: 3rem;
+  margin-right: 15px;
+}
+
+.subscription-info h3 {
+  margin: 0 0 10px 0;
+  color: var(--broker-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.subscription-status {
+  margin: 0 0 15px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.subscription-status.active {
+  color: #10b981;
+}
+
+.subscription-status.expired {
+  color: #ef4444;
+}
+
+.subscription-quick-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.subscription-quick-stats span {
+  padding: 5px 10px;
+  background: rgba(255, 122, 0, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
 </style>
 {% endblock %}
 
@@ -719,6 +794,29 @@ body::before {
     </div>
   </div>
 </section>
+
+<!-- Subscription Status Banner -->
+{% if request.user.is_authenticated and request.user == broker.user %}
+<section class="subscription-banner">
+  <div class="subscription-banner-content">
+    <div class="subscription-icon">💎</div>
+    <div class="subscription-info">
+      <h3>حالة الاشتراك</h3>
+      <p class="subscription-status {% if broker.is_subscription_active %}active{% else %}expired{% endif %}">
+        {% if broker.is_subscription_active %}🟢 اشتراك نشط{% else %}🔴 الاشتراك منتهي{% endif %}
+      </p>
+      <div class="subscription-quick-stats">
+        <span>منشورات عادية: {{ broker.remaining_regular_posts|default:0 }}</span>
+        <span>منشورات مميزة: {{ broker.remaining_premium_posts|default:0 }}</span>
+        <span>أيام نشر: {{ broker.remaining_publication_days|default:0 }}</span>
+      </div>
+    </div>
+    <a href="{% url 'subscription_renewal_request' %}" class="btn btn-primary">
+      {% if broker.is_subscription_active %}تجديد الاشتراك{% else %}اشترك الآن{% endif %}
+    </a>
+  </div>
+</section>
+{% endif %}
 
 {% if broker.show_stats %}
 <section class="broker-stats">
