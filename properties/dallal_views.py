@@ -182,32 +182,41 @@ def dallal_subscription_edit(request, subscription_id):
 @require_http_methods(['GET', 'POST'])
 def dallal_travel_company_create(request):
     """إنشاء شركة سفر جديدة للدلال"""
-    from .dallal_forms import TravelCompanyForm
+    try:
+        from .dallal_forms import TravelCompanyForm
 
-    # Get broker (no subscription check for company creation)
-    broker = get_broker(request.user)
+        # Get broker (no subscription check for company creation)
+        broker = get_broker(request.user)
 
-    if request.method == 'POST':
-        form = TravelCompanyForm(request.POST, request.FILES)
-        if form.is_valid():
-            company = form.save(commit=False)
-            company.user = request.user
-            company.broker = broker
-            company.is_active = True  # Ensure company is active by default
-            company.save()
+        if request.method == 'POST':
+            form = TravelCompanyForm(request.POST, request.FILES)
+            if form.is_valid():
+                company = form.save(commit=False)
+                company.user = request.user
+                company.broker = broker
+                company.is_active = True  # Ensure company is active by default
+                company.save()
 
-            # Create rating breakdown for the new company
-            TravelCompanyRatingBreakdown.objects.create(company=company)
+                # Create rating breakdown for the new company
+                try:
+                    TravelCompanyRatingBreakdown.objects.create(company=company)
+                except Exception as rating_error:
+                    logger.warning(f"Failed to create rating breakdown: {rating_error}")
+                    # Continue without rating breakdown
 
-            messages.success(request, f'تم إنشاء شركة {company.name} بنجاح')
-            return redirect('travel_companies')
-    else:
-        form = TravelCompanyForm()
+                messages.success(request, f'تم إنشاء شركة {company.name} بنجاح')
+                return redirect('travel_companies')
+        else:
+            form = TravelCompanyForm()
 
-    return render(request, 'properties/dallal_travel_company_form.html', {
-        'form': form,
-        'title': 'إضافة شركة سفر جديدة',
-    })
+        return render(request, 'properties/dallal_travel_company_form.html', {
+            'form': form,
+            'title': 'إضافة شركة سفر جديدة',
+        })
+    except Exception as e:
+        logger.error(f"Error in dallal_travel_company_create: {e}")
+        messages.error(request, f'حدث خطأ: {str(e)}')
+        return redirect('dashboard')
 
 
 @login_required
