@@ -14518,6 +14518,23 @@ def dynamic_add_property(request):
                 if broker:
                     property.broker = broker
                 
+                # Generate unique short_share_code BEFORE save to prevent duplicate key error
+                if not property.short_share_code or property.short_share_code == '':
+                    import random
+                    import string
+                    chars = string.ascii_letters + string.digits
+                    short_code = ''.join(random.choice(chars) for _ in range(8))
+                    # Ensure uniqueness
+                    counter = 1
+                    from properties.models import Property
+                    while Property.objects.filter(short_share_code=short_code).exists():
+                        short_code = ''.join(random.choice(chars) for _ in range(8))
+                        counter += 1
+                        if counter > 100:  # Safety limit
+                            short_code = f'prop-{random.randint(10000, 99999)}'
+                            break
+                    property.short_share_code = short_code
+                
                 # Set default values for required fields to prevent not-null constraint errors
                 if not property.area:
                     property.area = 100
@@ -14614,6 +14631,23 @@ def dynamic_add_property(request):
                 property.category = 'property_outside'
                 property.owner = request.user
                 property.broker = broker
+                
+                # Generate unique short_share_code BEFORE save to prevent duplicate key error
+                if not property.short_share_code or property.short_share_code == '':
+                    import random
+                    import string
+                    chars = string.ascii_letters + string.digits
+                    short_code = ''.join(random.choice(chars) for _ in range(8))
+                    # Ensure uniqueness
+                    counter = 1
+                    from properties.models import Property
+                    while Property.objects.filter(short_share_code=short_code).exists():
+                        short_code = ''.join(random.choice(chars) for _ in range(8))
+                        counter += 1
+                        if counter > 100:  # Safety limit
+                            short_code = f'prop-{random.randint(10000, 99999)}'
+                            break
+                    property.short_share_code = short_code
                 
                 # Set default values for required fields to prevent not-null constraint errors
                 if not property.area:
