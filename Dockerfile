@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-04-15 - Fix template inheritance error
+# Force rebuild - 2026-09-18-04-30 - Fix fetch errors
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
