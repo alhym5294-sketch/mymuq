@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-00-15 - Remove admin panels from dashboard
+# Force rebuild - 2026-09-18-00-30 - Add subscription status to my-channel
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
