@@ -4,23 +4,22 @@ FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
-# Install PostgreSQL 18 repository
+# Install PostgreSQL 18 repository and all dependencies in one step
 RUN apt-get update && apt-get install -y \
     wget \
     gnupg2 \
     lsb-release \
-    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
-    && echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install system dependencies with PostgreSQL 18 client
-RUN apt-get update && apt-get install -y \
-    gcc \
-    postgresql-client-18 \
-    python3-dev \
-    libpq-dev \
-    libmagic1 \
-    libmagic-dev \
+    ca-certificates \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
+    && apt-get install -y \
+        gcc \
+        postgresql-client-18 \
+        python3-dev \
+        libpq-dev \
+        libmagic1 \
+        libmagic-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements and install Python dependencies
@@ -34,21 +33,20 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install PostgreSQL 18 repository
+# Install PostgreSQL 18 repository and runtime dependencies in one step
 RUN apt-get update && apt-get install -y \
     wget \
     gnupg2 \
     lsb-release \
-    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
-    && echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install runtime dependencies with PostgreSQL 18 client
-RUN apt-get update && apt-get install -y \
-    postgresql-client-18 \
-    libpq5 \
-    libmagic1 \
-    curl \
+    ca-certificates \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
+    && apt-get install -y \
+        postgresql-client-18 \
+        libpq5 \
+        libmagic1 \
+        curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy Python dependencies from builder
