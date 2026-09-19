@@ -1,0 +1,38 @@
+{% extends 'properties/base.html' %}
+{% block title %}حجوزاتي - دلال{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="fas fa-calendar-alt me-2"></i>حجوزاتي</h2>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% if bookings %}
+    <div class="row">
+      {% for booking in bookings %}
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title">{{ booking.resort.name|default:"منتجع" }}</h5>
+            <ul class="list-unstyled small">
+              <li><i class="fas fa-calendar-check me-1 text-success"></i>وصول: {{ booking.check_in|date:"Y-m-d" }}</li>
+              <li><i class="fas fa-calendar-times me-1 text-danger"></i>مغادرة: {{ booking.check_out|date:"Y-m-d" }}</li>
+              <li><i class="fas fa-users me-1 text-primary"></i>{{ booking.guests }} شخص</li>
+            </ul>
+            <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'pending' %}warning{% else %}danger{% endif %}">
+              {{ booking.get_status_display|default:booking.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle me-2"></i>لا توجد حجوزات حتى الآن.
+      <a href="{% url 'resorts_list' %}" class="alert-link ms-2">تصفح المنتجعات</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

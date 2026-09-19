@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /media/private/
+Allow: /
+
+Sitemap: https://{{ request.get_host }}/sitemap.xml

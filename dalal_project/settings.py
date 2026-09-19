@@ -162,10 +162,7 @@ MIDDLEWARE = [
     'properties.middleware.SubscriptionCheckMiddleware',
 ]
 
-# Whitenoise static files serving
-if not DEBUG:
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-    WHITENOISE_USE_FINDERS = True
+# Whitenoise static files serving — full config block is below near STATIC_URL
 
 ROOT_URLCONF = 'dalal_project.urls'
 
@@ -287,12 +284,13 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Static files storage — single authoritative block (removed duplicate above)
 if DEBUG:
     STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 else:
     STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     WHITENOISE_USE_FINDERS = True
-    WHITENOISE_MANIFEST_STRICT = False
+    WHITENOISE_MANIFEST_STRICT = False  # Prevent 500 errors for missing hashed assets
 
 # Use persistent volume for media files on Railway
 import os

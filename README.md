@@ -1,342 +1,253 @@
-# دلال - منصة العقارات العراقية
+# دلال — منصة العقارات العراقية 🏠
 
-منصة عقارات عراقية متكاملة مبنية على Django لإدارة وعرض العقارات (أراضي، بيوت، بنايات، شقق) مع نظام فلترة متقدم ولوحة تحكم شاملة.
+منصة عقارية متكاملة مبنية بـ Django، تدعم المزادات والوسطاء والفنادق والمنتجعات وشركات السياحة.
 
-## 🏠 المميزات
+---
 
-<!-- Force rebuild: migration fix applied -->
+## 🚀 النشر على Railway + GitHub
 
-### نظام العقارات
-- **نظام عقارات كامل**: إدارة كاملة للعقارات مع معلومات تفصيلية وصور
-- **فلترة متقدمة**: بحث وفلترة حسب النوع، الحالة، السعر، الموقع، والمزيد
-- **خرائط تفاعلية**: دعم خرائط Leaflet لعرض المواقع
-- **أنواع متعددة**: أراضي، بيوت، بنايات، شقق، محلات تجارية، مستودعات
-- **فنادق ومنتجعات**: نظام حجز الفنادق والمنتجعات
+### المتطلبات الأساسية
+- حساب [Railway](https://railway.app)
+- حساب [GitHub](https://github.com)
+- Git مثبت على جهازك
 
-### نظام الدلالين
-- **لوحة تحكم الدلال**: إدارة كاملة للعقارات والرسائل
-- **نظام الاشتراكات**: خطط اشتراك متعددة مع إدارة التجديدات
-- **إحصائيات متقدمة**: رسوم بيانية تفاعلية لتتبع الأداء
-- **حماية المنشورات**: نظام تجميد وحذف تلقائي للمنشورات المنتهية
-- **منع تجاوز الحدود**: حماية ضد تجاوز عدد العقارات المسموح به
+---
 
-### الأمان والحماية
-- **حماية شاملة**: CSRF، XSS، SQL injection
-- **تتبع الأنشطة**: تسجيل جميع العمليات الحساسة
-- **إدارة الصلاحيات**: نظام صلاحيات متقدم
-- **تأمين الاشتراكات**: حماية ضد تجاوز وقت الاشتراك
+## الخطوة 1 — رفع الكود على GitHub
 
-### الميزات التقنية
-- **تصميم متجاوب**: واجهة عربية RTL بالكامل مع دعم الجوال
-- **SEO محسن**: sitemap.xml و robots.txt و meta tags
-- **أمان متقدم**: حماية CSRF، rate limiting، وسياسات أمان محدثة
-- **نظام المهام المجدولة**: أوامر إدارة للحذف التلقائي
-- **دعم PostgreSQL**: جاهز للاستضافة على Railway
+```bash
+# داخل مجلد المشروع
+git init
+git add .
+git commit -m "initial commit"
+
+# أنشئ repository جديد على GitHub ثم:
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git branch -M main
+git push -u origin main
+```
+
+> **تحذير:** تأكد أن ملف `.env` لا يظهر في `git status` قبل الـ commit.  
+> الملف مُدرج في `.gitignore` تلقائياً.
+
+---
+
+## الخطوة 2 — إنشاء مشروع Railway
+
+1. افتح [railway.app](https://railway.app) وسجّل دخولك
+2. اضغط **New Project**
+3. اختر **Deploy from GitHub repo**
+4. اختر الـ repository الذي رفعته للتو
+5. Railway سيكتشف الـ `Dockerfile` تلقائياً
+
+---
+
+## الخطوة 3 — إضافة قاعدة بيانات PostgreSQL
+
+1. داخل مشروعك على Railway اضغط **+ New**
+2. اختر **Database → Add PostgreSQL**
+3. انتظر حتى تكتمل إنشاء قاعدة البيانات
+4. افتح خدمة PostgreSQL ← تبويب **Variables**
+5. انسخ قيمة `DATABASE_URL` — ستحتاجها في الخطوة التالية
+
+---
+
+## الخطوة 4 — ضبط متغيرات البيئة (Environment Variables)
+
+افتح خدمة تطبيقك على Railway ← تبويب **Variables** وأضف المتغيرات التالية:
+
+### ✅ المتغيرات المطلوبة (إلزامية)
+
+| المتغير | القيمة | الملاحظة |
+|---------|--------|----------|
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | اربطه مباشرة بخدمة PostgreSQL |
+| `SECRET_KEY` | سلسلة عشوائية طويلة | شغّل: `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `ALLOWED_HOSTS` | `your-app.up.railway.app` | نطاقك على Railway |
+| `DJANGO_SUPERUSER_USERNAME` | `admin` | اسم حساب المدير |
+| `DJANGO_SUPERUSER_PASSWORD` | كلمة مرور قوية | **غيّرها فوراً بعد أول تسجيل دخول** |
+| `DJANGO_SUPERUSER_EMAIL` | `admin@yoursite.com` | إيميل المدير |
+| `DEBUG` | `False` | دائماً False في الإنتاج |
+
+### ⚙️ المتغيرات الاختيارية
+
+| المتغير | القيمة | الوصف |
+|---------|--------|-------|
+| `RAILWAY_PUBLIC_DOMAIN` | يُضبط تلقائياً | لا تغيّره |
+| `CUSTOM_DOMAIN` | `yourdomain.com` | نطاقك الخاص إن كان لديك |
+| `CSRF_TRUSTED_ORIGINS` | `https://your-app.up.railway.app` | فاصل بفاصلة لأكثر من نطاق |
+| `EMAIL_HOST_USER` | `your@gmail.com` | للإشعارات عبر Gmail |
+| `EMAIL_HOST_PASSWORD` | App Password | استخدم App Password من Google |
+| `SOCIAL_AUTH_GOOGLE_OAUTH2_KEY` | Client ID | لتسجيل الدخول بـ Google |
+| `SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET` | Client Secret | |
+| `REDIS_URL` | `redis://...` | اختياري — لتحسين الأداء |
+| `DATABASE_BACKUP_ON_DEPLOY` | `false` | اجعله `true` لنسخ احتياطية تلقائية |
+| `GUNICORN_WORKERS` | `2` | عدد workers (زد حسب RAM المتاحة) |
+| `GUNICORN_THREADS` | `4` | عدد threads لكل worker |
+
+---
+
+## الخطوة 5 — ربط DATABASE_URL بشكل صحيح
+
+الطريقة الأفضل على Railway هي الربط المباشر (Reference Variable):
+
+1. في Variables الخاصة بالتطبيق
+2. أضف متغيراً باسم `DATABASE_URL`
+3. كقيمة اكتب: `${{Postgres.DATABASE_URL}}`
+
+هذا يضمن تحديث الرابط تلقائياً إذا تغيّرت بيانات PostgreSQL.
+
+---
+
+## الخطوة 6 — النشر
+
+بعد ضبط المتغيرات، اضغط **Deploy** أو ادفع commit جديد على GitHub:
+
+```bash
+git add .
+git commit -m "fix: تهيئة الإنتاج"
+git push origin main
+```
+
+Railway سيبدأ البناء تلقائياً. تتبّع السجلات في تبويب **Deployments**.
+
+### ما يحدث أثناء النشر (entrypoint.sh):
+1. ✅ التحقق من المتغيرات الإلزامية
+2. ✅ نسخة احتياطية اختيارية من PostgreSQL
+3. ✅ تطبيق migrations بأمان (`safe_migrate`)
+4. ✅ جمع الملفات الثابتة (`collectstatic`)
+5. ✅ إنشاء/تحديث حساب المدير
+6. ✅ تشغيل Gunicorn
+
+---
+
+## الخطوة 7 — التحقق بعد النشر
+
+```
+https://your-app.up.railway.app/health/     → يجب أن يرجع {"status": "healthy"}
+https://your-app.up.railway.app/admin/      → لوحة تحكم Django
+https://your-app.up.railway.app/            → الصفحة الرئيسية
+```
+
+---
+
+## 🗄️ إدارة قاعدة البيانات
+
+### الاتصال المباشر بـ PostgreSQL
+
+من تبويب **Connect** في خدمة PostgreSQL على Railway، يمكنك:
+- استخدام psql CLI
+- الاتصال بأدوات مثل TablePlus أو pgAdmin
+
+### تشغيل أوامر Django على Railway
+
+في تبويب **Settings** ← **Start Command** يمكن تعديل الأمر مؤقتاً، أو استخدم Railway CLI:
+
+```bash
+# تثبيت Railway CLI
+npm install -g @railway/cli
+
+# تسجيل الدخول
+railway login
+
+# تشغيل أمر داخل بيئة الإنتاج
+railway run python manage.py createsuperuser
+railway run python manage.py shell
+railway run python manage.py dbshell
+```
+
+---
 
 ## 📁 هيكل المشروع
 
 ```
 moq-main/
 ├── dalal_project/          # إعدادات Django الرئيسية
-│   ├── settings.py         # إعدادات المشروع
-│   ├── urls.py             # مسارات URL
-│   └── wsgi.py             # WSGI configuration
-├── properties/             # تطبيق العقارات
-│   ├── models.py          # نماذج البيانات
-│   ├── views.py           # الوظائف الرئيسية
-│   ├── forms.py           # النماذج
-│   ├── admin.py           # لوحة التحكم
-│   ├── management/        # أوامر الإدارة
-│   │   └── commands/      # أوامر الحذف التلقائي
-│   └── templates/         # قوالب HTML
-├── static/                # الملفات الثابتة (CSS, JS)
-├── templates/             # القوالب الإضافية
-├── media/                 # الصور والملفات المرفوعة
-├── logs/                  # سجلات النظام
-├── requirements.txt       # المكتبات المطلوبة
-├── Procfile              # تكوين Heroku/Railway
-├── runtime.txt           # إصدار Python
-├── .env.example          # مثال متغيرات البيئة
-├── railway.toml          # تكوين Railway
-├── docker-compose.yml    # تكوين Docker
-└── manage.py             # أوامر Django
+│   ├── settings.py         # إعدادات موحدة (dev + production)
+│   ├── urls.py             # روابط الموقع الرئيسية
+│   ├── wsgi.py             # WSGI للإنتاج
+│   └── asgi.py             # ASGI (WebSockets اختياري)
+├── properties/             # التطبيق الرئيسي
+│   ├── models.py           # نماذج البيانات (170+ نموذج)
+│   ├── views.py            # المشاهدات الرئيسية
+│   ├── urls.py             # روابط التطبيق
+│   ├── migrations/         # تاريخ قاعدة البيانات
+│   └── management/commands/ # أوامر إدارية مخصصة
+├── templates/              # قوالب HTML
+├── static/                 # ملفات CSS/JS/صور ثابتة
+├── staticfiles/            # مُولَّد تلقائياً بـ collectstatic
+├── media/                  # رفوعات المستخدمين (volume على Railway)
+├── Dockerfile              # صورة Docker للنشر
+├── entrypoint.sh           # سكريبت بدء التشغيل
+├── railway.toml            # إعدادات Railway
+├── requirements.txt        # حزم Python
+└── .env.example            # نموذج المتغيرات البيئية
 ```
 
-## 🚀 التشغيل المحلي
+---
 
-### المتطلبات:
-- Python 3.10+
-- Django 5.0+
-- virtualenv
-- Git
+## 🔧 التطوير المحلي
 
-### خطوات التشغيل:
-
-1. **إنشاء البيئة الافتراضية:**
 ```bash
+# استنساخ المشروع
+git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
+cd YOUR_REPO
+
+# إنشاء بيئة افتراضية
 python -m venv venv
-```
+venv\Scripts\activate      # Windows
+# source venv/bin/activate  # macOS/Linux
 
-2. **تفعيل البيئة الافتراضية:**
-```bash
-# Windows
-venv\Scripts\activate
-
-# Linux/Mac
-source venv/bin/activate
-```
-
-3. **تثبيت المتطلبات:**
-```bash
+# تثبيت الحزم
 pip install -r requirements.txt
-```
 
-4. **إعداد قاعدة البيانات:**
-```bash
-python manage.py migrate
-```
-
-5. **إنشاء مستخدم مسؤول:**
-```bash
-python manage.py createsuperuser
-```
-
-6. **تشغيل الخادم:**
-```bash
-python manage.py runserver
-```
-
-7. **فتح المتصفح:**
-```
-http://localhost:8000
-```
-
-## 🔐 بيانات الدخول
-
-- **لوحة التحكم**: `/admin/`
-- **اسم المستخدم الافتراضي**: admin
-- **كلمة المرور الافتراضية**: admin123
-
-## 🗄️ قاعدة البيانات
-
-يدعم المشروع نوعين من قواعد البيانات:
-
-1. **SQLite** (الافتراضي للتنمية):
-```env
-# يستخدم تلقائياً في وضع التطوير
-DEBUG=True
-```
-
-2. **PostgreSQL** (للإنتاج على Railway):
-```env
-# Railway يضيف DATABASE_URL تلقائياً عند إضافة خدمة PostgreSQL
-# أو يمكنك تحديده يدوياً:
-DATABASE_URL=postgres://user:password@host:5432/dbname
-```
-
-### إعدادات قاعدة البيانات في Railway:
-- سيقوم Railway تلقائياً بإضافة `DATABASE_URL` عند إنشاء خدمة PostgreSQL
-- المشروع يدعم الاتصال التلقائي بقاعدة بيانات PostgreSQL
-- يمكن استخدام SQLite كخيار احتياطي بتعيين `ALLOW_SQLITE_FALLBACK=True`
-
-## 🌐 النشر على Railway
-
-### خطوات النشر السريعة:
-
-1. **ربط المستودع على Railway عبر GitHub:**
-   - افتح موقع Railway: https://railway.app
-   - سجل الدخول باستخدام GitHub
-   - اضغط على "New Project"
-   - اختر "Deploy from GitHub repo"
-   - حدد مستودع المشروع
-
-2. **إضافة خدمة PostgreSQL:**
-   - في مشروع Railway، اضغط على "New Service"
-   - اختر "Database"
-   - اختر "PostgreSQL"
-   - سيتم إضافة `DATABASE_URL` تلقائياً
-
-3. **إعدادات متغيرات البيئة:**
-   - اذهب إلى إعدادات المشروع في Railway
-   - أضف المتغيرات التالية:
-     ```
-     SECRET_KEY=your-secure-secret-key-here
-     DEBUG=False
-     ALLOWED_HOSTS=*
-     CSRF_TRUSTED_ORIGINS=https://*
-     ```
-   - Railway سيقوم تلقائياً بإضافة `DATABASE_URL`
-
-4. **النشر التلقائي:**
-   - سيقوم Railway ببناء ونشر المشروع تلقائياً عند كل دفع إلى GitHub
-   - يمكنك مراقبة حالة النشر في لوحة تحكم Railway
-
-### الدليل الشامل:
-- `RAILWAY_DEPLOYMENT_GUIDE.md` - دليل نشر Railway شامل خطوة بخطوة
-
-### ملفات النشر المهمة:
-- `railway.toml` - تكوين Railway الرئيسي
-- `Dockerfile` - إعداد الحاوية
-- `Procfile` - أمر بدء التشغيل
-- `entrypoint.sh` - سكريبت البدء
-- `requirements.txt` - المكتبات المطلوبة
-- `runtime.txt` - إصدار Python (3.11)
-- `.env.example` - مثال متغيرات البيئة
-
-## 📊 أنواع العقارات
-
-- قطعة أرض
-- بيت
-- بناية
-- شقة
-- محل تجاري
-- مستودع
-
-## 🔄 حالات العقارات
-
-- جاهز
-- قيد الإنشاء
-- مباع
-- للإيجار
-
-## 🛠️ التقنيات المستخدمة
-
-### Backend
-- **Django 5.0+**: إطار العمل الرئيسي
-- **Python 3.12**: لغة البرمجة
-- **PostgreSQL**: قاعدة البيانات (الإنتاج على Railway)
-- **SQLite**: قاعدة البيانات (التنمية)
-- **Gunicorn**: خادم WSGI للإنتاج
-- **WhiteNoise**: تقديم الملفات الثابتة
-
-### Frontend
-- **HTML5/CSS3/JavaScript**: الواجهة الأمامية
-- **Chart.js**: الرسوم البيانية التفاعلية
-- **Leaflet**: الخرائط التفاعلية
-- **Bootstrap**: إطار العمل CSS
-
-### الأمان والصلاحيات
-- **python-social-auth**: المصادقة الاجتماعية (Google, Facebook)
-- **django-cors-headers**: دعم CORS
-- **django-filter**: فلترة متقدمة
-- **Django REST Framework**: API REST
-
-### المهام المجدولة
-- **auto_freeze_expired**: تجميد المنشورات المنتهية
-- **cleanup_expired_properties**: حذف المنشورات المجمدة
-
-## 🎨 المميزات التصميمية
-
-- دعم كامل للغة العربية (RTL)
-- تصميم متجاوب يعمل على جميع الأجهزة
-- الوضع الليلي
-- رسوم متحركة سلسة
-- شريط تنقل سفلي للجوال
-- أزرار واتساب للتواصل
-
-## 🔧 أوامر Django المفيدة
-
-```bash
-# تشغيل الخادم
-python manage.py runserver
-
-# إنشاء migrations جديدة
-python manage.py makemigrations
+# نسخ ملف البيئة
+copy .env.example .env
+# عدّل .env بقيم التطوير المحلي
 
 # تطبيق migrations
 python manage.py migrate
 
-# جمع الملفات الثابتة
-python manage.py collectstatic
-
-# إنشاء مستخدم مسؤول
+# إنشاء مدير
 python manage.py createsuperuser
 
-# فحص المشروع
-python manage.py check
-
-# تجميد المنشورات المنتهية
-python manage.py auto_freeze_expired
-
-# حذف المنشورات المجمدة (وضع التجربة)
-python manage.py cleanup_expired_properties --dry-run
-
-# حذف المنشورات المجمدة (وضع فعلي)
-python manage.py cleanup_expired_properties --days=7
+# تشغيل السيرفر
+python manage.py runserver
 ```
 
-## 🔒 الأمان
+---
 
-### حماية شاملة
-- حماية CSRF مفعلة
-- حماية XSS ضد الهجمات
-- حماية SQL injection
-- Rate limiting للنماذج
-- تأمين الكوكيز
-- SSL Redirect في الإنتاج
-- HSTS Headers
-- Content Security Headers
+## 🔒 الأمان في الإنتاج
 
-### حماية الاشتراكات
-- منع تجاوز عدد العقارات
-- نظام تجميد المنشورات المنتهية
-- حذف تلقائي للمنشورات المجمدة
-- تتبع IP و User Agent
-- تسجيل جميع العمليات الحساسة
+| الإعداد | الحالة |
+|---------|--------|
+| `DEBUG=False` | ✅ مطلوب |
+| `SECRET_KEY` قوي | ✅ من متغيرات Railway |
+| HTTPS فقط | ✅ SECURE_SSL_REDIRECT مُفعَّل |
+| CSRF protection | ✅ مُفعَّل |
+| كلمة مرور المدير | ⚠️ **غيّرها فور أول دخول** |
+| `DATABASE_URL` | ✅ من Railway PostgreSQL |
 
-## 📱 التواصل
+---
 
-- نظام مراسلة مدمج
-- عرض أرقام الهاتف
-- دعم واتساب
+## 🐛 حل المشاكل الشائعة
 
-## 🔧 استكشاف الأخطاء
+**المشكلة:** `ALLOWED_HOSTS` error  
+**الحل:** أضف نطاق Railway كاملاً في متغير `ALLOWED_HOSTS` مع `RAILWAY_PUBLIC_DOMAIN`
 
-### مشاكل شائعة:
+**المشكلة:** Static files لا تظهر  
+**الحل:** تأكد أن `collectstatic` يعمل في الـ logs، و`DEBUG=False`، و`whitenoise` مثبت
 
-1. **مشاكل البيئة الافتراضية:**
-```bash
-# إعادة إنشاء البيئة
-deactivate
-rm -rf venv
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
+**المشكلة:** قاعدة البيانات لا تتصل  
+**الحل:** تحقق من أن `DATABASE_URL` مرتبط صحيحاً بـ `${{Postgres.DATABASE_URL}}`
 
-2. **مشاكل قاعدة البيانات:**
-```bash
-# حذف وإعادة إنشاء قاعدة البيانات
-rm db.sqlite3
-python manage.py migrate
-```
+**المشكلة:** Migrations ترفض بسبب `safe_migrate`  
+**الحل:** توجد migrations تحتوي على `RunPython/RunSQL` — راجعها يدوياً ثم شغّل `python manage.py migrate` مباشرة عبر Railway CLI
 
-3. **مشاكل الملفات الثابتة:**
-```bash
-# إعادة جمع الملفات الثابتة
-python manage.py collectstatic --noinput --clear
-```
+**المشكلة:** ملفات الوسائط (media) لا تظهر بعد إعادة النشر  
+**الحل:** أضف Railway Volume مرتبطاً بـ `/data/media` لحفظ الملفات بشكل دائم
 
-4. **مشاكل الاشتراكات:**
-```bash
-# تجميد المنشورات المنتهية يدوياً
-python manage.py auto_freeze_expired
+---
 
-# حذف المنشورات المجمدة
-python manage.py cleanup_expired_properties --dry-run
-```
+## 📞 المتغيرات البيئية الكاملة
 
-## 📚 ملفات إضافية
-
-- `DEPLOYMENT.md` - دليل النشر التفصيلي
-- `DEPLOYMENT_GUIDE.md` - دليل النشر على Railway
-- `INSTALLATION_GUIDE.md` - دليل التثبيت
-- `QUICKSTART.md` - بدء سريع
-- `RAILWAY_DOMAIN_SETUP.md` - إعداد النطاق المخصص
-- `ROUTES_API.md` - وثائق API
-- `SCHEDULED_TASKS_SETUP.md` - إعداد المهام المجدولة
-- `SETUP.md` - إعداد المشروع
-
-## 📄 الترخيص
-
-جميع الحقوق محفوظة © 2026 دلال
+راجع ملف [`.env.example`](.env.example) للحصول على قائمة جميع المتغيرات المتاحة مع شرح لكل منها.

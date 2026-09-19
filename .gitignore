@@ -1,53 +1,40 @@
-# Python
+# ============================================================
+# دلال — .gitignore
+# ============================================================
+
+# --- Python ---
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
+
+# --- Virtual environments ---
+.venv/
 venv/
 ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-.venv/
+env/
 env.bak/
 venv.bak/
 
-# Django
+# --- Django ---
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
 *.sqlite3
 *.sqlite3-journal
-muq.sqlite3
-muq.sqlite3-journal
 /staticfiles/
 /media/
 
-# إضافة لمنع تتبع ملفات قاعدة البيانات المحلية
-# للحفاظ على البيانات عند تحديث Git
-
-# Environment
+# --- Secrets — NEVER commit these ---
 .env
 .env.local
 .env.production
-# .env.example should be tracked for reference
+.env.staging
+# .env.example is intentionally tracked as a reference template
 
-# IDE
+# --- IDE ---
 .vscode/
 .idea/
 *.swp
@@ -56,34 +43,30 @@ muq.sqlite3-journal
 .cursor/
 .windsurf/
 
-# OS
+# --- OS ---
 .DS_Store
 Thumbs.db
 
-# Database migrations (optional - uncomment if you don't want to track migrations)
-# properties/migrations/
-
-# Backup files
+# --- Backup / archive files ---
 *.bak
 *.backup
 *.zip
 *.tar.gz
+/backups/
 
-# Local backup/OneDrive folders and links
-/OneDrive/
-*.lnk
-
-# Force Railway redeploy marker files
+# --- Force-rebuild marker files ---
 .force-railway-rebuild*
 .force-rebuild*
 .railway-force-rebuild*
 .railway-rebuild
 force_rebuild.txt
+.docker-cache-bust
+.force_rebuild*
 
-# Logs directory
+# --- Logs directory ---
 /logs/
 
-# Temporary files
+# --- Temporary / audit files ---
 *.tmp
 *.temp
 .cache/
@@ -91,37 +74,27 @@ _apply_patch.py
 _audit_*.py
 _audit_*.txt
 _makemigrations_out.txt
+template_errors*.json
 
-# PyCharm
-.idea/
-
-# VS Code
-.vscode/
-*.code-workspace
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-*.ipynb
-
-# pytest
+# --- pytest ---
 .pytest_cache/
 .coverage
 htmlcov/
 
-# MyPy
+# --- MyPy ---
 .mypy_cache/
 .dmypy.json
 dmypy.json
 
-# Celery
+# --- Celery ---
 celerybeat-schedule
 celerybeat.pid
 
-# Sphinx documentation
-docs/_build/
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb
 
-# Distribution / Packaging
-.Python
+# --- Distribution / packaging ---
 build/
 develop-eggs/
 dist/
@@ -135,4 +108,9 @@ sdist/
 var/
 wheels/
 pip-wheel-metadata/
-pip-delete-this-directory.txt
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Sphinx ---
+docs/_build/

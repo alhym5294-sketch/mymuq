@@ -7593,26 +7593,28 @@ def hotel_create_inside_iraq(request):
     """View for creating a hotel inside Iraq"""
     from .forms import PropertyForm, PropertyHotelForm
     
-    # Check subscription status
+    # التحقق من وجود حساب دلال
     broker = get_broker(request.user)
-    if broker:
-        broker.check_subscription_status()
-        # Check if user has any active subscription
-        from .models import BrokerPlanSubscription
-        active_subscriptions = BrokerPlanSubscription.objects.filter(
-            broker=broker,
-            status='active'
-        )
-        has_active_subscription = False
-        for sub in active_subscriptions:
-            if sub.is_active():
-                has_active_subscription = True
-                break
-
-        if not has_active_subscription:
-            messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
-        if not broker.can_publish_property():
+    if not broker:
+        messages.error(request, 'يجب أن يكون لديك حساب دلال لنشر فرص العمل.')
+        return redirect('jobs')
+    
+    # فحص اشتراك نشر الوظائف (job_posting) في DallalSubscription
+    job_subscription = DallalSubscription.objects.filter(
+        broker=broker,
+        subscription_type='job_posting',
+        is_active=True,
+    ).first()
+    
+    has_job_posting_subscription = (
+        job_subscription is not None
+        and not job_subscription.is_expired()
+    )
+    
+    if not has_job_posting_subscription:
+        messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
+        return redirect('subscription_plans')
+    if not broker.can_publish_property():
             if broker.is_suspended:
                 messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
                 return redirect('subscription_plans')
@@ -15479,11 +15481,8 @@ def create_service_advertisement(request):
                 break
 
         if not has_active_subscription:
-            messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
-        if not broker.is_subscription_active():
-            messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر هذه الخدمة.')
-            return redirect('subscription_plans')
+            messages.error(request, 'ليس لديك اشتراك نشر وظائف نشط. يرجى الاشتراك أولاً من صفحة تجديد الاشتراك.')
+            return redirect('subscription_renewal')
     
     if request.method == 'POST':
         form = ServiceAdvertisementForm(request.POST, request.FILES)
@@ -19421,6 +19420,26 @@ def jobs_view(request):
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
+    # Check job posting subscription for authenticated users
+    has_job_posting_sub = False
+    job_sub_days_remaining = 0
+    if request.user.is_authenticated:
+        try:
+            from .permissions import get_broker
+            from .models import DallalSubscription
+            broker = get_broker(request.user)
+            if broker:
+                job_sub = DallalSubscription.objects.filter(
+                    broker=broker,
+                    subscription_type='job_posting',
+                    is_active=True,
+                ).first()
+                if job_sub and not job_sub.is_expired():
+                    has_job_posting_sub = True
+                    job_sub_days_remaining = job_sub.get_days_remaining() or 0
+        except Exception:
+            pass
+    
     context = {
         'featured_jobs': featured_jobs,
         'jobs': page_obj,
@@ -19428,6 +19447,8 @@ def jobs_view(request):
         'governorates': IRAQ_GOVERNORATES,
         'is_paginated': paginator.num_pages > 1,
         'page_obj': page_obj,
+        'has_job_posting_sub': has_job_posting_sub,
+        'job_sub_days_remaining': job_sub_days_remaining,
     }
     
     return render(request, 'properties/jobs.html', context)
@@ -20408,36 +20429,36 @@ def job_detail(request, pk):
 
 def job_create(request):
     """صفحة نشر فرصة عمل جديدة"""
-    from properties.models import Job, JobCategory, JobImage, JobVideo
+    from properties.models import Job, JobCategory, JobImage, JobVideo, DallalSubscription
     from django.contrib import messages
     from django.utils.text import slugify
+    from django.utils import timezone
     from .permissions import get_broker
     
     if not request.user.is_authenticated:
         return redirect('login')
     
-    # Check subscription status
+    # التحقق من وجود حساب دلال
     broker = get_broker(request.user)
-    if broker:
-        broker.check_subscription_status()
-        # Check if user has any active subscription
-        from .models import BrokerPlanSubscription
-        active_subscriptions = BrokerPlanSubscription.objects.filter(
-            broker=broker,
-            status='active'
-        )
-        has_active_subscription = False
-        for sub in active_subscriptions:
-            if sub.is_active():
-                has_active_subscription = True
-                break
-
-        if not has_active_subscription:
-            messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
-        if not broker.is_subscription_active():
-            messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر هذه الخدمة.')
-            return redirect('subscription_plans')
+    if not broker:
+        messages.error(request, 'يجب أن يكون لديك حساب دلال لنشر فرص العمل.')
+        return redirect('jobs')
+    
+    # فحص اشتراك نشر الوظائف (job_posting) في DallalSubscription
+    job_subscription = DallalSubscription.objects.filter(
+        broker=broker,
+        subscription_type='job_posting',
+        is_active=True,
+    ).first()
+    
+    has_job_posting_subscription = (
+        job_subscription is not None
+        and not job_subscription.is_expired()
+    )
+    
+    if not has_job_posting_subscription:
+        messages.error(request, 'ليس لديك اشتراك نشر وظائف نشط. يرجى الاشتراك أولاً من صفحة تجديد الاشتراك.')
+        return redirect('subscription_renewal')
     
     if request.method == 'POST':
         form = JobForm(request.POST, request.FILES)
@@ -20447,16 +20468,15 @@ def job_create(request):
             job.posted_by = request.user
             job.status = 'active'
             
-            # Generate slug
-            if not job.slug:
-                job.slug = slugify(f"{job.title}-{job.id}")
-                job.save()
+            # Save first to get ID for slug
+            job.save()
             
             # Generate slug after saving to get the ID
             if not job.slug:
                 job.slug = slugify(f"{job.title}-{job.id}")
-            
-            job.save()
+                if not job.slug:  # fallback if title is non-latin
+                    job.slug = f"job-{job.id}"
+                job.save()
             
             # Handle additional images
             images = request.FILES.getlist('additional_images')
@@ -20469,7 +20489,7 @@ def job_create(request):
                 JobVideo.objects.create(job=job, video=video)
             
             messages.success(request, 'تم نشر فرصة العمل بنجاح')
-            return redirect('job_detail', pk=job.pk)
+            return redirect('job_detail', slug=job.slug)
     else:
         form = JobForm()
     
@@ -20478,6 +20498,7 @@ def job_create(request):
     return render(request, 'properties/job_create.html', {
         'form': form,
         'categories': categories,
+        'job_subscription': job_subscription,
     })
 
 

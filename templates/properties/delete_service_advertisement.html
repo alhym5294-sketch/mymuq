@@ -1,0 +1,31 @@
+{% extends 'properties/base.html' %}
+{% block title %}حذف الإعلان - دلال{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white">
+          <h4 class="mb-0"><i class="fas fa-trash me-2"></i>حذف الإعلان</h4>
+        </div>
+        <div class="card-body text-center">
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.
+          </div>
+          {% if ad %}
+          <p class="fw-bold">{{ ad.title }}</p>
+          {% endif %}
+          <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+              <i class="fas fa-trash me-1"></i>نعم، احذف
+            </button>
+            <a href="{% url 'service_provider_dashboard' %}" class="btn btn-secondary">إلغاء</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

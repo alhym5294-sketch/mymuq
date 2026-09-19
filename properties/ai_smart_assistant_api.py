@@ -280,7 +280,7 @@ def smart_assistant_suggest_alternatives(request):
             pass
         
         # Perform new search
-        from .ai_search_service import ai_search_service
+        from .ai_unified_search_service import ai_search_service
         search_results = ai_search_service.search(
             state.current_intent,
             expanded_filters,

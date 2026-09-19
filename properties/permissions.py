@@ -399,10 +399,8 @@ def can_send_messages(user):
     return broker and broker.is_active
 
 
-def can_manage_notifications(user):
-    """Check if user can manage notifications."""
-    return user.is_authenticated
-
+# NOTE: الـ can_manage_notifications الموثوق هو في السطر ~501 (admin-only version)
+# هذا التعريف البسيط أُزيل لتجنب التعارض — انظر نهاية الملف للتعريف الكامل
 
 def can_export_data(user):
     """Check if user can export data."""

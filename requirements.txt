@@ -1,53 +1,59 @@
-# Core Django
+# ============================================================
+# دلال — منصة العقارات العراقية
+# Python dependencies (pinned ranges for reproducible builds)
+# ============================================================
+
+# --- Core Django ---
 Django>=4.2,<5.3
 python-dotenv>=1.0.0
-Pillow>=10.0.0
 
-# Production server & static files
+# --- Production server & static files ---
 gunicorn>=21.0.0
 whitenoise>=6.6.0
 
-# Database
+# --- Database ---
 dj-database-url>=2.1.0
 psycopg2-binary>=2.9.9
 
-# API
+# --- API ---
 django-cors-headers>=4.0.0
 django-filter>=23.0
 djangorestframework>=3.14.0
 drf-yasg>=1.21.0
 
-# Optional: Redis cache/sessions (when REDIS_URL is set)
+# --- Caching (optional — activated when REDIS_URL is set) ---
 django-redis>=5.4.0
 
-# Optional: WebSockets (when USE_WEBSOCKETS=True)
+# --- WebSockets (optional — activated when USE_WEBSOCKETS=True) ---
 channels>=4.0.0
 channels-redis>=4.2.0
 
-# File type validation for messaging
+# --- File type validation for messaging ---
+# Requires libmagic1 system library (installed in Dockerfile)
 python-magic>=0.4.27
 
-# Social Authentication
-python-social-auth[django]>=0.3.6
+# --- Image processing ---
+Pillow>=10.0.0
+
+# --- Social Authentication ---
 social-auth-core>=5.0.0
 social-auth-app-django>=6.0.0
 
-# Additional dependencies
+# --- Singleton model (SiteSettings) ---
 django-solo>=2.0.0
+
+# --- Maps / GIS ---
 django-leaflet>=0.28.0
+
+# --- QR codes ---
 qrcode>=7.4.0
 
-# Force rebuild - 2026-09-05-02-40
-
-# Production optimization
+# --- Development utilities (safe to install in production; not loaded unless DEBUG) ---
 django-extensions>=3.2.0
 django-debug-toolbar>=4.2.0
 
-# Image processing
-Pillow>=10.0.0
-
-# Email (optional)
+# --- Email delivery (optional) ---
 django-anymail>=10.0.0
 
-# Monitoring (optional)
+# --- Error tracking (optional — activated when SENTRY_DSN is set) ---
 sentry-sdk>=1.40.0

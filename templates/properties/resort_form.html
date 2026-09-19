@@ -1,0 +1,43 @@
+{% extends 'properties/base.html' %}
+{% block title %}{% if resort %}تعديل المنتجع{% else %}إضافة منتجع{% endif %} - دلال{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h4 class="mb-0">
+        <i class="fas fa-umbrella-beach me-2"></i>
+        {% if resort %}تعديل المنتجع: {{ resort.name }}{% else %}إضافة منتجع جديد{% endif %}
+      </h4>
+    </div>
+    <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form %}
+          <div class="row">
+            {% for field in form %}
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-1"></i>{% if resort %}حفظ التغييرات{% else %}إضافة المنتجع{% endif %}
+          </button>
+          <a href="{% url 'resorts_list' %}" class="btn btn-secondary">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

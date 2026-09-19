@@ -1,0 +1,46 @@
+{% extends 'properties/base.html' %}
+{% block title %}منتجعاتي - دلال{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-umbrella-beach me-2"></i>منتجعاتي</h2>
+    <a href="{% url 'resort_create' %}" class="btn btn-primary">
+      <i class="fas fa-plus me-1"></i>إضافة منتجع
+    </a>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% if resorts %}
+    <div class="row">
+      {% for resort in resorts %}
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+          {% if resort.cover_image %}
+            <img src="{{ resort.cover_image.url }}" class="card-img-top" style="height:180px;object-fit:cover;" alt="{{ resort.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ resort.name }}</h5>
+            <p class="text-muted small">{{ resort.governorate|default:"" }}</p>
+            <div class="d-flex gap-2 mt-3">
+              <a href="{% url 'resort_update' slug=resort.slug %}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-edit me-1"></i>تعديل
+              </a>
+              <a href="{% url 'resort_delete' slug=resort.slug %}" class="btn btn-sm btn-outline-danger">
+                <i class="fas fa-trash me-1"></i>حذف
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle me-2"></i>لا توجد منتجعات مضافة بعد.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

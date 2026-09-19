@@ -7,6 +7,40 @@
 <link rel="stylesheet" href="{% static 'css/listing-pages.css' %}">
 {% endblock %}
 
+<style>
+.listing-post-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.listing-post-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+    color: white;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+}
+.listing-post-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 122, 0, 0.4);
+    color: white;
+    text-decoration: none;
+}
+.listing-sub-badge {
+    font-size: 12px;
+    color: #2ecc71;
+    font-weight: 500;
+}
+</style>
+
 {% block extra_js %}
 <script src="{% static 'js/listing-pages.js' %}" defer></script>
 <script src="{% static 'js/search-autocomplete.js' %}" defer></script>
@@ -38,6 +72,19 @@
                        value="{{ search|default:'' }}">
                 <span class="listing-search-icon">🔍</span>
             </div>
+
+            <!-- Post Job Button -->
+            {% if user.is_authenticated %}
+            <div class="listing-post-action">
+                <a href="{% url 'job_post' %}" class="listing-post-btn">
+                    <span>➕</span>
+                    <span>نشر وظيفة</span>
+                </a>
+                {% if has_job_posting_sub %}
+                <span class="listing-sub-badge">✅ اشتراك نشط ({{ job_sub_days_remaining }} يوم)</span>
+                {% endif %}
+            </div>
+            {% endif %}
 
             <!-- Actions -->
             <div class="listing-actions">

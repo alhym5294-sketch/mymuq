@@ -1,0 +1,50 @@
+{% extends 'properties/base.html' %}
+{% block title %}عقود العقار - دلال{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">
+      <i class="fas fa-file-contract me-2"></i>
+      عقود العقار: {{ property.title|default:"" }}
+    </h2>
+    <a href="{% url 'contract_create' %}" class="btn btn-primary">
+      <i class="fas fa-plus me-1"></i>عقد جديد
+    </a>
+  </div>
+  {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+  {% if contracts %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>رقم العقد</th><th>النوع</th><th>الحالة</th>
+            <th>تاريخ البداية</th><th>تاريخ النهاية</th><th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for contract in contracts %}
+          <tr>
+            <td>{{ contract.contract_number|default:contract.id }}</td>
+            <td>{{ contract.get_contract_type_display|default:contract.contract_type }}</td>
+            <td>
+              <span class="badge bg-{% if contract.status == 'active' %}success{% elif contract.status == 'draft' %}secondary{% else %}danger{% endif %}">
+                {{ contract.get_status_display|default:contract.status }}
+              </span>
+            </td>
+            <td>{{ contract.start_date|date:"Y-m-d"|default:"—" }}</td>
+            <td>{{ contract.end_date|date:"Y-m-d"|default:"—" }}</td>
+            <td>
+              <a href="{% url 'contract_detail' contract_id=contract.id %}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>لا توجد عقود لهذا العقار.</div>
+  {% endif %}
+</div>
+{% endblock %}
