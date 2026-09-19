@@ -1,75 +1,345 @@
 #!/bin/bash
+# =============================================================================
+# Django Production Deployment Script for Railway
+# With strict data safety and PostgreSQL 18 compatibility
+# =============================================================================
 set -euo pipefail
 
-echo "Starting Django on Railway (port ${PORT:-8000})"
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
 
-# --- Validate required environment variables in production ---
+log_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
+
+log_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+log_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
+
+log_step() {
+    echo ""
+    echo "========================================================================"
+    echo "[$1] $2"
+    echo "========================================================================"
+}
+
+# =============================================================================
+# Step 1: Environment Validation
+# =============================================================================
+log_step "1" "Checking Environment"
+
+PORT="${PORT:-8000}"
+log_info "Starting Django on Railway (port $PORT)"
+
+# Validate required environment variables in production
 if [ "${DEBUG:-False}" = "False" ] || [ "${DEBUG:-false}" = "false" ] || [ -z "${DEBUG:-}" ]; then
-    [ -n "${DATABASE_URL:-}" ] || { echo "ERROR: DATABASE_URL is required in production."; exit 1; }
-    [ -n "${SECRET_KEY:-}" ] || { echo "ERROR: SECRET_KEY is required in production."; exit 1; }
-    [ -n "${ALLOWED_HOSTS:-}" ] || { echo "ERROR: ALLOWED_HOSTS is required in production."; exit 1; }
+    log_info "Running in PRODUCTION mode"
+    
+    if [ -z "${DATABASE_URL:-}" ]; then
+        log_error "DATABASE_URL is required in production"
+        exit 1
+    fi
+    
+    if [ -z "${SECRET_KEY:-}" ]; then
+        log_error "SECRET_KEY is required in production"
+        exit 1
+    fi
+    
+    if [ -z "${ALLOWED_HOSTS:-}" ]; then
+        log_error "ALLOWED_HOSTS is required in production"
+        exit 1
+    fi
+    
+    log_info "All required environment variables are set"
+else
+    log_warn "Running in DEVELOPMENT mode"
 fi
+
+# =============================================================================
+# Step 2: Django System Check
+# =============================================================================
+log_step "2" "Django System Check"
+
+log_info "Running django-admin check..."
+if python manage.py check --deploy 2>&1 | tee /tmp/check_output.log; then
+    log_info "Django system check passed"
+else
+    log_error "Django system check failed"
+    cat /tmp/check_output.log
+    exit 1
+fi
+
+# =============================================================================
+# Step 3: Database Connection Test
+# =============================================================================
+log_step "3" "Database Connection Test"
+
+if [ -n "${DATABASE_URL:-}" ]; then
+    log_info "Testing PostgreSQL connection..."
+    
+    # Extract connection details
+    if python -c "
+import os
+import sys
+try:
+    from django.db import connection
+    connection.ensure_connection()
+    print('✓ PostgreSQL connection OK')
+    cursor = connection.cursor()
+    cursor.execute('SELECT version()')
+    version = cursor.fetchone()[0]
+    print(f'PostgreSQL version: {version}')
+except Exception as e:
+    print(f'✗ PostgreSQL connection failed: {e}')
+    sys.exit(1)
+" 2>&1; then
+        log_info "Database connection successful"
+    else
+        log_error "Database connection failed"
+        exit 1
+    fi
+else
+    log_warn "No DATABASE_URL set - using SQLite (development only)"
+fi
+
+# =============================================================================
+# Step 4: Check for Pending Migrations
+# =============================================================================
+log_step "4" "Checking Migrations Status"
+
+log_info "Checking for model changes without migrations..."
+if python manage.py makemigrations --check --dry-run 2>&1 | tee /tmp/makemigrations_check.log; then
+    log_info "✓ All model changes have migrations"
+else
+    log_error "✗ Models have changes that are not reflected in migrations!"
+    log_error "You MUST run 'python manage.py makemigrations' locally and commit the new migrations."
+    log_error "Deployment cannot continue with inconsistent models."
+    cat /tmp/makemigrations_check.log
+    
+    # Allow override with explicit environment variable
+    if [ "${ALLOW_MISSING_MIGRATIONS:-false}" = "true" ]; then
+        log_warn "ALLOW_MISSING_MIGRATIONS=true - Continuing despite missing migrations"
+        log_warn "This is DANGEROUS and may cause runtime errors!"
+    else
+        exit 1
+    fi
+fi
+
+# =============================================================================
+# Step 5: Create Directories
+# =============================================================================
+log_step "5" "Creating Required Directories"
 
 mkdir -p /data/media /data/backups
+log_info "Created /data/media and /data/backups"
 
-# --- Optional: PostgreSQL backup before migrations ---
-# Failures here are non-fatal; we warn and continue to avoid blocking deploys.
-if [ "${DATABASE_BACKUP_ON_DEPLOY:-true}" = "true" ] \
-   && [ -n "${DATABASE_URL:-}" ] \
-   && command -v pg_dump &>/dev/null; then
+# =============================================================================
+# Step 6: PostgreSQL Backup (Production Only)
+# =============================================================================
+log_step "6" "PostgreSQL Backup"
+
+BACKUP_ENABLED="${DATABASE_BACKUP_ON_DEPLOY:-true}"
+BACKUP_REQUIRED="${DATABASE_BACKUP_REQUIRED:-false}"
+
+if [ "$BACKUP_ENABLED" = "true" ] && [ -n "${DATABASE_URL:-}" ]; then
     backup_file="/data/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).dump"
-    echo "Creating PostgreSQL backup before migrations..."
-    pg_dump --format=custom --no-owner --file="$backup_file" "$DATABASE_URL" \
-        && echo "Backup saved to $backup_file" \
-        || echo "WARNING: Backup failed — continuing deploy without backup."
+    log_info "Creating PostgreSQL backup: $backup_file"
+    
+    # Check pg_dump version
+    PG_DUMP_VERSION=$(pg_dump --version | grep -oP '\d+' | head -1)
+    log_info "pg_dump version: $PG_DUMP_VERSION"
+    
+    # Attempt backup
+    if timeout 600 pg_dump --format=custom --no-owner --file="$backup_file" "$DATABASE_URL" 2>&1; then
+        # Verify backup file exists and is not empty
+        if [ -f "$backup_file" ] && [ -s "$backup_file" ]; then
+            BACKUP_SIZE=$(stat -f%z "$backup_file" 2>/dev/null || stat -c%s "$backup_file" 2>/dev/null)
+            log_info "✓ Backup successful: $backup_file ($BACKUP_SIZE bytes)"
+            
+            # Create checksum
+            if command -v sha256sum &>/dev/null; then
+                sha256sum "$backup_file" > "$backup_file.sha256"
+                log_info "✓ Backup checksum created"
+            fi
+        else
+            log_error "✗ Backup file is empty or doesn't exist"
+            
+            if [ "$BACKUP_REQUIRED" = "true" ]; then
+                log_error "DATABASE_BACKUP_REQUIRED=true - Cannot continue without valid backup"
+                exit 1
+            else
+                log_warn "Continuing without backup (not required)"
+            fi
+        fi
+    else
+        log_warn "✗ Backup failed (pg_dump error)"
+        
+        if [ "$BACKUP_REQUIRED" = "true" ]; then
+            log_error "DATABASE_BACKUP_REQUIRED=true - Cannot continue without backup"
+            exit 1
+        else
+            log_warn "Continuing without backup (not required)"
+        fi
+    fi
 else
-    echo "Skipping pre-deploy backup (disabled or pg_dump not available)."
+    if [ "$BACKUP_ENABLED" = "false" ]; then
+        log_info "Backup disabled (DATABASE_BACKUP_ON_DEPLOY=false)"
+    else
+        log_info "Skipping backup (no DATABASE_URL)"
+    fi
 fi
 
-# --- Apply migrations ---
-echo "Applying guarded migrations..."
-timeout 600 python manage.py safe_migrate
+# =============================================================================
+# Step 7: Database Migrations
+# =============================================================================
+log_step "7" "Applying Database Migrations"
 
-# --- Collect static files ---
-echo "Collecting static files..."
-python manage.py collectstatic --noinput
+log_info "Running migrations with safety checks..."
 
-# --- Create/update superuser from environment variables ---
-# Set DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_EMAIL, DJANGO_SUPERUSER_PASSWORD
-# to control the default admin account at deploy time.
+# Show migration plan
+log_info "Migration plan:"
+python manage.py migrate --plan 2>&1 | head -20
+
+# Apply migrations using safe_migrate command
+if timeout 600 python manage.py safe_migrate 2>&1 | tee /tmp/migrate_output.log; then
+    log_info "✓ Migrations completed successfully"
+else
+    MIGRATE_EXIT_CODE=$?
+    log_error "✗ Migrations failed with exit code $MIGRATE_EXIT_CODE"
+    cat /tmp/migrate_output.log
+    
+    # Check if it's a destructive migration warning
+    if grep -q "potentially destructive" /tmp/migrate_output.log; then
+        log_error "Destructive migrations detected!"
+        log_error "Review the migrations and:"
+        log_error "  1. Ensure you have a valid backup"
+        log_error "  2. Set ALLOW_DESTRUCTIVE_MIGRATIONS=true if you want to proceed"
+        log_error "  3. Or use --force flag in safe_migrate"
+    fi
+    
+    exit 1
+fi
+
+# =============================================================================
+# Step 8: Collect Static Files
+# =============================================================================
+log_step "8" "Collecting Static Files"
+
+log_info "Running collectstatic..."
+if python manage.py collectstatic --noinput 2>&1 | tee /tmp/collectstatic_output.log; then
+    # Count collected files
+    FILE_COUNT=$(grep -oP '\d+(?= static file)' /tmp/collectstatic_output.log | head -1 || echo "unknown")
+    log_info "✓ Collected $FILE_COUNT static files"
+else
+    log_error "✗ collectstatic failed"
+    cat /tmp/collectstatic_output.log
+    exit 1
+fi
+
+# =============================================================================
+# Step 9: Create/Update Superuser
+# =============================================================================
+log_step "9" "Superuser Setup"
+
 if [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
-    echo "Ensuring superuser '${DJANGO_SUPERUSER_USERNAME}' exists..."
+    log_info "Ensuring superuser '${DJANGO_SUPERUSER_USERNAME}' exists..."
+    
     python manage.py shell -c "
-import os, django
+import os
 from django.contrib.auth import get_user_model
 User = get_user_model()
 username = os.environ['DJANGO_SUPERUSER_USERNAME']
-email    = os.environ.get('DJANGO_SUPERUSER_EMAIL', '')
+email = os.environ.get('DJANGO_SUPERUSER_EMAIL', '')
 password = os.environ['DJANGO_SUPERUSER_PASSWORD']
-user, created = User.objects.get_or_create(username=username, defaults={'email': email})
-if created:
+try:
+    user, created = User.objects.get_or_create(username=username, defaults={'email': email})
     user.set_password(password)
     user.is_staff = True
     user.is_superuser = True
     user.save()
-    print(f'Superuser {username!r} created.')
-else:
-    # Always update password & flags on each deploy so env var changes take effect
-    user.set_password(password)
-    user.is_staff = True
-    user.is_superuser = True
-    user.save()
-    print(f'Superuser {username!r} updated.')
-" || echo "WARNING: Superuser setup failed — continuing."
+    if created:
+        print(f'✓ Superuser {username!r} created')
+    else:
+        print(f'✓ Superuser {username!r} updated')
+except Exception as e:
+    print(f'✗ Superuser setup failed: {e}')
+    exit(1)
+" || log_warn "Superuser setup failed - continuing"
+else
+    log_info "No superuser credentials provided (skipping)"
 fi
 
-# --- Start Gunicorn ---
+# =============================================================================
+# Step 10: Final Health Check
+# =============================================================================
+log_step "10" "Pre-Start Health Check"
+
+log_info "Verifying deployment readiness..."
+
+# Check critical settings
+python -c "
+from django.conf import settings
+import sys
+
+issues = []
+
+if settings.DEBUG:
+    issues.append('DEBUG=True in production')
+
+if not settings.SECRET_KEY or settings.SECRET_KEY.startswith('django-insecure'):
+    issues.append('Insecure SECRET_KEY')
+
+if not settings.ALLOWED_HOSTS or '*' in settings.ALLOWED_HOSTS:
+    issues.append('ALLOWED_HOSTS not properly configured')
+
+if 'whitenoise' not in ' '.join([str(m).lower() for m in settings.MIDDLEWARE]):
+    issues.append('WhiteNoise middleware not found')
+
+if issues:
+    print('⚠ Configuration issues detected:')
+    for issue in issues:
+        print(f'  - {issue}')
+    if settings.DEBUG:
+        print('Continuing in DEBUG mode...')
+    else:
+        sys.exit(1)
+else:
+    print('✓ Configuration validated')
+"
+
+# =============================================================================
+# Step 11: Start Gunicorn
+# =============================================================================
+log_step "11" "Starting Gunicorn"
+
+GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
+GUNICORN_THREADS="${GUNICORN_THREADS:-4}"
+GUNICORN_TIMEOUT="${GUNICORN_TIMEOUT:-300}"
+
+log_info "Gunicorn configuration:"
+log_info "  Workers: $GUNICORN_WORKERS"
+log_info "  Threads: $GUNICORN_THREADS"
+log_info "  Timeout: $GUNICORN_TIMEOUT seconds"
+log_info "  Bind: 0.0.0.0:$PORT"
+
+log_info "Starting Gunicorn..."
+
 exec gunicorn dalal_project.wsgi:application \
-    --bind "0.0.0.0:${PORT:-8000}" \
-    --workers "${GUNICORN_WORKERS:-2}" \
-    --threads "${GUNICORN_THREADS:-4}" \
-    --timeout "${GUNICORN_TIMEOUT:-300}" \
+    --bind "0.0.0.0:${PORT}" \
+    --workers "${GUNICORN_WORKERS}" \
+    --threads "${GUNICORN_THREADS}" \
+    --timeout "${GUNICORN_TIMEOUT}" \
     --access-logfile - \
     --error-logfile - \
     --log-level info \
-    --worker-class gthread
+    --worker-class gthread \
+    --max-requests 1000 \
+    --max-requests-jitter 50 \
+    --preload

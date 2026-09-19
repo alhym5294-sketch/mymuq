@@ -1,13 +1,22 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-18-06-45 - Add model existence check
+# Force rebuild - 2026-09-19 - PostgreSQL 18 client compatibility
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
-# Install system dependencies (including libmagic for python-magic)
+# Install PostgreSQL 18 repository
+RUN apt-get update && apt-get install -y \
+    wget \
+    gnupg2 \
+    lsb-release \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
+    && echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install system dependencies with PostgreSQL 18 client
 RUN apt-get update && apt-get install -y \
     gcc \
-    postgresql-client \
+    postgresql-client-18 \
     python3-dev \
     libpq-dev \
     libmagic1 \
@@ -25,9 +34,18 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install runtime dependencies (libmagic1 needed by python-magic)
+# Install PostgreSQL 18 repository
 RUN apt-get update && apt-get install -y \
-    postgresql-client \
+    wget \
+    gnupg2 \
+    lsb-release \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
+    && echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install runtime dependencies with PostgreSQL 18 client
+RUN apt-get update && apt-get install -y \
+    postgresql-client-18 \
     libpq5 \
     libmagic1 \
     curl \
