@@ -210,6 +210,68 @@ log_info "Running migrations with safety checks..."
 log_info "Migration plan:"
 python manage.py migrate --plan 2>&1 | head -20
 
+# =============================================================================
+# Migration Safety Validation
+# =============================================================================
+log_info "Validating migration operations for destructive changes..."
+
+# Get SQL for pending migrations
+MIGRATION_SQL=$(python manage.py sqlmigrate properties 0248 2>&1 || echo "NO_MIGRATION")
+
+if [ "$MIGRATION_SQL" != "NO_MIGRATION" ]; then
+    log_info "Checking migration 0248 for destructive operations..."
+    
+    # Check for DROP operations
+    if echo "$MIGRATION_SQL" | grep -qiE "DROP TABLE|DROP COLUMN"; then
+        log_error "==================== DESTRUCTIVE MIGRATION DETECTED ===================="
+        log_error "Migration 0248 contains DROP operations that will DELETE production data!"
+        log_error ""
+        log_error "Operations detected:"
+        echo "$MIGRATION_SQL" | grep -iE "DROP TABLE|DROP COLUMN" | head -10
+        log_error ""
+        log_error "THIS IS BLOCKED FOR DATA SAFETY!"
+        log_error ""
+        log_error "Required actions:"
+        log_error "  1. Review MIGRATION_0248_SAFETY_AUDIT.md in project root"
+        log_error "  2. Restore removed fields to models.py"
+        log_error "  3. Delete migration 0248"
+        log_error "  4. Run makemigrations again to create safe migration"
+        log_error ""
+        log_error "If you have reviewed and approved this destructive migration:"
+        log_error "  Set environment variable: APPROVED_DESTRUCTIVE_MIGRATION=0248"
+        log_error "======================================================================="
+        
+        if [ "${APPROVED_DESTRUCTIVE_MIGRATION:-}" = "0248" ]; then
+            log_warn "APPROVED_DESTRUCTIVE_MIGRATION=0248 - Allowing destructive migration"
+            log_warn "Proceeding with data-deleting operations..."
+        else
+            exit 1
+        fi
+    fi
+    
+    # Check for specific problematic fields that are still referenced in code
+    CRITICAL_FIELDS="instagram_url|portfolio_url|emergency_service|phone_secondary|monday_hours|company_description|application_deadline|bonuses"
+    
+    if echo "$MIGRATION_SQL" | grep -qE "DROP COLUMN.*(${CRITICAL_FIELDS})"; then
+        log_error "==================== CRITICAL FIELD REMOVAL DETECTED ==================="
+        log_error "Migration attempts to remove fields still referenced in application code!"
+        log_error ""
+        log_error "Fields detected:"
+        echo "$MIGRATION_SQL" | grep -E "DROP COLUMN.*(${CRITICAL_FIELDS})"
+        log_error ""
+        log_error "These fields are actively used in:"
+        log_error "  - properties/views.py"
+        log_error "  - properties/forms.py"
+        log_error "  - properties/map_api.py"
+        log_error ""
+        log_error "Removing them will BREAK the application!"
+        log_error "======================================================================="
+        exit 1
+    fi
+fi
+
+log_info "✓ Migration validation passed (no unauthorized destructive operations)"
+
 # Apply migrations using safe_migrate command
 if timeout 600 python manage.py safe_migrate 2>&1 | tee /tmp/migrate_output.log; then
     log_info "✓ Migrations completed successfully"
