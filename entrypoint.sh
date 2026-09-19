@@ -84,12 +84,14 @@ log_step "3" "Database Connection Test"
 if [ -n "${DATABASE_URL:-}" ]; then
     log_info "Testing PostgreSQL connection..."
     
-    # Extract connection details
+    # Test connection using Django
     if python -c "
 import os
-import sys
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+import django
+django.setup()
+from django.db import connection
 try:
-    from django.db import connection
     connection.ensure_connection()
     print('✓ PostgreSQL connection OK')
     cursor = connection.cursor()
@@ -98,6 +100,7 @@ try:
     print(f'PostgreSQL version: {version}')
 except Exception as e:
     print(f'✗ PostgreSQL connection failed: {e}')
+    import sys
     sys.exit(1)
 " 2>&1; then
         log_info "Database connection successful"
