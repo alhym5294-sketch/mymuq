@@ -215,13 +215,20 @@ class SubscriptionService:
     @staticmethod
     def get_broker_subscription(broker):
         """الحصول على الاشتراك النشط للدلال"""
-        from django.db import transaction
+        from django.db.models import Q
+        from django.utils import timezone
         from .models import BrokerPlanSubscription
-        
+
+        if not broker:
+            return None
+        now = timezone.now()
         return BrokerPlanSubscription.objects.filter(
             broker=broker,
-            status='active'
-        ).select_related('plan').first()
+            status='active',
+        ).filter(
+            Q(actual_end_date__gt=now) |
+            Q(actual_end_date__isnull=True, end_date__gt=now)
+        ).select_related('plan').order_by('-actual_end_date', '-end_date').first()
     
     @staticmethod
     def is_subscription_active(subscription):
@@ -295,6 +302,8 @@ class SubscriptionService:
             ).select_for_update().first()
 
             if subscription:
+                if not subscription.is_active():
+                    raise Exception("الاشتراك منتهي")
                 if subscription.properties_used >= subscription.plan.max_properties:
                     raise Exception("تجاوزت الحد الأقصى للعقارات")
                 subscription.properties_used = F('properties_used') + 1
@@ -383,22 +392,26 @@ class SubscriptionService:
         broker = Broker.objects.filter(user=user).first()
         if not broker:
             return False, "ليس دلالاً"
-        
+
+        # Use the same authoritative check as the creation flow.  It supports
+        # both the current advanced plans and legacy SubscriptionPlan records.
+        if str(action).strip().lower() in {'add property', 'add_property'}:
+            allowed, message = SubscriptionService.can_add_property(broker)
+            if allowed:
+                return True, message
+            SubscriptionService.log_bypass_attempt(
+                user, action, ip_address, user_agent,
+                f"محاولة إضافة عقار مرفوضة: {message}"
+            )
+            return False, message
+
         subscription = SubscriptionService.get_broker_subscription(broker)
-        
-        if not subscription:
+        if not subscription or not SubscriptionService.is_subscription_active(subscription):
             SubscriptionService.log_bypass_attempt(
                 user, action, ip_address, user_agent,
                 "محاولة إجراء بدون اشتراك نشط"
             )
             return False, "لا يوجد اشتراك نشط"
-        
-        if not SubscriptionService.is_subscription_active(subscription):
-            SubscriptionService.log_bypass_attempt(
-                user, action, ip_address, user_agent,
-                "محاولة إجراء باشتراك منتهي"
-            )
-            return False, "الاشتراك منتهي"
         
         return True, "الاشتراك نشط"
     

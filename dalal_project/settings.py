@@ -9,6 +9,7 @@ from pathlib import Path
 import logging
 
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 load_dotenv()
 
@@ -49,31 +50,16 @@ if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-local-dev-only-change-me'
     else:
-        # Generate a random SECRET_KEY for production if not set
-        import secrets
-        SECRET_KEY = secrets.token_urlsafe(50)
-        print(f"WARNING: SECRET_KEY not set. Generated a random SECRET_KEY for Railway...")
-        print("RECOMMENDATION: Set SECRET_KEY in Railway Variables for stable sessions.")
+        raise ImproperlyConfigured('SECRET_KEY must be set in production.')
 
 # Custom domain
-custom_domain = os.getenv('CUSTOM_DOMAIN', 'daluailiraq.com')
+custom_domain = os.getenv('CUSTOM_DOMAIN', '').strip()
 
-# Configure ALLOWED_HOSTS
-# Start with '*' to accept all hosts (bypass ALLOWED_HOSTS check)
-ALLOWED_HOSTS = ['*']
-
-# Add additional hosts from environment
-ALLOWED_HOSTS = _unique(ALLOWED_HOSTS + _parse_csv_env('ALLOWED_HOSTS'))
+# Configure ALLOWED_HOSTS.  Wildcards deliberately are not accepted in production.
+ALLOWED_HOSTS = _parse_csv_env('ALLOWED_HOSTS')
 
 # Explicitly add Railway domains
 ALLOWED_HOSTS = _unique(ALLOWED_HOSTS + [
-    '.railway.app',
-    'healthcheck.railway.app',
-    '.up.railway.app',
-    'mup.up.railway.app',
-    'muq.up.railway.app',
-    'muqq.up.railway.app',
-    'dallal1-production.up.railway.app',
     'localhost',
     '127.0.0.1',
 ])
@@ -87,6 +73,8 @@ if railway_public_domain:
 
 if DEBUG:
     ALLOWED_HOSTS = _unique(ALLOWED_HOSTS + ['localhost', '127.0.0.1', '[::1]'])
+elif not ALLOWED_HOSTS:
+    raise ImproperlyConfigured('ALLOWED_HOSTS must be set in production.')
 
 # Log ALLOWED_HOSTS for debugging (only in development)
 if DEBUG:
@@ -107,10 +95,6 @@ if DEBUG:
         'http://127.0.0.1:50527',
         'http://localhost:50527',
         railway_domain and f'https://{railway_domain}',
-        'https://mup.up.railway.app',
-        'https://muq.up.railway.app',
-        'https://muqq.up.railway.app',
-        'https://*.up.railway.app',  # Allow all Railway domains
     ]
     # Filter out None values
     CSRF_TRUSTED_ORIGINS = [origin for origin in CSRF_TRUSTED_ORIGINS if origin]
@@ -118,9 +102,6 @@ if DEBUG:
     SESSION_COOKIE_SECURE = False
 else:
     CSRF_TRUSTED_ORIGINS = _unique([
-        'https://mup.up.railway.app',
-        'https://muq.up.railway.app',
-        'https://muqq.up.railway.app',
     ] + _parse_csv_env('CSRF_TRUSTED_ORIGINS'))
 
 if railway_public_domain:
@@ -257,9 +238,8 @@ if not database_url:
         database_url = f'postgres://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}'
         logger.info(f"DATABASE_URL constructed from env vars")
 
-# Log the final DATABASE_URL value (first 50 chars for security)
+# Do not log database URLs: they contain credentials.
 if database_url:
-    logger.info(f"DATABASE_URL final value (first 50 chars): {database_url[:50]}")
     # Validate database URL - reject placeholder values
     invalid_patterns = ['@host:', 'user:password@']
     if any(pattern in database_url for pattern in invalid_patterns):
@@ -289,21 +269,7 @@ elif os.getenv('ALLOW_SQLITE_FALLBACK', 'False').lower() == 'true':
         }
     }
 else:
-    # Production: Try to start with empty DATABASE_URL and let Railway inject it
-    # This is a workaround for Railway Reference Variable resolution issues
-    logger.warning("DATABASE_URL not set in environment. Railway should inject it automatically.")
-    logger.warning("If this persists, check Railway Reference Variable configuration.")
-    # Fallback to a default connection that Railway will override
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': 'railway',
-            'USER': 'postgres',
-            'PASSWORD': '',
-            'HOST': 'localhost',
-            'PORT': '5432',
-        }
-    }
+    raise ImproperlyConfigured('DATABASE_URL is required in production; SQLite fallback is disabled.')
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -331,7 +297,7 @@ else:
 # Use persistent volume for media files on Railway
 import os
 if os.environ.get('RAILWAY_ENVIRONMENT'):
-    MEDIA_ROOT = '/app/media'  # Use symlink to /data/media
+    MEDIA_ROOT = '/data/media'
 else:
     MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -351,19 +317,16 @@ X_FRAME_OPTIONS = 'DENY'
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# Always use secure cookies for HTTPS (Railway deployment)
-# Temporarily disabled for debugging CSRF issues
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', str(not DEBUG)).lower() == 'true'
+CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', str(not DEBUG)).lower() == 'true'
+SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', str(not DEBUG)).lower() == 'true'
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('SECURE_HSTS_INCLUDE_SUBDOMAINS', str(not DEBUG)).lower() == 'true'
+SECURE_HSTS_PRELOAD = os.getenv('SECURE_HSTS_PRELOAD', str(not DEBUG)).lower() == 'true'
 
-if not DEBUG:
-    SECURE_SSL_REDIRECT = False
-    SECURE_HSTS_SECONDS = 0
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-    SECURE_HSTS_PRELOAD = False
-
-# Disable DEBUG for production
-DEBUG = False
+# Blocks application-level hard deletes in production.  It can only be bypassed
+# deliberately by setting DATA_DELETION_PROTECTION=False for a maintenance run.
+DATA_DELETION_PROTECTION = os.getenv('DATA_DELETION_PROTECTION', str(not DEBUG)).lower() == 'true'
 
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False

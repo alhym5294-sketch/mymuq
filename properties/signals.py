@@ -3,7 +3,9 @@ Cache Invalidation Signals
 Automatically invalidate cache when models are modified
 """
 
-from django.db.models.signals import post_save, post_delete
+from django.conf import settings
+from django.db.models.deletion import ProtectedError
+from django.db.models.signals import post_save, post_delete, pre_delete
 from django.dispatch import receiver
 from django.core.cache import cache
 from .models import Property, PropertyImage, HotelPage
@@ -13,6 +15,21 @@ from .cache_utils import (
     invalidate_location_cache,
     CACHE_KEYS
 )
+
+
+@receiver(pre_delete)
+def prevent_hard_delete(sender, instance, using, **kwargs):
+    """Fail closed when production data-deletion protection is enabled.
+
+    This catches both ``instance.delete()`` and ``QuerySet.delete()`` from the
+    Django application.  Database owners can still alter a database directly,
+    so the Railway database credentials must remain private.
+    """
+    if getattr(settings, 'DATA_DELETION_PROTECTION', False):
+        raise ProtectedError(
+            'Hard deletion is disabled while DATA_DELETION_PROTECTION is enabled.',
+            [instance],
+        )
 
 
 @receiver(post_save, sender=Property)

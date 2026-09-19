@@ -1,5 +1,6 @@
 import os
 import uuid
+import logging
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -12,6 +13,8 @@ from django.utils.text import slugify
 from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.urls import reverse
+
+logger = logging.getLogger('properties')
 
 from .constants import (
     IRAQ_GOVERNORATES,
@@ -1321,7 +1324,24 @@ class SubscriptionRenewalRequest(models.Model):
     # Security tracking
     ip_address = models.GenericIPAddressField(null=True, blank=True, verbose_name='IP العنوان')
     user_agent = models.TextField(blank=True, verbose_name='User Agent')
-    
+
+    # Priority (used by the admin renewal panel)
+    PRIORITY_NORMAL = 'normal'
+    PRIORITY_MEDIUM = 'medium'
+    PRIORITY_HIGH = 'high'
+    PRIORITY_CHOICES = [
+        (PRIORITY_NORMAL, 'عادية'),
+        (PRIORITY_MEDIUM, 'متوسطة'),
+        (PRIORITY_HIGH, 'عالية'),
+    ]
+    priority = models.CharField(
+        max_length=20,
+        choices=PRIORITY_CHOICES,
+        default=PRIORITY_NORMAL,
+        verbose_name='الأولوية',
+        help_text='أولوية مراجعة الطلب في لوحة الإدارة',
+    )
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
     
@@ -14322,6 +14342,88 @@ class TravelCompanyVideo(models.Model):
     
     def __str__(self):
         return f'{self.company.name} - فيديو {self.order}'
+
+
+class TravelCompanyPost(models.Model):
+    """Post inside a travel company page (trip offers, tickets, hotels, visa...)"""
+    company = models.ForeignKey(TravelCompany, on_delete=models.CASCADE, related_name='posts', verbose_name='شركة السفر')
+    title = models.CharField(max_length=300, verbose_name='عنوان المنشور')
+    post_type = models.CharField(max_length=20, choices=[('trip', 'رحلة سياحية'), ('offer', 'عرض سفر'), ('ticket', 'تذكرة طيران'), ('hotel', 'فندق'), ('visa', 'تأشيرة'), ('umrah', 'عمرة'), ('hajj', 'حج'), ('transport', 'نقل سياحي'), ('general', 'إعلان عام'), ('special_offer', 'عرض خاص')], default='general', verbose_name='نوع المنشور')
+    description = models.TextField(verbose_name='وصف المنشور')
+    main_image = models.ImageField(upload_to='travel_company_posts/', blank=True, null=True, verbose_name='صورة المنشور')
+    external_link = models.URLField(blank=True, verbose_name='رابط خارجي')
+    is_active = models.BooleanField(default=True, verbose_name='نشط')
+    is_featured = models.BooleanField(default=False, verbose_name='مميز')
+    views_count = models.PositiveIntegerField(default=0, verbose_name='عدد المشاهدات')
+
+    # Trip fields
+    departure_country = models.CharField(max_length=100, blank=True, verbose_name='بلد الانطلاق')
+    departure_city = models.CharField(max_length=100, blank=True, verbose_name='مدينة الانطلاق')
+    destination_country = models.CharField(max_length=100, blank=True, verbose_name='بلد الوصول')
+    destination_city = models.CharField(max_length=100, blank=True, verbose_name='مدينة الوصول')
+    departure_date = models.DateField(blank=True, null=True, verbose_name='تاريخ المغادرة')
+    return_date = models.DateField(blank=True, null=True, verbose_name='تاريخ العودة')
+    duration_days = models.PositiveIntegerField(blank=True, null=True, verbose_name='عدد الأيام')
+    duration_nights = models.PositiveIntegerField(blank=True, null=True, verbose_name='عدد الليالي')
+    persons_count = models.PositiveIntegerField(blank=True, null=True, verbose_name='عدد الأشخاص')
+    trip_type = models.CharField(max_length=20, choices=[('one_way', 'ذهاب'), ('round_trip', 'ذهاب وعودة')], blank=True, verbose_name='نوع الرحلة')
+
+    # Hotel fields
+    hotel_name = models.CharField(max_length=200, blank=True, verbose_name='اسم الفندق')
+    hotel_stars = models.PositiveIntegerField(blank=True, null=True, verbose_name='تصنيف الفندق (نجوم)')
+    hotel_room_type = models.CharField(max_length=100, blank=True, verbose_name='نوع الغرفة')
+    hotel_nights = models.PositiveIntegerField(blank=True, null=True, verbose_name='عدد الليالي بالفندق')
+    includes_breakfast = models.BooleanField(default=False, verbose_name='وجبة الإفطار مشمولة')
+    includes_accommodation = models.BooleanField(default=False, verbose_name='الإقامة مشمولة')
+
+    # Flight fields
+    airline = models.CharField(max_length=200, blank=True, verbose_name='شركة الطيران')
+    flight_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الرحلة')
+    flight_class = models.CharField(max_length=20, choices=[('economy', 'اقتصادية'), ('business', 'رجال أعمال'), ('first', 'أولى')], blank=True, verbose_name='درجة السفر')
+
+    # Pricing
+    price = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, verbose_name='السعر')
+    original_price = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, verbose_name='السعر قبل الخصم')
+    currency = models.CharField(max_length=10, choices=[('IQD', 'دينار عراقي'), ('USD', 'دولار'), ('EUR', 'يورو'), ('TRY', 'ليرة تركية'), ('SAR', 'ريال سعودي')], default='IQD', verbose_name='العملة')
+    price_per = models.CharField(max_length=50, blank=True, verbose_name='السعر لـ (شخص/عائلة/غرفة)')
+    is_negotiable = models.BooleanField(default=False, verbose_name='قابل للتفاوض')
+    is_limited_offer = models.BooleanField(default=False, verbose_name='عرض لفترة محدودة')
+    offer_expires_at = models.DateTimeField(blank=True, null=True, verbose_name='تاريخ انتهاء العرض')
+
+    # Booking
+    booking_method = models.CharField(max_length=20, choices=[('call', 'اتصال'), ('whatsapp', 'واتساب'), ('online', 'داخل الموقع'), ('external', 'رابط خارجي')], default='call', verbose_name='طريقة الحجز')
+    booking_phone = models.CharField(max_length=20, blank=True, verbose_name='رقم الحجز')
+    booking_whatsapp = models.CharField(max_length=20, blank=True, verbose_name='واتساب الحجز')
+    booking_link = models.URLField(blank=True, verbose_name='رابط الحجز')
+    booking_deadline = models.DateField(blank=True, null=True, verbose_name='آخر موعد للحجز')
+    seats_available = models.PositiveIntegerField(blank=True, null=True, verbose_name='عدد المقاعد المتبقية')
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+
+    class Meta:
+        verbose_name = 'منشور شركة سفر'
+        verbose_name_plural = 'منشورات شركات السفر'
+        ordering = ['-is_featured', '-created_at']
+
+    def __str__(self):
+        return self.title
+
+
+class TravelCompanyPostImage(models.Model):
+    """Images for a travel company post"""
+    post = models.ForeignKey(TravelCompanyPost, on_delete=models.CASCADE, related_name='images', verbose_name='المنشور')
+    image = models.ImageField(upload_to='travel_company_posts/gallery/', verbose_name='الصورة')
+    caption = models.CharField(max_length=200, blank=True, verbose_name='وصف الصورة')
+    order = models.PositiveIntegerField(default=0, verbose_name='الترتيب')
+
+    class Meta:
+        verbose_name = 'صورة منشور'
+        verbose_name_plural = 'صور المنشورات'
+        ordering = ['order']
+
+    def __str__(self):
+        return f'صورة منشور {self.post_id} - {self.order}'
 
 
 class TravelCompanyReview(models.Model):

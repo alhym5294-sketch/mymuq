@@ -3362,7 +3362,7 @@ def toggle_property_promoted(request, property_id):
 def advanced_reports(request):
     """صفحة التقارير المتقدمة"""
     from django.utils import timezone
-    from datetime import timedelta
+    from datetime import datetime, time, timedelta
     from django.db.models import Count, Sum, Avg
     
     if not request.user.is_superuser and not request.user.is_staff:
@@ -8253,12 +8253,13 @@ def subscription_plan_edit(request, plan_id):
 @login_required
 @user_passes_test(lambda u: u.is_superuser or u.is_staff)
 def subscription_plan_delete(request, plan_id):
-    """Delete a subscription plan"""
+    """Archive a subscription plan without destroying its historical data."""
     plan = get_object_or_404(SubscriptionPlan, id=plan_id)
     
     if request.method == 'POST':
-        plan.delete()
-        messages.success(request, 'تم حذف خطة الاشتراك بنجاح')
+        plan.is_active = False
+        plan.save(update_fields=['is_active', 'updated_at'])
+        messages.success(request, 'تمت أرشفة خطة الاشتراك وإيقاف استخدامها الجديد')
         return redirect('subscription_plans_list')
     
     return render(request, 'properties/subscription_plan_confirm_delete.html', {'plan': plan})
@@ -14423,6 +14424,15 @@ def dynamic_add_property(request):
     except Broker.DoesNotExist:
         logger.warning(f"Dynamic add property: User {request.user.username} has no broker account")
         pass
+
+    def subscription_expiry():
+        """Return the real expiry for either subscription implementation."""
+        subscription = SubscriptionService.get_broker_subscription(broker)
+        if subscription:
+            return subscription.actual_end_date or subscription.end_date
+        if broker and broker.subscription_end_date:
+            return timezone.make_aware(datetime.combine(broker.subscription_end_date, time.max))
+        return timezone.now() + timedelta(days=30)
     
     if request.method == 'POST':
         category = request.POST.get('category')
@@ -14431,18 +14441,20 @@ def dynamic_add_property(request):
         
         logger.info(f"Dynamic add property POST: category={category}, publication_type={publication_type}")
         
-        # Check if user has broker account
+        # A listing can only be created by a broker with a valid subscription.
         if not broker:
-            logger.warning(f"Dynamic add property: No broker account for user {request.user.username}, creating property without broker")
-            # Allow property creation without broker for testing
-            pass
+            messages.error(request, 'يجب أن تكون دلالاً لإضافة عقار')
+            return render(request, template_name, {
+                'category_form': category_form,
+                'property_form': property_form,
+                'category': category,
+            })
         
         # Use SubscriptionService for secure subscription check
         ip_address = request.META.get('REMOTE_ADDR')
         user_agent = request.META.get('HTTP_USER_AGENT', '')
         
-        # Check subscription before action (optional for testing)
-        is_allowed, message = True, "Subscription check bypassed for testing"
+        is_allowed, message = False, "تعذر التحقق من الاشتراك"
         try:
             is_allowed, message = SubscriptionService.check_subscription_before_action(
                 request.user,
@@ -14451,9 +14463,8 @@ def dynamic_add_property(request):
                 user_agent
             )
             logger.info(f"Subscription check: is_allowed={is_allowed}, message={message}")
-        except Exception as subscription_error:
-            logger.warning(f"Subscription check failed, bypassing: {subscription_error}")
-            is_allowed, message = True, "Subscription check bypassed due to error"
+        except Exception:
+            logger.exception("Subscription check failed")
         
         if not is_allowed:
             logger.error(f"Dynamic add property: Subscription check failed: {message}")
@@ -14483,14 +14494,13 @@ def dynamic_add_property(request):
             })
         
         # Check property limit with error handling
-        can_add = True
-        limit_message = ""
+        can_add = False
+        limit_message = "تعذر التحقق من حد العقارات"
         try:
             can_add, limit_message = SubscriptionService.can_add_property(broker)
             logger.info(f"Property limit check: can_add={can_add}, message={limit_message}")
-        except Exception as limit_error:
-            logger.warning(f"Property limit check failed, bypassing: {limit_error}")
-            can_add, limit_message = True, "Property limit check bypassed"
+        except Exception:
+            logger.exception("Property limit check failed")
         
         if not can_add:
             logger.error(f"Dynamic add property: Property limit check failed: {limit_message}")
@@ -14515,9 +14525,14 @@ def dynamic_add_property(request):
                         'property_form': property_form,
                         'category': category,
                     })
-            except Exception as premium_error:
-                logger.warning(f"Premium check failed, bypassing: {premium_error}")
-                # Continue without premium check
+            except Exception:
+                logger.exception("Premium subscription check failed")
+                messages.error(request, 'تعذر التحقق من صلاحية الإعلان المميز')
+                return render(request, template_name, {
+                    'category_form': category_form,
+                    'property_form': property_form,
+                    'category': category,
+                })
         
         if category == 'inside_iraq':
             property_form = PropertyInsideIraqForm(request.POST, request.FILES)
@@ -14565,8 +14580,7 @@ def dynamic_add_property(request):
                     property.slug = f"{base_slug}-{random_suffix}"
                 
                 # Set expiry date based on subscription
-                subscription = SubscriptionService.get_broker_subscription(broker)
-                property.expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
+                property.expiry_date = subscription_expiry()
                 
                 # Handle publication type
                 if publication_type == 'featured':
@@ -14686,8 +14700,7 @@ def dynamic_add_property(request):
                         property.country = default_country
                 
                 # Set expiry date based on subscription
-                subscription = SubscriptionService.get_broker_subscription(broker)
-                property.expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
+                property.expiry_date = subscription_expiry()
                 
                 # Handle publication type
                 if publication_type == 'featured':
@@ -14722,8 +14735,7 @@ def dynamic_add_property(request):
             property_form = PropertyHotelForm(request.POST, request.FILES)
             if property_form.is_valid():
                 # Set expiry date based on subscription
-                subscription = SubscriptionService.get_broker_subscription(broker)
-                expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
+                expiry_date = subscription_expiry()
                 
                 # Create base property first using simplified form data
                 property = Property.objects.create(
@@ -14811,8 +14823,7 @@ def dynamic_add_property(request):
                 from .models import Resort, ResortAmenity, ResortService
                 
                 # Set expiry date based on subscription
-                subscription = SubscriptionService.get_broker_subscription(broker)
-                expiry_date = subscription.end_date if subscription else timezone.now() + timedelta(days=30)
+                expiry_date = subscription_expiry()
                 
                 # Create base property first
                 property = Property.objects.create(
@@ -17556,6 +17567,7 @@ def delete_user(request, user_id):
 def subscription_renewal_request(request):
     """طلب تجديد اشتراك"""
     from django.core.exceptions import ValidationError
+    from decimal import Decimal
     
     broker = get_broker(request.user)
     if not broker:
@@ -17574,8 +17586,8 @@ def subscription_renewal_request(request):
     # Get default pricing from SubscriptionPlan
     from .models import SubscriptionPlan
     default_plan = SubscriptionPlan.objects.filter(is_active=True).first()
-    regular_price_per_day = float(default_plan.price_per_property) if default_plan else 50.00
-    premium_price_per_day = float(default_plan.price_per_property) * 20 if default_plan else 1000.00  # Premium is 20x regular
+    regular_price_per_day = default_plan.price_per_property if default_plan else Decimal('50.00')
+    premium_price_per_day = regular_price_per_day * Decimal('20')
     
     if request.method == 'POST':
         try:
@@ -17663,6 +17675,9 @@ def subscription_renewal_request(request):
 
             # Get additional form fields
             payment_method = request.POST.get('payment_method', 'wallet')
+            valid_payment_methods = {choice[0] for choice in SubscriptionRenewalRequest.PAYMENT_METHOD_CHOICES}
+            if payment_method not in valid_payment_methods:
+                raise ValidationError('طريقة الدفع غير صالحة')
             auto_renewal = request.POST.get('auto_renewal') == 'on'
             notify_email = request.POST.get('notify_email') == 'on'
             notify_sms = request.POST.get('notify_sms') == 'on'
@@ -17835,6 +17850,16 @@ def approve_subscription_renewal(request, request_id):
             return JsonResponse({'success': False, 'error': 'التكلفة تتجاوز الحد المسموح'})
 
         with transaction.atomic():
+            # Lock the request before changing its state so two administrators
+            # cannot approve the same renewal and create duplicate subscriptions.
+            renewal_request = SubscriptionRenewalRequest.objects.select_for_update().select_related(
+                'broker', 'plan', 'current_subscription'
+            ).get(pk=request_id)
+            if renewal_request.status != 'pending':
+                return JsonResponse({'success': False, 'error': 'الطلب تمت معالجته مسبقاً'})
+            if (timezone.now() - renewal_request.created_at).days > 30:
+                return JsonResponse({'success': False, 'error': 'الطلب منتهي الصلاحية'})
+
             subscription = renewal_request.current_subscription
             if not subscription:
                 # Check for expired subscription to preserve original plan
@@ -17879,11 +17904,13 @@ def approve_subscription_renewal(request, request_id):
                 )
                 renewal_request.current_subscription = subscription
                 
-                # Synchronize Broker.subscription_plan for system-wide consistency
+                # AdvancedSubscriptionPlan and SubscriptionPlan are different
+                # models. Do not assign the former to Broker.subscription_plan.
+                # Existing legacy plans remain intact; the new advanced record
+                # is the source of truth for this renewal.
                 broker = renewal_request.broker
-                broker.subscription_plan = plan
-                broker.subscription_start_date = timezone.now()
-                broker.subscription_end_date = timezone.now() + timedelta(days=renewal_request.days_requested)
+                broker.subscription_start_date = timezone.now().date()
+                broker.subscription_end_date = (timezone.now() + timedelta(days=renewal_request.days_requested)).date()
                 broker.save()
             else:
                 subscription.renew(renewal_request.days_requested)
@@ -18002,9 +18029,10 @@ def approve_subscription_renewal(request, request_id):
             broker.save()
             
             logger.info(f'Updated broker {broker.id} publication limits: types={broker.allowed_property_types}, regular={broker.remaining_regular_posts}, premium={broker.remaining_premium_posts}, days={broker.remaining_publication_days}')
-            broker = renewal_request.broker
-            broker.subscription_start_date = timezone.now().date()
-            broker.subscription_end_date = (timezone.now() + timedelta(days=renewal_request.days_requested)).date()
+            # Mirror the advanced subscription expiry without shortening an
+            # already-extended renewal period.
+            broker.subscription_start_date = subscription.start_date.date()
+            broker.subscription_end_date = (subscription.actual_end_date or subscription.end_date).date()
             broker.save(update_fields=['subscription_start_date', 'subscription_end_date'])
 
             renewal_request.status = 'approved'
@@ -18026,17 +18054,13 @@ def reject_subscription_renewal(request, request_id):
     """رفض طلب تجديد اشتراك"""
     from .permissions import is_platform_admin
     from django.utils import timezone
+    from django.db import transaction
     from django.utils.html import strip_tags
 
     if not (is_platform_admin(request.user) or request.user.is_superuser or request.user.is_staff):
         return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية'})
 
     try:
-        renewal_request = get_object_or_404(SubscriptionRenewalRequest, id=request_id)
-
-        if renewal_request.status != 'pending':
-            return JsonResponse({'success': False, 'error': 'الطلب ليس في حالة انتظار'})
-
         try:
             data = json.loads(request.body) if request.body else {}
         except json.JSONDecodeError:
@@ -18046,12 +18070,18 @@ def reject_subscription_renewal(request, request_id):
             return JsonResponse({'success': False, 'error': 'سبب الرفض طويل جداً'})
         rejection_reason = strip_tags(rejection_reason)
 
-        renewal_request.status = 'rejected'
-        renewal_request.rejection_reason = rejection_reason
-        renewal_request.rejected_by = request.user
-        renewal_request.rejected_at = timezone.now()
-        renewal_request.rejection_ip = request.META.get('REMOTE_ADDR')
-        renewal_request.save()
+        with transaction.atomic():
+            renewal_request = get_object_or_404(
+                SubscriptionRenewalRequest.objects.select_for_update(), id=request_id
+            )
+            if renewal_request.status != 'pending':
+                return JsonResponse({'success': False, 'error': 'الطلب تمت معالجته مسبقاً'})
+            renewal_request.status = 'rejected'
+            renewal_request.rejection_reason = rejection_reason
+            renewal_request.rejected_by = request.user
+            renewal_request.rejected_at = timezone.now()
+            renewal_request.rejection_ip = request.META.get('REMOTE_ADDR')
+            renewal_request.save()
 
         return JsonResponse({'success': True})
 
@@ -19872,7 +19902,8 @@ def travel_companies_view(request):
     broker = Broker.objects.filter(user=request.user).first() if request.user.is_authenticated else None
     broker_companies = []
     if broker:
-        broker_companies = TravelCompany.objects.filter(created_by=broker.user, is_active=True)
+        # TravelCompany model uses 'user' FK (not 'created_by')
+        broker_companies = TravelCompany.objects.filter(user=broker.user, is_active=True)
     
     return render(request, 'properties/travel_companies.html', {
         'companies': companies,

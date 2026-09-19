@@ -37,6 +37,10 @@ from .models import (
 )
 from .permissions import is_platform_admin, get_broker
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 @login_required
 @manage_brokers_required
@@ -263,7 +267,8 @@ def dallal_travel_company_create(request):
 def dallal_travel_company_edit(request, company_id):
     """تعديل شركة سفر"""
     broker = get_broker(request.user)
-    company = TravelCompany.objects.filter(pk=company_id, broker=broker).first()
+    # TravelCompany model uses 'user' FK (not 'broker' and not 'created_by')
+    company = TravelCompany.objects.filter(pk=company_id, user=request.user).first()
     if not company:
         messages.error(request, 'شركة السفر غير موجودة أو لا تملك صلاحية الوصول إليها')
         return redirect('broker_travel_companies')
@@ -292,7 +297,8 @@ def dallal_travel_company_edit(request, company_id):
 def dallal_travel_company_delete(request, company_id):
     """حذف شركة سفر"""
     broker = get_broker(request.user)
-    company = TravelCompany.objects.filter(pk=company_id, broker=broker).first()
+    # TravelCompany model uses 'user' FK (not 'broker' and not 'created_by')
+    company = TravelCompany.objects.filter(pk=company_id, user=request.user).first()
     
     if not company:
         messages.error(request, 'شركة السفر غير موجودة أو لا تملك صلاحية الوصول إليها')
@@ -336,7 +342,8 @@ def travel_company_post_create(request, company_id):
         messages.error(request, 'يجب أن تكون دلال للوصول إلى هذه الصفحة')
         return redirect('dashboard')
     
-    company = TravelCompany.objects.filter(id=company_id, broker=broker).first()
+    # TravelCompany model uses 'user' FK (not 'broker' and not 'created_by')
+    company = TravelCompany.objects.filter(id=company_id, user=request.user).first()
     if not company:
         messages.error(request, 'شركة السفر غير موجودة أو لا تملك صلاحية الوصول إليها')
         return redirect('broker_travel_companies')
@@ -425,7 +432,8 @@ def travel_company_post_edit(request, company_id, post_id):
         messages.error(request, 'يجب أن تكون دلال للوصول إلى هذه الصفحة')
         return redirect('dashboard')
     
-    company = TravelCompany.objects.filter(id=company_id, broker=broker).first()
+    # TravelCompany model uses 'user' FK (not 'broker' and not 'created_by')
+    company = TravelCompany.objects.filter(id=company_id, user=request.user).first()
     if not company:
         messages.error(request, 'شركة السفر غير موجودة أو لا تملك صلاحية الوصول إليها')
         return redirect('broker_travel_companies')
@@ -504,7 +512,8 @@ def travel_company_post_edit(request, company_id, post_id):
 def travel_company_post_delete(request, company_id, post_id):
     """حذف منشور داخل صفحة شركة السفر"""
     broker = get_broker(request.user)
-    company = TravelCompany.objects.filter(id=company_id, broker=broker).first()
+    # TravelCompany model uses 'user' FK (not 'broker' and not 'created_by')
+    company = TravelCompany.objects.filter(id=company_id, user=request.user).first()
     
     if not company:
         messages.error(request, 'شركة السفر غير موجودة أو لا تملك صلاحية الوصول إليها')

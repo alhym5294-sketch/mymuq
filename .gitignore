@@ -87,6 +87,10 @@ force_rebuild.txt
 *.tmp
 *.temp
 .cache/
+_apply_patch.py
+_audit_*.py
+_audit_*.txt
+_makemigrations_out.txt
 
 # PyCharm
 .idea/
