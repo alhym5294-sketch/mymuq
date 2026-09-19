@@ -40,10 +40,10 @@ urlpatterns = [
     path('search/', views.unified_search_view, name='unified_search'),
     path('services-categories/', views.service_categories_view, name='service_categories'),
     path('navigation-error/', views.navigation_error_view, name='navigation_error'),
-    # Job opportunities
-    path('jobs/', views.jobs_view, name='jobs'),
+    # Job opportunities (overview page + detail)
+    path('jobs/overview/', views.jobs_view, name='jobs'),
     path('jobs/post/', views.job_create, name='job_post'),
-    path('jobs/create/', RedirectView.as_view(url='/jobs/post/', permanent=False)),
+    path('jobs/post-redirect/', RedirectView.as_view(url='/jobs/post/', permanent=False)),
     path('jobs/<str:slug>/', views.job_detail_view, name='job_detail_slug'),
     path('jobs/<str:slug>/apply/', views.job_apply_view, name='job_apply'),
     # Channel pages
@@ -325,12 +325,12 @@ urlpatterns = [
     path('sub-broker/commissions/', broker_views.sub_broker_commissions, name='sub_broker_commissions'),
     path('sub-broker/properties/', broker_views.sub_broker_properties, name='sub_broker_properties'),
     path('sub-broker/settings/', broker_views.sub_broker_settings, name='sub_broker_settings'),
-    # User messaging routes
-    path('messages/', views.user_messages, name='user_messages'),
-    path('messages/<int:message_id>/', views.user_message_detail, name='user_message_detail'),
-    path('messages/send/', views.send_user_message, name='send_user_message'),
-    path('messages/send/<int:broker_id>/', views.send_user_message, name='send_user_message_to_broker'),
-    path('messages/delete/<int:message_id>/', views.delete_user_message, name='delete_user_message'),
+    # User messaging routes (legacy - مسارات رسائل المستخدم)
+    path('user-messages/', views.user_messages, name='user_messages'),
+    path('user-messages/<int:message_id>/', views.user_message_detail, name='user_message_detail'),
+    path('user-messages/send/', views.send_user_message, name='send_user_message'),
+    path('user-messages/send/<int:broker_id>/', views.send_user_message, name='send_user_message_to_broker'),
+    path('user-messages/delete/<int:message_id>/', views.delete_user_message, name='delete_user_message'),
     # Broker conversation routes
     path('broker-conversations/', views.broker_conversation_list, name='broker_conversation_list'),
     path('broker-conversations/<uuid:conversation_id>/', views.broker_conversation_detail, name='broker_conversation_detail'),
@@ -352,7 +352,8 @@ urlpatterns = [
     path('dashboard/auction/<int:auction_id>/delete/', views.delete_auction, name='delete_auction'),
     path('auctions/', views.auctions_list, name='auctions_list'),
     path('auction/<int:auction_id>/', views.auction_detail_view, name='auction_detail'),
-    path('auction/<int:auction_id>/bid/', views.place_bid_view, name='place_bid'),    path('auction/<int:auction_id>/join/', views.join_auction_view, name='join_auction'),
+    path('auction/<int:auction_id>/bid/', views.place_bid_view, name='place_bid'),
+    path('auction/<int:auction_id>/join/', views.join_auction_view, name='join_auction'),
     path('auction/create/', views.create_auction_view, name='create_auction'),
     path('auction/approval/', views.auction_approval_view, name='auction_approval'),
     path('auction-terms/', views.auction_terms, name='auction_terms'),
@@ -364,13 +365,13 @@ urlpatterns = [
     path('auction/<int:auction_id>/advertisement/create/', views.create_auction_advertisement, name='create_auction_advertisement'),
     path('auction/notifications/', views.auction_notifications, name='auction_notifications'),
     
-    # Tourism section
-    path('hotels/', views.hotels_list, name='hotels_list'),
-    path('hotels/create/', views.hotel_create, name='hotel_create'),
-    path('hotels/create/inside-iraq/', views.hotel_create_inside_iraq, name='hotel_create_inside_iraq'),
-    path('hotels/create/outside-iraq/', views.hotel_create_outside_iraq, name='hotel_create_outside_iraq'),
-    path('hotels/<int:hotel_id>/update/', views.hotel_update, name='hotel_update'),
-    path('hotels/<int:hotel_id>/delete/', views.hotel_delete, name='hotel_delete'),
+    # Tourism section (legacy hotel management)
+    path('hotels/old/', views.hotels_list, name='hotels_list'),
+    path('hotels/old/create/', views.hotel_create, name='hotel_create'),
+    path('hotels/old/create/inside-iraq/', views.hotel_create_inside_iraq, name='hotel_create_inside_iraq'),
+    path('hotels/old/create/outside-iraq/', views.hotel_create_outside_iraq, name='hotel_create_outside_iraq'),
+    path('hotels/old/<int:hotel_id>/update/', views.hotel_update, name='hotel_update'),
+    path('hotels/old/<int:hotel_id>/delete/', views.hotel_delete, name='hotel_delete'),
     path('resorts/', views.resorts_list, name='resorts_list'),
     path('resorts/create/', views.resort_create, name='resort_create'),
     path('resorts/<slug:slug>/', views.resort_detail, name='resort_detail'),
@@ -432,7 +433,7 @@ urlpatterns = [
     path('services/<int:ad_id>/contact/', views.contact_service_provider, name='contact_service_provider'),
 
     
-    # Jobs / Employment
+    # Jobs / Employment (comprehensive list)
     path('jobs/', views.jobs_list, name='jobs_list'),
     path('jobs/create/', views.job_create, name='job_create'),
     path('jobs/my/', views.my_jobs, name='my_jobs'),
@@ -444,7 +445,7 @@ urlpatterns = [
     path('dashboard/reports/<int:report_id>/', views.report_detail, name='report_detail'),
     path('dashboard/messages/', views.broker_messages_list, name='broker_messages'),
     path('dashboard/messages/create/', views.create_conversation_view, name='create_conversation'),
-    path('dashboard/messages/send/', views.send_message_view, name='send_message'),
+    path('dashboard/messages/send/', views.send_message_view, name='send_message_view'),
     path('subscription/renewal/', views.subscription_renewal_request, name='subscription_renewal_request'),
     path('admin-panel/subscription-renewals/', views.subscription_renewal_requests_list, name='subscription_renewal_requests_list_legacy'),
     path('api/subscription-renewal/<int:request_id>/approve/', views.approve_subscription_renewal, name='approve_subscription_renewal'),
@@ -477,7 +478,8 @@ urlpatterns = [
     path('admin-panel/user-action/', views.user_action, name='user_action'),
     path('admin-panel/user-delete/', views.user_delete, name='user_delete'),
     path('admin-panel/subscription-renewals/', views.subscription_renewal_requests_list, name='subscription_renewal_requests_list'),
-    path('dashboard/messages/<int:message_id>/', views.broker_message_detail, name='broker_message_detail'),    path('dashboard/messages/<int:message_id>/archive/', views.archive_message, name='archive_message'),
+    path('dashboard/messages/<int:message_id>/', views.broker_message_detail, name='broker_message_detail'),
+    path('dashboard/messages/<int:message_id>/archive/', views.archive_message, name='archive_message'),
     path('dashboard/messages/send/', views.send_broker_message, name='send_broker_message'),
     path('dashboard/messages/send/<int:broker_id>/', views.send_broker_message, name='send_broker_message_to'),
     path('dashboard/messages/create-group/', views.create_group_chat, name='create_group_chat'),
@@ -631,7 +633,8 @@ urlpatterns = [
     path('api/notifications/advanced/', views.advanced_notifications, name='advanced_notifications'),
     path('api/performance/monitoring/', views.performance_monitoring, name='performance_monitoring'),
     path('api/financial/reports/', views.financial_reports, name='financial_reports'),
-    path('api/support/tickets/', views.support_tickets, name='support_tickets'),    path('api/audit/log/', views.audit_log, name='audit_log'),
+    path('api/support/tickets/', views.support_tickets, name='support_tickets'),
+    path('api/audit/log/', views.audit_log, name='audit_log'),
     path('api/api-keys/', views.api_keys_management, name='api_keys_management'),
     path('api/developer/tools/', views.developer_tools, name='developer_tools'),
     path('api/search/advanced/', views.advanced_search, name='advanced_search'),
@@ -654,7 +657,8 @@ urlpatterns = [
     path('api/access/control/', views.access_control, name='access_control'),
     path('api/crm/management/', views.crm_management, name='crm_management'),
     path('dashboard/crm/', views.crm_dashboard, name='crm_dashboard'),
-    path('dashboard/crm/contact/<int:contact_id>/', views.crm_contact_detail, name='crm_contact_detail'),    path('api/automation/management/', views.automation_management, name='automation_management'),
+    path('dashboard/crm/contact/<int:contact_id>/', views.crm_contact_detail, name='crm_contact_detail'),
+    path('api/automation/management/', views.automation_management, name='automation_management'),
     path('api/integrations/management/', views.integrations_management, name='integrations_management'),
     path('api/performance/reports/', views.performance_reports, name='performance_reports'),
 
@@ -724,7 +728,7 @@ urlpatterns = [
     path('api/featured/', api.api_featured_properties, name='api_featured_properties'),
     path('api/settings/', api.api_site_settings, name='api_site_settings'),
     path('api/search/suggestions/', api.api_search_suggestions, name='api_search_suggestions'),
-    path('api/statistics/', api.api_statistics, name='api_statistics'),
+    path('api/frontend/statistics/', api.api_statistics, name='api_statistics'),
     path('api/subscription/expire/', views.subscription_expire_notification, name='subscription_expire_notification'),
     
     # Payment system routes
