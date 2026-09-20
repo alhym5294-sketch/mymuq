@@ -272,22 +272,30 @@ log_info "✓ Migration validation passed (no unauthorized destructive operation
 log_info "Applying database migrations (silent mode to prevent log spam)..."
 
 # Check if AuctionAdvertisement table already exists (indicates partial migration)
-TABLE_EXISTS=$(python manage.py dbshell <<EOF 2>/dev/null
-SELECT EXISTS (
-    SELECT FROM information_schema.tables 
-    WHERE table_schema = 'public' 
-    AND table_name = 'properties_auctionadvertisement'
-);
-EOF
-)
+log_info "Checking for existing migration 0248 tables..."
+TABLE_CHECK=$(python manage.py shell -c "
+from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute(\"\"\"
+        SELECT EXISTS (
+            SELECT FROM information_schema.tables 
+            WHERE table_schema = 'public' 
+            AND table_name = 'properties_auctionadvertisement'
+        );
+    \"\"\")
+    result = cursor.fetchone()[0]
+    print('EXISTS' if result else 'NOT_EXISTS')
+" 2>/dev/null || echo "CHECK_FAILED")
 
-if echo "$TABLE_EXISTS" | grep -q "t"; then
+if [ "$TABLE_CHECK" = "EXISTS" ]; then
     log_warn "⚠ Migration 0248 tables already exist - marking as fake-applied to fix state"
     if python manage.py migrate properties 0248 --fake 2>&1 | tail -5; then
         log_info "✓ Migration 0248 marked as applied"
     else
         log_error "✗ Failed to fake-apply migration 0248"
     fi
+else
+    log_info "✓ No conflicting tables found"
 fi
 
 # Run migrations with output redirected to temp file

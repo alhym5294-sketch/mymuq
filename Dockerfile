@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 12:05 - Add fake-apply for existing tables
+# Force rebuild - 2026-09-20 12:25 - Fix table check using Python shell
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
