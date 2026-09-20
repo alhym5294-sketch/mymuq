@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 12:42 - Fix health check Django setup
+# Force rebuild - 2026-09-20 12:52 - Fix settings module name to dalal_project
 FROM python:3.11-slim AS builder
 
 WORKDIR /app

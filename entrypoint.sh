@@ -373,7 +373,7 @@ python -c "
 import os
 import django
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'moq.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
 django.setup()
 
 from django.conf import settings
