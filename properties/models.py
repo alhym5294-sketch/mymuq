@@ -12726,6 +12726,37 @@ class NotificationLog(models.Model):
         return f'{self.notification.title} - {self.total_sent} مرسلة'
 
 
+# ===== RESTORED MODEL: PushSubscription (Used by push-notifications.js) =====
+class PushSubscription(models.Model):
+    """اشتراكات إشعارات الدفع"""
+    
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='push_subscriptions',
+        verbose_name='المستخدم'
+    )
+    endpoint = models.URLField(verbose_name='نقطة النهاية')
+    p256dh = models.CharField(max_length=255, verbose_name='مفتاح التشفير')
+    auth = models.CharField(max_length=255, verbose_name='مصادقة')
+    user_agent = models.TextField(blank=True, verbose_name='User Agent')
+    browser = models.CharField(max_length=50, blank=True, verbose_name='المتصفح')
+    platform = models.CharField(max_length=50, blank=True, verbose_name='المنصة')
+    is_active = models.BooleanField(default=True, verbose_name='نشط')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    
+    class Meta:
+        verbose_name = 'اشتراك إشعارات'
+        verbose_name_plural = 'اشتراكات الإشعارات'
+        ordering = ['-created_at']
+        unique_together = [['user', 'endpoint']]
+    
+    def __str__(self):
+        return f'{self.user.username} - {self.browser}'
+# ===== END RESTORED MODEL =====
+
+
 # ==================== نظام الفنادق والمنتجعات الجديد ====================
 
 class HotelPage(models.Model):

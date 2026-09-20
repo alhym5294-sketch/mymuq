@@ -272,41 +272,17 @@ fi
 
 log_info "✓ Migration validation passed (no unauthorized destructive operations)"
 
-# ===== TEMPORARY SKIP: Migration 0248 causing timeout =====
-log_info "⚠️ TEMPORARY: Skipping migration 0248 to get application running"
-log_info "Migration 0248 will be applied manually via Railway shell"
+# ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
+log_info "Applying database migrations..."
 
-# Apply all migrations EXCEPT 0248
-python manage.py migrate properties 0247 --noinput 2>&1 | tee /tmp/migrate_output.log
-
-if [ $? -eq 0 ]; then
-    log_info "✓ Migrations up to 0247 completed successfully"
-    log_info "⚠️ Migration 0248 skipped - apply manually with:"
-    log_info "   railway run python manage.py migrate properties 0248 --fake"
-    exit 0
-fi
-
-# OLD DIAGNOSTIC CODE (commented for now)
-# python manage.py migrate properties --verbosity 3 --noinput > /tmp/migrate_output.log 2>&1 &
-# MIGRATE_PID=$!
-
-# ===== END TEMPORARY SKIP =====
-
-# Continue with rest of deployment
-log_info "Continuing with static files and server startup..."
-    cat /tmp/migrate_output.log
-    
-    # Check if it's a destructive migration warning
-    if grep -q "potentially destructive" /tmp/migrate_output.log; then
-        log_error "Destructive migrations detected!"
-        log_error "Review the migrations and:"
-        log_error "  1. Ensure you have a valid backup"
-        log_error "  2. Set ALLOW_DESTRUCTIVE_MIGRATIONS=true if you want to proceed"
-        log_error "  3. Or use --force flag in safe_migrate"
-    fi
-    
+# Apply migrations with minimal logging
+if python manage.py migrate properties --noinput 2>&1 | grep -E "Applying|No migrations|OK|ERROR" | head -20; then
+    log_info "✓ Migrations completed successfully"
+else
+    log_error "✗ Migrations failed"
     exit 1
 fi
+# ===== END CONCISE LOGGING =====
 
 # =============================================================================
 # Step 8: Collect Static Files
