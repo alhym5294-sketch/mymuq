@@ -3166,36 +3166,44 @@ class Property(models.Model):
 
     def get_all_images(self):
         """Get all image URLs for this property with fallback for missing files"""
+        import os
+        from django.conf import settings
         urls = []
         
-        # Always add cover image URL regardless of file existence
-        # Let the browser/HTTP handle 404s gracefully
+        # Check cover image - only add if file exists
         if hasattr(self, 'cover_image') and self.cover_image:
             try:
                 if self.cover_image.name:
-                    logger.info(f"Property {self.id}: cover_image.name = {self.cover_image.name}")
-                    logger.info(f"Property {self.id}: cover_image.url = {self.cover_image.url}")
-                    urls.append(self.cover_image.url)
+                    # Check if file exists on disk
+                    file_path = os.path.join(settings.MEDIA_ROOT, self.cover_image.name)
+                    if os.path.exists(file_path):
+                        logger.info(f"Property {self.id}: cover_image found: {self.cover_image.name}")
+                        urls.append(self.cover_image.url)
+                    else:
+                        logger.warning(f"Property {self.id}: cover_image missing: {file_path}")
             except Exception as e:
-                logger.warning(f"Property {self.id}: Error getting cover image URL: {e}")
+                logger.warning(f"Property {self.id}: Error checking cover image: {e}")
         
-        # Add gallery images
+        # Add gallery images - only if files exist
         gallery_count = 0
         for img in self.gallery_images.all():
             if img.image:
                 try:
                     if img.image.name:
-                        logger.info(f"Property {self.id}: gallery image {gallery_count}: {img.image.name}")
-                        urls.append(img.image.url)
-                        gallery_count += 1
+                        file_path = os.path.join(settings.MEDIA_ROOT, img.image.name)
+                        if os.path.exists(file_path):
+                            logger.info(f"Property {self.id}: gallery image {gallery_count} found")
+                            urls.append(img.image.url)
+                            gallery_count += 1
+                        else:
+                            logger.warning(f"Property {self.id}: gallery image {gallery_count} missing: {file_path}")
                 except Exception as e:
-                    logger.warning(f"Property {self.id}: Error getting gallery image URL: {e}")
+                    logger.warning(f"Property {self.id}: Error checking gallery image: {e}")
         
-        logger.info(f"Property {self.id}: Total images found: {len(urls)}")
+        logger.info(f"Property {self.id}: Total accessible images: {len(urls)}")
         
-        # If no images, add default placeholder
+        # If no images exist, return placeholder
         if not urls:
-            from django.conf import settings
             urls.append(f"{settings.STATIC_URL}img/placeholder-property.svg")
             logger.warning(f"Property {self.id}: No images found, using placeholder")
         
