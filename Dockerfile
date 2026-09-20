@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 15:18 - Add safe coordinate handling in property_detail
+# Force rebuild - 2026-09-20 15:25 - Fix property_detail template images.0 error
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
