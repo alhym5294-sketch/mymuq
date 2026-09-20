@@ -370,6 +370,12 @@ log_info "Verifying deployment readiness..."
 
 # Check critical settings
 python -c "
+import os
+import django
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'moq.settings')
+django.setup()
+
 from django.conf import settings
 import sys
 
