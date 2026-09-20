@@ -273,14 +273,18 @@ fi
 log_info "✓ Migration validation passed (no unauthorized destructive operations)"
 
 # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
-log_info "Applying database migrations..."
+log_info "Applying database migrations (silent mode to prevent log spam)..."
 
-# Apply migrations with ZERO verbosity to prevent log spam
-# --verbosity 0 suppresses all operation details, only shows errors
-if python manage.py migrate properties --noinput --verbosity 0 2>&1; then
+# Run migrations with output redirected to temp file
+# Only show output if there's an error
+MIGRATION_LOG=$(mktemp)
+if python manage.py migrate properties --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
     log_info "✓ Migrations completed successfully"
+    rm -f "$MIGRATION_LOG"
 else
-    log_error "✗ Migrations failed - check database connection and migration files"
+    log_error "✗ Migrations failed:"
+    tail -50 "$MIGRATION_LOG" >&2  # Show last 50 lines of error
+    rm -f "$MIGRATION_LOG"
     exit 1
 fi
 # ===== END CONCISE LOGGING =====
