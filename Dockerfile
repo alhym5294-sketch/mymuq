@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 15:10 - Add comprehensive error handling to get_all_images
+# Force rebuild - 2026-09-20 15:18 - Add safe coordinate handling in property_detail
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
