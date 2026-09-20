@@ -275,11 +275,12 @@ log_info "✓ Migration validation passed (no unauthorized destructive operation
 # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
 log_info "Applying database migrations..."
 
-# Apply migrations with minimal logging
-if python manage.py migrate properties --noinput 2>&1 | grep -E "Applying|No migrations|OK|ERROR" | head -20; then
+# Apply migrations with ZERO verbosity to prevent log spam
+# --verbosity 0 suppresses all operation details, only shows errors
+if python manage.py migrate properties --noinput --verbosity 0 2>&1; then
     log_info "✓ Migrations completed successfully"
 else
-    log_error "✗ Migrations failed"
+    log_error "✗ Migrations failed - check database connection and migration files"
     exit 1
 fi
 # ===== END CONCISE LOGGING =====
