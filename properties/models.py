@@ -3166,35 +3166,45 @@ class Property(models.Model):
 
     def get_all_images(self):
         """Get all image URLs for this property with fallback for missing files"""
-        import os
         from django.conf import settings
         urls = []
         
-        # Check cover image - only add if file exists
-        if hasattr(self, 'cover_image') and self.cover_image:
-            try:
-                if self.cover_image.name:
-                    # Check if file exists on disk
-                    file_path = os.path.join(settings.MEDIA_ROOT, self.cover_image.name)
-                    if os.path.exists(file_path):
-                        urls.append(self.cover_image.url)
-            except Exception:
-                pass  # Silently skip broken images
-        
-        # Add gallery images - only if files exist
-        for img in self.gallery_images.all():
-            if img.image:
+        try:
+            # Check cover image - only add if file exists
+            if hasattr(self, 'cover_image') and self.cover_image:
                 try:
-                    if img.image.name:
-                        file_path = os.path.join(settings.MEDIA_ROOT, img.image.name)
+                    if self.cover_image.name:
+                        # Check if file exists on disk
+                        import os
+                        file_path = os.path.join(settings.MEDIA_ROOT, self.cover_image.name)
                         if os.path.exists(file_path):
-                            urls.append(img.image.url)
+                            urls.append(self.cover_image.url)
                 except Exception:
                     pass  # Silently skip broken images
+            
+            # Add gallery images - only if files exist
+            try:
+                for img in self.gallery_images.all():
+                    if img.image:
+                        try:
+                            if img.image.name:
+                                import os
+                                file_path = os.path.join(settings.MEDIA_ROOT, img.image.name)
+                                if os.path.exists(file_path):
+                                    urls.append(img.image.url)
+                        except Exception:
+                            pass  # Silently skip broken images
+            except Exception:
+                pass  # Silently skip if gallery_images relation doesn't exist
+        except Exception:
+            pass  # Catch any unexpected errors
         
         # If no images exist, return placeholder
         if not urls:
-            urls.append(f"{settings.STATIC_URL}img/placeholder-property.svg")
+            try:
+                urls.append(f"{settings.STATIC_URL}img/placeholder-property.svg")
+            except Exception:
+                urls.append('/static/img/placeholder-property.svg')  # Hardcoded fallback
         
         return urls
 
