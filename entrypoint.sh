@@ -272,12 +272,75 @@ fi
 
 log_info "✓ Migration validation passed (no unauthorized destructive operations)"
 
-# Apply migrations using safe_migrate command
-if timeout 600 python manage.py safe_migrate 2>&1 | tee /tmp/migrate_output.log; then
+# ===== DIAGNOSTIC MODE: Migration with PostgreSQL monitoring =====
+log_info "🔍 DIAGNOSTIC MODE: Running migration with detailed monitoring"
+
+# Run migration in background with verbosity
+python manage.py migrate properties --verbosity 3 --noinput > /tmp/migrate_output.log 2>&1 &
+MIGRATE_PID=$!
+
+log_info "Migration PID: $MIGRATE_PID"
+log_info "Monitoring PostgreSQL every 10 seconds..."
+
+# Monitor PostgreSQL while migration runs
+MONITOR_COUNT=0
+MAX_MONITORS=60  # 10 minutes max (60 × 10 seconds)
+
+while kill -0 $MIGRATE_PID 2>/dev/null && [ $MONITOR_COUNT -lt $MAX_MONITORS ]; do
+    MONITOR_COUNT=$((MONITOR_COUNT + 1))
+    
+    echo ""
+    echo "========== Monitor #$MONITOR_COUNT @ $(date +%H:%M:%S) =========="
+    
+    # Show last 10 lines of migration output
+    echo "--- Last Migration Output ---"
+    tail -10 /tmp/migrate_output.log 2>/dev/null || echo "No output yet"
+    
+    # Show active PostgreSQL queries
+    echo ""
+    echo "--- Active PostgreSQL Queries ---"
+    python manage.py dbshell <<'EOSQL' 2>&1 || echo "Could not query pg_stat_activity"
+SELECT
+    pid,
+    usename,
+    state,
+    wait_event_type,
+    wait_event,
+    ROUND(EXTRACT(EPOCH FROM (now() - query_start))::numeric, 2) AS duration_sec,
+    LEFT(query, 200) AS query
+FROM pg_stat_activity
+WHERE datname = current_database()
+  AND state != 'idle'
+  AND pid != pg_backend_pid()
+ORDER BY query_start;
+EOSQL
+    
+    sleep 10
+done
+
+# Wait for migration to finish
+wait $MIGRATE_PID
+MIGRATE_EXIT_CODE=$?
+
+echo ""
+echo "=========================================================================="
+echo "Migration finished with exit code: $MIGRATE_EXIT_CODE"
+echo "=========================================================================="
+echo ""
+echo "=== Full Migration Output ==="
+cat /tmp/migrate_output.log
+
+if [ $MIGRATE_EXIT_CODE -eq 0 ]; then
     log_info "✓ Migrations completed successfully"
 else
-    MIGRATE_EXIT_CODE=$?
     log_error "✗ Migrations failed with exit code $MIGRATE_EXIT_CODE"
+    # Continue to show full diagnostic output before exiting
+    echo ""
+    echo "=== Migration Log ===" 
+    cat /tmp/migrate_output.log 2>/dev/null || echo "No migration log"
+    exit 1
+fi
+# ===== END DIAGNOSTIC MODE =====
     cat /tmp/migrate_output.log
     
     # Check if it's a destructive migration warning
