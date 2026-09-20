@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-19 15:25 - PostgreSQL 18 + Redirect migration output
+# Force rebuild - 2026-09-20 09:35 - Remove migration plan output
 FROM python:3.11-slim AS builder
 
 WORKDIR /app

@@ -206,10 +206,6 @@ log_step "7" "Applying Database Migrations"
 
 log_info "Running migrations with safety checks..."
 
-# Show migration plan
-log_info "Migration plan:"
-python manage.py migrate --plan 2>&1 | head -20
-
 # =============================================================================
 # Migration Safety Validation
 # =============================================================================
