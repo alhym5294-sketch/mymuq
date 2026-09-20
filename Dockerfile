@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 13:10 - Fix missing images with file existence check
+# Force rebuild - 2026-09-20 13:22 - Remove logger calls fix NameError
 FROM python:3.11-slim AS builder
 
 WORKDIR /app

@@ -3177,35 +3177,24 @@ class Property(models.Model):
                     # Check if file exists on disk
                     file_path = os.path.join(settings.MEDIA_ROOT, self.cover_image.name)
                     if os.path.exists(file_path):
-                        logger.info(f"Property {self.id}: cover_image found: {self.cover_image.name}")
                         urls.append(self.cover_image.url)
-                    else:
-                        logger.warning(f"Property {self.id}: cover_image missing: {file_path}")
-            except Exception as e:
-                logger.warning(f"Property {self.id}: Error checking cover image: {e}")
+            except Exception:
+                pass  # Silently skip broken images
         
         # Add gallery images - only if files exist
-        gallery_count = 0
         for img in self.gallery_images.all():
             if img.image:
                 try:
                     if img.image.name:
                         file_path = os.path.join(settings.MEDIA_ROOT, img.image.name)
                         if os.path.exists(file_path):
-                            logger.info(f"Property {self.id}: gallery image {gallery_count} found")
                             urls.append(img.image.url)
-                            gallery_count += 1
-                        else:
-                            logger.warning(f"Property {self.id}: gallery image {gallery_count} missing: {file_path}")
-                except Exception as e:
-                    logger.warning(f"Property {self.id}: Error checking gallery image: {e}")
-        
-        logger.info(f"Property {self.id}: Total accessible images: {len(urls)}")
+                except Exception:
+                    pass  # Silently skip broken images
         
         # If no images exist, return placeholder
         if not urls:
             urls.append(f"{settings.STATIC_URL}img/placeholder-property.svg")
-            logger.warning(f"Property {self.id}: No images found, using placeholder")
         
         return urls
 
