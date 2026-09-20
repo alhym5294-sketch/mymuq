@@ -271,6 +271,25 @@ log_info "✓ Migration validation passed (no unauthorized destructive operation
 # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
 log_info "Applying database migrations (silent mode to prevent log spam)..."
 
+# Check if AuctionAdvertisement table already exists (indicates partial migration)
+TABLE_EXISTS=$(python manage.py dbshell <<EOF 2>/dev/null
+SELECT EXISTS (
+    SELECT FROM information_schema.tables 
+    WHERE table_schema = 'public' 
+    AND table_name = 'properties_auctionadvertisement'
+);
+EOF
+)
+
+if echo "$TABLE_EXISTS" | grep -q "t"; then
+    log_warn "⚠ Migration 0248 tables already exist - marking as fake-applied to fix state"
+    if python manage.py migrate properties 0248 --fake 2>&1 | tail -5; then
+        log_info "✓ Migration 0248 marked as applied"
+    else
+        log_error "✗ Failed to fake-apply migration 0248"
+    fi
+fi
+
 # Run migrations with output redirected to temp file
 # Only show output if there's an error
 MIGRATION_LOG=$(mktemp)

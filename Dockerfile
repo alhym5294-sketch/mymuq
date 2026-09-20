@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 09:35 - Remove migration plan output
+# Force rebuild - 2026-09-20 12:05 - Add fake-apply for existing tables
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
