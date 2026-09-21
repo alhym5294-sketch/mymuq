@@ -12727,7 +12727,7 @@ def start_conversation(request, user_id):
 
 
 @login_required
-def send_message(request):
+def send_message_crm(request):
     """إرسال رسالة جديدة مع التكامل مع CRM"""
     from .models import Conversation, Message, CRMContact
     
