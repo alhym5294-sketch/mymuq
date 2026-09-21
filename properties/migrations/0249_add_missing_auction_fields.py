@@ -244,6 +244,16 @@ class Migration(migrations.Migration):
                         ALTER TABLE properties_job
                         ADD COLUMN application_deadline DATE NULL;
                     END IF;
+
+                    -- Add application_method if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_job'
+                        AND column_name='application_method'
+                    ) THEN
+                        ALTER TABLE properties_job
+                        ADD COLUMN application_method VARCHAR(50) NULL;
+                    END IF;
                 END $$;
             """,
             reverse_sql="""
@@ -251,6 +261,8 @@ class Migration(migrations.Migration):
                 BEGIN
                     ALTER TABLE properties_job
                     DROP COLUMN IF EXISTS application_deadline;
+                    ALTER TABLE properties_job
+                    DROP COLUMN IF EXISTS application_method;
                 END $$;
             """,
         ),
@@ -339,6 +351,66 @@ class Migration(migrations.Migration):
                         ADD COLUMN monday_hours VARCHAR(100) NULL;
                     END IF;
 
+                    -- Add tuesday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='tuesday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN tuesday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add wednesday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='wednesday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN wednesday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add thursday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='thursday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN thursday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add friday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='friday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN friday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add saturday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='saturday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN saturday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add sunday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='sunday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN sunday_hours VARCHAR(100) NULL;
+                    END IF;
+
                     -- Add company_description if it doesn't exist
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
@@ -379,6 +451,18 @@ class Migration(migrations.Migration):
                     DROP COLUMN IF EXISTS google_maps_url;
                     ALTER TABLE properties_serviceprovider
                     DROP COLUMN IF EXISTS monday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS tuesday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS wednesday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS thursday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS friday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS saturday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS sunday_hours;
                     ALTER TABLE properties_serviceprovider
                     DROP COLUMN IF EXISTS company_description;
                     ALTER TABLE properties_serviceprovider

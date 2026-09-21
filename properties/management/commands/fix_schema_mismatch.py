@@ -43,7 +43,13 @@ class Command(BaseCommand):
             
             # Fix Job
             self.stdout.write('Fixing Job...')
-            self.add_column_if_missing(cursor, 'properties_job', 'application_deadline', 'DATE NULL')
+            fields_job = [
+                ('application_deadline', 'DATE NULL'),
+                ('application_method', 'VARCHAR(50) NULL'),
+            ]
+            
+            for field_name, field_type in fields_job:
+                self.add_column_if_missing(cursor, 'properties_job', field_name, field_type)
             
             # Fix ServiceProvider
             self.stdout.write('Fixing ServiceProvider...')
@@ -56,6 +62,12 @@ class Command(BaseCommand):
                 ('tiktok_url', 'VARCHAR(255) NULL'),
                 ('google_maps_url', 'VARCHAR(255) NULL'),
                 ('monday_hours', 'VARCHAR(100) NULL'),
+                ('tuesday_hours', 'VARCHAR(100) NULL'),
+                ('wednesday_hours', 'VARCHAR(100) NULL'),
+                ('thursday_hours', 'VARCHAR(100) NULL'),
+                ('friday_hours', 'VARCHAR(100) NULL'),
+                ('saturday_hours', 'VARCHAR(100) NULL'),
+                ('sunday_hours', 'VARCHAR(100) NULL'),
                 ('company_description', 'TEXT NULL'),
                 ('emergency_service', 'BOOLEAN DEFAULT FALSE'),
             ]
