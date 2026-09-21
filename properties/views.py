@@ -1133,11 +1133,27 @@ def property_detail(request, slug):
             messages.warning(request, 'العقار غير موجود')
             return redirect('home')
         
+        # Get actual images if available
+        try:
+            images = [img.image.url for img in property_obj.gallery_images.all()]
+            if not images and property_obj.cover_image:
+                images = [property_obj.cover_image.url]
+            if not images:
+                images = ['/static/images/property-placeholder.svg']
+        except Exception:
+            images = ['/static/images/property-placeholder.svg']
+        
+        # Get videos if available
+        try:
+            videos = [v.video.url for v in property_obj.gallery_videos.all()]
+        except Exception:
+            videos = []
+        
         # Minimal context - only essentials
         context = {
             'property': property_obj,
-            'images': ['/static/img/placeholder-property.svg'],
-            'videos': [],
+            'images': images,
+            'videos': videos,
             'virtual_tours': [],
             'related_properties': [],
             'message_form': None,

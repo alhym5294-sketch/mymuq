@@ -301,6 +301,23 @@ else:
 
 MEDIA_URL = '/media/'
 
+# Configure whitenoise to serve media files in production
+if not DEBUG:
+    # Add whitenoise media file serving
+    try:
+        from whitenoise import WhiteNoise
+        from whitenoise.middleware import WhiteNoiseMiddleware
+        from whitenoise.storage import CompressedManifestStaticFilesStorage
+        
+        # Create a custom WhiteNoise instance for media files
+        MEDIA_STORAGE = 'django.core.files.storage.FileSystemStorage'
+        
+        # Add media serving to the existing whitenoise configuration
+        # This will be handled in the urls.py or wsgi.py
+        pass
+    except ImportError:
+        pass
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = 'login'

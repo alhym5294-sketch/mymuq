@@ -3110,6 +3110,14 @@ class Property(models.Model):
             parts.append(self.location)
         return '، '.join(p for p in parts if p)
 
+    @property
+    def cover_image_url(self):
+        """Get cover image URL with fallback to default placeholder"""
+        if self.cover_image:
+            return self.cover_image.url
+        # Return a default placeholder image URL
+        return '/static/images/property-placeholder.svg'
+
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         if not self.title:
