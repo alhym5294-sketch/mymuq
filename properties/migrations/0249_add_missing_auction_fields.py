@@ -121,4 +121,113 @@ class Migration(migrations.Migration):
                 END $$;
             """,
         ),
+        # Add auction-related fields to AdvancedSubscriptionPlan using SQL to avoid duplicate errors
+        migrations.RunSQL(
+            sql="""
+                DO $$
+                BEGIN
+                    -- Add max_auctions_premium if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_auctions_premium'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_auctions_premium INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_auctions_regular if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_auctions_regular'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_auctions_regular INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_hotels if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_hotels'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_hotels INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_jobs if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_jobs'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_jobs INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_properties_premium if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_properties_premium'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_properties_premium INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_properties_regular if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_properties_regular'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_properties_regular INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_resorts if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_resorts'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_resorts INTEGER DEFAULT 0;
+                    END IF;
+
+                    -- Add max_services if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_advancedsubscriptionplan'
+                        AND column_name='max_services'
+                    ) THEN
+                        ALTER TABLE properties_advancedsubscriptionplan
+                        ADD COLUMN max_services INTEGER DEFAULT 0;
+                    END IF;
+                END $$;
+            """,
+            reverse_sql="""
+                -- Reverse migration: drop the columns if they exist
+                DO $$
+                BEGIN
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_auctions_premium;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_auctions_regular;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_hotels;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_jobs;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_properties_premium;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_properties_regular;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_resorts;
+                    ALTER TABLE properties_advancedsubscriptionplan
+                    DROP COLUMN IF EXISTS max_services;
+                END $$;
+            """,
+        ),
     ]
