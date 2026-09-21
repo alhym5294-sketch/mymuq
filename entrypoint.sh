@@ -278,8 +278,8 @@ from django.db import connection
 with connection.cursor() as cursor:
     cursor.execute(\"\"\"
         SELECT EXISTS (
-            SELECT FROM information_schema.tables 
-            WHERE table_schema = 'public' 
+            SELECT FROM information_schema.tables
+            WHERE table_schema = 'public'
             AND table_name = 'properties_auctionadvertisement'
         );
     \"\"\")
@@ -298,10 +298,31 @@ else
     log_info "✓ No conflicting tables found"
 fi
 
+# Check if max_auctions_premium column exists (indicates migration 0249 needs to run)
+log_info "Checking for missing auction-related columns..."
+COLUMN_CHECK=$(python manage.py shell -c "
+from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute(\"\"\"
+        SELECT EXISTS (
+            SELECT FROM information_schema.columns
+            WHERE table_name = 'properties_advancedsubscriptionplan'
+            AND column_name = 'max_auctions_premium'
+        );
+    \"\"\")
+    result = cursor.fetchone()[0]
+    print('EXISTS' if result else 'NOT_EXISTS')
+" 2>/dev/null || echo "CHECK_FAILED")
+
+if [ "$COLUMN_CHECK" = "NOT_EXISTS" ]; then
+    log_warn "⚠ Auction-related columns missing - migration 0249 will add them"
+fi
+
+# Run ALL migrations (not just properties app) to ensure 0249 runs
 # Run migrations with output redirected to temp file
 # Only show output if there's an error
 MIGRATION_LOG=$(mktemp)
-if python manage.py migrate properties --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
+if python manage.py migrate --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
     log_info "✓ Migrations completed successfully"
     rm -f "$MIGRATION_LOG"
 else
