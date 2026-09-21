@@ -230,4 +230,160 @@ class Migration(migrations.Migration):
                 END $$;
             """,
         ),
+        # Add missing Job fields
+        migrations.RunSQL(
+            sql="""
+                DO $$
+                BEGIN
+                    -- Add application_deadline if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_job'
+                        AND column_name='application_deadline'
+                    ) THEN
+                        ALTER TABLE properties_job
+                        ADD COLUMN application_deadline DATE NULL;
+                    END IF;
+                END $$;
+            """,
+            reverse_sql="""
+                DO $$
+                BEGIN
+                    ALTER TABLE properties_job
+                    DROP COLUMN IF EXISTS application_deadline;
+                END $$;
+            """,
+        ),
+        # Add missing ServiceProvider fields
+        migrations.RunSQL(
+            sql="""
+                DO $$
+                BEGIN
+                    -- Add phone_secondary if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='phone_secondary'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN phone_secondary VARCHAR(20) NULL;
+                    END IF;
+
+                    -- Add instagram_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='instagram_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN instagram_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add facebook_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='facebook_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN facebook_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add portfolio_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='portfolio_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN portfolio_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add website_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='website_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN website_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add tiktok_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='tiktok_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN tiktok_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add google_maps_url if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='google_maps_url'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN google_maps_url VARCHAR(255) NULL;
+                    END IF;
+
+                    -- Add monday_hours if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='monday_hours'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN monday_hours VARCHAR(100) NULL;
+                    END IF;
+
+                    -- Add company_description if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='company_description'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN company_description TEXT NULL;
+                    END IF;
+
+                    -- Add emergency_service if it doesn't exist
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name='properties_serviceprovider'
+                        AND column_name='emergency_service'
+                    ) THEN
+                        ALTER TABLE properties_serviceprovider
+                        ADD COLUMN emergency_service BOOLEAN DEFAULT FALSE;
+                    END IF;
+                END $$;
+            """,
+            reverse_sql="""
+                DO $$
+                BEGIN
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS phone_secondary;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS instagram_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS facebook_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS portfolio_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS website_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS tiktok_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS google_maps_url;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS monday_hours;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS company_description;
+                    ALTER TABLE properties_serviceprovider
+                    DROP COLUMN IF EXISTS emergency_service;
+                END $$;
+            """,
+        ),
     ]
