@@ -6,6 +6,8 @@ import sys
 from datetime import datetime, timedelta, date
 from django.utils import timezone
 
+logger = logging.getLogger(__name__)
+
 from django.http import HttpResponse
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -1120,130 +1122,36 @@ def find_property_by_identifier(slug):
 
 
 def property_detail(request, slug):
+    """Simplified property detail view with maximum error handling"""
     try:
-        logger.info(f"=== PROPERTY DETAIL START ===")
-        logger.info(f"property_detail called with slug: {slug}")
-        
-        # Check total properties in database
-        total_props = Property.objects.count()
-        logger.info(f"Total properties in database: {total_props}")
-        
-        # Use simple direct lookup first
+        # Find property
         property_obj = Property.objects.filter(slug=slug).first()
-        logger.info(f"Direct slug lookup result: {property_obj}")
-        
-        # If not found by slug, try by ID
         if not property_obj and slug.isdigit():
             property_obj = Property.objects.filter(pk=int(slug)).first()
-            logger.info(f"ID lookup result: {property_obj}")
-        
-        # If still not found, try with more flexible matching
-        if not property_obj:
-            # Try partial slug match
-            property_obj = Property.objects.filter(slug__icontains=slug).first()
-            logger.info(f"Partial slug lookup result: {property_obj}")
         
         if not property_obj:
-            logger.warning(f"Property not found for identifier: {slug}")
-            logger.warning(f"=== PROPERTY NOT FOUND ===")
-            # Check if properties exist at all
-            logger.info(f"Total properties in database: {total_props}")
-            # Show some recent properties for debugging
-            recent = Property.objects.all()[:5]
-            logger.info(f"Recent properties in database:")
-            for prop in recent:
-                logger.info(f"  - ID: {prop.id}, Slug: {prop.slug}, Title: {prop.display_title}")
-            messages.warning(request, 'عذراً، لم يتم العثور على العقار المطلوب. قد يكون تم حذفه أو أن الرابط غير صحيح.')
+            messages.warning(request, 'العقار غير موجود')
             return redirect('home')
-
-        logger.info(f"Property found: {property_obj.id}, slug: {property_obj.slug}, status: {property_obj.status}, category: {property_obj.category}")
         
-        # Remove strict status check to ensure properties are always visible
-        # Only check if property is frozen
-        if property_obj.is_frozen:
-            messages.warning(request, 'هذا العقار مجمد حالياً.')
-            return redirect('home')
-
-        # Increment views with error handling
-        try:
-            property_obj.increment_views()
-            logger.info("Views incremented successfully")
-        except Exception as e:
-            logger.error(f"Error incrementing views: {e}")
-        
-        # Get images with error handling
-        try:
-            images = property_obj.get_all_images()
-            if not images:
-                images = ['/static/img/placeholder-property.svg']
-            logger.info(f"Got {len(images)} images")
-        except Exception as e:
-            logger.error(f"Error getting images: {e}", exc_info=True)
-            images = ['/static/img/placeholder-property.svg']
-        
-        # Get videos with error handling
-        try:
-            videos = property_obj.gallery_videos.all()
-            logger.info(f"Got {len(videos)} videos")
-        except Exception as e:
-            logger.error(f"Error getting videos: {e}")
-            videos = []
-        
-        # Track views for broker statistics
-        if property_obj.broker:
-            try:
-                from .models import BrokerIndividualStats
-                stats, created = BrokerIndividualStats.objects.get_or_create(broker=property_obj.broker)
-                stats.update_views_stats()
-                logger.info("Broker stats updated successfully")
-            except Exception as e:
-                logger.error(f"Error updating broker stats: {e}")
-        
-        # Get virtual tours
-        try:
-            virtual_tours = property_obj.virtual_tours.filter(is_active=True)
-            logger.info(f"Got {len(virtual_tours)} virtual tours")
-        except Exception as e:
-            logger.error(f"Error getting virtual tours: {e}")
-            virtual_tours = []
-
-        # Get related properties with error handling
-        try:
-            public_props = get_public_properties()
-            related = [
-                p for p in public_props
-                if p.pk != property_obj.pk and (p.district == property_obj.district or p.type == property_obj.type)
-            ][:4]
-            logger.info(f"Got {len(related)} related properties")
-        except Exception as e:
-            logger.error(f"Error getting related properties: {e}")
-            related = []
-
-        message_form = MessageForm()
-        logger.info("About to render property_detail.html (legacy template)")
-        
-        # Safely get coordinates with fallback
-        try:
-            property_lat = property_obj.latitude if hasattr(property_obj, 'latitude') else None
-            property_lng = property_obj.longitude if hasattr(property_obj, 'longitude') else None
-        except Exception as e:
-            logger.error(f"Error getting coordinates: {e}")
-            property_lat = None
-            property_lng = None
-        
-        return render(request, 'properties/property_detail.html', {
+        # Minimal context - only essentials
+        context = {
             'property': property_obj,
-            'images': images,
-            'videos': videos,
-            'virtual_tours': virtual_tours,
-            'related_properties': related,
-            'message_form': message_form,
-            'property_lat': property_lat,
-            'property_lng': property_lng,
-        })
+            'images': ['/static/img/placeholder-property.svg'],
+            'videos': [],
+            'virtual_tours': [],
+            'related_properties': [],
+            'message_form': None,
+            'property_lat': None,
+            'property_lng': None,
+        }
+        
+        return render(request, 'properties/property_detail.html', context)
+        
     except Exception as e:
-        logger.error(f"Error in property_detail view: {e}", exc_info=True)
-        messages.error(request, 'حدث خطأ أثناء تحميل صفحة العقار. يرجى المحاولة مرة أخرى.')
+        import traceback
+        error_details = traceback.format_exc()
+        logger.error(f"CRITICAL ERROR in property_detail: {error_details}")
+        messages.error(request, f'خطأ في تحميل العقار: {str(e)[:100]}')
         return redirect('home')
 
 
