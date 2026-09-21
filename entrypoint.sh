@@ -331,6 +331,14 @@ else
     rm -f "$MIGRATION_LOG"
     exit 1
 fi
+
+# Run schema fix command to ensure all columns exist (bypasses migration issues)
+log_info "Running schema fix to ensure all columns exist..."
+if python manage.py fix_schema_mismatch 2>&1; then
+    log_info "✓ Schema fix completed successfully"
+else
+    log_warn "⚠ Schema fix failed (non-critical, continuing)"
+fi
 # ===== END CONCISE LOGGING =====
 
 # =============================================================================
