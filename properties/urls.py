@@ -41,11 +41,13 @@ urlpatterns = [
     path('services-categories/', views.service_categories_view, name='service_categories'),
     path('navigation-error/', views.navigation_error_view, name='navigation_error'),
     # Job opportunities (overview page + detail)
+    # Put specific patterns before catch-all to avoid conflicts
     path('jobs/overview/', views.jobs_view, name='jobs'),
     path('jobs/post/', views.job_create, name='job_post'),
     path('jobs/post-redirect/', RedirectView.as_view(url='/jobs/post/', permanent=False)),
-    path('jobs/<str:slug>/', views.job_detail_view, name='job_detail_slug'),
+    path('jobs/create/', views.job_create, name='job_create'),  # Added for consistency
     path('jobs/<str:slug>/apply/', views.job_apply_view, name='job_apply'),
+    path('jobs/<str:slug>/', views.job_detail_view, name='job_detail_slug'),
     # Channel pages
     path('channels/', channel_views.ChannelListView.as_view(), name='channel_list_legacy'),
     path('channel/brokers/', views.channel_brokers_view, name='channel_brokers'),
@@ -434,12 +436,13 @@ urlpatterns = [
 
     
     # Jobs / Employment (comprehensive list)
-    path('jobs/', views.jobs_list, name='jobs_list'),
+    # Put specific patterns before catch-all to avoid conflicts
     path('jobs/create/', views.job_create, name='job_create'),
     path('jobs/my/', views.my_jobs, name='my_jobs'),
     path('jobs/<int:pk>/edit/', views.job_edit, name='job_edit'),
     path('jobs/<int:pk>/delete/', views.job_delete, name='job_delete'),
     path('jobs/<int:pk>/', views.job_detail, name='job_detail'),
+    path('jobs/', views.jobs_list, name='jobs_list'),
     path('report/', views.submit_report, name='submit_report'),
     path('dashboard/reports/', views.report_list, name='report_list'),
     path('dashboard/reports/<int:report_id>/', views.report_detail, name='report_detail'),
