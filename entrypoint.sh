@@ -126,13 +126,9 @@ else
     log_error "Deployment cannot continue with inconsistent models."
     cat /tmp/makemigrations_check.log
     
-    # Allow override with explicit environment variable
-    if [ "${ALLOW_MISSING_MIGRATIONS:-false}" = "true" ]; then
-        log_warn "ALLOW_MISSING_MIGRATIONS=true - Continuing despite missing migrations"
-        log_warn "This is DANGEROUS and may cause runtime errors!"
-    else
-        exit 1
-    fi
+    # Production deployment REQUIRES all migrations
+    # No bypass allowed - missing migrations means schema/code mismatch
+    exit 1
 fi
 
 # =============================================================================
@@ -149,7 +145,7 @@ log_info "Created /data/media and /data/backups"
 log_step "6" "PostgreSQL Backup"
 
 BACKUP_ENABLED="${DATABASE_BACKUP_ON_DEPLOY:-true}"
-BACKUP_REQUIRED="${DATABASE_BACKUP_REQUIRED:-false}"
+BACKUP_REQUIRED="${DATABASE_BACKUP_REQUIRED:-true}"
 
 if [ "$BACKUP_ENABLED" = "true" ] && [ -n "${DATABASE_URL:-}" ]; then
     backup_file="/data/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).dump"
@@ -234,15 +230,11 @@ if [ "$MIGRATION_SQL" != "NO_MIGRATION" ]; then
         log_error "  4. Run makemigrations again to create safe migration"
         log_error ""
         log_error "If you have reviewed and approved this destructive migration:"
-        log_error "  Set environment variable: APPROVED_DESTRUCTIVE_MIGRATION=0248"
+        log_error "  1. Review the migration manually outside of deploy"
+        log_error "  2. Ensure you have a verified backup"
+        log_error "  3. Apply the migration manually after confirming safety"
         log_error "======================================================================="
-        
-        if [ "${APPROVED_DESTRUCTIVE_MIGRATION:-}" = "0248" ]; then
-            log_warn "APPROVED_DESTRUCTIVE_MIGRATION=0248 - Allowing destructive migration"
-            log_warn "Proceeding with data-deleting operations..."
-        else
-            exit 1
-        fi
+        exit 1
     fi
     
     # Check for specific problematic fields that are still referenced in code
@@ -271,56 +263,8 @@ log_info "✓ Migration validation passed (no unauthorized destructive operation
 # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
 log_info "Applying database migrations (silent mode to prevent log spam)..."
 
-# Check if AuctionAdvertisement table already exists (indicates partial migration)
-log_info "Checking for existing migration 0248 tables..."
-TABLE_CHECK=$(python manage.py shell -c "
-from django.db import connection
-with connection.cursor() as cursor:
-    cursor.execute(\"\"\"
-        SELECT EXISTS (
-            SELECT FROM information_schema.tables
-            WHERE table_schema = 'public'
-            AND table_name = 'properties_auctionadvertisement'
-        );
-    \"\"\")
-    result = cursor.fetchone()[0]
-    print('EXISTS' if result else 'NOT_EXISTS')
-" 2>/dev/null || echo "CHECK_FAILED")
-
-if [ "$TABLE_CHECK" = "EXISTS" ]; then
-    log_warn "⚠ Migration 0248 tables already exist - marking as fake-applied to fix state"
-    if python manage.py migrate properties 0248 --fake 2>&1 | tail -5; then
-        log_info "✓ Migration 0248 marked as applied"
-    else
-        log_error "✗ Failed to fake-apply migration 0248"
-    fi
-else
-    log_info "✓ No conflicting tables found"
-fi
-
-# Check if max_auctions_premium column exists (indicates migration 0249 needs to run)
-log_info "Checking for missing auction-related columns..."
-COLUMN_CHECK=$(python manage.py shell -c "
-from django.db import connection
-with connection.cursor() as cursor:
-    cursor.execute(\"\"\"
-        SELECT EXISTS (
-            SELECT FROM information_schema.columns
-            WHERE table_name = 'properties_advancedsubscriptionplan'
-            AND column_name = 'max_auctions_premium'
-        );
-    \"\"\")
-    result = cursor.fetchone()[0]
-    print('EXISTS' if result else 'NOT_EXISTS')
-" 2>/dev/null || echo "CHECK_FAILED")
-
-if [ "$COLUMN_CHECK" = "NOT_EXISTS" ]; then
-    log_warn "⚠ Auction-related columns missing - migration 0249 will add them"
-fi
-
-# Run ALL migrations (not just properties app) to ensure 0249 runs
-# Run migrations with output redirected to temp file
-# Only show output if there's an error
+# Run ALL migrations - NO --fake, NO manual schema fixes
+# Migration state MUST match schema state in production
 MIGRATION_LOG=$(mktemp)
 if python manage.py migrate --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
     log_info "✓ Migrations completed successfully"
@@ -330,14 +274,6 @@ else
     tail -50 "$MIGRATION_LOG" >&2  # Show last 50 lines of error
     rm -f "$MIGRATION_LOG"
     exit 1
-fi
-
-# Run schema fix command to ensure all columns exist (bypasses migration issues)
-log_info "Running schema fix to ensure all columns exist..."
-if python manage.py fix_schema_mismatch 2>&1; then
-    log_info "✓ Schema fix completed successfully"
-else
-    log_warn "⚠ Schema fix failed (non-critical, continuing)"
 fi
 # ===== END CONCISE LOGGING =====
 
