@@ -18,7 +18,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Sum, Avg
 from .utils import match_advertisement_with_targets
 from .channel_views import ChannelListView, ChannelDetailView
-from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate, PaperContractDocument, ContractRenewal, ContractHistory
+from .models import Property, PropertyVerification, Job, Backup, Hotel, Resort, ServiceProvider, ServiceAdvertisement, Auction, UserProfile, Conversation, RealEstateContract, Customer, Agent, BuildingAdvertisement, AdResponse, CRMContact, Task, Subtask, TaskComment, ContractPayment, ContractTemplate, PaperContractDocument, ContractRenewal, ContractHistory, DallalSubscription
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7619,117 +7619,127 @@ def hotel_create_inside_iraq(request):
 @login_required
 def hotel_create_outside_iraq(request):
     """View for creating a hotel outside Iraq"""
-    from .forms import PropertyForm, PropertyHotelForm
-    
-    # Check subscription status
-    broker = get_broker(request.user)
-    if broker:
-        broker.check_subscription_status()
-        # Check if user has any active subscription
+    try:
+        from .forms import PropertyForm, PropertyHotelForm
         from .models import BrokerPlanSubscription
-        active_subscriptions = BrokerPlanSubscription.objects.filter(
-            broker=broker,
-            status='active'
-        )
-        has_active_subscription = False
-        for sub in active_subscriptions:
-            if sub.is_active():
-                has_active_subscription = True
-                break
+        
+        # Check subscription status
+        broker = get_broker(request.user)
+        if broker:
+            broker.check_subscription_status()
+            # Check if user has any active subscription
+            active_subscriptions = BrokerPlanSubscription.objects.filter(
+                broker=broker,
+                status='active'
+            )
+            has_active_subscription = False
+            for sub in active_subscriptions:
+                if sub.is_active():
+                    has_active_subscription = True
+                    break
 
-        if not has_active_subscription:
-            messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
-        if not broker.can_publish_property():
-            if broker.is_suspended:
-                messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
+            if not has_active_subscription:
+                messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
                 return redirect('subscription_plans')
-            elif not broker.is_subscription_active():
-                messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر الفنادق.')
-                return redirect('subscription_plans')
-            elif not broker.can_add_properties:
-                messages.error(request, 'ليس لديك صلاحية إضافة فنادق.')
-            else:
-                remaining = broker.get_remaining_properties()
-                published = broker.get_published_properties_count()
-                limit = broker.get_property_limit()
-                messages.error(
-                    request, 
-                    f'وصلت للحد الأقصى من الفنادق ({published}/{limit}). '
-                    f'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك لنشر المزيد.'
-                )
+            if not broker.can_publish_property():
+                if broker.is_suspended:
+                    messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
+                    return redirect('subscription_plans')
+                elif not broker.is_subscription_active():
+                    messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر الفنادق.')
+                    return redirect('subscription_plans')
+                elif not broker.can_add_properties:
+                    messages.error(request, 'ليس لديك صلاحية إضافة فنادق.')
+                else:
+                    remaining = broker.get_remaining_properties()
+                    published = broker.get_published_properties_count()
+                    limit = broker.get_property_limit()
+                    messages.error(
+                        request, 
+                        f'وصلت للحد الأقصى من الفنادق ({published}/{limit}). '
+                        f'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك لنشر المزيد.'
+                    )
+                return redirect('dashboard')
+        elif not can_add_property(request.user):
+            messages.error(
+                request, 
+                'وصلت للحد الأقصى من الفنادق حسب باقة اشتراكك. '
+                'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك.'
+            )
             return redirect('dashboard')
-    elif not can_add_property(request.user):
-        messages.error(
-            request, 
-            'وصلت للحد الأقصى من الفنادق حسب باقة اشتراكك. '
-            'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك.'
-        )
-        return redirect('dashboard')
-    
-    if request.method == 'POST':
-        # First create the base property
-        property_form = PropertyForm(request.POST, request.FILES)
-        if property_form.is_valid():
-            property_instance = property_form.save(commit=False)
-            property_instance.owner = request.user
-            property_instance.property_type = 'hotel'
-            property_instance.location_type = 'outside_iraq'
-            property_instance.save()
-            
-            # Create the hotel details
-            hotel_form = PropertyHotelForm(request.POST, request.FILES)
-            if hotel_form.is_valid():
-                hotel_instance = hotel_form.save(commit=False)
-                hotel_instance.property = property_instance
-                hotel_instance.save()
+        
+        if request.method == 'POST':
+            # First create the base property
+            property_form = PropertyForm(request.POST, request.FILES)
+            if property_form.is_valid():
+                property_instance = property_form.save(commit=False)
+                property_instance.owner = request.user
+                property_instance.property_type = 'hotel'
+                property_instance.location_type = 'outside_iraq'
+                property_instance.save()
                 
-                messages.success(request, 'تم إضافة الفندق خارج العراق بنجاح')
-                return redirect('property_detail', pk=property_instance.pk)
-    else:
-        property_form = PropertyForm()
-        hotel_form = PropertyHotelForm()
-    
-    return render(request, 'properties/hotel_create_outside_iraq.html', {
-        'property_form': property_form,
-        'hotel_form': hotel_form
-    })
+                # Create the hotel details
+                hotel_form = PropertyHotelForm(request.POST, request.FILES)
+                if hotel_form.is_valid():
+                    hotel_instance = hotel_form.save(commit=False)
+                    hotel_instance.property = property_instance
+                    hotel_instance.save()
+                    
+                    messages.success(request, 'تم إضافة الفندق خارج العراق بنجاح')
+                    return redirect('property_detail', pk=property_instance.pk)
+        else:
+            property_form = PropertyForm()
+            hotel_form = PropertyHotelForm()
+        
+        return render(request, 'properties/hotel_create_outside_iraq.html', {
+            'property_form': property_form,
+            'hotel_form': hotel_form
+        })
+    except Exception as e:
+        logger.error(f"Error in hotel_create_outside_iraq: {e}", exc_info=True)
+        messages.error(request, f'حدث خطأ: {str(e)}')
+        return redirect('dashboard')
 
 
 def hotel_create(request):
     """View for creating a new hotel"""
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        description = request.POST.get('description')
-        star_rating = request.POST.get('star_rating')
-        governorate = request.POST.get('governorate')
-        city = request.POST.get('city')
-        address = request.POST.get('address')
-        phone = request.POST.get('phone')
-        email = request.POST.get('email')
-        website = request.POST.get('website')
-        min_price = request.POST.get('min_price')
-        max_price = request.POST.get('max_price')
+    try:
+        if request.method == 'POST':
+            name = request.POST.get('name')
+            description = request.POST.get('description')
+            star_rating = request.POST.get('star_rating')
+            governorate = request.POST.get('governorate')
+            city = request.POST.get('city')
+            address = request.POST.get('address')
+            phone = request.POST.get('phone')
+            email = request.POST.get('email')
+            website = request.POST.get('website')
+            min_price = request.POST.get('min_price')
+            max_price = request.POST.get('max_price')
+            
+            hotel = Hotel.objects.create(
+                name=name,
+                description=description,
+                star_rating=star_rating,
+                governorate=governorate,
+                city=city,
+                address=address,
+                phone=phone,
+                email=email,
+                website=website,
+                min_price=min_price,
+                max_price=max_price,
+                user=request.user
+            )
+            
+            messages.success(request, 'تم إضافة الفندق بنجاح')
+            return redirect('hotels_list')
         
-        hotel = Hotel.objects.create(
-            name=name,
-            description=description,
-            star_rating=star_rating,
-            governorate=governorate,
-            city=city,
-            address=address,
-            phone=phone,
-            email=email,
-            website=website,
-            min_price=min_price,
-            max_price=max_price,
-            user=request.user
-        )
-        
-        messages.success(request, 'تم إضافة الفندق بنجاح')
+        return render(request, 'properties/hotel_form.html')
+    except Exception as e:
+        logger.error(f"Error in hotel_create: {e}", exc_info=True)
+        messages.error(request, f'حدث خطأ: {str(e)}')
         return redirect('hotels_list')
-    
-    return render(request, 'properties/hotel_form.html')
 
 
 @login_required
