@@ -2884,16 +2884,22 @@ def dashboard(request):
     if not request.user.is_superuser and not request.user.is_staff and not get_broker(request.user):
         return redirect('user_dashboard')
     
-    properties = get_accessible_properties(request.user).prefetch_related('gallery_images', 'broker', 'owner')
-    
-    # Add pagination for properties
-    paginator = Paginator(properties, 25)
-    page_number = request.GET.get('page', 1)
-    properties = paginator.get_page(page_number)
-    
-    # Get unread messages with optimized query
-    unread = get_accessible_messages(request.user).filter(is_read=False)[:20]
-    broker = get_broker(request.user)
+    try:
+        properties = get_accessible_properties(request.user).prefetch_related('gallery_images', 'broker', 'owner')
+        
+        # Add pagination for properties
+        paginator = Paginator(properties, 25)
+        page_number = request.GET.get('page', 1)
+        properties = paginator.get_page(page_number)
+        
+        # Get unread messages with optimized query
+        unread = get_accessible_messages(request.user).filter(is_read=False)[:20]
+        broker = get_broker(request.user)
+    except Exception as e:
+        logger.error(f"Error loading dashboard initial data: {e}", exc_info=True)
+        properties = []
+        unread = []
+        broker = None
     
     # Try to get notes with optimized query
     notes = []
