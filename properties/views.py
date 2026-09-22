@@ -7530,86 +7530,90 @@ def hotels_list(request):
 
 
 @login_required
-@login_required
 def hotel_create_inside_iraq(request):
     """View for creating a hotel inside Iraq"""
-    from .forms import PropertyForm, PropertyHotelForm
-    
-    # التحقق من وجود حساب دلال
-    broker = get_broker(request.user)
-    if not broker:
-        messages.error(request, 'يجب أن يكون لديك حساب دلال لنشر فرص العمل.')
-        return redirect('jobs')
-    
-    # فحص اشتراك نشر الوظائف (job_posting) في DallalSubscription
-    job_subscription = DallalSubscription.objects.filter(
-        broker=broker,
-        subscription_type='job_posting',
-        is_active=True,
-    ).first()
-    
-    has_job_posting_subscription = (
-        job_subscription is not None
-        and not job_subscription.is_expired()
-    )
-    
-    if not has_job_posting_subscription:
-        messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-        return redirect('subscription_plans')
-    if not broker.can_publish_property():
-            if broker.is_suspended:
-                messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
-                return redirect('subscription_plans')
-            elif not broker.is_subscription_active():
-                messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر الفنادق.')
-                return redirect('subscription_plans')
-            elif not broker.can_add_properties:
-                messages.error(request, 'ليس لديك صلاحية إضافة فنادق.')
-            else:
-                remaining = broker.get_remaining_properties()
-                published = broker.get_published_properties_count()
-                limit = broker.get_property_limit()
-                messages.error(
-                    request, 
-                    f'وصلت للحد الأقصى من الفنادق ({published}/{limit}). '
-                    f'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك لنشر المزيد.'
-                )
-            return redirect('dashboard')
-    elif not can_add_property(request.user):
-        messages.error(
-            request, 
-            'وصلت للحد الأقصى من الفنادق حسب باقة اشتراكك. '
-            'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك.'
+    try:
+        from .forms import PropertyForm, PropertyHotelForm
+        
+        # التحقق من وجود حساب دلال
+        broker = get_broker(request.user)
+        if not broker:
+            messages.error(request, 'يجب أن يكون لديك حساب دلال لنشر فرص العمل.')
+            return redirect('jobs')
+        
+        # فحص اشتراك نشر الوظائف (job_posting) في DallalSubscription
+        job_subscription = DallalSubscription.objects.filter(
+            broker=broker,
+            subscription_type='job_posting',
+            is_active=True,
+        ).first()
+        
+        has_job_posting_subscription = (
+            job_subscription is not None
+            and not job_subscription.is_expired()
         )
-        return redirect('dashboard')
-    
-    if request.method == 'POST':
-        # First create the base property
-        property_form = PropertyForm(request.POST, request.FILES)
-        if property_form.is_valid():
-            property_instance = property_form.save(commit=False)
-            property_instance.owner = request.user
-            property_instance.property_type = 'hotel'
-            property_instance.location_type = 'inside_iraq'
-            property_instance.save()
-            
-            # Create the hotel details
-            hotel_form = PropertyHotelForm(request.POST, request.FILES)
-            if hotel_form.is_valid():
-                hotel_instance = hotel_form.save(commit=False)
-                hotel_instance.property = property_instance
-                hotel_instance.save()
+        
+        if not has_job_posting_subscription:
+            messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
+            return redirect('subscription_plans')
+        if not broker.can_publish_property():
+                if broker.is_suspended:
+                    messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
+                    return redirect('subscription_plans')
+                elif not broker.is_subscription_active():
+                    messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر الفنادق.')
+                    return redirect('subscription_plans')
+                elif not broker.can_add_properties:
+                    messages.error(request, 'ليس لديك صلاحية إضافة فنادق.')
+                else:
+                    remaining = broker.get_remaining_properties()
+                    published = broker.get_published_properties_count()
+                    limit = broker.get_property_limit()
+                    messages.error(
+                        request, 
+                        f'وصلت للحد الأقصى من الفنادق ({published}/{limit}). '
+                        f'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك لنشر المزيد.'
+                    )
+                return redirect('dashboard')
+        elif not can_add_property(request.user):
+            messages.error(
+                request, 
+                'وصلت للحد الأقصى من الفنادق حسب باقة اشتراكك. '
+                'يمكنك حذف بعض الفنادق القديمة أو طلب تطوير خطة الاشتراك.'
+            )
+            return redirect('dashboard')
+        
+        if request.method == 'POST':
+            # First create the base property
+            property_form = PropertyForm(request.POST, request.FILES)
+            if property_form.is_valid():
+                property_instance = property_form.save(commit=False)
+                property_instance.owner = request.user
+                property_instance.property_type = 'hotel'
+                property_instance.location_type = 'inside_iraq'
+                property_instance.save()
                 
-                messages.success(request, 'تم إضافة الفندق داخل العراق بنجاح')
-                return redirect('property_detail', pk=property_instance.pk)
-    else:
-        property_form = PropertyForm()
-        hotel_form = PropertyHotelForm()
-    
-    return render(request, 'properties/hotel_create_inside_iraq.html', {
-        'property_form': property_form,
-        'hotel_form': hotel_form
-    })
+                # Create the hotel details
+                hotel_form = PropertyHotelForm(request.POST, request.FILES)
+                if hotel_form.is_valid():
+                    hotel_instance = hotel_form.save(commit=False)
+                    hotel_instance.property = property_instance
+                    hotel_instance.save()
+                    
+                    messages.success(request, 'تم إضافة الفندق داخل العراق بنجاح')
+                    return redirect('property_detail', pk=property_instance.pk)
+        else:
+            property_form = PropertyForm()
+            hotel_form = PropertyHotelForm()
+        
+        return render(request, 'properties/hotel_create_inside_iraq.html', {
+            'property_form': property_form,
+            'hotel_form': hotel_form
+        })
+    except Exception as e:
+        logger.error(f"Error in hotel_create_inside_iraq: {e}", exc_info=True)
+        messages.error(request, f'حدث خطأ: {str(e)}')
+        return redirect('dashboard')
 
 
 @login_required
