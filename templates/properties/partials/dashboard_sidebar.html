@@ -46,7 +46,7 @@
         <span class="nav-icon">🔔</span> الإشعارات
         <span class="notification-badge" id="notification-badge" style="display: none;">0</span>
       </a></li>
-      {% if can_access_admin_panel %}
+      {% if can_access_admin_panel|default:request.user.is_staff or request.user.is_superuser %}
       <li><a href="{% url 'notification_center' %}" class="{% if request.resolver_match.url_name == 'notification_center' or request.resolver_match.url_name == 'notification_detail' %}active{% endif %}">
         <span class="nav-icon">📬</span> الإشعارات الجديدة
         <span class="notification-badge" id="unread-badge" style="display: none;">0</span>
@@ -56,7 +56,7 @@
       </a></li>
       {% endif %}
 
-      {% if can_manage_brokers or request.user.is_superuser %}
+      {% if can_manage_brokers|default:request.user.is_staff or request.user.is_superuser %}
       <li class="sidebar-section-title">إدارة الدلالين</li>
       <li><a href="{% url 'broker_list' %}">
         <span class="nav-icon">👔</span> قائمة الدلالين
@@ -71,7 +71,7 @@
       {% endif %}
       {% endif %}
 
-      {% if can_access_admin_panel %}
+      {% if can_access_admin_panel|default:request.user.is_staff or request.user.is_superuser %}
       <li class="sidebar-section-title">إدارة النظام</li>
       <li><a href="{% url 'crm_dashboard' %}" class="{% if request.resolver_match.url_name == 'crm_dashboard' or request.resolver_match.url_name == 'crm_contact_detail' %}active{% endif %}">
         <span class="nav-icon">👥</span> إدارة العلاقات (CRM)
