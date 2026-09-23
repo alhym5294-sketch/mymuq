@@ -118,9 +118,16 @@ SILENCED_SYSTEM_CHECKS = ['security.W004', '4_0.E001']
 # --- Push Notifications Configuration ---
 # VAPID keys for Web Push API
 # Generate real keys at: https://web-push-codelab.glitch.me/
-VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY', 'BCvKwO2WlL0Y4Q0R8P0M8N4L6R8T0V2X4Z6A8C0E2G4I6K8M0O2Q4S6U8W0Y2')
-VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', 'secret-private-key-replace-in-production')
+VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
+VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
 VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', f'mailto:admin@{os.getenv("RAILWAY_PUBLIC_DOMAIN", "localhost")}')
+
+# Require VAPID keys in production for push notifications
+if not DEBUG and not VAPID_PRIVATE_KEY:
+    raise ImproperlyConfigured(
+        'VAPID_PRIVATE_KEY is required in production. '
+        'Set it in your environment variables or .env file.'
+    )
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -160,7 +167,25 @@ MIDDLEWARE = [
     'properties.middleware.BaseURLMiddleware',
     'properties.middleware.MaintenanceModeMiddleware',
     'properties.middleware.SubscriptionCheckMiddleware',
+    'properties.rate_limiting.RateLimitMiddleware',
 ]
+
+# Rate limiting configuration
+RATE_LIMIT_ENABLED = True
+RATE_LIMITS = {
+    'default': 60,      # 60 requests per minute
+    'api': 100,         # 100 requests per minute for API
+    'auth': 10,         # 10 requests per minute for auth endpoints
+    'upload': 20,       # 20 requests per minute for uploads
+}
+RATE_LIMIT_BURST = 10
+
+# Performance optimization settings
+QUERY_OPTIMIZATION_ENABLED = True
+CACHE_ENABLED = True
+CACHE_TIMEOUT = 300  # 5 minutes
+
+# Whitenoise static files serving — full config block is below near STATIC_URL
 
 # Whitenoise static files serving — full config block is below near STATIC_URL
 
@@ -185,31 +210,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'dalal_project.wsgi.application'
-
-# Optional WebSocket support
-USE_WEBSOCKETS = os.getenv('USE_WEBSOCKETS', 'False').lower() == 'true'
-if USE_WEBSOCKETS:
-    try:
-        import channels  # noqa: F401
-        if 'channels' not in INSTALLED_APPS:
-            INSTALLED_APPS.insert(0, 'channels')
-        ASGI_APPLICATION = 'dalal_project.asgi.application'
-        CHANNEL_LAYERS = {
-            'default': {
-                'BACKEND': 'channels.layers.InMemoryChannelLayer',
-            },
-        }
-        if os.getenv('REDIS_URL'):
-            CHANNEL_LAYERS = {
-                'default': {
-                    'BACKEND': 'channels_redis.core.RedisChannelLayer',
-                    'CONFIG': {
-                        'hosts': [os.getenv('REDIS_URL')],
-                    },
-                },
-            }
-    except ImportError:
-        USE_WEBSOCKETS = False
 
 # --- Database Configuration ---
 import dj_database_url
@@ -270,7 +270,7 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 12}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
@@ -335,7 +335,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', str(not DEBUG)).lower() == 'true'
 CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', str(not DEBUG)).lower() == 'true'
 SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', str(not DEBUG)).lower() == 'true'
-SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '63072000' if not DEBUG else '0'))  # 2 years
 SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('SECURE_HSTS_INCLUDE_SUBDOMAINS', str(not DEBUG)).lower() == 'true'
 SECURE_HSTS_PRELOAD = os.getenv('SECURE_HSTS_PRELOAD', str(not DEBUG)).lower() == 'true'
 
@@ -344,18 +344,28 @@ SECURE_HSTS_PRELOAD = os.getenv('SECURE_HSTS_PRELOAD', str(not DEBUG)).lower() =
 DATA_DELETION_PROTECTION = os.getenv('DATA_DELETION_PROTECTION', str(not DEBUG)).lower() == 'true'
 
 SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = False
-SESSION_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_HTTPONLY = True  # Enhanced security
+SESSION_COOKIE_SAMESITE = 'Strict'  # Enhanced security
+CSRF_COOKIE_SAMESITE = 'Strict'  # Enhanced security
 
 CSRF_USE_SESSIONS = False
 CSRF_COOKIE_AGE = 3600 * 24 * 7  # 7 days
 SESSION_COOKIE_AGE = 3600 * 24 * 7
 
 # --- File Upload Security ---
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024   # 10MB (increased for better UX)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024   # 10MB (increased for better UX)
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+
+# --- File Validation Configuration ---
+MAX_UPLOAD_SIZE_MB = int(os.getenv('MAX_UPLOAD_SIZE_MB', '10'))
+MAX_IMAGE_SIZE_MB = int(os.getenv('MAX_IMAGE_SIZE_MB', '10'))
+MAX_VIDEO_SIZE_MB = int(os.getenv('MAX_VIDEO_SIZE_MB', '100'))
+MAX_DOCUMENT_SIZE_MB = int(os.getenv('MAX_DOCUMENT_SIZE_MB', '20'))
+
+ALLOWED_IMAGE_EXTENSIONS = os.getenv('ALLOWED_IMAGE_EXTENSIONS', 'jpg,jpeg,png,gif,webp,bmp').split(',')
+ALLOWED_VIDEO_EXTENSIONS = os.getenv('ALLOWED_VIDEO_EXTENSIONS', 'mp4,webm,mov,avi,mkv').split(',')
+ALLOWED_DOCUMENT_EXTENSIONS = os.getenv('ALLOWED_DOCUMENT_EXTENSIONS', 'pdf,doc,docx,txt,xls,xlsx').split(',')
 
 # --- Cache ---
 CACHES = {
@@ -489,8 +499,8 @@ SOCIAL_AUTH_FACEBOOK_OAUTH2_SCOPE = ['email', 'public_profile']
 SOCIAL_AUTH_FACEBOOK_OAUTH2_EXTRA_DATA = ['first_name', 'last_name', 'picture']
 SOCIAL_AUTH_FACEBOOK_OAUTH2_REDIRECT_URI = f'{BASE_URL}/social/complete/facebook/'
 
-SOCIAL_AUTH_CSRF_IGNORE = True
-SOCIAL_AUTH_ALLOW_REDIRECT_URI_CHANGE = True
+SOCIAL_AUTH_CSRF_IGNORE = False  # Enhanced security - only use True if absolutely necessary
+SOCIAL_AUTH_ALLOW_REDIRECT_URI_CHANGE = False  # Enhanced security - prevent redirect attacks
 SOCIAL_AUTH_REDIRECT_IS_HTTPS = not DEBUG
 
 SOCIAL_AUTH_PIPELINE = (
@@ -534,10 +544,6 @@ if not DEBUG:
             f'https://{custom_domain}',
             f'https://www.{custom_domain}',
         ])
-    cors_origins = _unique(cors_origins + [
-        'https://muq.up.railway.app',
-        'https://muqq.up.railway.app',
-    ])
     if railway_public_domain:
         cors_origins = _unique(cors_origins + [f'https://{railway_public_domain}'])
     if cors_origins:
@@ -585,3 +591,100 @@ REST_FRAMEWORK = {
         'user': '1000/hour'
     },
 }
+
+# --- Object Storage Configuration (S3/Cloudflare R2) ---
+AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID', '')
+AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY', '')
+AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME', '')
+AWS_S3_ENDPOINT_URL = os.getenv('AWS_S3_ENDPOINT_URL', '')  # For Cloudflare R2, DigitalOcean Spaces, etc.
+AWS_S3_REGION_NAME = os.getenv('AWS_S3_REGION_NAME', 'us-east-1')
+AWS_S3_CUSTOM_DOMAIN = os.getenv('AWS_S3_CUSTOM_DOMAIN', '')  # CDN domain
+
+# Use S3 storage if configured, otherwise fallback to local filesystem
+if all([AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_STORAGE_BUCKET_NAME]):
+    DEFAULT_FILE_STORAGE = 'properties.storage_backends.S3Storage'
+else:
+    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
+# --- Image Optimization Configuration ---
+IMAGE_MAX_WIDTH = int(os.getenv('IMAGE_MAX_WIDTH', '1920'))
+IMAGE_MAX_HEIGHT = int(os.getenv('IMAGE_MAX_HEIGHT', '1080'))
+IMAGE_QUALITY = int(os.getenv('IMAGE_QUALITY', '85'))
+IMAGE_ENABLE_WEBP = os.getenv('IMAGE_ENABLE_WEBP', 'True').lower() == 'true'
+IMAGE_ENABLE_THUMBNAILS = os.getenv('IMAGE_ENABLE_THUMBNAILS', 'True').lower() == 'true'
+IMAGE_THUMBNAIL_SIZE = (
+    int(os.getenv('IMAGE_THUMBNAIL_WIDTH', '300')),
+    int(os.getenv('IMAGE_THUMBNAIL_HEIGHT', '300'))
+)
+
+# --- Video Processing Configuration ---
+VIDEO_MAX_SIZE_MB = int(os.getenv('VIDEO_MAX_SIZE_MB', '100'))
+VIDEO_MAX_DURATION_SECONDS = int(os.getenv('VIDEO_MAX_DURATION_SECONDS', '600'))
+VIDEO_ALLOWED_FORMATS = os.getenv('VIDEO_ALLOWED_FORMATS', 'mp4,webm,mov').split(',')
+VIDEO_ENABLE_COMPRESSION = os.getenv('VIDEO_ENABLE_COMPRESSION', 'False').lower() == 'true'
+VIDEO_COMPRESSION_QUALITY = os.getenv('VIDEO_COMPRESSION_QUALITY', 'medium')
+
+# --- Caching Configuration (Production-ready) ---
+REDIS_URL = os.getenv('REDIS_URL', '')
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'CONNECTION_POOL_KWARGS': {'max_connections': 100}
+            },
+            'KEY_PREFIX': 'dalal',
+            'TIMEOUT': 300,  # 5 minutes default
+        }
+    }
+    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+    SESSION_CACHE_ALIAS = 'default'
+else:
+    # Fallback to local memory cache (not recommended for production)
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'unique-snowflake',
+        }
+    }
+    logger.warning("REDIS_URL not set - using LocMemCache (not recommended for production)")
+
+# --- WebSocket Configuration (Production-ready) ---
+USE_WEBSOCKETS = os.getenv('USE_WEBSOCKETS', 'False').lower() == 'true'
+if USE_WEBSOCKETS:
+    try:
+        import channels  # noqa: F401
+        if 'channels' not in INSTALLED_APPS:
+            INSTALLED_APPS.insert(0, 'channels')
+        ASGI_APPLICATION = 'dalal_project.asgi.application'
+        
+        # Use Redis ChannelLayer in production if REDIS_URL is available
+        if os.getenv('REDIS_URL'):
+            CHANNEL_LAYERS = {
+                'default': {
+                    'BACKEND': 'channels_redis.core.RedisChannelLayer',
+                    'CONFIG': {
+                        'hosts': [os.getenv('REDIS_URL')],
+                    },
+                },
+            }
+        else:
+            # Fallback to InMemoryChannelLayer (not recommended for production)
+            logger.warning("REDIS_URL not set - using InMemoryChannelLayer (not recommended for production)")
+            CHANNEL_LAYERS = {
+                'default': {
+                    'BACKEND': 'channels.layers.InMemoryChannelLayer',
+                },
+            }
+    except ImportError:
+        logger.warning("Channels not installed - WebSocket features disabled")
+        USE_WEBSOCKETS = False
+
+# --- Backup Configuration ---
+BACKUP_STORAGE_BACKEND = os.getenv('BACKUP_STORAGE_BACKEND', 'local')  # 'local' or 's3'
+BACKUP_RETENTION_DAYS = int(os.getenv('BACKUP_RETENTION_DAYS', '30'))
+BACKUP_RETENTION_WEEKLY = int(os.getenv('BACKUP_RETENTION_WEEKLY', '4'))
+BACKUP_RETENTION_MONTHLY = int(os.getenv('BACKUP_RETENTION_MONTHLY', '3'))
+
