@@ -85,17 +85,26 @@ if DEBUG:
 # CSRF_TRUSTED_ORIGINS
 if DEBUG:
     railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN', '')
+    # Get development ports from environment
+    dev_ports = os.getenv('DEV_PORTS', '8000,3000').split(',')
+    
     CSRF_TRUSTED_ORIGINS = [
         'http://localhost:8000',
         'http://127.0.0.1:8000',
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
-        'http://127.0.0.1:62950',
-        'http://localhost:62950',
-        'http://127.0.0.1:50527',
-        'http://localhost:50527',
-        railway_domain and f'https://{railway_domain}',
     ]
+    
+    # Add dynamic development ports
+    for port in dev_ports:
+        if port and port != '8000':
+            CSRF_TRUSTED_ORIGINS.extend([
+                f'http://localhost:{port}',
+                f'http://127.0.0.1:{port}',
+            ])
+    
+    # Add Railway domain if available
+    if railway_domain:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{railway_domain}')
+    
     # Filter out None values
     CSRF_TRUSTED_ORIGINS = [origin for origin in CSRF_TRUSTED_ORIGINS if origin]
     CSRF_COOKIE_SECURE = False
@@ -167,7 +176,10 @@ MIDDLEWARE = [
     'properties.middleware.BaseURLMiddleware',
     'properties.middleware.MaintenanceModeMiddleware',
     'properties.middleware.SubscriptionCheckMiddleware',
+    'properties.middleware.ImageOptimizationMiddleware',
+    'properties.middleware.CDNMiddleware',
     'properties.rate_limiting.RateLimitMiddleware',
+    'properties.rate_limiting.APIRateLimitMiddleware',
 ]
 
 # Rate limiting configuration
@@ -436,18 +448,28 @@ if DEBUG:
         },
     }
 else:
-    # Minimal logging in production - only CRITICAL errors
+    # Production logging - ERROR and CRITICAL to console/file
     LOGGING = {
         'version': 1,
-        'disable_existing_loggers': True,  # Disable all loggers
+        'disable_existing_loggers': False,  # Keep loggers for debugging
+        'formatters': {
+            'production': {
+                'format': '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+            },
+        },
         'handlers': {
-            'null': {
-                'class': 'logging.NullHandler',
+            'console': {
+                'class': 'logging.StreamHandler',
+                'formatter': 'production',
             },
         },
         'root': {
-            'handlers': ['null'],
-            'level': 'CRITICAL',
+            'handlers': ['console'],
+            'level': 'ERROR',  # Log errors and critical issues in production
+        },
+        'loggers': {
+            'django': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+            'properties': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
         },
     }
 

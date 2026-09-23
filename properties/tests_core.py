@@ -19,6 +19,11 @@ from .view_utils import (
     is_ajax_request,
     handle_form_errors
 )
+from .sql_security import SQLValidator, SafeSQLExecutor
+from .xss_protection import XSSProtector
+from .rate_limiting import RateLimitMiddleware
+from .error_handling import ErrorHandler
+from .performance_utils import QueryMonitor
 
 
 class ViewUtilsTestCase(TestCase):
@@ -332,3 +337,105 @@ class MigrationTestCase(TestCase):
         # If there are pending migrations, the command will exit with error
         # For this test, we just check that it doesn't crash
         self.assertTrue(True)
+
+
+class SQLSecurityTestCase(TestCase):
+    """Test SQL security utilities"""
+    
+    def test_validate_identifier_safe(self):
+        """Test validation of safe identifiers"""
+        result = SQLValidator.validate_identifier('safe_table_name')
+        self.assertEqual(result, 'safe_table_name')
+    
+    def test_validate_identifier_unsafe(self):
+        """Test rejection of unsafe identifiers"""
+        with self.assertRaises(Exception):
+            SQLValidator.validate_identifier('unsafe; DROP TABLE')
+    
+    def test_validate_table_name(self):
+        """Test table name validation"""
+        result = SQLValidator.validate_table_name('properties')
+        self.assertEqual(result, 'properties')
+    
+    def test_safe_sql_executor(self):
+        """Test safe SQL execution"""
+        from django.db import connection
+        
+        executor = SafeSQLExecutor()
+        result = executor.execute_safe_query(
+            "SELECT COUNT(*) FROM auth_user",
+            []
+        )
+        self.assertIsNotNone(result)
+
+
+class XSSProtectionTestCase(TestCase):
+    """Test XSS protection utilities"""
+    
+    def test_sanitize_html(self):
+        """Test HTML sanitization"""
+        dirty_html = '<script>alert("xss")</script><p>safe content</p>'
+        clean_html = XSSProtector.sanitize_html(dirty_html)
+        self.assertNotIn('<script>', clean_html)
+        self.assertIn('safe content', clean_html)
+    
+    def test_sanitize_text(self):
+        """Test text sanitization"""
+        dirty_text = '<script>alert("xss")</script>'
+        clean_text = XSSProtector.sanitize_text(dirty_text)
+        self.assertNotIn('<script>', clean_text)
+    
+    def test_check_xss_injection(self):
+        """Test XSS injection detection"""
+        malicious_input = '<script>alert("xss")</script>'
+        has_xss = XSSProtector.check_xss_injection(malicious_input)
+        self.assertTrue(has_xss)
+
+
+class RateLimitingTestCase(TestCase):
+    """Test rate limiting utilities"""
+    
+    def test_rate_limit_initialization(self):
+        """Test rate limit middleware initialization"""
+        from django.test import RequestFactory
+        from django.http import HttpResponse
+        
+        factory = RequestFactory()
+        request = factory.get('/')
+        
+        middleware = RateLimitMiddleware(lambda r: HttpResponse())
+        response = middleware(request)
+        self.assertIsNotNone(response)
+
+
+class ErrorHandlingTestCase(TestCase):
+    """Test error handling utilities"""
+    
+    def test_error_handler_initialization(self):
+        """Test error handler initialization"""
+        handler = ErrorHandler()
+        self.assertIsNotNone(handler)
+    
+    def test_safe_error_response(self):
+        """Test safe error response generation"""
+        error = ValueError("Test error")
+        response = ErrorHandler.handle_error(error, context="test")
+        self.assertIsNotNone(response)
+
+
+class PerformanceUtilsTestCase(TestCase):
+    """Test performance utilities"""
+    
+    def test_query_monitor_initialization(self):
+        """Test query monitor initialization"""
+        monitor = QueryMonitor()
+        self.assertIsNotNone(monitor)
+    
+    def test_query_count_tracking(self):
+        """Test query count tracking"""
+        monitor = QueryMonitor()
+        with monitor.track_queries():
+            # Perform a simple query
+            User.objects.count()
+        
+        self.assertGreater(monitor.get_query_count(), 0)
