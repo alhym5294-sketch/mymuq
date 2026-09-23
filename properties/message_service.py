@@ -15,10 +15,13 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
 from django.core.files.uploadedfile import UploadedFile
+from django.core.exceptions import ValidationError
 
 from .models import (
     # Modern chat models
     ChatMessage,
+    ChatMessageAttachment,
+    ChatMessageReaction,
     Conversation,
     ConversationParticipant,
     MessageReadStatus,
@@ -603,16 +606,33 @@ class MessageService:
         if not message.conversation.participants.filter(id=user.id).exists():
             raise PermissionDeniedError("User is not a participant in this conversation")
 
-        # Check if user already has a reaction
-        existing_reaction = MessageReaction.objects.filter(
-            message=message,  # Note: This is for Message model, need to adapt
-            user=user
+        # Validate reaction type
+        valid_reactions = [choice[0] for choice in ChatMessageReaction.REACTION_CHOICES]
+        if reaction_type not in valid_reactions:
+            raise ValidationError("Invalid reaction type")
+
+        # Check if user already has a reaction with this type
+        existing_reaction = ChatMessageReaction.objects.filter(
+            message=message,
+            user=user,
+            reaction_type=reaction_type
         ).first()
 
-        # TODO: Adapt for ChatMessage - create ChatMessageReaction model
-        # For now, we'll log the action
+        if existing_reaction:
+            # Remove existing reaction (toggle behavior)
+            existing_reaction.delete()
+            action = "removed"
+        else:
+            # Add new reaction
+            ChatMessageReaction.objects.create(
+                message=message,
+                user=user,
+                reaction_type=reaction_type
+            )
+            action = "added"
+
         logger.info(
-            f"Reaction added: {reaction_type} by {user.username} "
+            f"Reaction {action}: {reaction_type} by {user.username} "
             f"to message {message.message_id}"
         )
 
@@ -634,9 +654,15 @@ class MessageService:
         Returns:
             True if successful
         """
-        # TODO: Adapt for ChatMessage - create ChatMessageReaction model
+        # Remove all reactions by this user for this message
+        deleted_count, _ = ChatMessageReaction.objects.filter(
+            message=message,
+            user=user
+        ).delete()
+
         logger.info(
-            f"Reaction removed by {user.username} from message {message.message_id}"
+            f"Reaction removed by {user.username} from message {message.message_id} "
+            f"({deleted_count} reactions deleted)"
         )
 
         return True
@@ -691,8 +717,21 @@ class MessageService:
             content=file_name,
         )
 
-        # TODO: Create ChatMessageAttachment model
-        # For now, we'll log the action
+        # Create attachment record
+        ChatMessageAttachment.objects.create(
+            message=message,
+            attachment_type=attachment_type,
+            file=file,
+            file_name=file_name,
+            file_size=file_size,
+            file_type=mime_type,
+            duration=duration
+        )
+
+        # Update conversation timestamp
+        conversation.last_message_at = timezone.now()
+        conversation.save()
+
         logger.info(
             f"Attachment sent: {attachment_type} by {sender.username} "
             f"in conversation {conversation.conversation_id}"

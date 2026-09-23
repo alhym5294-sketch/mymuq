@@ -7,7 +7,7 @@ import json
 import uuid
 import logging
 from channels.generic.websocket import AsyncWebsocketConsumer
-from channels.db import database_sync_to_async
+from channels.db import database_sync_to_async, sync_to_async
 from django.contrib.auth.models import User
 from django.utils import timezone
 
@@ -231,19 +231,76 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.send_error("message_id and reaction_type are required")
             return
 
-        # TODO: Implement reaction handling
-        # For now, just broadcast the reaction
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            {
-                "type": "reaction",
-                "message_id": message_id,
-                "reaction": reaction_type,
-                "user_id": self.user.id,
-                "username": self.user.username,
-                "timestamp": timezone.now().isoformat()
-            }
-        )
+        try:
+            from .models import ChatMessage, ChatMessageReaction
+
+            # Get the message
+            message = await sync_to_async(ChatMessage.objects.get)(message_id=message_id)
+
+            # Validate reaction type
+            valid_reactions = [choice[0] for choice in ChatMessageReaction.REACTION_CHOICES]
+            if reaction_type not in valid_reactions:
+                await self.send_error("Invalid reaction type")
+                return
+
+            # Check if user already reacted with this type
+            existing_reaction = await sync_to_async(
+                ChatMessageReaction.objects.filter(
+                    message=message,
+                    user=self.user,
+                    reaction_type=reaction_type
+                ).first
+            )()
+
+            if existing_reaction:
+                # Remove reaction if already exists (toggle)
+                await sync_to_async(existing_reaction.delete)()
+                reaction_action = "removed"
+            else:
+                # Add new reaction
+                await sync_to_async(ChatMessageReaction.objects.create)(
+                    message=message,
+                    user=self.user,
+                    reaction_type=reaction_type
+                )
+                reaction_action = "added"
+
+            # Get all reactions for this message
+            reactions = await sync_to_async(
+                lambda: list(ChatMessageReaction.objects.filter(message=message).select_related('user'))
+            )()
+
+            # Format reactions for broadcast
+            reactions_data = [
+                {
+                    "reaction_type": r.reaction_type,
+                    "emoji": r.get_emoji(),
+                    "user_id": r.user.id,
+                    "username": r.user.username
+                }
+                for r in reactions
+            ]
+
+            # Broadcast the reaction update
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    "type": "reaction",
+                    "message_id": message_id,
+                    "reaction_type": reaction_type,
+                    "action": reaction_action,
+                    "user_id": self.user.id,
+                    "username": self.user.username,
+                    "reactions": reactions_data,
+                    "timestamp": timezone.now().isoformat()
+                }
+            )
+
+        except ChatMessage.DoesNotExist:
+            await self.send_error("Message not found")
+        except Exception as e:
+            logger.error(f"Error handling reaction: {e}")
+            await self.send_error("Failed to handle reaction")
 
     async def handle_ping(self):
         """Handle ping/heartbeat"""
@@ -329,9 +386,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             "type": "reaction",
             "message_id": event["message_id"],
-            "reaction": event["reaction"],
+            "reaction_type": event["reaction_type"],
+            "action": event["action"],
             "user_id": event["user_id"],
             "username": event["username"],
+            "reactions": event["reactions"],
             "timestamp": event["timestamp"]
         }))
     

@@ -10153,6 +10153,71 @@ class ChatMessage(models.Model):
         """Check if message is read by user"""
         return self.read_by.filter(id=user.id).exists()
 
+
+class ChatMessageReaction(models.Model):
+    """ردود فعل على رسائل المحادثة"""
+
+    REACTION_LIKE = 'like'
+    REACTION_LOVE = 'love'
+    REACTION_HAHA = 'haha'
+    REACTION_WOW = 'wow'
+    REACTION_SAD = 'sad'
+    REACTION_ANGRY = 'angry'
+    REACTION_THUMBS_UP = 'thumbs_up'
+    REACTION_THUMBS_DOWN = 'thumbs_down'
+
+    REACTION_CHOICES = [
+        (REACTION_LIKE, 'إعجاب'),
+        (REACTION_LOVE, 'حب'),
+        (REACTION_HAHA, 'ضحك'),
+        (REACTION_WOW, 'دهشة'),
+        (REACTION_SAD, 'حزن'),
+        (REACTION_ANGRY, 'غضب'),
+        (REACTION_THUMBS_UP, 'إبهام للأعلى'),
+        (REACTION_THUMBS_DOWN, 'إبهام للأسفل'),
+    ]
+
+    REACTION_EMOJIS = {
+        REACTION_LIKE: '👍',
+        REACTION_LOVE: '❤️',
+        REACTION_HAHA: '😂',
+        REACTION_WOW: '😮',
+        REACTION_SAD: '😢',
+        REACTION_ANGRY: '😡',
+        REACTION_THUMBS_UP: '👍',
+        REACTION_THUMBS_DOWN: '👎',
+    }
+
+    message = models.ForeignKey(
+        ChatMessage, on_delete=models.CASCADE, related_name='reactions',
+        verbose_name='الرسالة'
+    )
+
+    user = models.ForeignKey(
+        'auth.User', on_delete=models.CASCADE, related_name='chat_message_reactions',
+        verbose_name='المستخدم'
+    )
+
+    reaction_type = models.CharField(
+        max_length=20, choices=REACTION_CHOICES,
+        verbose_name='نوع الرد'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الرد')
+
+    class Meta:
+        verbose_name = 'رد فعل على رسالة محادثة'
+        verbose_name_plural = 'ردود الفعل على رسائل المحادثات'
+        unique_together = ['message', 'user']
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user.username} - {self.reaction_type}'
+
+    def get_emoji(self):
+        """الحصول على الرموز التعبيرية للرد"""
+        return self.REACTION_EMOJIS.get(self.reaction_type, '')
+
     def get_read_users(self):
         """Get list of users who read this message"""
         return self.read_by.all()
@@ -10175,6 +10240,182 @@ class ChatMessage(models.Model):
         self.is_deleted = True
         self.deleted_at = timezone.now()
         self.save()
+
+
+class ChatMessageAttachment(models.Model):
+    """مرفقات رسائل المحادثة"""
+    
+    ATTACHMENT_IMAGE = 'image'
+    ATTACHMENT_VIDEO = 'video'
+    ATTACHMENT_AUDIO = 'audio'
+    ATTACHMENT_FILE = 'file'
+    ATTACHMENT_DOCUMENT = 'document'
+    
+    ATTACHMENT_TYPE_CHOICES = [
+        (ATTACHMENT_IMAGE, 'صورة'),
+        (ATTACHMENT_VIDEO, 'فيديو'),
+        (ATTACHMENT_AUDIO, 'صوت'),
+        (ATTACHMENT_FILE, 'ملف'),
+        (ATTACHMENT_DOCUMENT, 'مستند'),
+    ]
+    
+    message = models.ForeignKey(
+        ChatMessage,
+        on_delete=models.CASCADE,
+        related_name='attachments',
+        verbose_name='الرسالة'
+    )
+    
+    attachment_type = models.CharField(
+        max_length=20,
+        choices=ATTACHMENT_TYPE_CHOICES,
+        verbose_name='نوع المرفق'
+    )
+    
+    file = models.FileField(
+        upload_to='chat_attachments/%Y/%m/%d/',
+        verbose_name='الملف'
+    )
+    
+    file_name = models.CharField(max_length=255, verbose_name='اسم الملف')
+    file_size = models.BigIntegerField(verbose_name='حجم الملف (بايت)')
+    file_type = models.CharField(max_length=100, blank=True, verbose_name='نوع الملف')
+    
+    # للصور والفيديو
+    thumbnail = models.ImageField(
+        upload_to='chat_attachments/thumbnails/%Y/%m/%d/',
+        null=True,
+        blank=True,
+        verbose_name='الصورة المصغرة'
+    )
+    
+    # للفيديو والصوت
+    duration = models.IntegerField(
+        null=True,
+        blank=True,
+        verbose_name='المدة (ثواني)'
+    )
+    
+    # للمستندات
+    page_count = models.IntegerField(
+        null=True,
+        blank=True,
+        verbose_name='عدد الصفحات'
+    )
+    
+    created_at = models.DateTimeField(
+        default=timezone.now,
+        verbose_name='تاريخ الرفع'
+    )
+    
+    class Meta:
+        verbose_name = 'مرفق رسالة محادثة'
+        verbose_name_plural = 'مرفقات رسائل المحادثات'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['message', '-created_at']),
+            models.Index(fields=['attachment_type', '-created_at']),
+        ]
+    
+    def __str__(self):
+        return f'{self.file_name}'
+    
+    def get_file_size_display(self):
+        """عرض حجم الملف بشكل مقروء"""
+        size = self.file_size
+        for unit in ['B', 'KB', 'MB', 'GB']:
+            if size < 1024:
+                return f'{size:.1f} {unit}'
+            size /= 1024
+        return f'{size:.1f} TB'
+
+
+class ChatMessageAttachment(models.Model):
+    """مرفقات رسائل المحادثة"""
+    
+    ATTACHMENT_IMAGE = 'image'
+    ATTACHMENT_VIDEO = 'video'
+    ATTACHMENT_AUDIO = 'audio'
+    ATTACHMENT_FILE = 'file'
+    ATTACHMENT_DOCUMENT = 'document'
+    
+    ATTACHMENT_TYPE_CHOICES = [
+        (ATTACHMENT_IMAGE, 'صورة'),
+        (ATTACHMENT_VIDEO, 'فيديو'),
+        (ATTACHMENT_AUDIO, 'صوت'),
+        (ATTACHMENT_FILE, 'ملف'),
+        (ATTACHMENT_DOCUMENT, 'مستند'),
+    ]
+    
+    message = models.ForeignKey(
+        ChatMessage,
+        on_delete=models.CASCADE,
+        related_name='attachments',
+        verbose_name='الرسالة'
+    )
+    
+    attachment_type = models.CharField(
+        max_length=20,
+        choices=ATTACHMENT_TYPE_CHOICES,
+        verbose_name='نوع المرفق'
+    )
+    
+    file = models.FileField(
+        upload_to='chat_attachments/%Y/%m/%d/',
+        verbose_name='الملف'
+    )
+    
+    file_name = models.CharField(max_length=255, verbose_name='اسم الملف')
+    file_size = models.BigIntegerField(verbose_name='حجم الملف (بايت)')
+    file_type = models.CharField(max_length=100, blank=True, verbose_name='نوع الملف')
+    
+    # للصور والفيديو
+    thumbnail = models.ImageField(
+        upload_to='chat_attachments/thumbnails/%Y/%m/%d/',
+        null=True,
+        blank=True,
+        verbose_name='الصورة المصغرة'
+    )
+    
+    # للفيديو والصوت
+    duration = models.IntegerField(
+        null=True,
+        blank=True,
+        verbose_name='المدة (ثواني)'
+    )
+    
+    # للمستندات
+    page_count = models.IntegerField(
+        null=True,
+        blank=True,
+        verbose_name='عدد الصفحات'
+    )
+    
+    created_at = models.DateTimeField(
+        default=timezone.now,
+        verbose_name='تاريخ الرفع'
+    )
+    
+    class Meta:
+        verbose_name = 'مرفق رسالة محادثة'
+        verbose_name_plural = 'مرفقات رسائل المحادثات'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['message', '-created_at']),
+            models.Index(fields=['attachment_type', '-created_at']),
+        ]
+    
+    def __str__(self):
+        return f'{self.file_name}'
+    
+    def get_file_size_display(self):
+        """عرض حجم الملف بشكل مقروء"""
+        size = self.file_size
+        for unit in ['B', 'KB', 'MB', 'GB']:
+            if size < 1024:
+                return f'{size:.1f} {unit}'
+            size /= 1024
+        return f'{size:.1f} TB'
 
 
 class MessageReadStatus(models.Model):
@@ -20187,4 +20428,24 @@ class ContractExpirationReminder(models.Model):
         ordering = ['reminder_date']
     
     def __str__(self):
-        return f'{self.contract.contract_number} - {self.reminder_date}'
+        return f"{self.contract} - {self.reminder_date}"
+
+
+# ============================================================================
+# AI Training Models - Import from separate module to prevent migration conflicts
+# These models are defined in ai_training_models.py to keep training data separate
+# from production data. They are imported here so Django recognizes them.
+# ============================================================================
+
+from .ai_training_models import (
+    TrainingExample,
+    UserFeedback,
+    UnknownQuery,
+    ModelVersion,
+    ModelEvaluation,
+    SearchAnalytics,
+    ConversationLog,
+    KnowledgeBaseEntry,
+    ToolUsageLog,
+    VoiceInteractionLog,
+)
