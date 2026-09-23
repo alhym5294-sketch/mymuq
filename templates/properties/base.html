@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="description" content="{% block meta_description %}{% if site_settings %}{{ site_settings.meta_description }}{% else %}دلال - منصة عقارات عراقية{% endif %}{% endblock %}">
   <meta name="robots" content="index, follow">
   <meta property="og:site_name" content="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}">
@@ -20,6 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="dns-prefetch" href="https://unpkg.com">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
   <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
@@ -972,6 +976,11 @@
         <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="logo-mark" style="height: 40px; width: auto;">
         <span>{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
       </a>
+      <button class="hamburger" aria-label="القائمة" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <ul class="nav-links">
         <li><a href="{% url 'home' %}">الرئيسية</a></li>
         <li><a href="{% url 'interactive_map' %}">🗺️ الخريطة التفاعلية</a></li>

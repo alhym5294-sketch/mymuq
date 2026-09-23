@@ -60,6 +60,220 @@
     gap: var(--spacing-sm);
   }
 
+  /* Hero Section Mobile */
+  .hero {
+    min-height: 60vh;
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+
+  .hero-title {
+    font-size: var(--text-2xl);
+    line-height: 1.3;
+  }
+
+  .hero-subtitle {
+    font-size: var(--text-sm);
+  }
+
+  .hero-stats {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  /* Search Inputs Mobile */
+  .search-inputs {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  .quick-search-box {
+    padding: var(--spacing-lg);
+  }
+
+  .search-header {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  /* Property Detail Page Mobile */
+  .detail-layout {
+    flex-direction: column;
+  }
+
+  .detail-main {
+    width: 100%;
+  }
+
+  .detail-sidebar {
+    width: 100%;
+    margin-top: var(--spacing-xl);
+  }
+
+  .gallery {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .gallery-main {
+    height: 250px;
+  }
+
+  .gallery-thumbs {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-xs);
+  }
+
+  .gallery-thumbs img,
+  .gallery-thumbs video {
+    height: 60px;
+  }
+
+  /* Floor Plan Mobile */
+  .floor-plan-section {
+    margin: var(--spacing-lg) 0;
+  }
+
+  .floor-plan-toolbar {
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .floor-plan-tool-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  /* Virtual Tours Mobile */
+  .virtual-tours-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .virtual-tour-viewer {
+    height: 250px;
+  }
+
+  /* Dashboard Mobile */
+  .dashboard-content {
+    padding: var(--spacing-md);
+  }
+
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .dashboard-sidebar {
+    width: 100%;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .dashboard-main {
+    width: 100%;
+  }
+
+  .dashboard-actions {
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+
+  .dashboard-actions .btn {
+    flex: 1;
+    min-width: 120px;
+    font-size: var(--text-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .property-type-categories {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm);
+  }
+
+  .category-btn {
+    padding: var(--spacing-md);
+    font-size: var(--text-sm);
+  }
+
+  /* Stats Cards Mobile */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm);
+  }
+
+  .stat-card {
+    padding: var(--spacing-md);
+  }
+
+  .stat-number {
+    font-size: var(--text-2xl);
+  }
+
+  /* Recent Activity Mobile */
+  .recent-activity {
+    overflow-x: auto;
+  }
+
+  .activity-item {
+    padding: var(--spacing-md);
+  }
+
+  /* Charts Mobile */
+  .chart-container {
+    height: 250px;
+  }
+
+  /* Performance Optimizations for Mobile */
+  /* Lazy Loading for Images */
+  img[loading="lazy"] {
+    content-visibility: auto;
+  }
+
+  /* Optimize Font Loading */
+  body {
+    font-display: swap;
+  }
+
+  /* Reduce Animations on Mobile */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Optimize Touch Targets */
+  .btn,
+  .btn-sm,
+  button,
+  a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Optimize Scrolling */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent Horizontal Scroll */
+  body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* Optimize Text Rendering */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   .property-grid {
     grid-template-columns: 1fr;
     gap: var(--spacing-md);
@@ -71,6 +285,44 @@
 
   .property-image {
     height: 200px;
+  }
+
+  /* Responsive Images */
+  img {
+    max-width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .gallery-image,
+  .property-gallery img,
+  .carousel-item img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  /* Responsive Videos */
+  video,
+  iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .video-container {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    height: 0;
+    overflow: hidden;
+  }
+
+  .video-container video,
+  .video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
   }
 
   .btn {
