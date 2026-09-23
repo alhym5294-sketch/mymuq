@@ -19,7 +19,8 @@ from django.conf import settings
 def run_tests():
     """Run the test suite"""
     TestRunner = get_runner(settings)
-    test_runner = TestRunner(verbosity=2, interactive=False, keepdb=False)
+    # Use keepdb=True to avoid long migration setup time
+    test_runner = TestRunner(verbosity=2, interactive=False, keepdb=True)
     
     # Run specific test modules
     failures = test_runner.run_tests(["properties.tests_core"])

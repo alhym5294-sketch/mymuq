@@ -9,6 +9,7 @@ python-dotenv>=1.0.0
 
 # --- Production server & static files ---
 gunicorn>=21.0.0
+daphne>=4.0.0
 whitenoise>=6.6.0
 
 # --- Database ---
@@ -35,6 +36,13 @@ python-magic>=0.4.27
 # --- Image processing ---
 Pillow>=10.0.0
 
+# --- Security (XSS protection) ---
+bleach>=6.0.0
+coverage>=7.0.0
+
+# --- Object Storage (S3/Cloudflare R2) ---
+boto3>=1.28.0
+
 # --- Social Authentication ---
 social-auth-core>=5.0.0
 social-auth-app-django>=6.0.0
@@ -57,3 +65,9 @@ django-anymail>=10.0.0
 
 # --- Error tracking (optional — activated when SENTRY_DSN is set) ---
 sentry-sdk>=1.40.0
+
+# --- Testing ---
+coverage>=7.0.0
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-django>=4.5.0

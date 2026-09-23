@@ -35,6 +35,8 @@ class RateLimitMiddleware(MiddlewareMixin):
         self.limits = getattr(settings, 'RATE_LIMITS', self.DEFAULT_LIMITS)
         self.enabled = getattr(settings, 'RATE_LIMIT_ENABLED', True)
         self.burst_limit = getattr(settings, 'RATE_LIMIT_BURST', 10)
+        # Add sync/async compatibility
+        self.async_mode = False
     
     def process_request(self, request):
         """Process incoming request for rate limiting"""
@@ -124,9 +126,15 @@ class RateLimitMiddleware(MiddlewareMixin):
         burst_key = f"rate_limit_burst_{client_id}"
         
         # Increment request count
-        request_count = cache.incr(cache_key)
+        # Redis returns None for non-existent keys, LocMemCache raises ValueError
+        try:
+            request_count = cache.incr(cache_key)
+        except ValueError:
+            # LocMemCache throws ValueError for non-existent keys
+            request_count = cache.set(cache_key, 1, self.WINDOW_SIZE)
+            request_count = 1
         
-        # Set initial value with expiry
+        # Set initial value with expiry (for Redis behavior)
         if request_count is None:
             cache.set(cache_key, 1, self.WINDOW_SIZE)
         else:
@@ -134,7 +142,13 @@ class RateLimitMiddleware(MiddlewareMixin):
             cache.touch(cache_key, self.WINDOW_SIZE)
         
         # Track burst requests
-        burst_count = cache.incr(burst_key)
+        try:
+            burst_count = cache.incr(burst_key)
+        except ValueError:
+            # LocMemCache throws ValueError for non-existent keys
+            burst_count = cache.set(burst_key, 1, 10)
+            burst_count = 1
+        
         if burst_count is None:
             cache.set(burst_key, 1, 10)  # 10 second burst window
         else:
@@ -151,6 +165,8 @@ class APIRateLimitMiddleware(MiddlewareMixin):
         self.enabled = getattr(settings, 'API_RATE_LIMIT_ENABLED', True)
         self.requests_per_minute = getattr(settings, 'API_RATE_LIMIT', 100)
         self.requests_per_hour = getattr(settings, 'API_RATE_LIMIT_HOUR', 1000)
+        # Add sync/async compatibility
+        self.async_mode = False
     
     def process_request(self, request):
         """Process API request for rate limiting"""
