@@ -1129,8 +1129,20 @@ document.getElementById('createConversationForm').addEventListener('submit', asy
 });
 
 function getCSRFToken() {
-    return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
-           getCookie('csrftoken');
+    // Try to get CSRF token from meta tag (works with HttpOnly cookies)
+    const metaTag = document.querySelector('meta[name="csrf-token"]');
+    if (metaTag) {
+        return metaTag.getAttribute('content');
+    }
+    
+    // Fallback: try to get from form input
+    const formToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    if (formToken) {
+        return formToken;
+    }
+    
+    // Final fallback: try to get from cookie (won't work with HttpOnly)
+    return getCookie('csrftoken');
 }
 
 function getCookie(name) {

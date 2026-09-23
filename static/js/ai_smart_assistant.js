@@ -302,6 +302,13 @@ class SmartAssistant {
     }
     
     getCsrfToken() {
+        // Try to get CSRF token from meta tag (works with HttpOnly cookies)
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        if (metaTag) {
+            return metaTag.getAttribute('content');
+        }
+        
+        // Fallback: try to get from cookie (won't work with HttpOnly)
         const cookies = document.cookie.split(';');
         for (let cookie of cookies) {
             const [name, value] = cookie.trim().split('=');
