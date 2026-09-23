@@ -25,6 +25,11 @@ def multimodal_chat(request):
     """
     Process multimodal chat query
     Accepts text, images, documents, voice, and location
+    
+    ⚠️ WARNING: Some features are placeholders:
+    - Audio transcription: NOT IMPLEMENTED (returns placeholder)
+    - Image analysis: NOT IMPLEMENTED (returns placeholder)
+    - Document extraction: NOT IMPLEMENTED (returns placeholder)
     """
     try:
         user_id = request.user.id
@@ -83,6 +88,14 @@ def multimodal_chat(request):
             conversation_id=conversation_id,
             user_id=user_id
         )
+        
+        # Add warning about placeholder features
+        if voice_data:
+            response['warning'] = 'Audio transcription is not implemented yet'
+        if images:
+            response['warning'] = 'Image analysis is not implemented yet'
+        if documents:
+            response['warning'] = 'Document extraction is not implemented yet'
         
         return Response(response, status=status.HTTP_200_OK)
         
