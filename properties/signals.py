@@ -8,6 +8,7 @@ from django.db.models.deletion import ProtectedError
 from django.db.models.signals import post_save, post_delete, pre_delete
 from django.dispatch import receiver
 from django.core.cache import cache
+from django.contrib.sessions.models import Session
 from .models import Property, PropertyImage, HotelPage
 from .cache_utils import (
     invalidate_property_cache,
@@ -24,8 +25,15 @@ def prevent_hard_delete(sender, instance, using, **kwargs):
     This catches both ``instance.delete()`` and ``QuerySet.delete()`` from the
     Django application.  Database owners can still alter a database directly,
     so the Railway database credentials must remain private.
+    
+    Exceptions: System models that are routinely deleted (sessions, cache, etc.)
     """
     if getattr(settings, 'DATA_DELETION_PROTECTION', False):
+        # Allow deletion of system models that are routinely deleted
+        # Django sessions are routinely deleted during login/logout/session cycling
+        if sender is Session:
+            return
+        
         raise ProtectedError(
             'Hard deletion is disabled while DATA_DELETION_PROTECTION is enabled.',
             [instance],
