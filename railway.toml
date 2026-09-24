@@ -2,6 +2,8 @@
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
+# Trigger redeploy to pick up VAPID fix
+
 [deploy]
 healthcheckPath = "/health/"
 healthcheckTimeout = 300
