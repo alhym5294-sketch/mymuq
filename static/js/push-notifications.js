@@ -166,13 +166,18 @@ class PushNotificationManager {
     }
 
     getCsrfToken() {
-        // Try to get CSRF token from meta tag (works with HttpOnly cookies)
+        // Priority: meta tag > form input > cookie
         const metaTag = document.querySelector('meta[name="csrf-token"]');
         if (metaTag) {
             return metaTag.getAttribute('content');
         }
         
-        // Fallback: try to get from cookie (won't work with HttpOnly)
+        const formInput = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (formInput) {
+            return formInput.value;
+        }
+        
+        // Fallback to cookie (won't work with HttpOnly)
         const cookies = document.cookie.split(';');
         for (let cookie of cookies) {
             const [name, value] = cookie.trim().split('=');

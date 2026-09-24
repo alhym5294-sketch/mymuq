@@ -9,7 +9,7 @@
     {{ form.as_p }}
     <div style="display:flex; gap:12px; margin-top:20px;">
       <button type="submit" class="btn btn-primary">حفظ</button>
-      <a href="javascript:history.back()" class="btn btn-outline">إلغاء</a>
+      <button type="button" onclick="history.back()" class="btn btn-outline">إلغاء</button>
     </div>
   </form>
   {% else %}

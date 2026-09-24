@@ -272,19 +272,19 @@
   <div class="category-selection">
     <label class="category-label">🏠 اختر فئة العقار <span class="required">*</span></label>
     <div class="category-buttons">
-      <button type="button" class="category-btn {% if category == 'inside_iraq' or not category %}active{% endif %}" onclick="console.log('Inside Iraq clicked'); selectCategory('inside_iraq')" id="btn-inside_iraq">
+      <button type="button" class="category-btn {% if category == 'inside_iraq' or not category %}active{% endif %}" onclick="selectCategory('inside_iraq')" id="btn-inside_iraq">
         <span class="btn-icon">🏠</span>
         <span class="btn-text">عقارات داخل العراق</span>
       </button>
-      <button type="button" class="category-btn {% if category == 'outside_iraq' %}active{% endif %}" onclick="console.log('Outside Iraq clicked'); selectCategory('outside_iraq')" id="btn-outside_iraq">
+      <button type="button" class="category-btn {% if category == 'outside_iraq' %}active{% endif %}" onclick="selectCategory('outside_iraq')" id="btn-outside_iraq">
         <span class="btn-icon">🌍</span>
         <span class="btn-text">عقارات خارج العراق</span>
       </button>
-      <button type="button" class="category-btn {% if category == 'hotel' %}active{% endif %}" onclick="console.log('Hotel clicked'); selectCategory('hotel')" id="btn-hotel">
+      <button type="button" class="category-btn {% if category == 'hotel' %}active{% endif %}" onclick="selectCategory('hotel')" id="btn-hotel">
         <span class="btn-icon">🏨</span>
         <span class="btn-text">فنادق</span>
       </button>
-      <button type="button" class="category-btn {% if category == 'resort' %}active{% endif %}" onclick="console.log('Resort clicked'); selectCategory('resort')" id="btn-resort">
+      <button type="button" class="category-btn {% if category == 'resort' %}active{% endif %}" onclick="selectCategory('resort')" id="btn-resort">
         <span class="btn-icon">🏖️</span>
         <span class="btn-text">منتجعات وأماكن سياحية</span>
       </button>
@@ -1782,7 +1782,7 @@ async function start360Camera() {
     stopBtn.style.display = 'inline-block';
     captureBtn.style.display = 'inline-block';
     
-    console.log('Camera started successfully');
+    // Camera started successfully
   } catch (error) {
     console.error('Error accessing camera:', error);
     alert('تعذر الوصول إلى الكاميرا. يرجى التأكد من منح صلاحيات الكاميرا.');
@@ -1805,7 +1805,7 @@ function stop360Camera() {
   stopBtn.style.display = 'none';
   captureBtn.style.display = 'none';
   
-  console.log('Camera stopped');
+  // Camera stopped
 }
 
 function capture360Photo() {
@@ -1833,58 +1833,46 @@ function capture360Photo() {
     URL.revokeObjectURL(url);
   }, 'image/jpeg', 0.95);
   
-  console.log('Photo captured');
+  // Photo captured
 }
 
 function selectCategory(category) {
-  console.log('=== selectCategory called ===');
-  console.log('Category:', category);
+  // Category selection triggered
   
   // Hide all form sections
   const formSections = document.querySelectorAll('.form-section');
-  console.log('Form sections found:', formSections.length);
   formSections.forEach(section => {
     section.classList.remove('active');
     section.style.setProperty('display', 'none', 'important');
-    console.log('Removed active from:', section.id);
   });
   
   // Remove active class from all buttons
   const buttons = document.querySelectorAll('.category-btn');
-  console.log('Buttons found:', buttons.length);
   buttons.forEach(btn => {
     btn.classList.remove('active');
   });
   
   // Show selected form section
   const selectedForm = document.getElementById(category + '-form');
-  console.log('Looking for form ID:', category + '-form');
-  console.log('Selected form element:', selectedForm);
   if (selectedForm) {
     selectedForm.classList.add('active');
     selectedForm.style.setProperty('display', 'block', 'important');
-    console.log('Added active to form:', selectedForm.id);
   } else {
     console.error('Form section not found!');
   }
   
   // Add active class to clicked button using ID
   const clickedBtn = document.getElementById('btn-' + category);
-  console.log('Looking for button ID:', 'btn-' + category);
-  console.log('Clicked button element:', clickedBtn);
   if (clickedBtn) {
     clickedBtn.classList.add('active');
-    console.log('Added active to button:', clickedBtn.id);
   } else {
     console.error('Button not found!');
   }
   
   // Update hidden input
   const hiddenCategory = document.getElementById('hidden-category');
-  console.log('Hidden category input:', hiddenCategory);
   if (hiddenCategory) {
     hiddenCategory.value = category;
-    console.log('Updated hidden category to:', category);
   }
   
   // Show/hide no selection message
@@ -1920,13 +1908,10 @@ function selectCategory(category) {
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('=== DOMContentLoaded ===');
   const category = '{{ category|default:"" }}';
-  console.log('Initial category from template:', category);
   if (category) {
     selectCategory(category);
   } else {
-    console.log('No category selected, defaulting to inside_iraq');
     selectCategory('inside_iraq');
   }
 });

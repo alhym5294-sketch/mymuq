@@ -79,10 +79,60 @@ git push -u origin main
 | `EMAIL_HOST_PASSWORD` | App Password | استخدم App Password من Google |
 | `SOCIAL_AUTH_GOOGLE_OAUTH2_KEY` | Client ID | لتسجيل الدخول بـ Google |
 | `SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET` | Client Secret | |
-| `REDIS_URL` | `redis://...` | اختياري — لتحسين الأداء |
+| `REDIS_URL` | `redis://...` | **مطلوب لـ WebSockets في الإنتاج** |
 | `DATABASE_BACKUP_ON_DEPLOY` | `false` | اجعله `true` لنسخ احتياطية تلقائية |
 | `GUNICORN_WORKERS` | `2` | عدد workers (زد حسب RAM المتاحة) |
 | `GUNICORN_THREADS` | `4` | عدد threads لكل worker |
+| `USE_WEBSOCKETS` | `False` | فعل WebSockets (يتطلب REDIS_URL في الإنتاج) |
+| `AUTO_APPLY_MIGRATIONS` | `false` | فعل تطبيق migrations تلقائياً (خطير في حالة schema drift) |
+
+---
+
+## ⚠️ Migrations Safety
+
+**مهم:** تم تعطيل تطبيق migrations تلقائياً لضمان السلامة. 
+
+### لماذا؟
+- لمنع مشاكل schema drift (عدم تطابق الملفات مع قاعدة البيانات)
+- لتجنب تطبيق migrations تلقائياً عندما تكون الحالة غير متطابقة
+- لضمان المراجعة اليدوية قبل التغييرات الجذرية
+
+### كيفية تطبيق Migrations:
+
+#### الخيار 1: تفعيل التطبيق التلقائي (غير موصى به حالياً)
+أضف متغير البيئة:
+- `AUTO_APPLY_MIGRATIONS` = `true`
+
+#### الخيار 2: التطبيق اليدوي (موصى به)
+استخدم Railway CLI:
+```bash
+railway run python manage.py migrate
+```
+
+أو من Railway Dashboard:
+1. Settings → Start Command
+2. غيّر الأمر مؤقتاً إلى: `python manage.py migrate`
+3. افتح Terminal وشغّل الأمر
+4. أعد الأمر الأصلي بعد الانتهاء
+
+---
+
+## 🔌 WebSocket Support
+
+لتفعيل WebSockets في الإنتاج، يجب إضافة خدمة Redis:
+
+### على Railway:
+1. أضف خدمة **Redis** إلى مشروعك
+2. في متغيرات البيئة، أضف:
+   - `REDIS_URL` = `${{Redis.REDIS_URL}}`
+   - `USE_WEBSOCKETS` = `True`
+
+**ملاحظة هامة:** Redis مطلوب لـ WebSockets في الإنتاج. بدون Redis، سيتم تعطيل WebSockets تلقائياً في وضع الإنتاج لأن `InMemoryChannelLayer` لا يعمل مع multiple workers/processes.
+
+### في التطوير المحلي:
+يمكنك تفعيل WebSockets بدون Redis (ستستخدم InMemoryChannelLayer):
+- `USE_WEBSOCKETS` = `True`
+- `DEBUG` = `True`
 
 ---
 

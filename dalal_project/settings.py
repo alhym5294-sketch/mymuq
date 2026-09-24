@@ -379,35 +379,48 @@ ALLOWED_IMAGE_EXTENSIONS = os.getenv('ALLOWED_IMAGE_EXTENSIONS', 'jpg,jpeg,png,g
 ALLOWED_VIDEO_EXTENSIONS = os.getenv('ALLOWED_VIDEO_EXTENSIONS', 'mp4,webm,mov,avi,mkv').split(',')
 ALLOWED_DOCUMENT_EXTENSIONS = os.getenv('ALLOWED_DOCUMENT_EXTENSIONS', 'pdf,doc,docx,txt,xls,xlsx').split(',')
 
-# --- Cache ---
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'dalal-cache',
-    },
-    'sessions': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'dalal-sessions',
-        'TIMEOUT': 3600,
-    },
-}
+# --- Cache Configuration ---
+# Use REDIS_URL for production, fallback to LocMemCache for development
+REDIS_URL = os.getenv('REDIS_URL', '')
 
-if os.getenv('REDIS_URL') and not DEBUG:
+if REDIS_URL:
     try:
         import django_redis  # noqa: F401
-        CACHES['default'] = {
-            'BACKEND': 'django_redis.cache.RedisCache',
-            'LOCATION': os.getenv('REDIS_URL'),
-            'OPTIONS': {
-                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-                'SOCKET_CONNECT_TIMEOUT': 5,
-                'SOCKET_TIMEOUT': 5,
-            },
-            'KEY_PREFIX': 'dalal',
-            'TIMEOUT': 300,
+        CACHES = {
+            'default': {
+                'BACKEND': 'django_redis.cache.RedisCache',
+                'LOCATION': REDIS_URL,
+                'OPTIONS': {
+                    'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                    'CONNECTION_POOL_KWARGS': {'max_connections': 100},
+                    'SOCKET_CONNECT_TIMEOUT': 5,
+                    'SOCKET_TIMEOUT': 5,
+                },
+                'KEY_PREFIX': 'dalal',
+                'TIMEOUT': 300,  # 5 minutes default
+            }
         }
+        SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+        SESSION_CACHE_ALIAS = 'default'
     except ImportError:
-        pass
+        # Fallback to LocMemCache if django-redis is not installed
+        CACHES = {
+            'default': {
+                'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+                'LOCATION': 'dalal-cache',
+            }
+        }
+        logger.warning("django-redis not installed - using LocMemCache (not recommended for production)")
+else:
+    # Local development fallback
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'dalal-cache',
+        }
+    }
+    if not DEBUG:
+        logger.warning("REDIS_URL not set - using LocMemCache (not recommended for production)")
 
 # --- Logging ---
 LOG_DIR = BASE_DIR / 'logs'
@@ -646,33 +659,6 @@ VIDEO_ALLOWED_FORMATS = os.getenv('VIDEO_ALLOWED_FORMATS', 'mp4,webm,mov').split
 VIDEO_ENABLE_COMPRESSION = os.getenv('VIDEO_ENABLE_COMPRESSION', 'False').lower() == 'true'
 VIDEO_COMPRESSION_QUALITY = os.getenv('VIDEO_COMPRESSION_QUALITY', 'medium')
 
-# --- Caching Configuration (Production-ready) ---
-REDIS_URL = os.getenv('REDIS_URL', '')
-if REDIS_URL:
-    CACHES = {
-        'default': {
-            'BACKEND': 'django_redis.cache.RedisCache',
-            'LOCATION': REDIS_URL,
-            'OPTIONS': {
-                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-                'CONNECTION_POOL_KWARGS': {'max_connections': 100}
-            },
-            'KEY_PREFIX': 'dalal',
-            'TIMEOUT': 300,  # 5 minutes default
-        }
-    }
-    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-    SESSION_CACHE_ALIAS = 'default'
-else:
-    # Fallback to local memory cache (not recommended for production)
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-            'LOCATION': 'unique-snowflake',
-        }
-    }
-    logger.warning("REDIS_URL not set - using LocMemCache (not recommended for production)")
-
 # --- WebSocket Configuration (Production-ready) ---
 USE_WEBSOCKETS = os.getenv('USE_WEBSOCKETS', 'False').lower() == 'true'
 if USE_WEBSOCKETS:
@@ -693,13 +679,23 @@ if USE_WEBSOCKETS:
                 },
             }
         else:
-            # Fallback to InMemoryChannelLayer (not recommended for production)
-            logger.warning("REDIS_URL not set - using InMemoryChannelLayer (not recommended for production)")
-            CHANNEL_LAYERS = {
-                'default': {
-                    'BACKEND': 'channels.layers.InMemoryChannelLayer',
-                },
-            }
+            # InMemoryChannelLayer is NOT suitable for production with multiple workers
+            # Will cause WebSocket connection issues in production
+            logger.error("REDIS_URL not set - WebSocket requires Redis in production for proper scaling")
+            logger.error("InMemoryChannelLayer will cause issues with multiple workers/processes")
+            logger.error("Set REDIS_URL environment variable to enable proper WebSocket support")
+            # Disable WebSockets in production without Redis
+            if not os.getenv('DEBUG', 'False').lower() == 'true':
+                USE_WEBSOCKETS = False
+                logger.warning("WebSockets disabled in production - requires REDIS_URL")
+            else:
+                # Allow InMemoryChannelLayer only in development
+                logger.warning("Using InMemoryChannelLayer in development (not for production)")
+                CHANNEL_LAYERS = {
+                    'default': {
+                        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+                    },
+                }
     except ImportError:
         logger.warning("Channels not installed - WebSocket features disabled")
         USE_WEBSOCKETS = False

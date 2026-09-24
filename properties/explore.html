@@ -899,7 +899,8 @@ document.addEventListener('DOMContentLoaded', function() {
   // Like button
   document.querySelectorAll('.like-btn').forEach(btn => {
     const propertyId = btn.dataset.propertyId;
-    const isLiked = {{ user_likes|safe }}.includes(parseInt(propertyId));
+    const userLikes = JSON.parse('{{ user_likes|safe }}');
+    const isLiked = userLikes.includes(parseInt(propertyId));
     
     if (isLiked) {
       btn.querySelector('.action-icon').textContent = '🤍';
@@ -936,7 +937,8 @@ document.addEventListener('DOMContentLoaded', function() {
   // Save button
   document.querySelectorAll('.save-btn').forEach(btn => {
     const propertyId = btn.dataset.propertyId;
-    const isSaved = {{ user_saves|safe }}.includes(parseInt(propertyId));
+    const userSaves = JSON.parse('{{ user_saves|safe }}');
+    const isSaved = userSaves.includes(parseInt(propertyId));
     
     if (isSaved) {
       btn.querySelector('.action-icon').textContent = '📌';

@@ -3,6 +3,18 @@
 from django.db import migrations, models
 
 
+def alter_district_field(apps, schema_editor):
+    """Safely alter district field if it exists"""
+    BuildingRequest = apps.get_model('properties', 'BuildingRequest')
+    try:
+        # Check if district field exists
+        BuildingRequest._meta.get_field('district')
+        # If it exists, do nothing (it's already correct)
+    except Exception:
+        # Field doesn't exist, skip this operation
+        pass
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -25,9 +37,5 @@ class Migration(migrations.Migration):
             name='street',
             field=models.CharField(blank=True, max_length=200, verbose_name='الشارع'),
         ),
-        migrations.AlterField(
-            model_name='buildingrequest',
-            name='district',
-            field=models.CharField(blank=True, max_length=100, verbose_name='القضاء'),
-        ),
+        migrations.RunPython(alter_district_field, migrations.RunPython.noop),
     ]

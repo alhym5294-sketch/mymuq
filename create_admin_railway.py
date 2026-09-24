@@ -2,7 +2,7 @@
 """
 Create admin user for Railway deployment
 Username: admin
-Password: 12345
+Password: from DJANGO_SUPERUSER_PASSWORD environment variable
 """
 import os
 import django
@@ -14,10 +14,17 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+# Get password from environment variable
+admin_password = os.environ.get('DJANGO_SUPERUSER_PASSWORD')
+if not admin_password:
+    print('ERROR: DJANGO_SUPERUSER_PASSWORD environment variable is required')
+    print('Usage: DJANGO_SUPERUSER_PASSWORD=\'your-secure-password\' python create_admin_railway.py')
+    exit(1)
+
 try:
     admin_user = User.objects.get(username='admin')
     print('Admin user already exists, updating password...')
-    admin_user.set_password('12345')
+    admin_user.set_password(admin_password)
     admin_user.save()
     print('Admin password updated successfully')
 except User.DoesNotExist:
@@ -25,10 +32,10 @@ except User.DoesNotExist:
     admin_user = User.objects.create_superuser(
         username='admin',
         email='admin@dalal.iq',
-        password='12345'
+        password=admin_password
     )
     print('Admin user created successfully')
 
 print('You can now login with:')
 print('Username: admin')
-print('Password: 12345')
+print('Password: [from DJANGO_SUPERUSER_PASSWORD environment variable]')

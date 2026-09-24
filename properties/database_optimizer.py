@@ -9,6 +9,7 @@ from django.db.models.functions import Lower, Upper, Concat
 from django.core.management.base import BaseCommand
 from django.conf import settings
 import logging
+from .sql_security import SQLValidator, SafeSQLExecutor
 
 logger = logging.getLogger(__name__)
 
@@ -35,24 +36,27 @@ class DatabaseOptimizer:
         with connection.cursor() as cursor:
             for table in tables_to_analyze:
                 try:
+                    # Validate table name
+                    validated_table = SQLValidator.validate_table_name(table)
+                    
                     # Get row count
-                    cursor.execute(f"SELECT COUNT(*) FROM {table}")
+                    cursor.execute("SELECT COUNT(*) FROM %s", [validated_table])
                     row_count = cursor.fetchone()[0]
                     
                     # Get table size
-                    cursor.execute(f"""
+                    cursor.execute("""
                         SELECT 
-                            pg_size_pretty(pg_total_relation_size('{table}')) as size
-                    """)
+                            pg_size_pretty(pg_total_relation_size(%s)) as size
+                    """, [validated_table])
                     table_size = cursor.fetchone()[0]
                     
                     # Check for missing indexes
-                    cursor.execute(f"""
+                    cursor.execute("""
                         SELECT 
                             count(*) as index_count
                         FROM pg_indexes
-                        WHERE tablename = '{table}'
-                    """)
+                        WHERE tablename = %s
+                    """, [validated_table])
                     index_count = cursor.fetchone()[0]
                     
                     health_report[table] = {
@@ -131,18 +135,23 @@ class DatabaseOptimizer:
         with connection.cursor() as cursor:
             for table, index_name, columns in indexes_to_create:
                 try:
+                    # Validate identifiers
+                    validated_table = SQLValidator.validate_table_name(table)
+                    validated_index = SQLValidator.validate_identifier(index_name, "index name")
+                    validated_columns = [SQLValidator.validate_column_name(col.strip()) for col in columns.split(',')]
+                    
                     # Check if index exists
-                    cursor.execute(f"""
+                    cursor.execute("""
                         SELECT 1 FROM pg_indexes 
-                        WHERE tablename = '{table}' AND indexname = '{index_name}'
-                    """)
+                        WHERE tablename = %s AND indexname = %s
+                    """, [validated_table, validated_index])
                     
                     if not cursor.fetchone():
                         # Create index
-                        cursor.execute(f"""
-                            CREATE INDEX CONCURRENTLY {index_name} 
-                            ON {table} ({columns})
-                        """)
+                        cursor.execute("""
+                            CREATE INDEX CONCURRENTLY %s 
+                            ON %s (%s)
+                        """, [validated_index, validated_table, ', '.join(validated_columns)])
                         created_indexes.append(index_name)
                         logger.info(f"Created index: {index_name}")
                     
@@ -168,9 +177,11 @@ class DatabaseOptimizer:
         with connection.cursor() as cursor:
             for table in tables:
                 try:
-                    cursor.execute(f"VACUUM ANALYZE {table}")
+                    validated_table = SQLValidator.validate_table_name(table)
+                    # VACUUM doesn't support parameters, but table name is validated
+                    cursor.execute(f"VACUUM ANALYZE {validated_table}")
                     results[table] = 'success'
-                    logger.info(f"VACUUM ANALYZE completed for {table}")
+                    logger.info(f"VACUUM ANALYZE completed for {validated_table}")
                 except Exception as e:
                     results[table] = f'error: {str(e)}'
                     logger.error(f"Error during VACUUM ANALYZE for {table}: {str(e)}")

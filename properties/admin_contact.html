@@ -937,7 +937,6 @@ function handleFiles(files) {
 document.getElementById('message-form').addEventListener('submit', function(e) {
   e.preventDefault();
   // Implement AJAX submission
-  console.log('Sending message...');
 });
 
 // Conversation selection
@@ -952,12 +951,10 @@ document.querySelectorAll('.conversation-item').forEach(item => {
 
 function loadConversation(conversationId) {
   // Implement AJAX loading
-  console.log('Loading conversation:', conversationId);
 }
 
 function openNewChat() {
   // Open new chat modal
-  console.log('Opening new chat');
 }
 
 function exportChat() {
@@ -969,59 +966,59 @@ function printChat() {
 }
 
 function toggleImportant() {
-  console.log('Toggling important');
+  // Toggle important status
 }
 
 function archiveConversation() {
-  console.log('Archiving conversation');
+  // Archive conversation
 }
 
 function replyMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
-  console.log('Replying to message:', messageId);
+  // Reply to message
 }
 
 function forwardMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
-  console.log('Forwarding message:', messageId);
+  // Forward message
 }
 
 function editMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
-  console.log('Editing message:', messageId);
+  // Edit message
 }
 
 function deleteMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
   if (confirm('هل أنت متأكد من حذف هذه الرسالة؟')) {
-    console.log('Deleting message:', messageId);
+    // Delete message
   }
 }
 
 function copyMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
-  console.log('Copying message:', messageId);
+  // Copy message
 }
 
 function pinMessage(button) {
   const messageId = button.closest('.message-bubble').getAttribute('data-message-id');
-  console.log('Pinning message:', messageId);
+  // Pin message
 }
 
 function toggleEmoji() {
-  console.log('Toggling emoji picker');
+  // Toggle emoji picker
 }
 
 function startRecording() {
-  console.log('Starting recording');
+  // Start voice recording
 }
 
 function sendLocation() {
-  console.log('Sending location');
+  // Send location
 }
 
 function openCamera() {
-  console.log('Opening camera');
+  // Open camera
 }
 
 // Auto-refresh for new messages

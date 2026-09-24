@@ -593,20 +593,83 @@ class ConversationPlanner:
         return self.constraint_engine.apply_constraints_to_query(plan.goal.entities)
     
     def _search_properties(self, step: PlanningStep, plan: ConversationPlan) -> List[Dict]:
-        """Search for properties (placeholder)"""
-        return []  # Would integrate with actual search
+        """Search for properties based on plan entities"""
+        from .models import Property
+        
+        try:
+            # Get search parameters from plan goal entities
+            governorate = plan.goal.entities.get('governorate')
+            property_type = plan.goal.entities.get('property_type')
+            price = plan.goal.entities.get('price')
+            
+            # Build query
+            queryset = Property.objects.filter(status='published')
+            
+            if governorate:
+                queryset = queryset.filter(governorate=governate)
+            if property_type:
+                queryset = queryset.filter(category=property_type)
+            if price:
+                queryset = queryset.filter(price__lte=price)
+            
+            # Convert to list of dicts
+            results = list(queryset.values('id', 'title', 'price', 'governorate', 'city', 'slug')[:10])
+            
+            return results
+            
+        except Exception as e:
+            logger.error(f"Error searching properties: {str(e)}")
+            return []
     
     def _rank_results(self, step: PlanningStep, plan: ConversationPlan) -> List[tuple]:
-        """Rank search results (placeholder)"""
-        return []  # Would integrate with actual ranking
+        """Rank search results based on relevance"""
+        # In a real implementation, this would use:
+        # - ML-based ranking
+        # - User preferences
+        # - Property quality scores
+        # For now, use simple price-based ranking
+        
+        results = step.result if step.result else []
+        
+        if not results:
+            return []
+        
+        # Convert to list of tuples (property, score)
+        ranked = []
+        for i, prop in enumerate(results):
+            # Simple ranking: newer properties get higher score
+            score = 1.0 - (i * 0.1)  # Decreasing score
+            ranked.append((prop, max(0.1, score)))
+        
+        return ranked
     
     def _select_top_results(self, step: PlanningStep, plan: ConversationPlan) -> List[Dict]:
-        """Select top results (placeholder)"""
-        return []  # Would integrate with actual selection
+        """Select top results from ranked list"""
+        ranked = step.result if step.result else []
+        
+        if not ranked:
+            return []
+        
+        # Select top 5 results
+        top_results = []
+        for item, score in ranked[:5]:
+            if isinstance(item, dict):
+                top_results.append(item)
+        
+        return top_results
     
     def _present_results(self, step: PlanningStep, plan: ConversationPlan) -> str:
-        """Present results to user (placeholder)"""
-        return "Results presented"
+        """Present results to user in natural language"""
+        results = step.result if step.result else []
+        
+        if not results:
+            return "لم يتم العثور على نتائج مطابقة لطلبك."
+        
+        count = len(results)
+        if count == 1:
+            return f"وجدت عقاراً واحداً مطابقاً لطلبك: {results[0].get('title', 'العقار')}"
+        else:
+            return f"وجدت {count} عقارات مطابقة لطلبك. أريد أن أعرض لك أفضل الخيارات."
     
     def _create_error_plan(self, user_goal: UserGoal) -> ConversationPlan:
         """Create error plan when planning fails"""

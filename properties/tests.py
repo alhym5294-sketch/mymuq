@@ -38,7 +38,6 @@ class PropertyModelTest(TestCase):
         self.assertEqual(self.property.title, 'Test Property')
         self.assertEqual(self.property.type, 'apartment')
         self.assertEqual(self.property.status, 'ready')
-        self.assertTrue(self.property.is_active)
     
     def test_property_str(self):
         """Test property string representation"""

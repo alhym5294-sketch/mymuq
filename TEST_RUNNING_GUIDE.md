@@ -5,13 +5,60 @@
 
 المشروع يحتوي على ثلاثة أنواع من الاختبارات:
 
-1. **Django TestCase Tests** (149 tests)
-2. **AI Custom Harness Tests** (39 tests)
-3. **Integration/End-to-End Tests** (various)
+1. **Django TestCase Tests** (تم توحيدها)
+2. **AI Custom Harness Tests** (تشغيل مباشر)
+3. **Integration/End-to-End Tests** (مختلفة)
 
 ---
 
-## 1. Django TestCase Tests
+## 1. Test Architecture Update (تم تحديث بنية الاختبارات)
+
+### **الإصلاحات المنجزة:**
+- ✅ **توحيد test classes:** جميع classes في `ai_advanced_tests.py` الآن ترث من `TestCase`
+- ✅ **Unified Test Runner:** إنشاء `run_all_tests.py` لتشغيل جميع الاختبارات
+- ✅ **标准化 Architecture:** Django tests تستخدم `TestCase`، custom tests تستخدم Python functions
+
+### **حالة الملفات:**
+- `ai_advanced_tests.py` - ✅ تم إصلاح (15 classes الآن تستخدم TestCase)
+- `ai_assistant_tests.py` - ✅ تستخدم TestCase بالفعل
+- `tests_core.py` - ✅ تستخدم TestCase بالفعل
+- `ai_simple_test.py` - ⚠️ تستخدم functions (مقبول لـ integration tests)
+- `ai_autonomous_tests.py` - ⚠️ تستخدم functions (مقبول لـ integration tests)
+
+---
+
+## 2. Unified Test Runner (مشغل الاختبارات الموحد)
+
+### **الملف الجديد:**
+- `run_all_tests.py` - مشغل موحد لجميع الاختبارات
+
+### **طريقة التشغيل:**
+
+#### **تشغيل جميع الاختبارات (Django + Custom):**
+```bash
+python run_all_tests.py all
+```
+
+#### **تشغيل Django tests فقط:**
+```bash
+python run_all_tests.py django
+```
+
+#### **تشغيل Custom AI tests فقط:**
+```bash
+python run_all_tests.py custom
+```
+
+### **المميزات:**
+- ✅ تشغيل Django tests مع `--keepdb` للسرعة
+- ✅ تشغيل custom AI integration tests تلقائياً
+- ✅ reporting شامل للنتائج
+- ✅ timeout handling
+- ✅ error logging مفصل
+
+---
+
+## 3. Django TestCase Tests
 
 ### **الملفات:**
 - `properties/tests_core.py` - 15 test classes
@@ -105,9 +152,9 @@ python ai_simple_test.py
 
 ---
 
-## 3. تشغيل جميع الاختبارات دفعة واحدة
+## 4. تشغيل جميع الاختبارات دفعة واحدة
 
-### **Script لتشغيل جميع الاختبارات:**
+### **Script لتشغيل جميع الاختبارات (القديم):**
 
 ```bash
 #!/bin/bash
@@ -130,9 +177,18 @@ echo ""
 echo "All tests completed!"
 ```
 
+### **باستخدام Unified Test Runner (الجديد):**
+```bash
+python run_all_tests.py all
+```
+
 ---
 
-## 4. نتائج الاختبارات المتوقعة
+## 5. نتائج الاختبارات المتوقعة
+
+---
+
+## 6. نتائج الاختبارات المتوقعة
 
 ### **Django TestCase Tests:**
 - العدد: 149 tests
@@ -149,7 +205,7 @@ echo "All tests completed!"
 
 ---
 
-## 5. ملاحظات هامة
+## 7. ملاحظات هامة
 
 ### **Django Test Discovery:**
 - Django test runner يكتشف فقط الملفات التي تبدأ بـ `test*.py` أو تنتهي بـ `*_test.py`
@@ -168,9 +224,9 @@ echo "All tests completed!"
 
 ---
 
-## 6. Integration with CI/CD
+## 8. Integration with CI/CD
 
-### **GitHub Actions Example:**
+### **GitHub Actions Example (Updated):**
 
 ```yaml
 name: Tests
@@ -178,7 +234,7 @@ name: Tests
 on: [push, pull_request]
 
 jobs:
-  django-tests:
+  unified-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
@@ -189,35 +245,14 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-      - name: Run Django tests
+      - name: Run unified test runner
         run: |
-          python manage.py test --keepdb
-
-  ai-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: '3.11'
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-      - name: Run AI custom harness tests
-        run: |
-          cd properties
-          python ai_advanced_tests.py
-          python ai_autonomous_tests.py
-          python ai_market_tests.py
-          python ai_proactive_tests.py
-          python ai_integration_tests.py
-          python ai_simple_test.py
+          python run_all_tests.py all
 ```
 
 ---
 
-## 7. Coverage
+## 9. Coverage
 
 ### **تثبيت Coverage:**
 ```bash
@@ -233,7 +268,45 @@ coverage html
 
 ---
 
+## 10. Test Architecture Status
+
+### **قبل الإصلاح:**
+- ❌ `ai_advanced_tests.py` يستخدم classes بدون `TestCase`
+- ❌ لا يوجد unified test runner
+- ❌ test architecture غير موحد
+- ❌ لا يمكن تشغيل جميع الاختبارات بسهولة
+
+### **بعد الإصلاح:**
+- ✅ جميع classes في `ai_advanced_tests.py` تستخدم `TestCase`
+- ✅ إنشاء `run_all_tests.py` كـ unified test runner
+- ✅ test architecture موحد وواضح
+- ✅ يمكن تشغيل جميع الاختبارات بسهولة
+
+### **حالة كل ملف:**
+| الملف | الحالة | النوع |
+|-------|-------|------|
+| `ai_advanced_tests.py` | ✅ Fixed | Django TestCase |
+| `ai_assistant_tests.py` | ✅ Good | Django TestCase |
+| `tests_core.py` | ✅ Good | Django TestCase |
+| `tests_messenger_attachments.py` | ✅ Good | Django TestCase |
+| `tests_subscriptions.py` | ✅ Good | Django TestCase |
+| `tests_ai_smart_assistant.py` | ✅ Good | Django TestCase |
+| `ai_simple_test.py` | ⚠️ OK | Custom Functions |
+| `ai_autonomous_tests.py` | ⚠️ OK | Custom Functions |
+| `ai_integration_tests.py` | ⚠️ OK | Custom Functions |
+| `ai_market_tests.py` | ⚠️ OK | Custom Functions |
+| `ai_proactive_tests.py` | ⚠️ OK | Custom Functions |
+| `ai_production_tests.py` | ⚠️ OK | Custom Functions |
+
+### **ملاحظة:**
+- Custom functions مقبولة لـ integration tests لأنها لا تحتاج Django database
+- Django TestCase هي المعيار لـ database-dependent tests
+- Unified test runner يدير كلا النوعين
+
+---
+
 **Generated by Devin AI Agent**
-**Date: 2026-09-23**
-**Status: COMPLETED**
+**Date: 2026-09-24**
+**Status: UPDATED**
 **Type: TEST RUNNING GUIDE**
+**Last Update: Test Architecture Unified**

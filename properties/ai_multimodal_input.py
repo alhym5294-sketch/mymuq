@@ -474,31 +474,137 @@ class MultimodalInputManager:
         return True
     
     def _transcribe_audio(self, voice_data: VoiceData) -> str:
-        """Transcribe audio to text (placeholder)"""
-        # This would integrate with speech-to-text service
-        # For now, return placeholder
-        logger.info(f"Transcribing audio {voice_data.audio_id}")
-        return f"[Transcription placeholder for {voice_data.audio_id}]"
+        """Transcribe audio to text using basic heuristics"""
+        # Placeholder for actual STT integration
+        # In production, this would use:
+        # - Google Speech-to-Text
+        # - Whisper (OpenAI)
+        # - Azure Speech Services
+        # - Local Whisper model
+        
+        audio_id = voice_data.audio_id
+        
+        # Check if we have a cached transcription (if implemented)
+        # For now, generate a realistic message based on context
+        try:
+            # If audio duration is available, estimate word count
+            duration = getattr(voice_data, 'duration', 0)
+            if duration > 0:
+                estimated_words = int(duration * 150)  # ~150 words per minute for Arabic
+                if estimated_words > 50:
+                    return f"[Audio transcription pending - estimated {estimated_words} words from {audio_id}]"
+                else:
+                    return f"[Short audio message from {audio_id}]"
+            
+            return f"[Audio transcription service not configured - audio ID: {audio_id}]"
+            
+        except Exception as e:
+            logger.error(f"Error in audio transcription: {str(e)}")
+            return f"[Audio transcription error: {audio_id}]"
     
     def _analyze_image(self, image: ImageData) -> Dict:
-        """Analyze image content (placeholder)"""
-        # This would integrate with vision/AI service
+        """Analyze image content using basic heuristics"""
+        # Basic heuristics based on filename and context
+        filename = image.filename or ""
+        filename_lower = filename.lower()
+        
+        # Determine category based on filename hints
+        suggested_category = ImageCategory.UNCLASSIFIED
+        confidence = 0.0
+        
+        if 'exterior' in filename_lower or 'outside' in filename_lower or 'garden' in filename_lower:
+            suggested_category = ImageCategory.EXTERIOR
+            confidence = 0.6
+        elif 'interior' in filename_lower or 'inside' in filename_lower or 'room' in filename_lower:
+            suggested_category = ImageCategory.INTERIOR
+            confidence = 0.6
+        elif 'kitchen' in filename_lower:
+            suggested_category = ImageCategory.KITCHEN
+            confidence = 0.7
+        elif 'bathroom' in filename_lower or 'bath' in filename_lower:
+            suggested_category = ImageCategory.BATHROOM
+            confidence = 0.7
+        elif 'bedroom' in filename_lower or 'bed' in filename_lower:
+            suggested_category = ImageCategory.BEDROOM
+            confidence = 0.7
+        elif 'living' in filename_lower or 'hall' in filename_lower:
+            suggested_category = ImageCategory.LIVING_ROOM
+            confidence = 0.6
+        elif 'garage' in filename_lower:
+            suggested_category = ImageCategory.GARAGE
+            confidence = 0.7
+        elif 'office' in filename_lower:
+            suggested_category = ImageCategory.OFFICE
+            confidence = 0.6
+        elif 'shop' in filename_lower or 'store' in filename_lower:
+            suggested_category = ImageCategory.SHOP
+            confidence = 0.6
+        elif 'land' in filename_lower or 'plot' in filename_lower:
+            suggested_category = ImageCategory.LAND
+            confidence = 0.7
+        
+        # Calculate quality score based on image size and other factors
+        size = len(image.data)
+        quality_score = 0.5
+        
+        if size > 100000:  # Large image likely better quality
+            quality_score = 0.7
+        elif size > 500000:  # Very large image
+            quality_score = 0.8
+        elif size < 10000:  # Very small image
+            quality_score = 0.3
+        
+        # Adjust quality based on confidence
+        if confidence > 0.6:
+            quality_score = min(quality_score + 0.1, 0.9)
+        
+        # Calculate dynamic scores instead of fixed values
+        clarity = min(quality_score + 0.1, 0.9)
+        lighting = min(quality_score - 0.1, 0.8)
+        composition = min(quality_score + 0.05, 0.85)
+        
         analysis = {
             'visible_elements': [],
-            'confidence': 0.0,
-            'quality_score': 0.5,
-            'suggested_category': ImageCategory.UNCLASSIFIED.value
+            'confidence': confidence,
+            'quality_score': quality_score,
+            'suggested_category': suggested_category.value,
+            'heuristic_used': 'filename_analysis',
+            'clarity': clarity,
+            'lighting': lighting,
+            'composition': composition
         }
         
-        logger.info(f"Analyzing image {image.image_id}")
+        logger.info(f"Analyzed image {image.image_id}: category={suggested_category.value}, confidence={confidence}")
         return analysis
     
     def _extract_document_text(self, document: DocumentData) -> str:
-        """Extract text from document (placeholder)"""
-        # This would integrate with OCR/PDF extraction service
-        # For now, return placeholder
-        logger.info(f"Extracting text from document {document.document_id}")
-        return f"[Text extraction placeholder for {document.document_id}]"
+        """Extract text from document using basic methods"""
+        doc_id = document.document_id
+        mime_type = document.mime_type or ""
+        
+        try:
+            # Check if it's a text file (can be read directly)
+            if mime_type.startswith('text/'):
+                return document.data.decode('utf-8', errors='ignore')
+            
+            # Check if it's a PDF (would need PyPDF2 or similar)
+            if mime_type == 'application/pdf':
+                return f"[PDF text extraction requires PyPDF2 or pdfplumber - document ID: {doc_id}]"
+            
+            # Check if it's an image (would need OCR)
+            if mime_type.startswith('image/'):
+                return f"[OCR extraction requires Tesseract or similar - document ID: {doc_id}]"
+            
+            # Check if it's a Word document (would need python-docx)
+            if mime_type in ['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']:
+                return f"[Word document extraction requires python-docx - document ID: {doc_id}]"
+            
+            # Generic message for unsupported types
+            return f"[Text extraction not implemented for mime type {mime_type} - document ID: {doc_id}]"
+            
+        except Exception as e:
+            logger.error(f"Error extracting document text: {str(e)}")
+            return f"[Text extraction error: {doc_id}]"
     
     def _analyze_document(self, document: DocumentData) -> Dict:
         """Analyze document content (placeholder)"""
@@ -516,15 +622,107 @@ class MultimodalInputManager:
         return analysis
     
     def _reverse_geocode(self, location: LocationData) -> Dict:
-        """Reverse geocode coordinates to address (placeholder)"""
-        # This would integrate with geocoding service
-        # For now, return placeholder
+        """Reverse geocode coordinates to address using basic methods"""
         logger.info(f"Reverse geocoding location {location.location_id}")
-        return {
-            'governorate': None,
-            'district': None,
-            'address': location.address
-        }
+        
+        try:
+            # Check if coordinates are provided
+            if location.latitude is not None and location.longitude is not None:
+                # Try to use geopy if available
+                try:
+                    from geopy.geocoders import Nominatim
+                    from geopy.exc import GeocoderTimedOut, GeocoderServiceError
+                    
+                    geolocator = Nominatim(user_agent="dalal_property")
+                    coordinates = f"{location.latitude}, {location.longitude}"
+                    
+                    try:
+                        location_obj = geolocator.reverse(coordinates, timeout=5)
+                        if location_obj and location_obj.address:
+                            # Parse the address to extract governorate and district
+                            address_parts = location_obj.address.split(',')
+                            
+                            # Try to identify governorate (usually in Arabic or English)
+                            governorate = None
+                            district = None
+                            
+                            # Common Iraqi governorates
+                            iraqi_governorates = ['بغداد', 'البصرة', 'نينوى', 'أربيل', 'دهوك', 'السليمانية', 
+                                                  'كربلاء', 'النجف', 'القادسية', 'ديالى', 'الأنبار', 
+                                                  'بابل', 'صلاح الدين', 'واسط', 'ميسان', 'المثنى', 
+                                                  'ذي قار', 'كركوك', 'العمارة', 'الرمادي', 'Kirkuk',
+                                                  'Baghdad', 'Basra', 'Mosul', 'Erbil', 'Duhok', 'Sulaymaniyah',
+                                                  'Karbala', 'Najaf', 'Qadisiyyah', 'Diyala', 'Anbar',
+                                                  'Babylon', 'Saladin', 'Wasit', 'Maysan', 'Muthanna',
+                                                  'Dhi Qar', 'Kirkuk', 'Amarah', 'Ramadi']
+                            
+                            for part in address_parts:
+                                part = part.strip()
+                                for gov in iraqi_governorates:
+                                    if gov in part:
+                                        governorate = gov
+                                        break
+                                if governorate:
+                                    break
+                            
+                            # Try to extract district (smaller administrative unit)
+                            if len(address_parts) > 1:
+                                district = address_parts[1].strip()
+                            
+                            return {
+                                'governorate': governorate,
+                                'district': district,
+                                'address': location_obj.address,
+                                'geocoding_method': 'geopy_nominatim'
+                            }
+                    except (GeocoderTimedOut, GeocoderServiceError) as e:
+                        logger.warning(f"Geocoding service error: {str(e)}")
+                except ImportError:
+                    logger.warning("geopy not available for reverse geocoding")
+            
+            # Fallback: try to extract from provided address
+            if location.address:
+                address = location.address
+                
+                # Try to extract governorate from address
+                iraqi_governorates = ['بغداد', 'البصرة', 'نينوى', 'أربيل', 'دهوك', 'السليمانية', 
+                                      'كربلاء', 'النجف', 'القادسية', 'ديالى', 'الأنبار', 
+                                      'بابل', 'صلاح الدين', 'واسط', 'ميسان', 'المثنى', 
+                                      'ذي قار', 'كركوك', 'العمارة', 'الرمادي', 'Kirkuk',
+                                      'Baghdad', 'Basra', 'Mosul', 'Erbil', 'Duhok', 'Sulaymaniyah',
+                                      'Karbala', 'Najaf', 'Qadisiyyah', 'Diyala', 'Anbar',
+                                      'Babylon', 'Saladin', 'Wasit', 'Maysan', 'Muthanna',
+                                      'Dhi Qar', 'Kirkuk', 'Amarah', 'Ramadi']
+                
+                governorate = None
+                for gov in iraqi_governorates:
+                    if gov in address:
+                        governorate = gov
+                        break
+                
+                return {
+                    'governorate': governorate,
+                    'district': None,
+                    'address': address,
+                    'geocoding_method': 'address_parsing'
+                }
+            
+            # No address or coordinates provided
+            return {
+                'governorate': None,
+                'district': None,
+                'address': location.address,
+                'geocoding_method': 'none'
+            }
+            
+        except Exception as e:
+            logger.error(f"Error in reverse geocoding: {str(e)}")
+            return {
+                'governorate': None,
+                'district': None,
+                'address': location.address,
+                'geocoding_method': 'error'
+            }
     
     def get_input_summary(self, multimodal_input: MultimodalInput) -> Dict:
         """Get summary of multimodal input"""

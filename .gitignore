@@ -16,14 +16,25 @@ ENV/
 env/
 env.bak/
 venv.bak/
+# Virtual environment cache (Windows)
+venv/Scripts/
+venv/Lib/
+# Virtual environment cache (Linux/Mac)
+.venv/lib/
+.venv/include/
 
 # --- Django ---
 *.log
 local_settings.py
+# Database files - NEVER commit these
 db.sqlite3
 db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
 *.sqlite3
 *.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
 /staticfiles/
 /media/
 

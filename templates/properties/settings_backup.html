@@ -146,6 +146,18 @@
 
 <script>
 function getCSRFToken() {
+  // Priority: meta tag > form input > cookie
+  const metaTag = document.querySelector('meta[name="csrf-token"]');
+  if (metaTag) {
+    return metaTag.getAttribute('content');
+  }
+  
+  const formInput = document.querySelector('[name=csrfmiddlewaretoken]');
+  if (formInput) {
+    return formInput.value;
+  }
+  
+  // Fallback to cookie (won't work with HttpOnly)
   const match = document.cookie.match(/csrftoken=([^;]+)/);
   return match ? match[1] : '';
 }

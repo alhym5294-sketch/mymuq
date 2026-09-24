@@ -3,7 +3,8 @@ from django.contrib.auth.models import User
 from .models import (
     Property, PropertyVerification, PropertyImage, Broker,
     Conversation, ConversationParticipant, ChatMessage,
-    MessageReadStatus, MessageAttachment, MessageReport,
+    ChatMessageAttachment,
+    MessageReadStatus, MessageReport,
     ChatSettings, BlockedUser
 )
 
@@ -183,18 +184,18 @@ class ConversationSerializer(serializers.ModelSerializer):
         return None
 
 
-class MessageAttachmentSerializer(serializers.ModelSerializer):
-    """Serializer for message attachments"""
+class ChatMessageAttachmentSerializer(serializers.ModelSerializer):
+    """Serializer for chat message attachments (modern ChatMessage model)"""
     file_size_display = serializers.CharField(source='get_file_size_display', read_only=True)
     
     class Meta:
-        model = MessageAttachment
+        model = ChatMessageAttachment
         fields = [
             'id', 'attachment_type', 'file', 'thumbnail', 'file_name',
-            'file_size', 'file_size_display', 'mime_type', 'width', 'height',
-            'duration', 'uploaded_at'
+            'file_size', 'file_size_display', 'file_type', 'duration',
+            'page_count', 'created_at'
         ]
-        read_only_fields = ['id', 'uploaded_at']
+        read_only_fields = ['id', 'created_at']
 
 
 class MessageReadStatusSerializer(serializers.ModelSerializer):
@@ -211,7 +212,7 @@ class ChatMessageSerializer(serializers.ModelSerializer):
     """Serializer for chat messages"""
     sender = UserSerializer(read_only=True)
     reply_to = serializers.SerializerMethodField()
-    attachments = MessageAttachmentSerializer(many=True, read_only=True)
+    attachments = ChatMessageAttachmentSerializer(many=True, read_only=True)
     read_by_users = UserSerializer(many=True, source='read_by', read_only=True)
     is_read_by_current_user = serializers.SerializerMethodField()
     property_data = serializers.SerializerMethodField()

@@ -8,6 +8,7 @@ from enum import Enum
 import logging
 from dataclasses import dataclass
 from collections import defaultdict
+import io
 
 from .ai_multimodal_input import ImageData, ImageCategory
 
@@ -269,29 +270,66 @@ class PropertyImageAnalyzer:
     
     def detect_duplicates(self, images: List[ImageData]) -> List[Tuple[ImageData, ImageData, float]]:
         """
-        Detect duplicate or very similar images
+        Detect duplicate or very similar images using perceptual hashing
         Returns list of (image1, image2, similarity_score)
         """
         duplicates = []
         
-        # Placeholder duplicate detection
-        # In production, this would use perceptual hashing or similarity detection
+        try:
+            from PIL import Image
+        except ImportError:
+            # Fallback to simple comparison if PIL not available
+            logger.warning("PIL not available, using simple duplicate detection")
+            for i, img1 in enumerate(images):
+                for j, img2 in enumerate(images[i+1:], i+1):
+                    similarity = 0.0
+                    
+                    # Check filename similarity
+                    if img1.filename and img2.filename:
+                        if img1.filename == img2.filename:
+                            similarity = 1.0
+                    
+                    # Check size similarity
+                    if len(img1.data) == len(img2.data):
+                        similarity = max(similarity, 0.9)
+                    
+                    if similarity > 0.8:
+                        duplicates.append((img1, img2, similarity))
+            return duplicates
         
-        # Simple check: same filename or size
-        for i, img1 in enumerate(images):
-            for j, img2 in enumerate(images[i+1:], i+1):
-                similarity = 0.0
+        # Calculate perceptual hashes for all images
+        hashes = []
+        for img in images:
+            try:
+                # Convert bytes to PIL Image
+                pil_image = Image.open(io.BytesIO(img.data))
                 
-                # Check filename similarity
-                if img1.filename and img2.filename:
-                    if img1.filename == img2.filename:
-                        similarity = 1.0
+                # Calculate average hash (fHash)
+                # This is a simple perceptual hash
+                img_hash = pil_image.resize((8, 8), Image.LANCZOS).convert('L')
+                pixels = list(img_hash.getdata())
+                avg = sum(pixels) / len(pixels)
+                binary_hash = ''.join(['1' if pixel > avg else '0' for pixel in pixels])
                 
-                # Check size similarity
-                if len(img1.data) == len(img2.data):
-                    similarity = max(similarity, 0.9)
+                hashes.append((img, binary_hash))
+            except Exception as e:
+                logger.error(f"Error calculating hash for image: {str(e)}")
+                hashes.append((img, None))
+        
+        # Compare hashes
+        for i, (img1, hash1) in enumerate(hashes):
+            for j, (img2, hash2) in enumerate(hashes[i+1:], i+1):
+                if hash1 is None or hash2 is None:
+                    continue
                 
-                if similarity > 0.8:
+                # Calculate Hamming distance
+                hamming_distance = sum(c1 != c2 for c1, c2 in zip(hash1, hash2))
+                
+                # Calculate similarity (1 - normalized Hamming distance)
+                similarity = 1.0 - (hamming_distance / len(hash1))
+                
+                # Threshold for duplicate detection
+                if similarity > 0.85:  # High similarity threshold
                     duplicates.append((img1, img2, similarity))
         
         return duplicates

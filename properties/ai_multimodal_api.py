@@ -26,10 +26,12 @@ def multimodal_chat(request):
     Process multimodal chat query
     Accepts text, images, documents, voice, and location
     
-    ⚠️ WARNING: Some features are placeholders:
-    - Audio transcription: NOT IMPLEMENTED (returns placeholder)
-    - Image analysis: NOT IMPLEMENTED (returns placeholder)
-    - Document extraction: NOT IMPLEMENTED (returns placeholder)
+    ⚠️ WARNING: Some features are NOT IMPLEMENTED:
+    - Audio transcription: NOT IMPLEMENTED (returns 501)
+    - Image analysis: NOT IMPLEMENTED (returns 501)
+    - Document extraction: NOT IMPLEMENTED (returns 501)
+    
+    Only text queries are currently supported.
     """
     try:
         user_id = request.user.id
@@ -78,24 +80,47 @@ def multimodal_chat(request):
                 radius=float(request.data.get('radius')) if request.data.get('radius') else None
             )
         
-        # Process through pipeline
+        # Check for unimplemented features and return 501
+        if voice_data:
+            return Response(
+                {
+                    'error': 'Audio transcription is not implemented yet',
+                    'code': 'FEATURE_NOT_IMPLEMENTED',
+                    'feature': 'audio_transcription'
+                },
+                status=status.HTTP_501_NOT_IMPLEMENTED
+            )
+        
+        if images:
+            return Response(
+                {
+                    'error': 'Image analysis is not implemented yet',
+                    'code': 'FEATURE_NOT_IMPLEMENTED',
+                    'feature': 'image_analysis'
+                },
+                status=status.HTTP_501_NOT_IMPLEMENTED
+            )
+        
+        if documents:
+            return Response(
+                {
+                    'error': 'Document extraction is not implemented yet',
+                    'code': 'FEATURE_NOT_IMPLEMENTED',
+                    'feature': 'document_extraction'
+                },
+                status=status.HTTP_501_NOT_IMPLEMENTED
+            )
+        
+        # Process through pipeline (text-only for now)
         response = unified_multimodal_pipeline.process_multimodal_query(
             text=text,
-            images=images,
-            documents=documents,
-            voice_data=voice_data,
+            images=[],
+            documents=[],
+            voice_data=None,
             location_data=location_data,
             conversation_id=conversation_id,
             user_id=user_id
         )
-        
-        # Add warning about placeholder features
-        if voice_data:
-            response['warning'] = 'Audio transcription is not implemented yet'
-        if images:
-            response['warning'] = 'Image analysis is not implemented yet'
-        if documents:
-            response['warning'] = 'Document extraction is not implemented yet'
         
         return Response(response, status=status.HTTP_200_OK)
         
@@ -112,47 +137,17 @@ def multimodal_chat(request):
 def image_similarity_search(request):
     """
     Search for properties visually similar to uploaded image
+    
+    ⚠️ NOT IMPLEMENTED: Returns 501
     """
-    try:
-        user_id = request.user.id
-        
-        # Get query image
-        image_file = request.FILES.get('image')
-        if not image_file:
-            return Response(
-                {'error': 'No image provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Create image data
-        query_image = ImageData(
-            data=image_file.read(),
-            mime_type=image_file.content_type,
-            filename=image_file.name
-        )
-        
-        # Get constraints
-        constraints = {
-            'governorate': request.data.get('governorate'),
-            'max_price': request.data.get('max_price')
-        }
-        
-        # Get property data (would query database)
-        property_data = []  # Placeholder
-        
-        # Process similarity search
-        response = unified_multimodal_pipeline.process_image_similarity_search(
-            query_image, property_data, constraints
-        )
-        
-        return Response(response, status=status.HTTP_200_OK)
-        
-    except Exception as e:
-        logger.error(f"Error in image similarity search: {str(e)}")
-        return Response(
-            {'error': str(e)},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+    return Response(
+        {
+            'error': 'Image similarity search is not implemented yet',
+            'code': 'FEATURE_NOT_IMPLEMENTED',
+            'feature': 'image_similarity_search'
+        },
+        status=status.HTTP_501_NOT_IMPLEMENTED
+    )
 
 
 @api_view(['POST'])
@@ -160,42 +155,17 @@ def image_similarity_search(request):
 def cv_job_matching(request):
     """
     Upload CV and match with job listings
+    
+    ⚠️ NOT IMPLEMENTED: Returns 501
     """
-    try:
-        user_id = request.user.id
-        
-        # Get CV file
-        cv_file = request.FILES.get('cv')
-        if not cv_file:
-            return Response(
-                {'error': 'No CV provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Create document data
-        cv_document = DocumentData(
-            data=cv_file.read(),
-            mime_type=cv_file.content_type,
-            filename=cv_file.name,
-            document_type=DocumentType.CV
-        )
-        
-        # Get job listings (would query database)
-        job_listings = []  # Placeholder
-        
-        # Process CV matching
-        response = unified_multimodal_pipeline.process_cv_job_matching(
-            cv_document, job_listings
-        )
-        
-        return Response(response, status=status.HTTP_200_OK)
-        
-    except Exception as e:
-        logger.error(f"Error in CV job matching: {str(e)}")
-        return Response(
-            {'error': str(e)},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+    return Response(
+        {
+            'error': 'CV job matching is not implemented yet',
+            'code': 'FEATURE_NOT_IMPLEMENTED',
+            'feature': 'cv_job_matching'
+        },
+        status=status.HTTP_501_NOT_IMPLEMENTED
+    )
 
 
 @api_view(['POST'])
@@ -203,45 +173,17 @@ def cv_job_matching(request):
 def document_qa(request):
     """
     Upload document and ask questions about it
+    
+    ⚠️ NOT IMPLEMENTED: Returns 501
     """
-    try:
-        user_id = request.user.id
-        
-        # Get document file
-        doc_file = request.FILES.get('document')
-        if not doc_file:
-            return Response(
-                {'error': 'No document provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Get question
-        question = request.data.get('question')
-        if not question:
-            return Response(
-                {'error': 'No question provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Create document data
-        document = DocumentData(
-            data=doc_file.read(),
-            mime_type=doc_file.content_type,
-            filename=doc_file.name,
-            document_type=DocumentType.OTHER
-        )
-        
-        # Process document QA
-        response = unified_multimodal_pipeline.process_document_qa(document, question)
-        
-        return Response(response, status=status.HTTP_200_OK)
-        
-    except Exception as e:
-        logger.error(f"Error in document QA: {str(e)}")
-        return Response(
-            {'error': str(e)},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+    return Response(
+        {
+            'error': 'Document QA is not implemented yet',
+            'code': 'FEATURE_NOT_IMPLEMENTED',
+            'feature': 'document_qa'
+        },
+        status=status.HTTP_501_NOT_IMPLEMENTED
+    )
 
 
 @api_view(['GET'])

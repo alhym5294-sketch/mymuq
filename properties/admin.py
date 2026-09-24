@@ -9,14 +9,14 @@ from .models import (
     PropertyRating, BrokerRating, TwoFactorAuth, SecurityLog,
     DallalGlobalSettings, BasicDallalSettings, PremiumDallalSettings,
     DallalSubscription, PropertyDallalAssignment, SubscriptionPlan, BrokerChannel,
-    Conversation, Message, MessageAttachment, MessageReaction, MessageReport,
+    Conversation, ChatMessage, ChatMessageAttachment, ChatMessageReaction, MessageReport,
     Country, City, Area, LiveStream, LiveStreamComment, PropertyVideo, PropertyDocument,
     PropertyMediaStats, PropertyViewStats, PropertyEngagementStats, PropertyConversionStats,
     AdvancedSubscriptionPlan, BrokerPlanSubscription, SubscriptionRenewalRequest,
     AuctionSubscription, Role, UserRole, PermissionLog,
     JobCategory, Job, JobApplication,
     TravelCompany, TravelCompanyImage, TravelCompanyVideo, TravelCompanyReview, TravelCompanyRatingBreakdown,
-    ServiceProviderCategory, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderSchedule, 
+    ServiceProviderCategory, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderSchedule,
     ServiceProviderAvailability, ServiceProviderReview, ServiceProviderRatingBreakdown, SupportMessage
 )
 
@@ -186,32 +186,39 @@ class ConversationAdmin(admin.ModelAdmin):
     get_participants.short_description = 'المشاركون'
 
 
-@admin.register(Message)
-class MessageAdmin(admin.ModelAdmin):
-    list_display = ('id', 'sender', 'recipient', 'message_type', 'status', 'is_read', 'created_at')
-    list_filter = ('message_type', 'status', 'is_read', 'created_at')
-    search_fields = ('content', 'sender__username', 'recipient__username')
-    list_editable = ('is_read',)
-    actions = ['mark_read', 'mark_unread']
+@admin.register(ChatMessage)
+class ChatMessageAdmin(admin.ModelAdmin):
+    list_display = ('message_id', 'conversation', 'sender', 'message_type', 'status', 'is_edited', 'is_deleted', 'is_pinned', 'created_at')
+    list_filter = ('message_type', 'status', 'is_edited', 'is_deleted', 'is_pinned', 'created_at')
+    search_fields = ('content', 'sender__username', 'message_id')
+    list_editable = ('status', 'is_pinned')
+    readonly_fields = ('message_id', 'created_at', 'updated_at')
+    actions = ['mark_as_read', 'soft_delete']
 
     @admin.action(description='تعليم كمقروء')
-    def mark_read(self, request, queryset):
-        queryset.update(is_read=True)
+    def mark_as_read(self, request, queryset):
+        from .models import MessageReadStatus
+        for message in queryset:
+            MessageReadStatus.objects.get_or_create(
+                message=message,
+                user=request.user,
+                defaults={'read_at': timezone.now()}
+            )
 
-    @admin.action(description='تعليم كغير مقروء')
-    def mark_unread(self, request, queryset):
-        queryset.update(is_read=False)
+    @admin.action(description='حذف ناعم')
+    def soft_delete(self, request, queryset):
+        queryset.update(is_deleted=True, deleted_at=timezone.now())
 
 
-@admin.register(MessageAttachment)
-class MessageAttachmentAdmin(admin.ModelAdmin):
+@admin.register(ChatMessageAttachment)
+class ChatMessageAttachmentAdmin(admin.ModelAdmin):
     list_display = ('message', 'attachment_type', 'file_name', 'file_size')
-    list_filter = ('attachment_type',)
+    list_filter = ('attachment_type', 'created_at')
     search_fields = ('file_name', 'message__content')
 
 
-@admin.register(MessageReaction)
-class MessageReactionAdmin(admin.ModelAdmin):
+@admin.register(ChatMessageReaction)
+class ChatMessageReactionAdmin(admin.ModelAdmin):
     list_display = ('message', 'user', 'reaction_type', 'created_at')
     list_filter = ('reaction_type', 'created_at')
     search_fields = ('user__username', 'message__content')

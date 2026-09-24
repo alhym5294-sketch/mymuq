@@ -247,28 +247,51 @@ class DocumentProcessingSystem:
                         extraction: DocumentExtraction,
                         question: str) -> Optional[Dict]:
         """Search document for answer to question"""
-        # Placeholder search
-        # In production, this would use RAG or question-answering models
-        
+        # Improved keyword matching with better scoring
         question_lower = question.lower()
+        question_words = set(question_lower.split())
+        
+        best_match = None
+        best_score = 0.0
         
         for section in extraction.sections:
             section_content_lower = section.content.lower()
             
-            # Simple keyword matching
-            if any(word in section_content_lower for word in question_lower.split()):
-                return {
-                    'text': section.content[:200] + "...",  # Truncated for demo
-                    'confidence': 0.6,
+            # Calculate matching score based on multiple factors
+            matching_words = 0
+            total_words = len(question_words)
+            
+            for word in question_words:
+                if word in section_content_lower:
+                    matching_words += 1
+            
+            # Word overlap score
+            word_score = matching_words / total_words if total_words > 0 else 0
+            
+            # Check for phrase matches (higher weight)
+            phrase_score = 0.0
+            for i in range(len(question_words) - 1):
+                phrase = ' '.join(list(question_words)[i:i+2])
+                if phrase in section_content_lower:
+                    phrase_score += 0.3
+            
+            # Calculate final score
+            final_score = (word_score * 0.7) + (phrase_score * 0.3)
+            
+            if final_score > best_score and final_score > 0.2:  # Minimum threshold
+                best_score = final_score
+                best_match = {
+                    'text': section.content[:300] + "...",  # Longer snippet
+                    'confidence': min(final_score + 0.2, 0.9),  # Better confidence
                     'section_id': section.section_id,
                     'page_number': section.page_number,
                     'text_span': {
                         'start': section.start_char,
-                        'end': section.start_char + 200
+                        'end': section.start_char + 300
                     }
                 }
         
-        return None
+        return best_match
     
     def extract_property_info(self, extraction: DocumentExtraction) -> Dict:
         """Extract property information from document"""

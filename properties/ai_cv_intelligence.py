@@ -214,8 +214,19 @@ class CVIntelligenceSystem:
         return profile
     
     def _extract_name(self, text: str) -> Optional[str]:
-        """Extract name from CV text (placeholder)"""
-        # This would use NLP to extract name
+        """Extract name from CV text using improved pattern matching"""
+        # Try multiple patterns for name extraction
+        patterns = [
+            r'(?i)name\s*[:\s]*([A-Za-z\s]+)',
+            r'(?i)الاسم\s*[:\s]*([أ-ي\s]+)',
+            r'(?i)^([A-Z][a-z]+ [A-Z][a-z]+)',  # First two words capitalized
+        ]
+        
+        for pattern in patterns:
+            matches = re.findall(pattern, text, re.MULTILINE)
+            if matches:
+                return matches[0].strip()
+        
         return None
     
     def _extract_email(self, text: str) -> Optional[str]:
@@ -262,14 +273,69 @@ class CVIntelligenceSystem:
         return 2.0  # Default placeholder
     
     def _extract_experience(self, text: str) -> List[WorkExperience]:
-        """Extract work experience from CV text (placeholder)"""
-        # This would use NLP to parse experience sections
-        return []
+        """Extract work experience from CV text using improved pattern matching"""
+        experiences = []
+        
+        # Pattern for company and position
+        patterns = [
+            r'(?i)(?:at|with|in)\s+([A-Za-z\s]+)\s+(?:as|as a|working as)\s+([A-Za-z\s]+)',
+            r'(?i)(?:worked at|employment at)\s+([A-Za-z\s]+)\s*(?:as|:)?\s*([A-Za-z\s]+)',
+        ]
+        
+        for pattern in patterns:
+            matches = re.findall(pattern, text)
+            for match in matches:
+                company = match[0].strip() if match else "Unknown Company"
+                position = match[1].strip() if len(match) > 1 else "Unknown Position"
+                
+                experiences.append(WorkExperience(
+                    company=company,
+                    position=position,
+                    start_date="Unknown",
+                    end_date="Present",
+                    description="Extracted from CV"
+                ))
+        
+        return experiences
     
     def _extract_education(self, text: str) -> List[Education]:
-        """Extract education from CV text (placeholder)"""
-        # This would use NLP to parse education sections
-        return []
+        """Extract education from CV text using improved pattern matching"""
+        education_entries = []
+        
+        # Look for degree-related keywords and nearby institution names
+        degree_keywords = ['bachelor', 'master', 'phd', 'degree', 'diploma', 'b.sc', 'm.sc', 'ph.d']
+        institution_keywords = ['university', 'college', 'institute', 'academy']
+        
+        text_lower = text.lower()
+        
+        # Simple extraction: find degree keyword and nearby institution
+        for degree in degree_keywords:
+            if degree in text_lower:
+                # Find position and extract nearby text
+                degree_pos = text_lower.find(degree)
+                if degree_pos != -1:
+                    # Extract 100 chars around the degree keyword
+                    start = max(0, degree_pos - 50)
+                    end = min(len(text), degree_pos + 50)
+                    context = text[start:end]
+                    
+                    # Try to extract institution from context
+                    institution = "Unknown"
+                    for inst_keyword in institution_keywords:
+                        if inst_keyword in context:
+                            institution = inst_keyword.capitalize()
+                            break
+                    
+                    education_entries.append(Education(
+                        institution=institution,
+                        degree=degree.upper(),
+                        field_of_study="Unknown",
+                        start_date="Unknown",
+                        end_date="Unknown"
+                    ))
+                    break  # Just take the first match for now
+        
+        return education_entries
     
     def _extract_languages(self, text: str) -> List[str]:
         """Extract languages from CV text"""

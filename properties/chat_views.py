@@ -13,12 +13,12 @@ from django.utils import timezone
 
 from .models import (
     Conversation, ConversationParticipant, ChatMessage,
-    MessageReadStatus, MessageAttachment, MessageReport,
+    MessageReadStatus, ChatMessageAttachment, MessageReport,
     ChatSettings, BlockedUser
 )
 from .serializers import (
     ConversationSerializer, ConversationParticipantSerializer,
-    ChatMessageSerializer, MessageAttachmentSerializer,
+    ChatMessageSerializer, ChatMessageAttachmentSerializer,
     MessageReportSerializer, ChatSettingsSerializer,
     BlockedUserSerializer, CreateConversationSerializer,
     SendMessageSerializer, UserSerializer
@@ -680,13 +680,13 @@ class ChatMessageViewSet(viewsets.ModelViewSet):
 
 class MessageAttachmentViewSet(viewsets.ModelViewSet):
     """ViewSet for managing message attachments"""
-    serializer_class = MessageAttachmentSerializer
+    serializer_class = ChatMessageAttachmentSerializer
     permission_classes = [permissions.IsAuthenticated]
-    
+
     def get_queryset(self):
         """Get attachments for messages in user's conversations"""
         user = self.request.user
-        return MessageAttachment.objects.filter(
+        return ChatMessageAttachment.objects.filter(
             message__conversation__participants=user
         ).select_related('message')
     

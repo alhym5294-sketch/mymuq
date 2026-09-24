@@ -131,12 +131,13 @@ class RateLimitMiddleware(MiddlewareMixin):
             request_count = cache.incr(cache_key)
         except ValueError:
             # LocMemCache throws ValueError for non-existent keys
-            request_count = cache.set(cache_key, 1, self.WINDOW_SIZE)
+            cache.set(cache_key, 1, self.WINDOW_SIZE)
             request_count = 1
         
         # Set initial value with expiry (for Redis behavior)
         if request_count is None:
             cache.set(cache_key, 1, self.WINDOW_SIZE)
+            request_count = 1
         else:
             # Ensure expiry is set
             cache.touch(cache_key, self.WINDOW_SIZE)
@@ -146,7 +147,7 @@ class RateLimitMiddleware(MiddlewareMixin):
             burst_count = cache.incr(burst_key)
         except ValueError:
             # LocMemCache throws ValueError for non-existent keys
-            burst_count = cache.set(burst_key, 1, 10)
+            cache.set(burst_key, 1, 10)
             burst_count = 1
         
         if burst_count is None:

@@ -1382,19 +1382,19 @@ window.messagesData = [
   {
     id: '{{ message.message_id }}',
     sender_id: {{ message.sender.id }},
-    sender_name: '{{ message.sender.get_full_name|default:message.sender.username }}',
+    sender_name: '{{ message.sender.get_full_name|default:message.sender.username|escapejs }}',
     is_from_me: {% if message.sender == request.user %}true{% else %}false{% endif %},
-    content: {{ message.content|safe }},
+    content: '{{ message.content|escapejs }}',
     message_type: '{{ message.message_type }}',
     file_url: {% if message.file %}'{{ message.file.url }}'{% else %}null{% endif %},
-    file_name: '{{ message.file_name|default:'' }}',
+    file_name: '{{ message.file_name|default:''|escapejs }}',
     time: '{{ message.created_at|date:"H:i" }}',
     date: '{{ message.created_at|date:"Y-m-d" }}',
     is_read: {% if message.read_by.all|length > 0 %}true{% else %}false{% endif %},
-    link_url: '{{ message.link_url|default:'' }}',
-    link_title: '{{ message.link_title|default:'' }}',
-    link_description: '{{ message.link_description|default:'' }}',
-    link_image: '{{ message.link_image|default:'' }}',
+    link_url: '{{ message.link_url|default:''|escapejs }}',
+    link_title: '{{ message.link_title|default:''|escapejs }}',
+    link_description: '{{ message.link_description|default:''|escapejs }}',
+    link_image: '{{ message.link_image|default:''|escapejs }}',
   }{% if not forloop.last %},{% endif %}
   {% endfor %}
 ];

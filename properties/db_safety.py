@@ -51,19 +51,6 @@ CORE_MODELS = [
 ]
 
 
-def is_production():
-    """Determine if running in a production or production-like deployment."""
-    if not getattr(settings, 'DEBUG', True):
-        return True
-    if os.getenv('RAILWAY_ENVIRONMENT') or os.getenv('RAILWAY_PROJECT_ID') or os.getenv('RAILWAY_SERVICE_ID'):
-        return True
-    if os.getenv('ALLOW_SQLITE_FALLBACK', 'True').lower() in ('false', '0', 'no'):
-        return True
-    if os.getenv('ENVIRONMENT', '').lower() == 'production':
-        return True
-    return False
-
-
 def get_safe_db_info():
     """Retrieve database identity info without exposing passwords/secrets."""
     db_config = settings.DATABASES.get('default', {})

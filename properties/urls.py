@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.conf import settings
 from pathlib import Path
 
-from . import views, api, broker_views, dallal_views, otp_views, channel_views, ai_chatbot_views, ai_admin_views, api_views, ai_gateway_api, contract_views, contract_api_views
+from . import views, api, broker_views, dallal_views, otp_views, channel_views, ai_chatbot_views, ai_admin_views, api_views, ai_gateway_api, contract_views, contract_api_views, file_views, push_notifications_views
 try:
     from . import api_views_enterprise as api_enterprise
 except ImportError:
@@ -45,7 +45,6 @@ urlpatterns = [
     path('jobs/overview/', views.jobs_view, name='jobs'),
     path('jobs/post/', views.job_create, name='job_post'),
     path('jobs/post-redirect/', RedirectView.as_view(url='/jobs/post/', permanent=False)),
-    path('jobs/create/', views.job_create, name='job_create'),  # Added for consistency
     path('jobs/<str:slug>/apply/', views.job_apply_view, name='job_apply'),
     path('jobs/<str:slug>/', views.job_detail_view, name='job_detail_slug'),
     # Channel pages
@@ -412,7 +411,12 @@ urlpatterns = [
     path('resorts-outside-iraq/', views.resorts_outside_iraq_view, name='resorts_outside_iraq'),
     path('resorts-outside-iraq/create/', views.resort_create_outside_iraq, name='resort_create_outside_iraq'),
     path('resorts-outside-iraq/<int:pk>/', views.resort_outside_detail, name='resort_outside_detail'),
-    
+
+    # Note: Broker Ads feature is planned but not yet implemented
+    # URLs will be added when the feature is ready for deployment
+    # Current models: ServiceAdvertisement, BrokerServicePromotion are available
+    # Implementation requires: views, templates, and business logic
+
     # Dynamic property addition
     path('add/dynamic/', views.dynamic_add_property, name='dynamic_add_property'),
     
@@ -468,7 +472,7 @@ urlpatterns = [
     
     # Developer Panel APIs
     path('api/developer/environment-info/', views.developer_environment_info, name='developer_environment_info'),
-    path('api/developer/run-migrations/', views.developer_run_migrations, name='developer_run_migrations'),
+    # DEVELOPER REMOVED: migrate from HTTP - security risk
     path('api/developer/collect-static/', views.developer_collect_static, name='developer_collect_static'),
     path('api/developer/clear-sessions/', views.developer_clear_sessions, name='developer_clear_sessions'),
     path('api/developer/test-database/', views.developer_test_database, name='developer_test_database'),
@@ -855,10 +859,13 @@ urlpatterns = [
     path('api/contracts/statistics/', contract_api_views.api_contract_statistics, name='api_contract_statistics'),
     path('api/contracts/expiring/', contract_api_views.api_expiring_contracts, name='api_expiring_contracts'),
     
-    # Push Notifications API
-    path('api/push/vapid-key/', views.vapid_public_key, name='vapid_public_key'),
-    path('api/push/subscribe/', views.push_subscribe, name='push_subscribe'),
-    
+    # Push Notifications API - NOT IMPLEMENTED YET
+    # Push notification endpoints are planned but not yet implemented
+    # Uncomment when push_subscribe, push_unsubscribe, and vapid_public_key views are added
+    # path('api/push/vapid-key/', views.vapid_public_key, name='vapid_public_key'),
+    # path('api/push/subscribe/', views.push_subscribe, name='push_subscribe'),
+    # path('api/push/unsubscribe/', views.push_unsubscribe, name='push_unsubscribe'),
+
     # CRM System
     path('crm/dashboard/', views.crm_dashboard, name='crm_dashboard_legacy'),
     
@@ -968,4 +975,20 @@ urlpatterns += [
     
     # Unified Marketplace - Marketplace موحد للبحث
     path('marketplace/', views.unified_marketplace, name='unified_marketplace'),
+
+    # Push Notifications API
+    path('api/push/send/', push_notifications_views.send_push_notification, name='send_push_notification'),
+    path('api/push/send/<int:user_id>/', push_notifications_views.send_push_notification_to_user, name='send_push_notification_to_user'),
+    path('api/push/bulk/', push_notifications_views.send_push_notification_bulk, name='send_push_notification_bulk'),
+    path('api/push/property/', push_notifications_views.send_property_notification, name='send_property_notification'),
+    path('api/push/notification/<int:notification_id>/send/', push_notifications_views.send_notification_from_model, name='send_notification_from_model'),
+    path('api/push/subscriptions/', push_notifications_views.get_push_subscriptions, name='get_push_subscriptions'),
+    path('api/push/subscriptions/<int:subscription_id>/', push_notifications_views.delete_push_subscription, name='delete_push_subscription'),
+
+    # Protected File Views - Prevent IDOR on File Access
+    path('protected-file/property/<path:file_path>/', file_views.protected_property_image, name='protected_property_image'),
+    path('protected-file/document/<path:file_path>/', file_views.protected_document, name='protected_document'),
+    path('protected-file/verification/<path:file_path>/', file_views.protected_verification_document, name='protected_verification_document'),
+    path('protected-file/broker/<path:file_path>/', file_views.protected_broker_document, name='protected_broker_document'),
+    path('protected-file/user/<path:file_path>/', file_views.protected_user_document, name='protected_user_document'),
 ]

@@ -167,6 +167,16 @@ if [ "$BACKUP_ENABLED" = "true" ] && [ -n "${DATABASE_URL:-}" ]; then
                 sha256sum "$backup_file" > "$backup_file.sha256"
                 log_info "✓ Backup checksum created"
             fi
+            
+            # Apply retention policy
+            log_info "Applying backup retention policy..."
+            python manage.py shell -c "
+from properties.backup_utils import BackupManager
+manager = BackupManager()
+manager.apply_retention_policy()
+print('✓ Retention policy applied')
+" || log_warn "Retention policy application failed (continuing)"
+            
         else
             log_error "✗ Backup file is empty or doesn't exist"
             
@@ -200,40 +210,66 @@ fi
 # =============================================================================
 log_step "7" "Applying Database Migrations"
 
-log_info "Running migrations with safety checks..."
+# Migration auto-apply control (disabled by default for safety)
+AUTO_APPLY_MIGRATIONS="${AUTO_APPLY_MIGRATIONS:-false}"
+
+if [ "$AUTO_APPLY_MIGRATIONS" != "True" ] && [ "$AUTO_APPLY_MIGRATIONS" != "true" ]; then
+    log_warn "AUTO_APPLY_MIGRATIONS is not set to 'true' - skipping automatic migrations"
+    log_warn "This is a safety measure to prevent schema drift issues"
+    log_warn "To enable automatic migrations, set AUTO_APPLY_MIGRATIONS=true"
+    log_warn "Or apply migrations manually using Railway CLI: railway run python manage.py migrate"
+    
+    # Skip migration step - continue to static files collection
+    log_info "Skipping migration step (safety mode)"
+else
+    log_info "AUTO_APPLY_MIGRATIONS is enabled - proceeding with migration checks"
+    
+    log_info "Running migrations with safety checks..."
 
 # =============================================================================
 # Migration Safety Validation
 # =============================================================================
 log_info "Validating migration operations for destructive changes..."
 
-# Get SQL for pending migrations
-MIGRATION_SQL=$(python manage.py sqlmigrate properties 0248 2>&1 || echo "NO_MIGRATION")
+# Get all pending migrations (not just 0248)
+PENDING_MIGRATIONS=$(python manage.py showmigrations properties --plan 2>&1 | grep "\[ \]" | head -20)
 
-if [ "$MIGRATION_SQL" != "NO_MIGRATION" ]; then
-    log_info "Checking migration 0248 for destructive operations..."
+if [ -n "$PENDING_MIGRATIONS" ]; then
+    log_info "Checking pending migrations for destructive operations..."
+    log_info "Pending migrations detected - validating each one..."
     
-    # Check for DROP operations
-    if echo "$MIGRATION_SQL" | grep -qiE "DROP TABLE|DROP COLUMN"; then
-        log_error "==================== DESTRUCTIVE MIGRATION DETECTED ===================="
-        log_error "Migration 0248 contains DROP operations that will DELETE production data!"
-        log_error ""
-        log_error "Operations detected:"
-        echo "$MIGRATION_SQL" | grep -iE "DROP TABLE|DROP COLUMN" | head -10
-        log_error ""
-        log_error "THIS IS BLOCKED FOR DATA SAFETY!"
-        log_error ""
-        log_error "Required actions:"
-        log_error "  1. Review MIGRATION_0248_SAFETY_AUDIT.md in project root"
-        log_error "  2. Restore removed fields to models.py"
-        log_error "  3. Delete migration 0248"
-        log_error "  4. Run makemigrations again to create safe migration"
-        log_error ""
-        log_error "If you have reviewed and approved this destructive migration:"
-        log_error "  1. Review the migration manually outside of deploy"
-        log_error "  2. Ensure you have a verified backup"
-        log_error "  3. Apply the migration manually after confirming safety"
-        log_error "======================================================================="
+    # Check each pending migration for destructive operations
+    DESTRUCTIVE_FOUND=false
+    
+    # Extract migration names from plan output
+    MIGRATION_NAMES=$(echo "$PENDING_MIGRATIONS" | grep -oE "\[.*\] (properties\.\d+)" | sed 's/.*properties\.//' | sed 's/).*//')
+    
+    for migration in $MIGRATION_NAMES; do
+        MIGRATION_SQL=$(python manage.py sqlmigrate properties "$migration" 2>&1 || echo "NO_MIGRATION")
+        
+        if [ "$MIGRATION_SQL" != "NO_MIGRATION" ]; then
+            # Check for DROP operations
+            if echo "$MIGRATION_SQL" | grep -qiE "DROP TABLE|DROP COLUMN|TRUNCATE|DELETE FROM.*django_migrations"; then
+                log_error "==================== DESTRUCTIVE MIGRATION DETECTED ===================="
+                log_error "Migration $migration contains destructive operations!"
+                log_error ""
+                log_error "Operations detected:"
+                echo "$MIGRATION_SQL" | grep -iE "DROP TABLE|DROP COLUMN|TRUNCATE|DELETE FROM.*django_migrations" | head -10
+                log_error ""
+                log_error "THIS IS BLOCKED FOR DATA SAFETY!"
+                log_error ""
+                log_error "Required actions:"
+                log_error "  1. Review the migration manually"
+                log_error "  2. Ensure you have a verified backup"
+                log_error "  3. Apply the migration manually after confirming safety"
+                log_error "======================================================================="
+                DESTRUCTIVE_FOUND=true
+                break
+            fi
+        fi
+    done
+    
+    if [ "$DESTRUCTIVE_FOUND" = true ]; then
         exit 1
     fi
     
@@ -258,24 +294,29 @@ if [ "$MIGRATION_SQL" != "NO_MIGRATION" ]; then
     fi
 fi
 
-log_info "✓ Migration validation passed (no unauthorized destructive operations)"
+# Only proceed with migration execution if AUTO_APPLY_MIGRATIONS is enabled
+if [ "$AUTO_APPLY_MIGRATIONS" = "True" ] || [ "$AUTO_APPLY_MIGRATIONS" = "true" ]; then
+    log_info "✓ Migration validation passed (no unauthorized destructive operations)"
 
-# ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
-log_info "Applying database migrations (silent mode to prevent log spam)..."
+    # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
+    log_info "Applying database migrations (silent mode to prevent log spam)..."
 
-# Run ALL migrations - NO --fake, NO manual schema fixes
-# Migration state MUST match schema state in production
-MIGRATION_LOG=$(mktemp)
-if python manage.py migrate --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
-    log_info "✓ Migrations completed successfully"
-    rm -f "$MIGRATION_LOG"
+    # Run ALL migrations - NO --fake, NO manual schema fixes
+    # Migration state MUST match schema state in production
+    MIGRATION_LOG=$(mktemp)
+    if python manage.py migrate --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
+        log_info "✓ Migrations completed successfully"
+        rm -f "$MIGRATION_LOG"
+    else
+        log_error "✗ Migrations failed:"
+        tail -50 "$MIGRATION_LOG" >&2  # Show last 50 lines of error
+        rm -f "$MIGRATION_LOG"
+        exit 1
+    fi
+    # ===== END CONCISE LOGGING =====
 else
-    log_error "✗ Migrations failed:"
-    tail -50 "$MIGRATION_LOG" >&2  # Show last 50 lines of error
-    rm -f "$MIGRATION_LOG"
-    exit 1
+    log_info "Migrations skipped (AUTO_APPLY_MIGRATIONS=false for safety)"
 fi
-# ===== END CONCISE LOGGING =====
 
 # =============================================================================
 # Step 8: Collect Static Files
@@ -371,31 +412,70 @@ else:
 "
 
 # =============================================================================
-# Step 11: Start Gunicorn
+# Step 11: Start Application Server (WSGI or ASGI)
 # =============================================================================
-log_step "11" "Starting Gunicorn"
+log_step "11" "Starting Application Server"
 
-GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
-GUNICORN_THREADS="${GUNICORN_THREADS:-4}"
-GUNICORN_TIMEOUT="${GUNICORN_TIMEOUT:-300}"
+USE_WEBSOCKETS="${USE_WEBSOCKETS:-False}"
 
-log_info "Gunicorn configuration:"
-log_info "  Workers: $GUNICORN_WORKERS"
-log_info "  Threads: $GUNICORN_THREADS"
-log_info "  Timeout: $GUNICORN_TIMEOUT seconds"
-log_info "  Bind: 0.0.0.0:$PORT"
-
-log_info "Starting Gunicorn..."
-
-exec gunicorn dalal_project.wsgi:application \
-    --bind "0.0.0.0:${PORT}" \
-    --workers "${GUNICORN_WORKERS}" \
-    --threads "${GUNICORN_THREADS}" \
-    --timeout "${GUNICORN_TIMEOUT}" \
-    --access-logfile - \
-    --error-logfile - \
-    --log-level info \
-    --worker-class gthread \
-    --max-requests 1000 \
-    --max-requests-jitter 50 \
-    --preload
+if [ "$USE_WEBSOCKETS" = "True" ] || [ "$USE_WEBSOCKETS" = "true" ]; then
+    log_info "WebSocket support enabled - starting ASGI server (Daphne)"
+    
+    # Check if daphne is installed
+    if ! command -v daphne &> /dev/null; then
+        log_error "daphne is not installed but USE_WEBSOCKETS=True"
+        log_error "Install daphne: pip install daphne"
+        log_error "Or set USE_WEBSOCKETS=False in environment"
+        exit 1
+    fi
+    
+    # Check if Redis is configured for ChannelLayer
+    if [ -z "${REDIS_URL:-}" ]; then
+        log_warn "REDIS_URL not set - using InMemoryChannelLayer (not recommended for production)"
+        log_warn "Set REDIS_URL for proper WebSocket scaling"
+    fi
+    
+    log_info "Daphne configuration:"
+    log_info "  Bind: 0.0.0.0:$PORT"
+    log_info "  Application: dalal_project.asgi:application"
+    log_info "  Access log: stdout"
+    log_info "  Error log: stderr"
+    
+    log_info "Starting Daphne ASGI server..."
+    
+    exec daphne \
+        -b "0.0.0.0" \
+        -p "${PORT}" \
+        --access-log=- \
+        --proxy-headers \
+        --max-requests 1000 \
+        --max-requests-jitter 50 \
+        dalal_project.asgi:application
+else
+    log_info "WebSocket support disabled - starting WSGI server (Gunicorn)"
+    
+    GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
+    GUNICORN_THREADS="${GUNICORN_THREADS:-4}"
+    GUNICORN_TIMEOUT="${GUNICORN_TIMEOUT:-300}"
+    
+    log_info "Gunicorn configuration:"
+    log_info "  Workers: $GUNICORN_WORKERS"
+    log_info "  Threads: $GUNICORN_THREADS"
+    log_info "  Timeout: $GUNICORN_TIMEOUT seconds"
+    log_info "  Bind: 0.0.0.0:$PORT"
+    
+    log_info "Starting Gunicorn..."
+    
+    exec gunicorn dalal_project.wsgi:application \
+        --bind "0.0.0.0:${PORT}" \
+        --workers "${GUNICORN_WORKERS}" \
+        --threads "${GUNICORN_THREADS}" \
+        --timeout "${GUNICORN_TIMEOUT}" \
+        --access-logfile - \
+        --error-logfile - \
+        --log-level info \
+        --worker-class gthread \
+        --max-requests 1000 \
+        --max-requests-jitter 50 \
+        --preload
+fi

@@ -7,3 +7,9 @@ healthcheckPath = "/health/"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10
+
+# WebSocket Support
+# To enable WebSockets, set USE_WEBSOCKETS=True in Railway environment variables
+# and add a Redis service for ChannelLayer (REDIS_URL)
+[variables]
+USE_WEBSOCKETS = "False"

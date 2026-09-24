@@ -799,7 +799,6 @@ function addReaction(button, reactionType) {
   menu.remove();
   
   // In a real implementation, this would send to the server
-  console.log('Added reaction:', reactionType);
 }
 
 function editMessage(button) {
@@ -811,7 +810,6 @@ function editMessage(button) {
   if (newText && newText !== currentText) {
     messageText.textContent = newText;
     // In a real implementation, this would send to the server
-    console.log('Message edited:', newText);
   }
 }
 
@@ -821,7 +819,6 @@ function forwardMessage(button) {
   
   // In a real implementation, this would open a modal to select conversation
   alert(`إعادة توجيه الرسالة: ${messageText}`);
-  console.log('Forward message:', messageText);
 }
 
 function quoteMessage(button) {
@@ -832,7 +829,6 @@ function quoteMessage(button) {
   const input = document.getElementById('messageInput');
   input.value = `> ${messageText}\n\n`;
   input.focus();
-  console.log('Quote message:', messageText);
 }
 
 function translateMessage(button) {
@@ -845,7 +841,6 @@ function translateMessage(button) {
   if (targetLanguage) {
     // In a real implementation, this would call a translation API
     alert(`ترجمة "${messageText}" إلى ${targetLanguage}`);
-    console.log('Translate message:', messageText, 'to:', targetLanguage);
   }
 }
 
@@ -854,7 +849,6 @@ function deleteMessage(button) {
     const messageBubble = button.closest('.message-bubble');
     messageBubble.remove();
     // In a real implementation, this would send to the server
-    console.log('Message deleted');
   }
 }
 
@@ -899,7 +893,7 @@ function markAsRead(messageId) {
   .then(response => response.json())
   .then(data => {
     if (data.success) {
-      console.log('Message marked as read');
+      // Message marked as read
     }
   })
   .catch(error => {

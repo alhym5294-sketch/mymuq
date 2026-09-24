@@ -4,7 +4,12 @@ Database optimization utilities and indexes for improved performance.
 
 from django.db import connection, models
 from django.db.models import Index, Func
-from django.db.models.functions import Lower
+from django.db.models.functions import Lower, Upper
+
+try:
+    from .sql_security import SQLValidator
+except ImportError:
+    SQLValidator = None
 
 
 class TrigramSimilarity(Func):
@@ -59,12 +64,12 @@ def optimize_database():
             try:
                 cursor.execute(sql)
             except Exception as e:
-                print(f"Warning: Could not execute {sql}: {e}")
+                logger.warning(f"Could not execute {sql}: {e}")
 
 
 def analyze_tables():
     """Analyze database tables for query optimization"""
-    
+
     tables = [
         'properties_property',
         'properties_broker',
@@ -73,30 +78,40 @@ def analyze_tables():
         'properties_chatmessage',
         'properties_notification',
     ]
-    
+
     with connection.cursor() as cursor:
         for table in tables:
             try:
-                cursor.execute(f"ANALYZE {table};")
+                # Validate table name if SQLValidator is available
+                if SQLValidator:
+                    validated_table = SQLValidator.validate_table_name(table)
+                else:
+                    validated_table = table
+                cursor.execute(f"ANALYZE {validated_table};")
             except Exception as e:
-                print(f"Warning: Could not analyze {table}: {e}")
+                logger.warning(f"Could not analyze {table}: {e}")
 
 
 def vacuum_tables():
     """Vacuum database tables to reclaim storage"""
-    
+
     tables = [
         'properties_property',
         'properties_message',
         'properties_chatmessage',
     ]
-    
+
     with connection.cursor() as cursor:
         for table in tables:
             try:
-                cursor.execute(f"VACUUM ANALYZE {table};")
+                # Validate table name if SQLValidator is available
+                if SQLValidator:
+                    validated_table = SQLValidator.validate_table_name(table)
+                else:
+                    validated_table = table
+                cursor.execute(f"VACUUM ANALYZE {validated_table};")
             except Exception as e:
-                print(f"Warning: Could not vacuum {table}: {e}")
+                logger.warning(f"Could not vacuum {table}: {e}")
 
 
 def get_query_stats():
@@ -313,46 +328,51 @@ def create_materialized_views():
             try:
                 cursor.execute(view_sql)
             except Exception as e:
-                print(f"Warning: Could not create materialized view: {e}")
+                logger.warning(f"Could not create materialized view: {e}")
 
 
 def refresh_materialized_views():
     """Refresh materialized views"""
-    
+
     views = ['mv_property_stats', 'mv_broker_stats']
-    
+
     with connection.cursor() as cursor:
         for view in views:
             try:
-                cursor.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view};")
+                # Validate view name if SQLValidator is available
+                if SQLValidator:
+                    validated_view = SQLValidator.validate_table_name(view)
+                else:
+                    validated_view = view
+                cursor.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {validated_view};")
             except Exception as e:
-                print(f"Warning: Could not refresh {view}: {e}")
+                logger.warning(f"Could not refresh {view}: {e}")
 
 
 def setup_database_optimizations():
     """Setup all database optimizations"""
     
-    print("Setting up database optimizations...")
+    logger.info("Setting up database optimizations...")
     
     # Create indexes
-    print("Creating indexes...")
+    logger.info("Creating indexes...")
     optimize_database()
     
     # Analyze tables
-    print("Analyzing tables...")
+    logger.info("Analyzing tables...")
     analyze_tables()
     
     # Create materialized views
-    print("Creating materialized views...")
+    logger.info("Creating materialized views...")
     create_materialized_views()
     
     # Get optimization recommendations
-    print("Analyzing query patterns...")
+    logger.info("Analyzing query patterns...")
     recommendations = optimize_query_sets()
     
     if recommendations:
-        print("Optimization recommendations:")
+        logger.info("Optimization recommendations:")
         for rec in recommendations:
-            print(f"  - {rec}")
+            logger.info(f"  - {rec}")
     
-    print("Database optimization complete!")
+    logger.info("Database optimization complete!")

@@ -336,16 +336,13 @@ class SearchJobsTool(Tool):
             if not validation:
                 return ToolResult(success=False, data=None, error=error)
             
-            # Placeholder for job search - implement based on your job model
-            self.record_usage(True)
+            # Feature not implemented yet - return failure to avoid misleading users
+            self.record_usage(False)
             
             return ToolResult(
-                success=True,
-                data={
-                    'results': [],
-                    'total_count': 0,
-                    'message': 'Job search feature coming soon'
-                }
+                success=False,
+                data=None,
+                error="Job search feature is not implemented yet. Please use the website to search for jobs."
             )
             
         except Exception as e:
@@ -392,23 +389,14 @@ class SavePropertyTool(Tool):
             except Property.DoesNotExist:
                 return ToolResult(success=False, data=None, error="Property not found")
             
-            # Check if already saved - implement based on your user model
-            # This is a placeholder - implement based on your SavedProperty model
-            
-            self.record_usage(True)
+            # Feature not fully implemented - return failure to avoid misleading users
+            # The actual save functionality should be implemented using PropertySave model
+            self.record_usage(False)
             
             return ToolResult(
-                success=True,
-                data={
-                    'success': True,
-                    'message': 'Property saved to favorites'
-                },
-                requires_confirmation=True,
-                confirmation_data={
-                    'action': 'save_property',
-                    'property_id': property_id,
-                    'property_title': prop.title
-                }
+                success=False,
+                data=None,
+                error="Property save feature is not fully implemented yet. Please use the website's save button."
             )
             
         except Exception as e:
@@ -458,24 +446,14 @@ class ContactAgentTool(Tool):
             except Broker.DoesNotExist:
                 return ToolResult(success=False, data=None, error="Agent not found")
             
-            # Implement message sending based on your messaging system
-            # This is a placeholder
-            
-            self.record_usage(True)
+            # Feature not fully implemented - return failure to avoid misleading users
+            # The actual message sending should be implemented using the messaging system
+            self.record_usage(False)
             
             return ToolResult(
-                success=True,
-                data={
-                    'success': True,
-                    'message': 'Message sent to agent'
-                },
-                requires_confirmation=True,
-                confirmation_data={
-                    'action': 'contact_agent',
-                    'agent_id': agent_id,
-                    'agent_name': agent.display_name,
-                    'message_preview': message[:50] + '...' if len(message) > 50 else message
-                }
+                success=False,
+                data=None,
+                error="Agent contact feature is not fully implemented yet. Please use the website's contact form."
             )
             
         except Exception as e:
@@ -523,27 +501,14 @@ class CreatePropertyListingTool(Tool):
             if not validation:
                 return ToolResult(success=False, data=None, error=error)
             
-            # Create property based on input data
-            # This is a placeholder - implement based on your property creation logic
-            
-            self.record_usage(True)
+            # Feature not fully implemented - return failure to avoid misleading users
+            # The actual property creation should be implemented using the property creation form
+            self.record_usage(False)
             
             return ToolResult(
-                success=True,
-                data={
-                    'success': True,
-                    'message': 'Property listing created successfully'
-                },
-                requires_confirmation=True,
-                confirmation_data={
-                    'action': 'create_property',
-                    'title': input_data['title'],
-                    'property_type': input_data['property_type'],
-                    'governorate': input_data['governorate'],
-                    'district': input_data['district'],
-                    'area': input_data['area'],
-                    'price': input_data['price']
-                }
+                success=False,
+                data=None,
+                error="Property listing creation is not fully implemented via AI tools yet. Please use the website's property creation form."
             )
             
         except Exception as e:

@@ -4645,7 +4645,30 @@ class PropertyInquiry(models.Model):
 
 
 class Message(models.Model):
-    """نموذج الرسائل المحسّن"""
+    """
+    نموذج الرسائل المحسّن (LEGACY SYSTEM)
+    
+    ⚠️ IMPORTANT: This is the LEGACY messaging system.
+    For new features, use ChatMessage instead.
+    
+    Legacy System Usage:
+    - Broker messaging (views.py: user_messages, broker_messaging)
+    - Legacy inquiry messages
+    - Broker-direct messaging
+    
+    Modern System (ChatMessage):
+    - WebSocket real-time messaging (consumers.py)
+    - REST API messaging (chat_views.py)
+    - Unified messaging service (message_service.py)
+    - Group conversations
+    - Modern attachments (ChatMessageAttachment)
+    - Modern reactions (ChatMessageReaction)
+    
+    Migration Plan:
+    - Do NOT create new Message instances
+    - Use ChatMessage for all new features
+    - Legacy Message instances will be migrated to ChatMessage in future
+    """
     
     # أنواع الرسائل
     TYPE_TEXT = 'text'
@@ -4763,6 +4786,11 @@ class Message(models.Model):
     
     # تاريخ انتهاء الرسالة (90 يوم من تاريخ الإنشاء)
     expires_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الانتهاء')
+    
+    # Migration tracking fields
+    is_migrated = models.BooleanField(default=False, verbose_name='تم الترحيل')
+    migrated_to_chat_message_id = models.UUIDField(null=True, blank=True, verbose_name='معرف الرسالة المترحلة')
+    migrated_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الترحيل')
     
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
@@ -9974,7 +10002,33 @@ class ConversationParticipant(models.Model):
 
 
 class ChatMessage(models.Model):
-    """رسالة المحادثة"""
+    """
+    رسالة المحادثة (MODERN SYSTEM)
+    
+    ✅ RECOMMENDED: Use this model for all new messaging features.
+    
+    Modern System Features:
+    - WebSocket real-time messaging (consumers.py)
+    - REST API messaging (chat_views.py)
+    - Unified messaging service (message_service.py)
+    - Group conversations (Conversation model)
+    - Modern attachments (ChatMessageAttachment)
+    - Modern reactions (ChatMessageReaction)
+    - Reply threading (reply_to field)
+    - Property/Hotel/Resort cards
+    - Read receipts (MessageReadStatus)
+    
+    Legacy System (Message):
+    - Broker messaging (views.py: user_messages, broker_messaging)
+    - Legacy inquiry messages
+    - Broker-direct messaging
+    
+    Usage Guidelines:
+    - ✅ Use ChatMessage for all new features
+    - ✅ Use MessageService for all operations
+    - ❌ Do NOT use Message for new features
+    - ❌ Legacy Message will be deprecated in future
+    """
 
     TYPE_TEXT = 'text'
     TYPE_IMAGE = 'image'
@@ -10240,94 +10294,6 @@ class ChatMessageReaction(models.Model):
         self.is_deleted = True
         self.deleted_at = timezone.now()
         self.save()
-
-
-class ChatMessageAttachment(models.Model):
-    """مرفقات رسائل المحادثة"""
-    
-    ATTACHMENT_IMAGE = 'image'
-    ATTACHMENT_VIDEO = 'video'
-    ATTACHMENT_AUDIO = 'audio'
-    ATTACHMENT_FILE = 'file'
-    ATTACHMENT_DOCUMENT = 'document'
-    
-    ATTACHMENT_TYPE_CHOICES = [
-        (ATTACHMENT_IMAGE, 'صورة'),
-        (ATTACHMENT_VIDEO, 'فيديو'),
-        (ATTACHMENT_AUDIO, 'صوت'),
-        (ATTACHMENT_FILE, 'ملف'),
-        (ATTACHMENT_DOCUMENT, 'مستند'),
-    ]
-    
-    message = models.ForeignKey(
-        ChatMessage,
-        on_delete=models.CASCADE,
-        related_name='attachments',
-        verbose_name='الرسالة'
-    )
-    
-    attachment_type = models.CharField(
-        max_length=20,
-        choices=ATTACHMENT_TYPE_CHOICES,
-        verbose_name='نوع المرفق'
-    )
-    
-    file = models.FileField(
-        upload_to='chat_attachments/%Y/%m/%d/',
-        verbose_name='الملف'
-    )
-    
-    file_name = models.CharField(max_length=255, verbose_name='اسم الملف')
-    file_size = models.BigIntegerField(verbose_name='حجم الملف (بايت)')
-    file_type = models.CharField(max_length=100, blank=True, verbose_name='نوع الملف')
-    
-    # للصور والفيديو
-    thumbnail = models.ImageField(
-        upload_to='chat_attachments/thumbnails/%Y/%m/%d/',
-        null=True,
-        blank=True,
-        verbose_name='الصورة المصغرة'
-    )
-    
-    # للفيديو والصوت
-    duration = models.IntegerField(
-        null=True,
-        blank=True,
-        verbose_name='المدة (ثواني)'
-    )
-    
-    # للمستندات
-    page_count = models.IntegerField(
-        null=True,
-        blank=True,
-        verbose_name='عدد الصفحات'
-    )
-    
-    created_at = models.DateTimeField(
-        default=timezone.now,
-        verbose_name='تاريخ الرفع'
-    )
-    
-    class Meta:
-        verbose_name = 'مرفق رسالة محادثة'
-        verbose_name_plural = 'مرفقات رسائل المحادثات'
-        ordering = ['-created_at']
-        indexes = [
-            models.Index(fields=['message', '-created_at']),
-            models.Index(fields=['attachment_type', '-created_at']),
-        ]
-    
-    def __str__(self):
-        return f'{self.file_name}'
-    
-    def get_file_size_display(self):
-        """عرض حجم الملف بشكل مقروء"""
-        size = self.file_size
-        for unit in ['B', 'KB', 'MB', 'GB']:
-            if size < 1024:
-                return f'{size:.1f} {unit}'
-            size /= 1024
-        return f'{size:.1f} TB'
 
 
 class ChatMessageAttachment(models.Model):
@@ -12809,11 +12775,53 @@ class Notification(models.Model):
             metadata=metadata or {},
             sent_at=timezone.now(),
         )
-        recipients = [
-            NotificationRecipient.objects.create(notification=notification, user=user)
-            for user in users
-        ]
-        return notification, recipients
+        recipients = [NotificationRecipient(notification=notification, user=user) for user in users]
+        NotificationRecipient.objects.bulk_create(recipients)
+        return notification
+    
+    def send_push_notification(self):
+        """إرسال إشعار Web Push للمستلمين الذين لديهم اشتراكات نشطة"""
+        from .web_push_service import web_push_service
+        
+        recipients = self.recipients.select_related('user').all()
+        results = {
+            'total': recipients.count(),
+            'sent': 0,
+            'failed': 0,
+            'errors': []
+        }
+        
+        for recipient in recipients:
+            try:
+                result = web_push_service.send_notification_to_user(
+                    user_id=recipient.user.id,
+                    title=self.title,
+                    body=self.description,
+                    icon=self.icon,
+                    data={
+                        'notification_id': self.id,
+                        'notification_type': self.notification_type,
+                        'link': self.button_link,
+                        'metadata': self.metadata
+                    }
+                )
+                
+                if result.get('success'):
+                    results['sent'] += 1
+                else:
+                    results['failed'] += 1
+                    results['errors'].append({
+                        'user_id': recipient.user.id,
+                        'error': result.get('error', 'Unknown error')
+                    })
+            except Exception as e:
+                results['failed'] += 1
+                results['errors'].append({
+                    'user_id': recipient.user.id,
+                    'error': str(e)
+                })
+        
+        return results
 
     @classmethod
     def create_property_verified(cls, property_obj, user):

@@ -10,6 +10,8 @@ import os
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from django.test import TestCase
+
 from properties.ai_goal_understanding import user_goal_understanding_system, GoalType
 from properties.ai_constraint_engine import constraint_engine, ConstraintType
 from properties.ai_smart_clarification import smart_clarification_system
@@ -26,7 +28,7 @@ from properties.ai_advanced_orchestrator import advanced_ai_orchestrator
 logger = logging.getLogger(__name__)
 
 
-class TestScenario1:
+class TestScenario1(TestCase):
     """Scenario 1: Progressive property search with context preservation"""
     
     def test_scenario_1_full_flow(self):
@@ -109,7 +111,7 @@ class TestScenario1:
         logger.info("Scenario 1 test passed: Context preserved across 7 turns")
 
 
-class TestScenario2:
+class TestScenario2(TestCase):
     """Scenario 2: Task change without data mixing"""
     
     def test_scenario_2_task_change(self):
@@ -160,7 +162,7 @@ class TestScenario2:
         logger.info("Scenario 2 test passed: Task change without data mixing")
 
 
-class TestScenario3:
+class TestScenario3(TestCase):
     """Scenario 3: Ambiguous request requires clarification"""
     
     def test_scenario_3_ambiguous_request(self):
@@ -187,7 +189,7 @@ class TestScenario3:
         logger.info("Scenario 3 test passed: Ambiguous request handled correctly")
 
 
-class TestScenario4:
+class TestScenario4(TestCase):
     """Scenario 4: Unspecified service requires clarification"""
     
     def test_scenario_4_unspecified_service(self):
@@ -210,7 +212,7 @@ class TestScenario4:
         logger.info("Scenario 4 test passed: Unspecified service requires clarification")
 
 
-class TestScenario5:
+class TestScenario5(TestCase):
     """Scenario 5: Fallback preference handling"""
     
     def test_scenario_5_fallback_preference(self):
@@ -240,7 +242,7 @@ class TestScenario5:
         logger.info("Scenario 5 test passed: Fallback preference handled correctly")
 
 
-class TestGoalUnderstanding:
+class TestGoalUnderstanding(TestCase):
     """Test goal understanding system"""
     
     def test_comprehensive_goal_extraction(self):
@@ -258,7 +260,7 @@ class TestGoalUnderstanding:
         logger.info("Goal understanding test passed")
 
 
-class TestConstraintEngine:
+class TestConstraintEngine(TestCase):
     """Test constraint engine"""
     
     def test_hard_vs_soft_constraints(self):
@@ -304,7 +306,7 @@ class TestConstraintEngine:
         logger.info("Constraint engine test passed")
 
 
-class TestContextResolver:
+class TestContextResolver(TestCase):
     """Test context resolver"""
     
     def test_reference_resolution(self):
@@ -331,7 +333,7 @@ class TestContextResolver:
         logger.info("Context resolver test passed")
 
 
-class TestSemanticMemory:
+class TestSemanticMemory(TestCase):
     """Test semantic memory system"""
     
     def test_memory_storage_and_retrieval(self):
@@ -360,7 +362,7 @@ class TestSemanticMemory:
         logger.info("Semantic memory test passed")
 
 
-class TestSmartRecommendations:
+class TestSmartRecommendations(TestCase):
     """Test smart recommendations"""
     
     def test_diversified_recommendations(self):
@@ -393,7 +395,7 @@ class TestSmartRecommendations:
         logger.info("Smart recommendations test passed")
 
 
-class TestQueryRelaxation:
+class TestQueryRelaxation(TestCase):
     """Test query relaxation engine"""
     
     def test_empty_results_relaxation(self):
@@ -420,7 +422,7 @@ class TestQueryRelaxation:
         logger.info("Query relaxation test passed")
 
 
-class TestUIActions:
+class TestUIActions(TestCase):
     """Test UI actions"""
     
     def test_safe_ui_actions(self):
@@ -444,7 +446,7 @@ class TestUIActions:
         logger.info("UI actions test passed")
 
 
-class TestEvidenceBasedResponse:
+class TestEvidenceBasedResponse(TestCase):
     """Test evidence-based response system"""
     
     def test_response_verification(self):
@@ -469,7 +471,7 @@ class TestEvidenceBasedResponse:
         logger.info("Evidence-based response test passed")
 
 
-class TestMultiStepTasks:
+class TestMultiStepTasks(TestCase):
     """Test multi-step task management"""
     
     def test_task_creation_and_execution(self):
@@ -494,7 +496,7 @@ class TestMultiStepTasks:
         logger.info("Multi-step task test passed")
 
 
-class TestIntegration:
+class TestIntegration(TestCase):
     """Integration tests for the complete system"""
     
     def test_full_integration(self):

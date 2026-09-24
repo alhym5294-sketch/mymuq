@@ -968,11 +968,12 @@ def home(request):
                 logger.warning(f"Error calculating total views from property view stats: {e}")
                 stats['total_views'] = 0
         
-        # Calculate successful transactions (using Message count as proxy)
+        # Calculate successful transactions (using ChatMessage count as proxy)
         try:
-            from .models import Message
-            stats['successful_transactions'] = Message.objects.filter(message_type='inquiry').count()
-        except:
+            from .models import ChatMessage
+            stats['successful_transactions'] = ChatMessage.objects.filter(message_type='text').count()
+        except Exception as e:
+            logger.error(f"Error getting successful transactions: {e}")
             stats['successful_transactions'] = 0
             
     except Exception as e:
@@ -3428,7 +3429,8 @@ def settings_general(request):
                 try:
                     validate_email(contact_email)
                     settings.contact_email = contact_email
-                except:
+                except Exception as e:
+                    logger.error(f"Invalid email: {e}")
                     messages.error(request, 'البريد الإلكتروني غير صالح')
             else:
                 settings.contact_email = ''
@@ -3458,7 +3460,8 @@ def settings_general(request):
                     try:
                         url_validator(value.strip())
                         setattr(settings, field, value.strip())
-                    except:
+                    except Exception as e:
+                        logger.error(f"Invalid URL for {field}: {e}")
                         messages.warning(request, f'رابط {field} غير صالح، تم تجاهله')
                         setattr(settings, field, '')
                 else:
@@ -3775,16 +3778,27 @@ def my_channel_view(request):
     last_property = properties.first() if properties.exists() else None
     last_post = posts.first() if posts.exists() else None
     
-    # Get last message (if Message model exists)
+    # Get last message (using ChatMessage system)
     try:
-        last_message = Message.objects.filter(channel=channel).order_by('-created_at').first()
-    except:
+        # Try to get a conversation related to this channel
+        from .models import Conversation
+        channel_conversation = Conversation.objects.filter(
+            channel=channel
+        ).first()
+        
+        if channel_conversation:
+            last_message = channel_conversation.chat_messages.order_by('-created_at').first()
+        else:
+            last_message = None
+    except Exception as e:
+        logger.error(f"Error getting last message: {e}")
         last_message = None
     
     # Get last follower
     try:
         last_follower = ChannelFollow.objects.filter(channel=channel).order_by('-created_at').first()
-    except:
+    except Exception as e:
+        logger.error(f"Error getting last follower: {e}")
         last_follower = None
     
     return render(request, 'properties/my_channel.html', {
@@ -8393,21 +8407,47 @@ def report_detail(request, report_id):
 @login_required
 def user_messages(request):
     """عرض رسائل المستخدم مع الدلالين."""
-    # Get messages where user is either sender or recipient
-    messages = Message.objects.filter(
-        message_type=Message.TYPE_USER_BROKER,
-        is_deleted_by_sender=False if request.user in Message.objects.filter(sender=request.user) else True,
-        is_deleted_by_recipient=False if request.user in Message.objects.filter(recipient=request.user) else True
-    ).filter(
-        models.Q(sender=request.user) | models.Q(recipient=request.user)
-    ).select_related('sender', 'recipient').order_by('-created_at')
+    from .models import MessageReadStatus
     
-    # Get unread count
-    unread_count = messages.filter(recipient=request.user, is_read=False).count()
+    # Get conversations where user is a participant
+    conversations = Conversation.objects.filter(
+        participants=request.user
+    ).prefetch_related('participants').order_by('-updated_at')
+    
+    # Build messages list from conversations
+    messages_data = []
+    for conv in conversations:
+        # Get the other participant
+        other_user = conv.participants.exclude(id=request.user.id).first()
+        if other_user:
+            # Get last message from this conversation
+            last_message = conv.chat_messages.last() if hasattr(conv, 'chat_messages') else None
+            
+            # Count unread messages
+            unread_count = MessageReadStatus.objects.filter(
+                message__conversation=conv,
+                user=request.user,
+                read_at__isnull=True
+            ).count()
+            
+            if last_message:
+                messages_data.append({
+                    'conversation_id': conv.conversation_id,
+                    'other_user': other_user,
+                    'last_message': last_message,
+                    'unread_count': unread_count,
+                    'updated_at': conv.updated_at
+                })
+    
+    # Sort by most recent activity
+    messages_data.sort(key=lambda x: x['updated_at'], reverse=True)
+    
+    # Calculate total unread count
+    total_unread = sum(item['unread_count'] for item in messages_data)
     
     return render(request, 'properties/user_messages.html', {
-        'messages': messages,
-        'unread_count': unread_count,
+        'conversations': messages_data,
+        'unread_count': total_unread,
     })
 
 
@@ -8456,38 +8496,62 @@ def send_user_message(request, broker_id=None):
             if not recipient_broker_profile:
                 messages.error(request, 'المستلم ليس دلال')
             else:
-                # Create message
-                message = Message.objects.create(
-                    name=request.user.get_full_name() or request.user.username,
-                    email=request.user.email,
-                    message=message_text,
-                    message_type=Message.TYPE_USER_BROKER,
-                    sender=request.user,
-                    recipient=recipient,
-                    broker=recipient_broker_profile
+                # Create or get conversation
+                conversation, created = Conversation.objects.get_or_create(
+                    conversation_type=Conversation.TYPE_DIRECT,
+                    participants__in=[request.user, recipient],
+                    defaults={
+                        'conversation_id': uuid.uuid4(),
+                        'created_by': request.user
+                    }
                 )
                 
-                # Add property if specified
+                if created:
+                    # Add participants to new conversation
+                    ConversationParticipant.objects.create(
+                        conversation=conversation,
+                        user=request.user,
+                        joined_at=timezone.now()
+                    )
+                    ConversationParticipant.objects.create(
+                        conversation=conversation,
+                        user=recipient,
+                        joined_at=timezone.now()
+                    )
+                
+                # Determine message type based on property
+                message_type = ChatChatMessage.TYPE_TEXT
                 if property_id:
                     try:
                         prop = Property.objects.get(pk=property_id)
-                        message.property = prop
-                        message.save()
+                        message_type = ChatMessage.TYPE_PROPERTY
                     except Property.DoesNotExist:
                         pass
                 
-                # Create notification for recipient
-                from .utils import create_notification
-                create_notification(
-                    user=recipient,
-                    notification_type='message',
-                    title='رسالة جديدة',
-                    message=f'لديك رسالة جديدة من {request.user.get_full_name() or request.user.username}',
-                    link=f'/messages/{message.id}/'
-                )
-                
-                messages.success(request, 'تم إرسال الرسالة بنجاح')
-                return redirect('user_messages')
+                # Send message using MessageService
+                try:
+                    message = MessageService.send_message(
+                        sender=request.user,
+                        conversation=conversation,
+                        content=message_text,
+                        message_type=message_type,
+                        property=Property.objects.get(pk=property_id) if property_id else None
+                    )
+
+                    # Create notification for recipient
+                    from .utils import create_notification
+                    create_notification(
+                        user=recipient,
+                        notification_type='message',
+                        title='رسالة جديدة',
+                        message=f'لديك رسالة جديدة من {request.user.get_full_name() or request.user.username}',
+                        link=f'/messages/{message.id}/'
+                    )
+
+                    messages.success(request, 'تم إرسال الرسالة بنجاح')
+                    return redirect('user_messages')
+                except Exception as e:
+                    messages.error(request, f'حدث خطأ في إرسال الرسالة: {str(e)}')
         else:
             messages.error(request, 'يرجى ملء جميع الحقول المطلوبة')
     
@@ -8504,14 +8568,18 @@ def send_user_message(request, broker_id=None):
 @require_POST
 def delete_user_message(request, message_id):
     """حذف رسالة المستخدم (حذف ناعم)."""
-    message = get_object_or_404(Message, pk=message_id)
+    message = get_object_or_404(ChatMessage, message_id=message_id)
     
     # Check if user has access to this message
-    if message.sender != request.user and message.recipient != request.user:
+    if message.sender != request.user:
         messages.error(request, 'ليس لديك صلاحية لحذف هذه الرسالة')
         return redirect('user_messages')
     
-    message.delete_for_user(request.user)
+    # Soft delete the message
+    message.is_deleted = True
+    message.deleted_at = timezone.now()
+    message.save()
+    
     messages.success(request, 'تم حذف الرسالة')
     return redirect('user_messages')
 
@@ -8540,29 +8608,36 @@ def send_message_view(request):
                     return redirect(f'/dashboard/messages/?conversation_id={conversation_id}')
                 
                 # Determine message type
-                message_type = Message.TYPE_TEXT
+                message_type = ChatChatMessage.TYPE_TEXT
                 if message_file:
                     file_extension = message_file.name.split('.')[-1].lower()
                     if file_extension in ['jpg', 'jpeg', 'png', 'gif', 'webp']:
-                        message_type = Message.TYPE_IMAGE
+                        message_type = ChatMessage.TYPE_IMAGE
                     elif file_extension in ['mp3', 'wav', 'ogg', 'm4a']:
-                        message_type = Message.TYPE_AUDIO
+                        message_type = ChatMessage.TYPE_AUDIO
                     elif file_extension in ['mp4', 'webm', 'mov']:
-                        message_type = Message.TYPE_VIDEO
+                        message_type = ChatMessage.TYPE_VIDEO
                     else:
-                        message_type = Message.TYPE_FILE
+                        message_type = ChatChatMessage.TYPE_FILE
                 
-                # Create message using the Message model
-                message = Message.objects.create(
-                    conversation=conversation,
+                # Create message using MessageService
+                from .message_service import MessageService
+                message = MessageService.send_message(
                     sender=request.user,
-                    recipient=other_user,
+                    conversation=conversation,
                     content=message_content or '',
-                    message_type=message_type,
-                    file=message_file,
-                    file_name=message_file.name if message_file else '',
-                    file_size=message_file.size if message_file else None
+                    message_type=message_type
                 )
+                
+                # Handle file attachment
+                if message_file:
+                    ChatMessageAttachment.objects.create(
+                        message=message,
+                        attachment_type=message_type,
+                        file=message_file,
+                        file_name=message_file.name,
+                        file_size=message_file.size if hasattr(message_file, 'size') else 0
+                    )
                 
                 # Update conversation timestamp
                 conversation.updated_at = timezone.now()
@@ -8655,17 +8730,20 @@ def broker_messages_list(request):
             # Get the other participant
             other_user = conv.participants.exclude(id=request.user.id).first()
             if other_user:
-                # Get last message from the new message model structure
+                # Get last message from ChatMessage system
                 last_message = None
-                if hasattr(conv, 'messages') and conv.messages.exists():
-                    last_message = conv.messages.last()
+                if hasattr(conv, 'chat_messages') and conv.chat_messages.exists():
+                    last_message = conv.chat_messages.last()
                 
-                # Count unread messages (using the new structure)
+                # Count unread messages using MessageReadStatus
                 unread_count = 0
-                if hasattr(conv, 'messages'):
-                    unread_count = conv.messages.filter(
-                        is_read=False
-                    ).exclude(sender=request.user).count()
+                if hasattr(conv, 'chat_messages'):
+                    from .models import MessageReadStatus
+                    unread_count = MessageReadStatus.objects.filter(
+                        message__conversation=conv,
+                        user=request.user,
+                        read_at__isnull=True
+                    ).count()
                 
                 conversations_data.append({
                     'id': conv.conversation_id,  # Use conversation_id (UUID) instead of id
@@ -8690,13 +8768,17 @@ def broker_messages_list(request):
                 participants=request.user
             )
             other_user = active_conversation.participants.exclude(id=request.user.id).first()
-            messages = active_conversation.messages.all().order_by('created_at') if hasattr(active_conversation, 'messages') else []
+            messages = active_conversation.chat_messages.all().order_by('created_at') if hasattr(active_conversation, 'chat_messages') else []
             
-            # Mark messages as read
-            if hasattr(active_conversation, 'messages'):
-                active_conversation.messages.filter(
-                    is_read=False
-                ).exclude(sender=request.user).update(is_read=True)
+            # Mark messages as read using MessageReadStatus
+            from .models import MessageReadStatus
+            if hasattr(active_conversation, 'chat_messages'):
+                for msg in active_conversation.chat_messages.exclude(sender=request.user):
+                    MessageReadStatus.objects.get_or_create(
+                        message=msg,
+                        user=request.user,
+                        defaults={'read_at': timezone.now()}
+                    )
             
             active_conversation = {
                 'id': active_conversation.conversation_id,  # Use conversation_id
@@ -8709,22 +8791,34 @@ def broker_messages_list(request):
     
     # Count statistics
     try:
-        total_messages = Message.objects.filter(
-            Q(sender=request.user) | Q(recipient=request.user)
+        from .models import MessageReadStatus
+        
+        # Get all conversations for user
+        user_conversations = Conversation.objects.filter(participants=request.user)
+        
+        # Count total messages
+        total_messages = ChatMessage.objects.filter(
+            conversation__in=user_conversations
         ).count()
         
-        unread_count = Message.objects.filter(
-            recipient=request.user,
-            is_read=False
+        # Count unread messages using MessageReadStatus
+        unread_count = MessageReadStatus.objects.filter(
+            message__conversation__in=user_conversations,
+            user=request.user,
+            read_at__isnull=True
         ).count()
         
-        sent_count = Message.objects.filter(sender=request.user).count()
+        # Count sent messages
+        sent_count = ChatMessage.objects.filter(
+            conversation__in=user_conversations,
+            sender=request.user
+        ).count()
         
-        # Count starred messages (assuming there's a star field)
-        starred_count = Message.objects.filter(
-            Q(sender=request.user) | Q(recipient=request.user),
-            is_starred=True
-        ).count() if hasattr(Message, 'is_starred') else 0
+        # Count starred messages (using is_pinned field in ChatMessage)
+        starred_count = ChatMessage.objects.filter(
+            conversation__in=user_conversations,
+            is_pinned=True
+        ).count()
         
         # Count archived messages
         archived_count = Conversation.objects.filter(
@@ -8732,11 +8826,8 @@ def broker_messages_list(request):
             is_archived=True
         ).count() if hasattr(Conversation, 'is_archived') else 0
         
-        # Count spam messages
-        spam_count = Message.objects.filter(
-            recipient=request.user,
-            is_spam=True
-        ).count() if hasattr(Message, 'is_spam') else 0
+        # Count spam messages (ChatMessage doesn't have spam field, set to 0)
+        spam_count = 0
         
     except:
         total_messages = 0
@@ -8771,7 +8862,7 @@ def broker_message_detail(request, message_id):
         messages.error(request, 'يجب أن تكون دلال للوصول إلى هذه الصفحة')
         return redirect('dashboard')
     
-    message = get_object_or_404(Message, pk=message_id, message_type=Message.TYPE_BROKER_MESSAGE)
+    message = get_object_or_404(ChatMessage, message_id=message_id)
     
     # Check if user is sender or recipient
     if message.sender != request.user and message.recipient != request.user:
@@ -8811,15 +8902,13 @@ def send_broker_message(request, broker_id=None):
             recipient_broker_profile = get_broker(recipient)
             
             # Allow messaging to both brokers and regular users
-            message = Message.objects.create(
-                name=request.user.get_full_name() or request.user.username,
-                email=request.user.email,
-                phone=broker.phone if broker else '',
-                message=message_text,
-                message_type=Message.TYPE_BROKER_MESSAGE,
+            # Send message using MessageService
+            from .message_service import MessageService
+            message = MessageService.send_message(
                 sender=request.user,
-                recipient=recipient,
-                broker=broker
+                conversation=conversation,
+                content=message_text,
+                message_type=ChatChatMessage.TYPE_TEXT
             )
             
             # Handle attachments
@@ -9076,7 +9165,7 @@ def forward_message(request, message_id):
         ChatMessage.objects.create(
             conversation=target_conversation,
             sender=request.user,
-            message_type=ChatMessage.TYPE_TEXT,
+            message_type=ChatChatMessage.TYPE_TEXT,
             content=original_message.content,
             reply_to=original_message
         )
@@ -9710,7 +9799,7 @@ def api_send_message(request, conversation_id):
     message = ChatMessage.objects.create(
         conversation=conversation,
         sender=request.user,
-        message_type=ChatMessage.TYPE_TEXT,
+        message_type=ChatChatMessage.TYPE_TEXT,
         content=content
     )
     
@@ -10703,7 +10792,7 @@ def admin_contact_view(request):
     """صفحة مراسلة الإدارة للدلال والمستخدمين"""
     from .permissions import can_access_admin_panel, get_user_type
     from django.contrib.auth.models import User
-    from .models import Broker, UserProfile, Conversation, Message
+    from .models import Broker, UserProfile, Conversation, ChatMessage
 
     user_type = get_user_type(request.user)
     
@@ -10769,39 +10858,39 @@ def admin_contact_view(request):
     
     # Get statistics
     try:
-        total_messages = Message.objects.filter(
-            Q(sender=request.user) | Q(recipient=request.user)
+        from .models import MessageReadStatus
+        
+        # Get all conversations for user
+        user_conversations = Conversation.objects.filter(participants=request.user)
+        
+        # Count total messages
+        total_messages = ChatMessage.objects.filter(
+            conversation__in=user_conversations
         ).count()
         
-        unread_count = Message.objects.filter(
-            recipient=request.user,
-            is_read=False
+        # Count unread messages using MessageReadStatus
+        unread_count = MessageReadStatus.objects.filter(
+            message__conversation__in=user_conversations,
+            user=request.user,
+            read_at__isnull=True
         ).count()
         
         read_count = total_messages - unread_count
         
-        important_count = Message.objects.filter(
-            Q(sender=request.user) | Q(recipient=request.user),
-            priority='high'
+        # Count important messages (using is_pinned in ChatMessage)
+        important_count = ChatMessage.objects.filter(
+            conversation__in=user_conversations,
+            is_pinned=True
         ).count()
         
         archived_count = Conversation.objects.filter(
             participants=request.user,
             is_archived=True
-        ).count()
+        ).count() if hasattr(Conversation, 'is_archived') else 0
         
-        # Priority statistics
-        critical_count = Message.objects.filter(
-            recipient=request.user,
-            is_read=False,
-            priority='urgent'
-        ).count()
-        
-        high_priority_count = Message.objects.filter(
-            recipient=request.user,
-            is_read=False,
-            priority='high'
-        ).count()
+        # Priority statistics (ChatMessage doesn't have priority, set to 0)
+        critical_count = 0
+        high_priority_count = 0
         
     except:
         total_messages = 0
@@ -10844,32 +10933,57 @@ def admin_contact_view(request):
                 ).filter(participants=recipient).first()
                 
                 if not conversation:
-                    conversation = Conversation.objects.create()
-                    conversation.participants.add(request.user, recipient)
+                    conversation = Conversation.objects.create(
+                        conversation_id=uuid.uuid4(),
+                        conversation_type=Conversation.TYPE_DIRECT,
+                        created_by=request.user
+                    )
+                    ConversationParticipant.objects.create(
+                        conversation=conversation,
+                        user=request.user,
+                        joined_at=timezone.now()
+                    )
+                    ConversationParticipant.objects.create(
+                        conversation=conversation,
+                        user=recipient,
+                        joined_at=timezone.now()
+                    )
             except:
-                conversation = Conversation.objects.create()
-                conversation.participants.add(request.user, recipient)
+                conversation = Conversation.objects.create(
+                    conversation_id=uuid.uuid4(),
+                    conversation_type=Conversation.TYPE_DIRECT,
+                    created_by=request.user
+                )
+                ConversationParticipant.objects.create(
+                    conversation=conversation,
+                    user=request.user,
+                    joined_at=timezone.now()
+                )
+                ConversationParticipant.objects.create(
+                    conversation=conversation,
+                    user=recipient,
+                    joined_at=timezone.now()
+                )
             
-            # إنشاء رسالة جديدة
-            msg = Message.objects.create(
-                conversation=conversation,
+            # إنشاء رسالة جديدة باستخدام ChatMessage
+            from .message_service import MessageService
+            msg = MessageService.send_message(
                 sender=request.user,
-                recipient=recipient,
+                conversation=conversation,
                 content=message_content if message_content else '',
-                subject=subject,
-                message_type=message_type,
-                priority=priority,
-                is_read=False
+                message_type=ChatChatMessage.TYPE_TEXT
             )
             
-            # Handle file attachments
+            # Handle file attachments using ChatMessageAttachment
             for attachment in attachments:
                 try:
-                    from .models import MessageAttachment
-                    MessageAttachment.objects.create(
+                    from .models import ChatMessageAttachment
+                    ChatMessageAttachment.objects.create(
                         message=msg,
+                        attachment_type='file',
                         file=attachment,
-                        filename=attachment.name
+                        file_name=attachment.name,
+                        file_size=attachment.size if hasattr(attachment, 'size') else 0
                     )
                 except:
                     pass
@@ -10885,11 +10999,11 @@ def admin_contact_view(request):
                 notification_type='message',
                 title='رسالة جديدة',
                 message=f'لديك رسالة جديدة من {request.user.get_full_name() or request.user.username}',
-                link=f'/dashboard/admin-contact/?conversation_id={conversation.id}'
+                link=f'/dashboard/admin-contact/?conversation_id={conversation.conversation_id}'
             )
             
             messages.success(request, 'تم إرسال الرسالة بنجاح')
-            return redirect(f'/dashboard/admin-contact/?conversation_id={conversation.id}')
+            return redirect(f'/dashboard/admin-contact/?conversation_id={conversation.conversation_id}')
     
     context = {
         'recipients': recipients,
@@ -10918,7 +11032,7 @@ def admin_contact_view(request):
 def create_admin_conversation(request):
     """API endpoint to create a conversation with admin"""
     from django.contrib.auth.models import User
-    from .models import Conversation, Message
+    from .models import Conversation, ChatMessage
     import json
     
     if request.method != 'POST':
@@ -10943,31 +11057,44 @@ def create_admin_conversation(request):
         ).filter(participants=admin_users).first()
         
         if existing_conversation:
-            # Add message to existing conversation
-            message = Message.objects.create(
-                conversation=existing_conversation,
+            # Add message to existing conversation using MessageService
+            from .message_service import MessageService
+            message = MessageService.send_message(
                 sender=request.user,
-                recipient=admin_users,
+                conversation=existing_conversation,
                 content=message_text,
-                is_read=False
+                message_type=ChatChatMessage.TYPE_TEXT
             )
             existing_conversation.updated_at = timezone.now()
             existing_conversation.save()
         else:
             # Create new conversation
-            conversation = Conversation.objects.create()
-            conversation.participants.add(request.user, admin_users)
-            
-            # Add initial message
-            message = Message.objects.create(
+            conversation = Conversation.objects.create(
+                conversation_id=uuid.uuid4(),
+                conversation_type=Conversation.TYPE_DIRECT,
+                created_by=request.user
+            )
+            ConversationParticipant.objects.create(
                 conversation=conversation,
+                user=request.user,
+                joined_at=timezone.now()
+            )
+            ConversationParticipant.objects.create(
+                conversation=conversation,
+                user=admin_users,
+                joined_at=timezone.now()
+            )
+            
+            # Add initial message using MessageService
+            from .message_service import MessageService
+            message = MessageService.send_message(
                 sender=request.user,
-                recipient=admin_users,
+                conversation=conversation,
                 content=message_text,
-                is_read=False
+                message_type=ChatMessage.TYPE_TEXT
             )
         
-        return JsonResponse({'success': True, 'conversation_id': existing_conversation.id if existing_conversation else conversation.id})
+        return JsonResponse({'success': True, 'conversation_id': str(existing_conversation.conversation_id if existing_conversation else conversation.conversation_id)})
         
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)})
@@ -11438,7 +11565,8 @@ def api_create_conversation(request):
 @login_required
 def api_send_message(request, conversation_id):
     """API endpoint to send message in conversation"""
-    from .models import Conversation, Message
+    from .models import Conversation, ChatMessage
+    from .message_service import MessageService
     
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
@@ -11446,7 +11574,6 @@ def api_send_message(request, conversation_id):
     try:
         # Search by conversation_id (UUID) instead of id (Integer)
         conversation = get_object_or_404(Conversation, conversation_id=conversation_id, participants=request.user)
-        recipient = conversation.participants.exclude(id=request.user.id).first()
         
         if request.content_type == 'application/json':
             data = json.loads(request.body)
@@ -11454,16 +11581,17 @@ def api_send_message(request, conversation_id):
             data = request.POST
         
         content = data.get('content')
-        message_type = data.get('message_type', 'text')
+        message_type = data.get('message_type', ChatChatMessage.TYPE_TEXT)
         
         if not content:
             return JsonResponse({'error': 'Content required'}, status=400)
         
-        # Create message with type
-        message = Message.objects.create(
+        # Create message using MessageService
+        message = MessageService.send_message(
             sender=request.user,
-            recipient=recipient,
-            message=content
+            conversation=conversation,
+            content=content,
+            message_type=message_type
         )
         
         # Update conversation timestamp
@@ -11473,8 +11601,8 @@ def api_send_message(request, conversation_id):
         return JsonResponse({
             'success': True,
             'message': {
-                'id': message.id,
-                'content': message.message,
+                'id': str(message.message_id),
+                'content': message.content,
                 'sender_name': request.user.get_full_name() or request.user.username,
                 'is_from_me': True,
                 'time': message.created_at.strftime('%H:%M'),
@@ -11571,12 +11699,13 @@ def api_upload_attachments(request):
         if not files:
             return JsonResponse({'error': 'No files provided'}, status=400)
         
-        # Create a message for the attachments
-        message = Message.objects.create(
+        # Create a message for the attachments using ChatMessage
+        from .message_service import MessageService
+        message = MessageService.send_message(
             sender=request.user,
-            recipient=recipient,
-            message_type=Message.TYPE_FILE,
-            message=f'📎 {len(files)} ملف'
+            conversation=conversation,
+            content=f'📎 {len(files)} ملف',
+            message_type=ChatChatMessage.TYPE_FILE
         )
         
         attachments = []
@@ -12048,24 +12177,30 @@ def calculate_average_rating(rating_type, target_id):
 @login_required
 def api_export_conversation(request, conversation_id):
     """API endpoint to export conversation messages"""
-    from .models import Conversation, Message
+    from .models import Conversation, ChatMessage, ConversationParticipant
     
     try:
-        conversation = get_object_or_404(Conversation, id=conversation_id, participants=request.user)
-        recipient = conversation.participants.exclude(id=request.user.id).first()
+        conversation = get_object_or_404(Conversation, id=conversation_id)
         
-        # Get messages between the two users
-        messages = Message.objects.filter(
-            Q(sender=request.user, recipient=recipient) |
-            Q(sender=recipient, recipient=request.user)
+        # Verify user is a participant
+        if not ConversationParticipant.objects.filter(
+            conversation=conversation,
+            user=request.user
+        ).exists():
+            return JsonResponse({'error': 'Access denied'}, status=403)
+        
+        # Get chat messages for this conversation
+        messages = ChatMessage.objects.filter(
+            conversation=conversation,
+            is_deleted=False
         ).order_by('created_at')
         
         messages_data = []
         for msg in messages:
             messages_data.append({
-                'id': msg.id,
+                'id': str(msg.message_id),
                 'sender_name': msg.sender.get_full_name() or msg.sender.username,
-                'content': msg.message,
+                'content': msg.content,
                 'created_at': msg.created_at.isoformat()
             })
         
@@ -12660,7 +12795,7 @@ def conversations_list(request):
 @login_required
 def conversation_detail(request, conversation_id):
     """تفاصيل المحادثة"""
-    from .models import Conversation, Message
+    from .models import Conversation, ChatMessage
     
     conversation = get_object_or_404(
         Conversation,
@@ -12668,10 +12803,9 @@ def conversation_detail(request, conversation_id):
         participants=request.user
     )
     
-    # الحصول على الرسائل
-    messages = conversation.messages.filter(
-        is_deleted_by_sender=False,
-        is_deleted_by_recipient=False
+    # الحصول على الرسائل من ChatMessage
+    messages = conversation.chat_messages.filter(
+        is_deleted=False
     ).order_by('created_at')
     
     # تحديث آخر رسالة
@@ -12679,12 +12813,14 @@ def conversation_detail(request, conversation_id):
         conversation.last_message_at = messages.last().created_at
         conversation.save(update_fields=['last_message_at'])
     
-    # تحديث الرسائل غير المقروءة
-    unread_messages = messages.filter(
-        recipient=request.user,
-        is_read=False
-    )
-    unread_messages.update(is_read=True)
+    # تحديث الرسائل غير المقروءة باستخدام MessageReadStatus
+    from .models import MessageReadStatus
+    for msg in messages.exclude(sender=request.user):
+        MessageReadStatus.objects.get_or_create(
+            message=msg,
+            user=request.user,
+            defaults={'read_at': timezone.now()}
+        )
     
     context = {
         'conversation': conversation,
@@ -12772,7 +12908,7 @@ def send_message_crm(request):
     
     conversation_id = request.POST.get('conversation_id')
     content = request.POST.get('content')
-    message_type = request.POST.get('message_type', Message.TYPE_TEXT)
+    message_type = request.POST.get('message_type', ChatChatMessage.TYPE_TEXT)
     
     if not all([conversation_id, content]):
         return JsonResponse({'error': 'Missing required fields'}, status=400)
@@ -12789,14 +12925,13 @@ def send_message_crm(request):
     if not other_user:
         return JsonResponse({'error': 'No recipient found'}, status=400)
     
-    # إنشاء الرسالة
-    message = Message.objects.create(
-        conversation=conversation,
+    # إنشاء الرسالة باستخدام MessageService
+    from .message_service import MessageService
+    message = MessageService.send_message(
         sender=request.user,
-        recipient=other_user,
-        message_type=message_type,
+        conversation=conversation,
         content=content,
-        status=Message.STATUS_SENT
+        message_type=message_type
     )
     
     # تحديث آخر رسالة في المحادثة
@@ -15594,9 +15729,9 @@ def statistics_api(request):
 
     # Platform statistics (matching the structure used in platform_stats)
     try:
-        from .models import Conversation, Message, MessageReport, BrokerPlanSubscription, FinancialTransaction
+        from .models import Conversation, ChatMessage, MessageReport, BrokerPlanSubscription, FinancialTransaction
         total_conversations = Conversation.objects.count()
-        total_messages = Message.objects.count() if hasattr(Message, 'objects') else 0
+        total_messages = ChatMessage.objects.count()
         total_reports = MessageReport.objects.count()
         active_subscriptions = BrokerPlanSubscription.objects.filter(status='active').count()
         total_revenue = sum(t.amount or 0 for t in FinancialTransaction.objects.filter(status='completed'))
@@ -16104,14 +16239,23 @@ def api_messenger_poll(request):
     except Conversation.DoesNotExist:
         return Response({'error': 'Conversation not found'}, status=404)
     
-    # Mark incoming unread messages as read
-    conversation.messages.filter(
-        is_read=False
-    ).exclude(sender=request.user).update(is_read=True)
+    # Mark incoming unread messages as read using MessageReadStatus
+    from .models import MessageReadStatus
+    for msg in conversation.chat_messages.exclude(sender=request.user):
+        MessageReadStatus.objects.get_or_create(
+            message=msg,
+            user=request.user,
+            defaults={'read_at': timezone.now()}
+        )
     
-    messages_qs = conversation.messages.all()
-    if last_message_id and str(last_message_id).isdigit():
-        messages_qs = messages_qs.filter(id__gt=int(last_message_id))
+    messages_qs = conversation.chat_messages.all()
+    if last_message_id:
+        try:
+            # Try to filter by UUID message_id
+            from django.db.models import Q
+            messages_qs = messages_qs.filter(message_id__gt=last_message_id)
+        except:
+            pass
     
     messages_qs = messages_qs.order_by('created_at')
     
@@ -16123,26 +16267,26 @@ def api_messenger_poll(request):
             sender_avatar = msg.sender.user_profile.avatar.url
         
         messages_data.append({
-            'id': msg.id,
+            'id': str(msg.message_id),
             'sender_id': msg.sender.id,
             'sender_name': sender_name,
             'sender_avatar': sender_avatar,
             'is_from_me': msg.sender.id == request.user.id,
             'content': msg.content,
             'message_type': msg.message_type,
-            'file_url': msg.file.url if msg.file else None,
-            'file_name': msg.file_name,
-            'file_size': msg.file_size,
+            'file_url': None,  # ChatMessage uses attachments
+            'file_name': None,
+            'file_size': None,
             'time': msg.created_at.strftime('%H:%M'),
             'date': msg.created_at.strftime('%Y-%m-%d'),
-            'is_read': msg.is_read,
-            'link_url': msg.link_url,
-            'link_title': msg.link_title,
-            'link_description': msg.link_description,
-            'link_image': msg.link_image,
-            'latitude': msg.latitude,
-            'longitude': msg.longitude,
-            'location_name': msg.location_name,
+            'is_read': True,  # ChatMessage uses MessageReadStatus
+            'link_url': None,
+            'link_title': None,
+            'link_description': None,
+            'link_image': None,
+            'latitude': None,
+            'longitude': None,
+            'location_name': None,
         })
     
     return Response({
@@ -16216,24 +16360,35 @@ def api_messenger_send(request):
         else:
             message_type = 'file'
     
-    # Create Message
-    msg = Message.objects.create(
-        conversation=conversation,
+    # Create ChatMessage using MessageService
+    from .message_service import MessageService
+    
+    # Map file types to ChatMessage types
+    type_mapping = {
+        'image': ChatMessage.TYPE_IMAGE,
+        'audio': ChatMessage.TYPE_AUDIO,
+        'video': ChatMessage.TYPE_VIDEO,
+        'file': ChatMessage.TYPE_FILE
+    }
+    chat_message_type = type_mapping.get(message_type, ChatMessage.TYPE_FILE)
+    
+    msg = MessageService.send_message(
         sender=request.user,
-        recipient=other_user,
+        conversation=conversation,
         content=content,
-        message_type=message_type,
-        file=uploaded_file,
-        file_name=uploaded_file.name if uploaded_file else '',
-        file_size=uploaded_file.size if uploaded_file else None,
-        link_url=link_url,
-        link_title=link_title,
-        link_description=link_description,
-        link_image=link_image,
-        latitude=request.data.get('latitude'),
-        longitude=request.data.get('longitude'),
-        location_name=request.data.get('location_name', '')
+        message_type=chat_message_type
     )
+    
+    # Handle file attachment if present
+    if uploaded_file:
+        from .models import ChatMessageAttachment
+        ChatMessageAttachment.objects.create(
+            message=msg,
+            attachment_type=chat_message_type,
+            file=uploaded_file,
+            file_name=uploaded_file.name if uploaded_file else '',
+            file_size=uploaded_file.size if hasattr(uploaded_file, 'size') else 0
+        )
     
     # Update conversation timestamp
     conversation.updated_at = timezone.now()
@@ -16571,14 +16726,32 @@ def contact_service_provider(request, ad_id):
             messages.error(request, 'يرجى كتابة رسالة')
         else:
             try:
-                from .models import Message
+                from .message_service import MessageService
+                from .models import Conversation, ConversationParticipant
+                
                 recipient = advertisement.service_provider.user
                 
-                message = Message.objects.create(
+                # Create or get conversation
+                conversation, created = Conversation.objects.get_or_create(
+                    type='direct',
+                    defaults={'created_by': request.user}
+                )
+                
+                # Add both users as participants
+                for user in [request.user, recipient]:
+                    ConversationParticipant.objects.get_or_create(
+                        conversation=conversation,
+                        user=user,
+                        defaults={'joined_at': timezone.now()}
+                    )
+                
+                # Create message with subject included in content
+                full_content = f"بخصوص إعلان الخدمة: {advertisement.title}\n\n{message_content}"
+                message = MessageService.send_message(
                     sender=request.user,
-                    recipient=recipient,
-                    subject=f'بخصوص إعلان الخدمة: {advertisement.title}',
-                    content=message_content,
+                    conversation=conversation,
+                    content=full_content,
+                    message_type=ChatMessage.TYPE_TEXT
                 )
                 
                 # Increment inquiries count
@@ -18145,16 +18318,26 @@ def user_monitoring_detail(request, user_id):
         except Exception as e:
             logger.error(f"Error fetching activity logs: {e}")
         
-        # Get messages
+        # Get messages using ChatMessage system
         messages_sent = []
         messages_received = []
         try:
-            messages_sent = Message.objects.filter(
+            from .models import ConversationParticipant
+            # Get conversations where user is a participant
+            user_conversations = ConversationParticipant.objects.filter(
+                user=user
+            ).values_list('conversation_id', flat=True)
+            
+            # Get sent messages
+            messages_sent = ChatMessage.objects.filter(
+                conversation_id__in=user_conversations,
                 sender=user
             ).order_by('-created_at')[:20]
-            messages_received = Message.objects.filter(
-                recipient=user
-            ).order_by('-created_at')[:20]
+            
+            # Get received messages (not sent by user)
+            messages_received = ChatMessage.objects.filter(
+                conversation_id__in=user_conversations
+            ).exclude(sender=user).order_by('-created_at')[:20]
         except Exception as e:
             logger.error(f"Error fetching messages: {e}")
         
@@ -19029,7 +19212,7 @@ def admin_bulk_messaging(request):
         if not content:
             messages.error(request, 'يرجى إدخال محتوى الرسالة')
         else:
-            from .models import Conversation, Message
+            from .models import Conversation
             
             recipients = []
             
@@ -19046,6 +19229,9 @@ def admin_bulk_messaging(request):
                     recipients.extend(list(users))
             
             # إنشاء محادثات جماعية
+            from .message_service import MessageService
+            from .models import ConversationParticipant
+            
             for recipient in recipients:
                 # التحقق من وجود محادثة سابقة
                 existing_conversation = Conversation.objects.filter(
@@ -19061,15 +19247,20 @@ def admin_bulk_messaging(request):
                         created_by=request.user
                     )
                     conversation.participants.add(request.user, recipient)
+                    # Ensure ConversationParticipant records exist
+                    for user in [request.user, recipient]:
+                        ConversationParticipant.objects.get_or_create(
+                            conversation=conversation,
+                            user=user,
+                            defaults={'joined_at': timezone.now()}
+                        )
                 
-                # إرسال الرسالة
-                Message.objects.create(
-                    conversation=conversation,
+                # إرسال الرسالة باستخدام MessageService
+                MessageService.send_message(
                     sender=request.user,
-                    recipient=recipient,
-                    message_type=message_type or Message.TYPE_TEXT,
+                    conversation=conversation,
                     content=content,
-                    status=Message.STATUS_SENT
+                    message_type=message_type or ChatMessage.TYPE_TEXT
                 )
             
             messages.success(request, f'تم إرسال الرسالة إلى {len(recipients)} مستخدم')
@@ -19109,7 +19300,7 @@ def broker_bulk_messaging(request):
         if not content:
             messages.error(request, 'يرجى إدخال محتوى الرسالة')
         else:
-            from .models import Conversation, Message
+            from .models import Conversation
             
             recipients = []
             
@@ -19119,6 +19310,9 @@ def broker_bulk_messaging(request):
                 recipients.extend(list(users))
             
             # إنشاء محادثات جماعية
+            from .message_service import MessageService
+            from .models import ConversationParticipant
+            
             for recipient in recipients:
                 # التحقق من وجود محادثة سابقة
                 existing_conversation = Conversation.objects.filter(
@@ -19134,15 +19328,20 @@ def broker_bulk_messaging(request):
                         created_by=request.user
                     )
                     conversation.participants.add(request.user, recipient)
+                    # Ensure ConversationParticipant records exist
+                    for user in [request.user, recipient]:
+                        ConversationParticipant.objects.get_or_create(
+                            conversation=conversation,
+                            user=user,
+                            defaults={'joined_at': timezone.now()}
+                        )
                 
-                # إرسال الرسالة
-                Message.objects.create(
-                    conversation=conversation,
+                # إرسال الرسالة باستخدام MessageService
+                MessageService.send_message(
                     sender=request.user,
-                    recipient=recipient,
-                    message_type=message_type or Message.TYPE_TEXT,
+                    conversation=conversation,
                     content=content,
-                    status=Message.STATUS_SENT
+                    message_type=message_type or ChatMessage.TYPE_TEXT
                 )
             
             messages.success(request, f'تم إرسال الرسالة إلى {len(recipients)} مستخدم')
@@ -27750,8 +27949,9 @@ def platform_comprehensive_stats(request):
 
     # إحصائيات المحادثات والرسائل
     try:
+        from .models import ChatMessage
         total_conversations = Conversation.objects.count()
-        total_messages = Message.objects.count()
+        total_messages = ChatMessage.objects.count()
     except Exception:
         total_conversations = 0
         total_messages = 0
@@ -27824,7 +28024,7 @@ def platform_comprehensive_stats(request):
     today_properties = Property.objects.filter(created_at__date=today).count()
     today_messages = 0
     try:
-        today_messages = Message.objects.filter(created_at__date=today).count()
+        today_messages = ChatMessage.objects.filter(created_at__date=today).count()
     except Exception:
         pass
 

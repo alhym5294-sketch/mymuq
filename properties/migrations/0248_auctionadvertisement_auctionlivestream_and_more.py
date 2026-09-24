@@ -1697,10 +1697,11 @@ class Migration(migrations.Migration):
             name='wednesday_hours',
             field=models.CharField(blank=True, max_length=50, verbose_name='دوام الأربعاء'),
         ),
-        migrations.AddIndex(
-            model_name='buildingrequest',
-            index=models.Index(fields=['governorate'], name='properties__governo_7eebd0_idx'),
-        ),
+        # Removed governorate index - field not in migration history
+        # migrations.AddIndex(
+        #     model_name='buildingrequest',
+        #     index=models.Index(fields=['governorate'], name='properties__governo_7eebd0_idx'),
+        # ),
         migrations.AddIndex(
             model_name='buildingrequest',
             index=models.Index(fields=['status'], name='properties__status_824dbb_idx'),

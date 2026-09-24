@@ -52,11 +52,27 @@ class HealthCheckMiddleware(MiddlewareMixin):
     
     def process_request(self, request):
         """
-        Handle health check endpoint
+        Handle health check endpoint with database connection check
         """
         if request.path == '/health/' or request.path == '/health':
             from django.http import JsonResponse
-            return JsonResponse({'status': 'healthy'})
+            from django.db import connection
+            
+            health_status = {
+                'status': 'healthy',
+                'database': 'connected',
+            }
+            
+            # Check database connection
+            try:
+                connection.ensure_connection()
+                health_status['database'] = 'connected'
+            except Exception as e:
+                health_status['status'] = 'unhealthy'
+                health_status['database'] = 'disconnected'
+                health_status['error'] = str(e)
+            
+            return JsonResponse(health_status)
         return None
 
 

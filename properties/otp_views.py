@@ -6,7 +6,7 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from datetime import timedelta
@@ -16,6 +16,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+@csrf_protect
 def send_otp_view(request):
     """إرسال رمز OTP إلى رقم الهاتف"""
     if request.method == 'POST':
