@@ -131,11 +131,14 @@ VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
 VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
 VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', f'mailto:admin@{os.getenv("RAILWAY_PUBLIC_DOMAIN", "localhost")}')
 
-# Require VAPID keys in production for push notifications
-if not DEBUG and not VAPID_PRIVATE_KEY:
-    raise ImproperlyConfigured(
-        'VAPID_PRIVATE_KEY is required in production. '
-        'Set it in your environment variables or .env file.'
+# VAPID keys are optional - push notifications will be disabled if not set
+PUSH_NOTIFICATIONS_ENABLED = bool(VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY)
+
+# Log warning if VAPID keys are missing in production
+if not DEBUG and not PUSH_NOTIFICATIONS_ENABLED:
+    logger.warning(
+        'VAPID keys not set - push notifications will be disabled. '
+        'Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in environment variables to enable.'
     )
 
 INSTALLED_APPS = [
