@@ -293,6 +293,7 @@ if [ -n "$PENDING_MIGRATIONS" ]; then
         exit 1
     fi
 fi
+fi
 
 # Only proceed with migration execution if AUTO_APPLY_MIGRATIONS is enabled
 if [ "$AUTO_APPLY_MIGRATIONS" = "True" ] || [ "$AUTO_APPLY_MIGRATIONS" = "true" ]; then
