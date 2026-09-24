@@ -1,5 +1,5 @@
 # Stage 1: Build
-# Force rebuild - 2026-09-20 15:25 - Fix property_detail template images.0 error
+# Force rebuild - 2026-09-24 11:30 - Fix VAPID keys deployment issue
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
