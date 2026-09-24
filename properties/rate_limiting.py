@@ -199,13 +199,16 @@ class APIRateLimitMiddleware(MiddlewareMixin):
             }, status=429)
         
         # Record requests
-        cache.incr(minute_key)
-        if cache.get(minute_key) == 1:
+        # Initialize counters if they don't exist
+        if not cache.get(minute_key):
             cache.set(minute_key, 1, 60)
+        else:
+            cache.incr(minute_key)
         
-        cache.incr(hour_key)
-        if cache.get(hour_key) == 1:
+        if not cache.get(hour_key):
             cache.set(hour_key, 1, 3600)
+        else:
+            cache.incr(hour_key)
         
         return None
     
