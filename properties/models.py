@@ -4787,7 +4787,8 @@ class Message(models.Model):
     # تاريخ انتهاء الرسالة (90 يوم من تاريخ الإنشاء)
     expires_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الانتهاء')
     
-    # Migration tracking fields - temporarily commented out due to database schema mismatch
+    # Migration tracking fields - temporarily disabled due to database schema mismatch
+    # These fields will be re-enabled once database migrations are properly applied
     # is_migrated = models.BooleanField(default=False, verbose_name='تم الترحيل')
     # migrated_to_chat_message_id = models.UUIDField(null=True, blank=True, verbose_name='معرف الرسالة المترحلة')
     # migrated_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الترحيل')
