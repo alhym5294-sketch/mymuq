@@ -1,0 +1,215 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">🖥️ جميع اللوحات</h2>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="filter-section">
+            <form method="get" class="form-inline">
+                <div class="form-group mr-2">
+                    <label>النوع:</label>
+                    <select name="type" class="form-control ml-2">
+                        <option value="all" {% if dashboard_type == 'all' %}selected{% endif %}>الكل</option>
+                        <option value="broker" {% if dashboard_type == 'broker' %}selected{% endif %}>دلال</option>
+                        <option value="office" {% if dashboard_type == 'office' %}selected{% endif %}>مكتب</option>
+                        <option value="channel" {% if dashboard_type == 'channel' %}selected{% endif %}>قناة</option>
+                    </select>
+                </div>
+                <div class="form-group mr-2">
+                    <label>الحالة:</label>
+                    <select name="status" class="form-control ml-2">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>الكل</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>نشط</option>
+                        <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>موقوف</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>غير نشط</option>
+                    </select>
+                </div>
+                <div class="form-group mr-2">
+                    <input type="text" name="search" class="form-control" placeholder="بحث..." value="{{ search_query }}">
+                </div>
+                <button type="submit" class="btn btn-primary">تصفية</button>
+                <a href="{% url 'super_admin_dashboards' %}" class="btn btn-secondary">إعادة تعيين</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Counts -->
+<div class="row" style="margin-top: 15px;">
+    <div class="col-md-12">
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <span style="background: #f8f9fa; padding: 5px 10px; border-radius: 5px;">
+                <strong>النوع:</strong>
+                الكل: {{ type_counts.all }} |
+                دلال: {{ type_counts.broker }} |
+                مكتب: {{ type_counts.office }} |
+                قناة: {{ type_counts.channel }}
+            </span>
+            <span style="background: #f8f9fa; padding: 5px 10px; border-radius: 5px;">
+                <strong>الحالة:</strong>
+                الكل: {{ status_counts.all }} |
+                نشط: {{ status_counts.active }} |
+                موقوف: {{ status_counts.suspended }} |
+                غير نشط: {{ status_counts.inactive }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Table -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="dashboard-table">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>المعرف</th>
+                            <th>المالك</th>
+                            <th>المستخدمين</th>
+                            <th>العقارات</th>
+                            <th>الصحة</th>
+                            <th>الحالة</th>
+                            <th>آخر نشاط</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in page_obj %}
+                        <tr>
+                            <td>
+                                <span style="font-weight: 600;">{{ stat.get_dashboard_type_display }}</span>
+                            </td>
+                            <td>#{{ stat.dashboard_id }}</td>
+                            <td>
+                                <a href="#" style="color: #1a1a2e; text-decoration: none;">
+                                    {{ stat.owner_name }}
+                                </a>
+                            </td>
+                            <td>
+                                <span style="color: #666;">{{ stat.active_users }}/{{ stat.total_users }}</span>
+                            </td>
+                            <td>{{ stat.total_properties }}</td>
+                            <td>
+                                <div class="progress" style="height: 20px; width: 100px;">
+                                    <div class="progress-bar 
+                                        {% if stat.health_score >= 90 %}bg-success
+                                        {% elif stat.health_score >= 70 %}bg-info
+                                        {% elif stat.health_score >= 50 %}bg-warning
+                                        {% else %}bg-danger{% endif %}" 
+                                        role="progressbar" 
+                                        style="width: {{ stat.health_score }}%;">
+                                        {{ stat.health_score }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ stat.status }}">
+                                    {{ stat.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if stat.last_activity %}
+                                {{ stat.last_activity|timesince }} ago
+                                {% else %}
+                                <span style="color: #999;">لم يتم التسجيل</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'super_admin_dashboard_detail' stat.dashboard_type stat.dashboard_id %}" 
+                                   class="action-btn btn-view">
+                                    عرض
+                                </a>
+                                <button class="action-btn btn-impersonate" 
+                                        onclick="startViewOnlyMode('{{ stat.dashboard_type }}', {{ stat.dashboard_id }})">
+                                    👁️ مراقبة
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 30px;">
+                                <p style="color: #666;">لا توجد لوحات مطابقة للبحث</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&type={{ dashboard_type }}&status={{ status_filter }}&search={{ search_query }}">السابق</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&type={{ dashboard_type }}&status={{ status_filter }}&search={{ search_query }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&type={{ dashboard_type }}&status={{ status_filter }}&search={{ search_query }}">التالي</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function startViewOnlyMode(dashboardType, dashboardId) {
+    if (confirm('هل تريد بدء وضع المراقبة لهذه اللوحة؟')) {
+        const url = `{% url 'start_view_only_mode' 'broker' 0 %}`.replace('broker', dashboardType).replace('0', dashboardId);
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('تم بدء وضع المراقبة بنجاح');
+                location.reload();
+            } else {
+                alert('فشل بدء وضع المراقبة: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ: ' + error);
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.conf import settings
 from pathlib import Path
 
-from . import views, api, broker_views, dallal_views, otp_views, channel_views, ai_chatbot_views, ai_admin_views, api_views, ai_gateway_api, contract_views, contract_api_views, file_views, push_notifications_views
+from . import views, api, broker_views, dallal_views, otp_views, channel_views, ai_chatbot_views, ai_admin_views, api_views, ai_gateway_api, contract_views, contract_api_views, file_views, push_notifications_views, super_admin_views
 try:
     from . import api_views_enterprise as api_enterprise
 except ImportError:
@@ -991,4 +991,19 @@ urlpatterns += [
     path('protected-file/verification/<path:file_path>/', file_views.protected_verification_document, name='protected_verification_document'),
     path('protected-file/broker/<path:file_path>/', file_views.protected_broker_document, name='protected_broker_document'),
     path('protected-file/user/<path:file_path>/', file_views.protected_user_document, name='protected_user_document'),
+
+    # Super Admin Control Center
+    path('super-admin/', super_admin_views.super_admin_overview, name='super_admin_overview'),
+    path('super-admin/dashboards/', super_admin_views.super_admin_dashboards, name='super_admin_dashboards'),
+    path('super-admin/dashboards/<str:dashboard_type>/<int:dashboard_id>/', super_admin_views.super_admin_dashboard_detail, name='super_admin_dashboard_detail'),
+    path('super-admin/users/', super_admin_views.super_admin_users, name='super_admin_users'),
+    path('super-admin/audit-log/', super_admin_views.super_admin_audit_log, name='super_admin_audit_log'),
+    path('super-admin/sessions/', super_admin_views.super_admin_sessions, name='super_admin_sessions'),
+    
+    # Super Admin API endpoints
+    path('super-admin/api/start-view-only/<str:dashboard_type>/<int:dashboard_id>/', super_admin_views.start_view_only_mode, name='start_view_only_mode'),
+    path('super-admin/api/end-view-only/', super_admin_views.end_view_only_mode, name='end_view_only_mode'),
+    path('super-admin/api/terminate-session/<int:session_id>/', super_admin_views.terminate_session, name='terminate_session'),
+    path('super-admin/api/dashboard-stats/', super_admin_views.super_admin_api_dashboard_stats, name='super_admin_api_dashboard_stats'),
+    path('super-admin/api/system-health/', super_admin_views.super_admin_api_system_health, name='super_admin_api_system_health'),
 ]

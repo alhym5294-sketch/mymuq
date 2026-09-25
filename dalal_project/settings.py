@@ -183,6 +183,11 @@ MIDDLEWARE = [
     'properties.middleware.CDNMiddleware',
     'properties.rate_limiting.RateLimitMiddleware',
     'properties.rate_limiting.APIRateLimitMiddleware',
+    # Super Admin Security Middleware (must be after auth middleware)
+    'properties.super_admin_middleware.SuperAdminSecurityMiddleware',
+    'properties.super_admin_middleware.SuperAdminAuditMiddleware',
+    'properties.super_admin_middleware.SuperAdminCSRFProtection',
+    'properties.super_admin_middleware.SuperAdminSessionSecurity',
 ]
 
 # Rate limiting configuration
@@ -194,6 +199,13 @@ RATE_LIMITS = {
     'upload': 20,       # 20 requests per minute for uploads
 }
 RATE_LIMIT_BURST = 10
+
+# Super Admin Security Settings
+SUPER_ADMIN_RATE_LIMIT = 100  # requests per minute for Super Admin
+SUPER_ADMIN_RATE_LIMIT_WINDOW = 60  # seconds
+SUPER_ADMIN_SESSION_TIMEOUT = 3600  # 1 hour for view-only sessions
+SUPER_ADMIN_MAX_SESSION_AGE = 86400  # 24 hours for Super Admin sessions
+SUPER_ADMIN_MAX_CONCURRENT_SESSIONS = 5  # max concurrent view-only sessions
 
 # Performance optimization settings
 QUERY_OPTIMIZATION_ENABLED = True

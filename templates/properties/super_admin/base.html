@@ -1,0 +1,377 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}SUPER ADMIN CONTROL CENTER{% endblock %}
+
+{% block extra_css %}
+<style>
+    .super-admin-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .super-admin-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .super-admin-header .subtitle {
+        opacity: 0.8;
+        margin-top: 5px;
+        font-size: 14px;
+    }
+
+    .super-admin-sidebar {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .super-admin-sidebar .nav-link {
+        color: #333;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .super-admin-sidebar .nav-link:hover,
+    .super-admin-sidebar .nav-link.active {
+        background: #1a1a2e;
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+
+    .stat-card .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 10px 0;
+    }
+
+    .stat-card .stat-label {
+        color: #666;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-card .stat-icon {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .health-excellent { color: #28a745; }
+    .health-good { color: #17a2b8; }
+    .health-warning { color: #ffc107; }
+    .health-critical { color: #dc3545; }
+
+    .dashboard-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-table thead {
+        background: #1a1a2e;
+        color: white;
+    }
+
+    .dashboard-table th {
+        padding: 15px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active { background: #d4edda; color: #155724; }
+    .status-suspended { background: #f8d7da; color: #721c24; }
+    .status-inactive { background: #e2e3e5; color: #383d41; }
+    .status-maintenance { background: #fff3cd; color: #856404; }
+
+    .action-btn {
+        padding: 8px 15px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        margin-right: 5px;
+    }
+
+    .btn-view { background: #17a2b8; color: white; }
+    .btn-view:hover { background: #138496; }
+
+    .btn-impersonate { background: #6c757d; color: white; }
+    .btn-impersonate:hover { background: #5a6268; }
+
+    .btn-suspend { background: #ffc107; color: #333; }
+    .btn-suspend:hover { background: #e0a800; }
+
+    .filter-section {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .audit-log-entry {
+        padding: 15px;
+        border-left: 4px solid #1a1a2e;
+        background: #f8f9fa;
+        margin-bottom: 10px;
+        border-radius: 5px;
+    }
+
+    .audit-log-entry.success { border-left-color: #28a745; }
+    .audit-log-entry.failure { border-left-color: #dc3545; }
+    .audit-log-entry.warning { border-left-color: #ffc107; }
+
+    .view-only-banner {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+    }
+
+    .view-only-banner .banner-icon {
+        font-size: 24px;
+        margin-right: 15px;
+    }
+
+    .view-only-banner .banner-text {
+        flex: 1;
+    }
+
+    .view-only-banner .banner-text h4 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .view-only-banner .banner-text p {
+        margin: 5px 0 0 0;
+        font-size: 13px;
+        opacity: 0.9;
+    }
+
+    .view-only-banner .end-session-btn {
+        background: white;
+        color: #dc3545;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .view-only-banner .end-session-btn:hover {
+        background: #f8f9fa;
+        transform: scale(1.05);
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .loading-overlay .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #1a1a2e;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .pagination .page-link {
+        color: #1a1a2e;
+        border: 1px solid #dee2e6;
+        margin: 0 5px;
+        border-radius: 5px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #1a1a2e;
+        border-color: #1a1a2e;
+    }
+
+    .alert-super-admin {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        color: #856404;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="super-admin-header">
+                <h1>🔐 SUPER ADMIN CONTROL CENTER</h1>
+                <div class="subtitle">مركز التحكم المركزي للإدارة والمراقبة</div>
+            </div>
+        </div>
+    </div>
+
+    {% if request.session.super_admin_view_only %}
+    <div class="view-only-banner">
+        <div class="banner-icon">👁️</div>
+        <div class="banner-text">
+            <h4>SUPER ADMIN VIEW-ONLY MODE</h4>
+            <p>أنت حالياً في وضع المراقبة فقط - جميع الإجراءات يتم تسجيلها</p>
+        </div>
+        <button class="end-session-btn" onclick="endViewOnlyMode()">إنهاء الجلسة</button>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="super-admin-sidebar">
+                <h5 style="margin-bottom: 20px; color: #1a1a2e;">لوحة التحكم</h5>
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'super_admin_overview' %}active{% endif %}" href="{% url 'super_admin_overview' %}">
+                        📊 نظرة عامة
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'super_admin_dashboards' %}active{% endif %}" href="{% url 'super_admin_dashboards' %}">
+                        🖥️ اللوحات
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'super_admin_users' %}active{% endif %}" href="{% url 'super_admin_users' %}">
+                        👥 المستخدمون
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'super_admin_audit_log' %}active{% endif %}" href="{% url 'super_admin_audit_log' %}">
+                        📋 سجل التدقيق
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'super_admin_sessions' %}active{% endif %}" href="{% url 'super_admin_sessions' %}">
+                        🔐 الجلسات النشطة
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="{% url 'admin_panel' %}">
+                        ← العودة للوحة الإدارة العادية
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            {% block super_admin_content %}
+            {% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function endViewOnlyMode() {
+    if (confirm('هل أنت متأكد من إنهاء وضع المراقبة؟')) {
+        fetch('{% url "end_view_only_mode" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('فشل إنهاء الجلسة: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ: ' + error);
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Auto-refresh dashboard stats every 30 seconds
+setInterval(function() {
+    if (typeof refreshDashboardStats === 'function') {
+        refreshDashboardStats();
+    }
+}, 30000);
+</script>
+{% endblock %}

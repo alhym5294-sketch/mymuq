@@ -20458,3 +20458,338 @@ from .ai_training_models import (
     ToolUsageLog,
     VoiceInteractionLog,
 )
+
+
+# ============================================================================
+# Super Admin System Models
+# These models provide centralized dashboard monitoring and management
+# ============================================================================
+
+class SuperAdminSession(models.Model):
+    """Track Super Admin view-only and impersonation sessions"""
+    
+    SESSION_TYPE_VIEW_ONLY = 'view_only'
+    SESSION_TYPE_IMPERSONATION = 'impersonation'
+    
+    SESSION_TYPE_CHOICES = [
+        (SESSION_TYPE_VIEW_ONLY, 'View Only'),
+        (SESSION_TYPE_IMPERSONATION, 'Full Impersonation'),
+    ]
+    
+    super_admin = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='super_admin_sessions',
+        verbose_name='Super Admin'
+    )
+    
+    # Target dashboard (can be Broker, Office, or BrokerChannel)
+    dashboard_type = models.CharField(
+        max_length=20,
+        choices=[('broker', 'Broker'), ('office', 'Office'), ('channel', 'BrokerChannel')],
+        verbose_name='Dashboard Type'
+    )
+    dashboard_id = models.IntegerField(verbose_name='Dashboard ID')
+    
+    # Target user (optional - for user-specific impersonation)
+    target_user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='super_admin_target_sessions', verbose_name='Target User'
+    )
+    
+    session_type = models.CharField(
+        max_length=20, choices=SESSION_TYPE_CHOICES, default=SESSION_TYPE_VIEW_ONLY,
+        verbose_name='Session Type'
+    )
+    
+    # Session tracking
+    started_at = models.DateTimeField(auto_now_add=True, verbose_name='Started At')
+    ended_at = models.DateTimeField(null=True, blank=True, verbose_name='Ended At')
+    is_active = models.BooleanField(default=True, verbose_name='Is Active')
+    
+    # Security tracking
+    ip_address = models.GenericIPAddressField(verbose_name='IP Address')
+    user_agent = models.TextField(blank=True, verbose_name='User Agent')
+    
+    # Actions log
+    actions_count = models.IntegerField(default=0, verbose_name='Actions Count')
+    actions_log = models.JSONField(default=list, blank=True, verbose_name='Actions Log')
+    
+    # Safety checks
+    safety_violations = models.IntegerField(default=0, verbose_name='Safety Violations')
+    terminated_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='terminated_sessions', verbose_name='Terminated By'
+    )
+    termination_reason = models.TextField(blank=True, verbose_name='Termination Reason')
+    
+    class Meta:
+        verbose_name = 'Super Admin Session'
+        verbose_name_plural = 'Super Admin Sessions'
+        ordering = ['-started_at']
+        indexes = [
+            models.Index(fields=['super_admin', '-started_at']),
+            models.Index(fields=['dashboard_type', 'dashboard_id']),
+            models.Index(fields=['is_active']),
+        ]
+    
+    def __str__(self):
+        target = f"{self.dashboard_type}:{self.dashboard_id}"
+        if self.target_user:
+            target += f" (user: {self.target_user.username})"
+        return f"{self.super_admin.username} - {target} - {self.session_type}"
+    
+    def end_session(self, reason=''):
+        """End the current session"""
+        from django.utils import timezone
+        self.is_active = False
+        self.ended_at = timezone.now()
+        self.termination_reason = reason
+        self.save()
+    
+    def log_action(self, action_type, details):
+        """Log an action during the session"""
+        from django.utils import timezone
+        action = {
+            'timestamp': timezone.now().isoformat(),
+            'action_type': action_type,
+            'details': details,
+        }
+        self.actions_log.append(action)
+        self.actions_count += 1
+        self.save(update_fields=['actions_log', 'actions_count'])
+    
+    def check_safety_violation(self, violation_type):
+        """Record a safety violation"""
+        self.safety_violations += 1
+        action = {
+            'timestamp': timezone.now().isoformat(),
+            'action_type': 'safety_violation',
+            'violation_type': violation_type,
+        }
+        self.actions_log.append(action)
+        self.save(update_fields=['safety_violations', 'actions_log'])
+        
+        # Auto-terminate if too many violations
+        if self.safety_violations >= 5:
+            self.end_session(reason='Too many safety violations')
+            return False
+        return True
+
+
+class DashboardStats(models.Model):
+    """Statistics and health metrics for each dashboard"""
+    
+    DASHBOARD_TYPE_CHOICES = [
+        ('broker', 'Broker Dashboard'),
+        ('office', 'Office Dashboard'),
+        ('channel', 'BrokerChannel Dashboard'),
+    ]
+    
+    dashboard_type = models.CharField(
+        max_length=20, choices=DASHBOARD_TYPE_CHOICES,
+        verbose_name='Dashboard Type'
+    )
+    dashboard_id = models.IntegerField(verbose_name='Dashboard ID')
+    
+    # Owner information
+    owner = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='dashboard_stats', verbose_name='Owner'
+    )
+    owner_name = models.CharField(max_length=200, blank=True, verbose_name='Owner Name')
+    
+    # User statistics
+    total_users = models.IntegerField(default=0, verbose_name='Total Users')
+    active_users = models.IntegerField(default=0, verbose_name='Active Users')
+    new_users_today = models.IntegerField(default=0, verbose_name='New Users Today')
+    
+    # Content statistics
+    total_properties = models.IntegerField(default=0, verbose_name='Total Properties')
+    active_properties = models.IntegerField(default=0, verbose_name='Active Properties')
+    featured_properties = models.IntegerField(default=0, verbose_name='Featured Properties')
+    
+    # Activity statistics
+    total_activity = models.IntegerField(default=0, verbose_name='Total Activity')
+    activity_today = models.IntegerField(default=0, verbose_name='Activity Today')
+    last_activity = models.DateTimeField(null=True, blank=True, verbose_name='Last Activity')
+    
+    # Health metrics
+    health_score = models.IntegerField(
+        default=100, validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name='Health Score'
+    )
+    error_count = models.IntegerField(default=0, verbose_name='Error Count')
+    errors_today = models.IntegerField(default=0, verbose_name='Errors Today')
+    
+    # Performance metrics
+    avg_response_time = models.FloatField(null=True, blank=True, verbose_name='Avg Response Time (ms)')
+    uptime_percentage = models.FloatField(default=100.0, verbose_name='Uptime %')
+    
+    # Status
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('active', 'Active'),
+            ('suspended', 'Suspended'),
+            ('inactive', 'Inactive'),
+            ('maintenance', 'Maintenance'),
+        ],
+        default='active',
+        verbose_name='Status'
+    )
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Created At')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Updated At')
+    last_calculated = models.DateTimeField(auto_now=True, verbose_name='Last Calculated')
+    
+    class Meta:
+        verbose_name = 'Dashboard Statistics'
+        verbose_name_plural = 'Dashboard Statistics'
+        unique_together = ['dashboard_type', 'dashboard_id']
+        ordering = ['-updated_at']
+        indexes = [
+            models.Index(fields=['dashboard_type', 'dashboard_id']),
+            models.Index(fields=['status']),
+            models.Index(fields=['-health_score']),
+        ]
+    
+    def __str__(self):
+        return f"{self.get_dashboard_type_display()}:{self.dashboard_id} - {self.owner_name}"
+    
+    def calculate_health_score(self):
+        """Calculate overall health score based on various metrics"""
+        score = 100
+        
+        # Deduct for errors
+        score -= min(self.error_count * 2, 30)
+        
+        # Deduct for low activity
+        if self.activity_today == 0 and self.total_users > 10:
+            score -= 10
+        
+        # Deduct for low uptime
+        if self.uptime_percentage < 95:
+            score -= (100 - self.uptime_percentage) * 2
+        
+        # Ensure score is within bounds
+        self.health_score = max(0, min(100, score))
+        self.save(update_fields=['health_score'])
+        return self.health_score
+    
+    @classmethod
+    def get_or_create_stats(cls, dashboard_type, dashboard_id, owner=None):
+        """Get or create stats for a dashboard"""
+        stats, created = cls.objects.get_or_create(
+            dashboard_type=dashboard_type,
+            dashboard_id=dashboard_id,
+            defaults={'owner': owner, 'owner_name': owner.username if owner else ''}
+        )
+        return stats
+
+
+class SuperAdminAuditLog(models.Model):
+    """Comprehensive audit log for Super Admin actions"""
+    
+    ACTION_TYPE_CHOICES = [
+        ('view', 'View'),
+        ('modify', 'Modify'),
+        ('delete', 'Delete'),
+        ('create', 'Create'),
+        ('impersonate_start', 'Start Impersonation'),
+        ('impersonate_end', 'End Impersonation'),
+        ('view_only_start', 'Start View Only'),
+        ('view_only_end', 'End View Only'),
+        ('approve', 'Approve'),
+        ('reject', 'Reject'),
+        ('suspend', 'Suspend'),
+        ('activate', 'Activate'),
+        ('export', 'Export Data'),
+        ('system_change', 'System Change'),
+    ]
+    
+    TARGET_TYPE_CHOICES = [
+        ('user', 'User'),
+        ('broker', 'Broker'),
+        ('office', 'Office'),
+        ('channel', 'BrokerChannel'),
+        ('property', 'Property'),
+        ('settings', 'Settings'),
+        ('system', 'System'),
+    ]
+    
+    super_admin = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True,
+        related_name='super_admin_audit_logs', verbose_name='Super Admin'
+    )
+    
+    action = models.CharField(max_length=50, choices=ACTION_TYPE_CHOICES, verbose_name='Action')
+    target_type = models.CharField(max_length=20, choices=TARGET_TYPE_CHOICES, verbose_name='Target Type')
+    target_id = models.IntegerField(null=True, blank=True, verbose_name='Target ID')
+    target_name = models.CharField(max_length=200, blank=True, verbose_name='Target Name')
+    
+    # Dashboard context
+    dashboard_type = models.CharField(
+        max_length=20, blank=True,
+        choices=[('broker', 'Broker'), ('office', 'Office'), ('channel', 'BrokerChannel')],
+        verbose_name='Dashboard Type'
+    )
+    dashboard_id = models.IntegerField(null=True, blank=True, verbose_name='Dashboard ID')
+    
+    # Action details
+    description = models.TextField(verbose_name='Description')
+    changes = models.JSONField(default=dict, blank=True, verbose_name='Changes Made')
+    
+    # Result
+    success = models.BooleanField(default=True, verbose_name='Success')
+    error_message = models.TextField(blank=True, verbose_name='Error Message')
+    
+    # Security tracking
+    ip_address = models.GenericIPAddressField(verbose_name='IP Address')
+    user_agent = models.TextField(blank=True, verbose_name='User Agent')
+    session_id = models.CharField(max_length=100, blank=True, verbose_name='Session ID')
+    
+    # Metadata
+    metadata = models.JSONField(default=dict, blank=True, verbose_name='Additional Metadata')
+    
+    # Timestamps
+    timestamp = models.DateTimeField(auto_now_add=True, verbose_name='Timestamp')
+    
+    class Meta:
+        verbose_name = 'Super Admin Audit Log'
+        verbose_name_plural = 'Super Admin Audit Logs'
+        ordering = ['-timestamp']
+        indexes = [
+            models.Index(fields=['super_admin', '-timestamp']),
+            models.Index(fields=['action', '-timestamp']),
+            models.Index(fields=['target_type', 'target_id']),
+            models.Index(fields=['dashboard_type', 'dashboard_id']),
+            models.Index(fields=['-timestamp']),
+        ]
+    
+    def __str__(self):
+        target = f"{self.target_type}:{self.target_id}" if self.target_id else self.target_type
+        return f"{self.super_admin.username if self.super_admin else 'Unknown'} - {self.action} - {target}"
+    
+    @classmethod
+    def log_action(cls, super_admin, action, target_type, target_id=None, target_name='',
+                   dashboard_type=None, dashboard_id=None, description='', changes=None,
+                   success=True, error_message='', ip_address=None, user_agent='', 
+                   session_id='', metadata=None):
+        """Create an audit log entry"""
+        return cls.objects.create(
+            super_admin=super_admin,
+            action=action,
+            target_type=target_type,
+            target_id=target_id,
+            target_name=target_name,
+            dashboard_type=dashboard_type,
+            dashboard_id=dashboard_id,
+            description=description,
+            changes=changes or {},
+            success=success,
+            error_message=error_message,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            session_id=session_id,
+            metadata=metadata or {}
+        )

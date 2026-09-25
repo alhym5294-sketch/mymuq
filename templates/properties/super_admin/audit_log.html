@@ -1,0 +1,173 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">📋 سجل التدقيق</h2>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="filter-section">
+            <form method="get" class="form-inline">
+                <div class="form-group mr-2">
+                    <label>الإجراء:</label>
+                    <select name="action" class="form-control ml-2">
+                        <option value="all" {% if action_filter == 'all' %}selected{% endif %}>الكل</option>
+                        {% for value, label in action_choices %}
+                        <option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group mr-2">
+                    <label>الهدف:</label>
+                    <select name="target" class="form-control ml-2">
+                        <option value="all" {% if target_filter == 'all' %}selected{% endif %}>الكل</option>
+                        {% for value, label in target_choices %}
+                        <option value="{{ value }}" {% if target_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group mr-2">
+                    <label>Super Admin:</label>
+                    <select name="super_admin" class="form-control ml-2">
+                        <option value="all" {% if super_admin_filter == 'all' %}selected{% endif %}>الكل</option>
+                        {% for admin in super_admins %}
+                        <option value="{{ admin.username }}" {% if super_admin_filter == admin.username %}selected{% endif %}>
+                            {{ admin.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group mr-2">
+                    <label>من:</label>
+                    <input type="date" name="date_from" class="form-control ml-2" value="{{ date_from }}">
+                </div>
+                <div class="form-group mr-2">
+                    <label>إلى:</label>
+                    <input type="date" name="date_to" class="form-control ml-2" value="{{ date_to }}">
+                </div>
+                <button type="submit" class="btn btn-primary">تصفية</button>
+                <a href="{% url 'super_admin_audit_log' %}" class="btn btn-secondary">إعادة تعيين</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Audit Log Table -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="dashboard-table">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>التوقيت</th>
+                            <th>Super Admin</th>
+                            <th>الإجراء</th>
+                            <th>الهدف</th>
+                            <th>اللوحة</th>
+                            <th>الوصف</th>
+                            <th>النتيجة</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in page_obj %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                            <td>
+                                <strong>{{ log.super_admin.username }}</strong>
+                            </td>
+                            <td>
+                                <span class="status-badge status-active">{{ log.get_action_display }}</span>
+                            </td>
+                            <td>
+                                {{ log.target_type }}
+                                {% if log.target_id %}
+                                #{{ log.target_id }}
+                                {% endif %}
+                                {% if log.target_name %}
+                                <br><small>{{ log.target_name }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.dashboard_type %}
+                                {{ log.dashboard_type }}:{{ log.dashboard_id }}
+                                {% else %}
+                                <span style="color: #999;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ log.description|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                {% if log.success %}
+                                <span style="color: #28a745;">✅ نجح</span>
+                                {% else %}
+                                <span style="color: #dc3545;">❌ فشل</span>
+                                {% if log.error_message %}
+                                <br><small style="color: #999;">{{ log.error_message|truncatewords:5 }}</small>
+                                {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ log.ip_address }}</small>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 30px;">
+                                <p style="color: #666;">لا توجد سجلات تدقيق مطابقة للبحث</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&action={{ action_filter }}&target={{ target_filter }}&super_admin={{ super_admin_filter }}&date_from={{ date_from }}&date_to={{ date_to }}">السابق</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&action={{ action_filter }}&target={{ target_filter }}&super_admin={{ super_admin_filter }}&date_from={{ date_from }}&date_to={{ date_to }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&action={{ action_filter }}&target={{ target_filter }}&super_admin={{ super_admin_filter }}&date_from={{ date_from }}&date_to={{ date_to }}">التالي</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

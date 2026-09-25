@@ -17,7 +17,8 @@ from .models import (
     JobCategory, Job, JobApplication,
     TravelCompany, TravelCompanyImage, TravelCompanyVideo, TravelCompanyReview, TravelCompanyRatingBreakdown,
     ServiceProviderCategory, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderSchedule,
-    ServiceProviderAvailability, ServiceProviderReview, ServiceProviderRatingBreakdown, SupportMessage
+    ServiceProviderAvailability, ServiceProviderReview, ServiceProviderRatingBreakdown, SupportMessage,
+    SuperAdminSession, DashboardStats, SuperAdminAuditLog
 )
 
 
@@ -1139,3 +1140,154 @@ class SupportMessageAdmin(admin.ModelAdmin):
     mark_as_in_progress.short_description = 'تحديد قيد المعالجة'
     
     actions = [mark_as_resolved, mark_as_in_progress]
+
+
+# ============================================================================
+# Super Admin System Admin Classes
+# ============================================================================
+
+@admin.register(SuperAdminSession)
+class SuperAdminSessionAdmin(admin.ModelAdmin):
+    """Admin interface for Super Admin sessions"""
+    list_display = (
+        'super_admin', 'dashboard_type', 'dashboard_id', 'target_user',
+        'session_type', 'is_active', 'started_at', 'actions_count', 'safety_violations'
+    )
+    list_filter = ('session_type', 'is_active', 'dashboard_type', 'started_at')
+    search_fields = ('super_admin__username', 'target_user__username')
+    readonly_fields = ('started_at', 'ended_at', 'actions_count', 'actions_log', 'safety_violations')
+    list_editable = ('is_active',)
+    
+    fieldsets = (
+        ('Session Information', {
+            'fields': ('super_admin', 'dashboard_type', 'dashboard_id', 'target_user', 'session_type')
+        }),
+        ('Status', {
+            'fields': ('is_active', 'started_at', 'ended_at')
+        }),
+        ('Security Tracking', {
+            'fields': ('ip_address', 'user_agent')
+        }),
+        ('Activity', {
+            'fields': ('actions_count', 'actions_log', 'safety_violations')
+        }),
+        ('Termination', {
+            'fields': ('terminated_by', 'termination_reason'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def has_add_permission(self, request):
+        # Only super admins can manually add sessions (normally created programmatically)
+        return request.user.is_superuser
+    
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+    
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+@admin.register(DashboardStats)
+class DashboardStatsAdmin(admin.ModelAdmin):
+    """Admin interface for Dashboard statistics"""
+    list_display = (
+        'dashboard_type', 'dashboard_id', 'owner_name', 'status',
+        'total_users', 'active_users', 'total_properties', 'health_score',
+        'error_count', 'last_calculated'
+    )
+    list_filter = ('dashboard_type', 'status', 'last_calculated')
+    search_fields = ('owner_name', 'owner__username')
+    readonly_fields = ('created_at', 'updated_at', 'last_calculated')
+    list_editable = ('status',)
+    
+    fieldsets = (
+        ('Dashboard Information', {
+            'fields': ('dashboard_type', 'dashboard_id', 'owner', 'owner_name')
+        }),
+        ('User Statistics', {
+            'fields': ('total_users', 'active_users', 'new_users_today')
+        }),
+        ('Content Statistics', {
+            'fields': ('total_properties', 'active_properties', 'featured_properties')
+        }),
+        ('Activity Statistics', {
+            'fields': ('total_activity', 'activity_today', 'last_activity')
+        }),
+        ('Health Metrics', {
+            'fields': ('health_score', 'error_count', 'errors_today')
+        }),
+        ('Performance', {
+            'fields': ('avg_response_time', 'uptime_percentage')
+        }),
+        ('Status', {
+            'fields': ('status',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at', 'last_calculated'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['recalculate_health_scores', 'reset_error_counts']
+    
+    @admin.action(description='Recalculate Health Scores')
+    def recalculate_health_scores(self, request, queryset):
+        for stats in queryset:
+            stats.calculate_health_score()
+        self.message_user(request, f'Health scores recalculated for {queryset.count()} dashboards')
+    
+    @admin.action(description='Reset Error Counts')
+    def reset_error_counts(self, request, queryset):
+        queryset.update(error_count=0, errors_today=0)
+        self.message_user(request, f'Error counts reset for {queryset.count()} dashboards')
+
+
+@admin.register(SuperAdminAuditLog)
+class SuperAdminAuditLogAdmin(admin.ModelAdmin):
+    """Admin interface for Super Admin audit logs"""
+    list_display = (
+        'super_admin', 'action', 'target_type', 'target_name',
+        'dashboard_type', 'success', 'ip_address', 'timestamp'
+    )
+    list_filter = ('action', 'target_type', 'success', 'dashboard_type', 'timestamp')
+    search_fields = ('super_admin__username', 'target_name', 'description')
+    readonly_fields = ('timestamp', 'changes', 'metadata')
+    list_per_page = 50
+    
+    fieldsets = (
+        ('Action Information', {
+            'fields': ('super_admin', 'action', 'target_type', 'target_id', 'target_name')
+        }),
+        ('Dashboard Context', {
+            'fields': ('dashboard_type', 'dashboard_id')
+        }),
+        ('Details', {
+            'fields': ('description', 'changes')
+        }),
+        ('Result', {
+            'fields': ('success', 'error_message')
+        }),
+        ('Security Tracking', {
+            'fields': ('ip_address', 'user_agent', 'session_id')
+        }),
+        ('Metadata', {
+            'fields': ('metadata',),
+            'classes': ('collapse',)
+        }),
+        ('Timestamp', {
+            'fields': ('timestamp',)
+        }),
+    )
+    
+    def has_add_permission(self, request):
+        # Logs are created programmatically, not manually
+        return False
+    
+    def has_change_permission(self, request, obj=None):
+        # Logs should be read-only once created
+        return False
+    
+    def has_delete_permission(self, request, obj=None):
+        # Only super admins can delete logs (for data retention policies)
+        return request.user.is_superuser

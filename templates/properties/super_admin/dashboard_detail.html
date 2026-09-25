@@ -1,0 +1,293 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e; margin: 0;">
+                تفاصيل اللوحة: {{ stats.owner_name }}
+            </h2>
+            <div>
+                <a href="{% url 'super_admin_dashboards' %}" class="btn btn-secondary">
+                    ← العودة للوحات
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Information -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📋 معلومات اللوحة</h4>
+            <table class="table table-sm">
+                <tr>
+                    <td><strong>النوع:</strong></td>
+                    <td>{{ stats.get_dashboard_type_display }}</td>
+                </tr>
+                <tr>
+                    <td><strong>المعرف:</strong></td>
+                    <td>{{ stats.dashboard_id }}</td>
+                </tr>
+                <tr>
+                    <td><strong>المالك:</strong></td>
+                    <td>{{ stats.owner_name }}</td>
+                </tr>
+                <tr>
+                    <td><strong>الحالة:</strong></td>
+                    <td>
+                        <span class="status-badge status-{{ stats.status }}">
+                            {{ stats.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>تاريخ الإنشاء:</strong></td>
+                    <td>{{ stats.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                <tr>
+                    <td><strong>آخر تحديث:</strong></td>
+                    <td>{{ stats.updated_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📊 الإحصائيات</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: 700; color: #17a2b8;">{{ stats.total_users }}</div>
+                    <div style="font-size: 12px; color: #666;">إجمالي المستخدمين</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: 700; color: #28a745;">{{ stats.active_users }}</div>
+                    <div style="font-size: 12px; color: #666;">مستخدم نشط</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: 700; color: #ffc107;">{{ stats.total_properties }}</div>
+                    <div style="font-size: 12px; color: #666;">إجمالي العقارات</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: 700; color: #dc3545;">{{ stats.error_count }}</div>
+                    <div style="font-size: 12px; color: #666;">الأخطاء</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Health Score -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">❤️ صحة اللوحة</h4>
+            <div class="progress" style="height: 30px; margin-bottom: 10px;">
+                <div class="progress-bar 
+                    {% if stats.health_score >= 90 %}bg-success
+                    {% elif stats.health_score >= 70 %}bg-info
+                    {% elif stats.health_score >= 50 %}bg-warning
+                    {% else %}bg-danger{% endif %}" 
+                    role="progressbar" 
+                    style="width: {{ stats.health_score }}%;" 
+                    aria-valuenow="{{ stats.health_score }}" 
+                    aria-valuemin="0" 
+                    aria-valuemax="100">
+                    {{ stats.health_score }}% - 
+                    {% if stats.health_score >= 90 %}ممتازة
+                    {% elif stats.health_score >= 70 %}جيدة
+                    {% elif stats.health_score >= 50 %}متوسطة
+                    {% else %}حرجة{% endif %}
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                <span>آخر حساب: {{ stats.last_calculated|timesince }} ago</span>
+                <span>الأخطاء اليوم: {{ stats.errors_today }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Tab -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">👥 المستخدمون المرتبطون</h4>
+            {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>الدور</th>
+                            <th>الحالة</th>
+                            <th>آخر نشاط</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.role.display_name }}</td>
+                            <td>
+                                <span class="status-badge status-active">نشط</span>
+                            </td>
+                            <td>غير متوفر</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا يوجد مستخدمون مرتبطون</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📈 النشاط الأخير</h4>
+            {% if recent_activity %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>الحالة</th>
+                            <th>السعر</th>
+                            <th>تاريخ الإضافة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in recent_activity %}
+                        <tr>
+                            <td>{{ activity.title }}</td>
+                            <td>{{ activity.get_type_display }}</td>
+                            <td>{{ activity.get_status_display }}</td>
+                            <td>{{ activity.price }}</td>
+                            <td>{{ activity.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا يوجد نشاط حديث</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Audit Logs for this Dashboard -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📋 سجل التدقيق للوحة</h4>
+            {% if audit_logs %}
+            {% for log in audit_logs %}
+            <div class="audit-log-entry {% if log.success %}success{% else %}failure{% endif %}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>{{ log.super_admin.username }}</strong>
+                        <span style="margin: 0 10px;">→</span>
+                        <span>{{ log.get_action_display }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 12px; color: #666;">{{ log.timestamp|timesince }} ago</div>
+                    </div>
+                </div>
+                {% if log.description %}
+                <div style="margin-top: 5px; font-size: 13px; color: #555;">{{ log.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا يوجد سجلات تدقيق لهذه اللوحة</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">⚡ الإجراءات</h4>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="action-btn btn-view" onclick="startViewOnlyMode('{{ dashboard_type }}', {{ dashboard_id }})">
+                    👁️ وضع المراقبة
+                </button>
+                <button class="action-btn btn-impersonate" onclick="recalculateStats()">
+                    🔄 إعادة حساب الإحصائيات
+                </button>
+                {% if stats.status == 'active' %}
+                <button class="action-btn btn-suspend" onclick="suspendDashboard()">
+                    ⏸️ تعليق اللوحة
+                </button>
+                {% else %}
+                <button class="action-btn btn-view" onclick="activateDashboard()">
+                    ✅ تفعيل اللوحة
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function startViewOnlyMode(dashboardType, dashboardId) {
+    if (confirm('هل تريد بدء وضع المراقبة لهذه اللوحة؟')) {
+        const url = `{% url 'start_view_only_mode' 'broker' 0 %}`.replace('broker', dashboardType).replace('0', dashboardId);
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('تم بدء وضع المراقبة بنجاح');
+                location.reload();
+            } else {
+                alert('فشل بدء وضع المراقبة: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ: ' + error);
+        });
+    }
+}
+
+function recalculateStats() {
+    if (confirm('هل تريد إعادة حساب الإحصائيات؟')) {
+        // This would call an API endpoint to recalculate stats
+        alert('سيتم إعادة حساب الإحصائيات قريباً');
+    }
+}
+
+function suspendDashboard() {
+    if (confirm('هل أنت متأكد من تعليق هذه اللوحة؟')) {
+        // This would call an API endpoint to suspend the dashboard
+        alert('سيتم تعليق اللوحة قريباً');
+    }
+}
+
+function activateDashboard() {
+    if (confirm('هل تريد تفعيل هذه اللوحة؟')) {
+        // This would call an API endpoint to activate the dashboard
+        alert('سيتم تفعيل اللوحة قريباً');
+    }
+}
+</script>
+{% endblock %}

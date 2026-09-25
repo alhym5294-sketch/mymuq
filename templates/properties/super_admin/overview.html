@@ -1,0 +1,270 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">نظرة عامة على النظام</h2>
+    </div>
+</div>
+
+<!-- System Health Cards -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">🖥️</div>
+            <div class="stat-value">{{ system_health.total_dashboards }}</div>
+            <div class="stat-label">إجمالي اللوحات</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ system_health.active_dashboards }}</div>
+            <div class="stat-label">اللوحات النشطة</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">{{ system_health.total_users }}</div>
+            <div class="stat-label">إجمالي المستخدمين</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">❌</div>
+            <div class="stat-value">{{ system_health.total_errors }}</div>
+            <div class="stat-label">الأخطاء</div>
+        </div>
+    </div>
+</div>
+
+<!-- Health Score -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">صحة النظام</h4>
+            <div class="progress" style="height: 25px; margin-bottom: 10px;">
+                <div class="progress-bar 
+                    {% if system_health.overall_health >= 90 %}bg-success
+                    {% elif system_health.overall_health >= 70 %}bg-info
+                    {% elif system_health.overall_health >= 50 %}bg-warning
+                    {% else %}bg-danger{% endif %}" 
+                    role="progressbar" 
+                    style="width: {{ system_health.overall_health }}%;" 
+                    aria-valuenow="{{ system_health.overall_health }}" 
+                    aria-valuemin="0" 
+                    aria-valuemax="100">
+                    {{ system_health.overall_health|floatformat:1 }}%
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                <span>متوسط الصحة: {{ system_health.average_health_score|floatformat:1 }}</span>
+                <span>اللوحات الموقوفة: {{ system_health.suspended_dashboards }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">إحصائيات النشاط</h4>
+            <div style="display: flex; justify-content: space-around; text-align: center;">
+                <div>
+                    <div style="font-size: 24px; font-weight: 700; color: #17a2b8;">{{ system_health.active_users }}</div>
+                    <div style="font-size: 12px; color: #666;">مستخدم نشط</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: 700; color: #28a745;">{{ system_health.active_dashboards }}</div>
+                    <div style="font-size: 12px; color: #666;">لوحة نشطة</div>
+                </div>
+                <div>
+                    <div style="font-size: 24px; font-weight: 700; color: #ffc107;">{{ system_health.total_errors }}</div>
+                    <div style="font-size: 12px; color: #666;">خطأ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Sessions -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">🔐 الجلسات النشطة - وضع المراقبة</h4>
+            {% if active_sessions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Super Admin</th>
+                            <th>الهدف</th>
+                            <th>النوع</th>
+                            <th>الوقت</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in active_sessions %}
+                        <tr>
+                            <td>{{ session.super_admin.username }}</td>
+                            <td>{{ session.dashboard_type }}:{{ session.dashboard_id }}</td>
+                            <td>
+                                <span class="status-badge {% if session.session_type == 'view_only' %}status-active{% else %}status-warning{% endif %}">
+                                    {{ session.get_session_type_display }}
+                                </span>
+                            </td>
+                            <td>{{ session.started_at|timesince }} ago</td>
+                            <td>
+                                <button class="action-btn btn-suspend" onclick="terminateSession({{ session.id }})">
+                                    إنهاء
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد جلسات نشطة حالياً</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Audit Logs -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📋 آخر عمليات التدقيق</h4>
+            {% if recent_logs %}
+            {% for log in recent_logs %}
+            <div class="audit-log-entry {% if log.success %}success{% else %}failure{% endif %}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>{{ log.super_admin.username }}</strong>
+                        <span style="margin: 0 10px;">→</span>
+                        <span>{{ log.get_action_display }}</span>
+                        <span style="margin: 0 10px;">→</span>
+                        <span>{{ log.target_type }}:{{ log.target_id }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 12px; color: #666;">{{ log.timestamp|timesince }} ago</div>
+                        <div style="font-size: 11px; color: #999;">{{ log.ip_address }}</div>
+                    </div>
+                </div>
+                {% if log.description %}
+                <div style="margin-top: 5px; font-size: 13px; color: #555;">{{ log.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="{% url 'super_admin_audit_log' %}" class="btn btn-primary">عرض جميع السجلات</a>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد سجلات تدقيق حديثة</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Statistics Summary -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📊 إحصائيات اللوحات</h4>
+            {% if dashboard_stats %}
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>المالك</th>
+                            <th>المستخدمين</th>
+                            <th>العقارات</th>
+                            <th>الصحة</th>
+                            <th>الحالة</th>
+                            <th>آخر نشاط</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in dashboard_stats|slice:":5" %}
+                        <tr>
+                            <td>{{ stat.get_dashboard_type_display }}</td>
+                            <td>{{ stat.owner_name }}</td>
+                            <td>{{ stat.total_users }}</td>
+                            <td>{{ stat.total_properties }}</td>
+                            <td>
+                                <span class="health-{{ 'excellent' if stat.health_score >= 90 else 'good' if stat.health_score >= 70 else 'warning' if stat.health_score >= 50 else 'critical' }}">
+                                    {{ stat.health_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ stat.status }}">{{ stat.get_status_display }}</span>
+                            </td>
+                            <td>{{ stat.last_activity|timesince }} ago</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="{% url 'super_admin_dashboards' %}" class="btn btn-primary">عرض جميع اللوحات</a>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد لوحات مسجلة</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function terminateSession(sessionId) {
+    if (confirm('هل أنت متأكد من إنهاء هذه الجلسة؟')) {
+        fetch(`{% url 'terminate_session' 0 %}`.replace('0', sessionId), {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('فشل إنهاء الجلسة: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ: ' + error);
+        });
+    }
+}
+
+function refreshDashboardStats() {
+    fetch('{% url "super_admin_api_system_health" %}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update health score
+                const healthBar = document.querySelector('.progress-bar');
+                const healthScore = data.health.overall_health;
+                healthBar.style.width = healthScore + '%';
+                healthBar.setAttribute('aria-valuenow', healthScore);
+                healthBar.textContent = healthScore.toFixed(1) + '%';
+                
+                // Update other stats
+                document.querySelectorAll('.stat-value').forEach((el, index) => {
+                    const keys = ['total_dashboards', 'active_dashboards', 'total_users', 'total_errors'];
+                    if (keys[index] && data.health[keys[index]] !== undefined) {
+                        el.textContent = data.health[keys[index]];
+                    }
+                });
+            }
+        })
+        .catch(error => console.error('Error refreshing stats:', error));
+}
+</script>
+{% endblock %}
