@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-سكريبت سريع لإنشاء Super Admin
-استخدم: python create_super_admin.py <username>
+Quick script to create Super Admin
+Usage: python create_super_admin.py <username>
 """
 
 import os
@@ -17,25 +17,25 @@ from properties.models import Role, UserRole
 
 
 def create_super_admin(username, password=None):
-    """إنشاء مستخدم Super Admin أو تعيين الصلاحية"""
+    """Create Super Admin user or assign permissions"""
     
-    # التحقق من وجود المستخدم
+    # Check if user exists
     try:
         user = User.objects.get(username=username)
-        print(f"✅ المستخدم '{username}' موجود بالفعل")
+        print(f"User '{username}' already exists")
     except User.DoesNotExist:
-        print(f"⚠️  المستخدم '{username}' غير موجود")
+        print(f"User '{username}' does not exist")
         
-        # إذا لم يتم توفير كلمة المرور، اسأل عنها
+        # If password not provided, ask for it
         if password is None:
-            print("هل تريد إنشاء مستخدم جديد؟ (y/n): ", end="")
+            print("Do you want to create a new user? (y/n): ", end="")
             choice = input().lower()
             
             if choice == 'y':
-                email = input("البريد الإلكتروني: ")
-                password = input("كلمة المرور: ")
+                email = input("Email: ")
+                password = input("Password: ")
             else:
-                print("❌ لم يتم إنشاء المستخدم")
+                print("User creation cancelled")
                 return
         else:
             email = f"{username}@example.com"
@@ -45,9 +45,9 @@ def create_super_admin(username, password=None):
             email=email,
             password=password
         )
-        print(f"✅ تم إنشاء المستخدم '{username}' بنجاح")
+        print(f"User '{username}' created successfully")
     
-    # إنشاء أو الحصول على دور Super Admin
+    # Create or get Super Admin role
     role, created = Role.objects.get_or_create(
         name='super_admin',
         defaults={
@@ -71,11 +71,11 @@ def create_super_admin(username, password=None):
     )
     
     if created:
-        print("✅ تم إنشاء دور Super Admin")
+        print("Super Admin role created")
     else:
-        print("✅ دور Super Admin موجود بالفعل")
+        print("Super Admin role already exists")
     
-    # تعيين الدور للمستخدم
+    # Assign role to user
     user_role, role_created = UserRole.objects.get_or_create(
         user=user,
         role=role,
@@ -83,21 +83,21 @@ def create_super_admin(username, password=None):
     )
     
     if role_created:
-        print(f"✅ تم تعيين دور Super Admin للمستخدم '{username}'")
+        print(f"Super Admin role assigned to user '{username}'")
     else:
-        print(f"⚠️  المستخدم '{username}' لديه بالفعل دور Super Admin")
+        print(f"User '{username}' already has Super Admin role")
     
-    # عرض المعلومات
-    print(f"\n🎉 معلومات المستخدم:")
-    print(f"   اسم المستخدم: {user.username}")
-    print(f"   البريد: {user.email}")
-    print(f"   هو Superuser: {user.is_superuser}")
-    print(f"   هو Staff: {user.is_staff}")
-    print(f"   الدور: {role.display_name}")
+    # Display information
+    print(f"\nUser Information:")
+    print(f"   Username: {user.username}")
+    print(f"   Email: {user.email}")
+    print(f"   Is Superuser: {user.is_superuser}")
+    print(f"   Is Staff: {user.is_staff}")
+    print(f"   Role: {role.display_name}")
     
-    print(f"\n🔗 روابط الوصول:")
-    print(f"   لوحة التحكم المركزية: /super-admin/")
-    print(f"   لوحة الإدارة العادية: /admin-panel/")
+    print(f"\nAccess Links:")
+    print(f"   Super Admin Panel: /super-admin/")
+    print(f"   Regular Admin Panel: /admin-panel/")
     print(f"   Django Admin: /admin/")
     
     return user
@@ -105,8 +105,8 @@ def create_super_admin(username, password=None):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("الاستخدام: python create_super_admin.py <username> [password]")
-        print("مثال: python create_super_admin.py SuperAdmin 12345")
+        print("Usage: python create_super_admin.py <username> [password]")
+        print("Example: python create_super_admin.py SuperAdmin 12345")
         sys.exit(1)
     
     username = sys.argv[1]
