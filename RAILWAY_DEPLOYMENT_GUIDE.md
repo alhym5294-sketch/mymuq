@@ -63,7 +63,7 @@ SECRET_KEY=qKFMZjDLo_jl1gNXN4zq7WPV9Fs_sqm_PzXwzyTQPqj2tLmVpb1afEbCvgpD1mK6KK8
 DEBUG=False
 
 # Allowed hosts (comma-separated)
-ALLOWED_HOSTS=daluailiraq.com,www.daluailiraq.com
+ALLOWED_HOSTS=muqq.up.railway.app,daluailiraq.com,www.daluailiraq.com
 ```
 
 #### Database Configuration
@@ -89,7 +89,7 @@ VAPID_SUBJECT=mailto:admin@daluailiraq.com
 #### Security Settings
 ```bash
 # CSRF trusted origins (comma-separated HTTPS URLs)
-CSRF_TRUSTED_ORIGINS=https://daluailiraq.com,https://www.daluailiraq.com
+CSRF_TRUSTED_ORIGINS=https://muqq.up.railway.app,https://daluailiraq.com,https://www.daluailiraq.com
 
 # Secure cookies (set to True in production with HTTPS)
 SECURE_SSL_REDIRECT=True

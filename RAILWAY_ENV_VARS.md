@@ -12,7 +12,7 @@ SECRET_KEY=qKFMZjDLo_jl1gNXN4zq7WPV9Fs_sqm_PzXwzyTQPqj2tLmVpb1afEbCvgpD1mK6KK8
 DEBUG=False
 
 # Allowed Hosts (replace with your actual domain)
-ALLOWED_HOSTS=daluailiraq.com,www.daluailiraq.com,muqq.up.railway.app
+ALLOWED_HOSTS=muqq.up.railway.app,daluailiraq.com,www.daluailiraq.com
 
 # =============================================================================
 # VAPID Keys for Push Notifications
@@ -26,7 +26,7 @@ VAPID_SUBJECT=mailto:admin@daluailiraq.com
 # Security Settings
 # =============================================================================
 
-CSRF_TRUSTED_ORIGINS=https://daluailiraq.com,https://www.daluailiraq.com,https://muqq.up.railway.app
+CSRF_TRUSTED_ORIGINS=https://muqq.up.railway.app,https://daluailiraq.com,https://www.daluailiraq.com
 SECURE_SSL_REDIRECT=True
 SESSION_COOKIE_SECURE=True
 CSRF_COOKIE_SECURE=True
