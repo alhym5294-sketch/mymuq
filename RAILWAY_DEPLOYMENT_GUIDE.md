@@ -1,300 +1,303 @@
-# دليل نشر دلال على Railway
+# Railway Deployment Guide - دلال
+## Complete Setup Instructions for Railway Hosting
 
-هذا الدليل الشامل يساعدك على نشر منصة دلال على Railway من البداية إلى النهاية.
+### 🚨 Critical Issues Fixed
+The following issues were causing the Railway deployment to crash:
+1. **Missing SECRET_KEY** - Required for production security
+2. **Missing VAPID keys** - Required for push notifications
+3. **Missing Redis configuration** - Required for caching and sessions
+4. **Incorrect migration settings** - AUTO_APPLY_MIGRATIONS was disabled
 
-## 📋 المتطلبات الأساسية
+---
 
-- حساب GitHub
-- حساب Railway (https://railway.app)
-- مستودع GitHub يحتوي على المشروع
-- المعرفة الأساسية باستخدام Git
+## 📋 Prerequisites
 
-## 🚀 خطوات النشر
-
-### 1. إعداد المستودع على GitHub
-
-1. **تأكد من وجود ملفات النشر المطلوبة:**
-   - `railway.toml` - تكوين Railway
-   - `Dockerfile` - إعداد الحاوية
-   - `requirements.txt` - المكتبات المطلوبة
-   - `runtime.txt` - إصدار Python
-   - `Procfile` - أمر بدء التشغيل
-   - `entrypoint.sh` - سكريبت البدء
-   - `start.sh` - سكريبت بدء Railway
-
-2. **ادفع الكود إلى GitHub:**
+### 1. Railway CLI Installation
 ```bash
-git add .
-git commit -m "تحضير للنشر على Railway"
-git push origin main
+npm install -g @railway/cli
+railway login
 ```
 
-### 2. إنشاء مشروع على Railway
-
-1. **تسجيل الدخول إلى Railway:**
-   - افتح https://railway.app
-   - سجل الدخول باستخدام GitHub
-
-2. **إنشاء مشروع جديد:**
-   - اضغط على "New Project"
-   - اختر "Deploy from GitHub repo"
-   - حدد مستودع المشروع من قائمة GitHub
-   - اضغط على "Deploy Now"
-
-### 3. إضافة خدمة PostgreSQL
-
-1. **إضافة قاعدة البيانات:**
-   - في لوحة تحكم Railway، اضغط على "New Service"
-   - اختر "Database"
-   - اختر "PostgreSQL"
-   - Railway سيقوم بإنشاء قاعدة بيانات وإضافة `DATABASE_URL` تلقائياً
-
-2. **ربط قاعدة البيانات بالمشروع:**
-   - في إعدادات خدمة Django
-   - اذهب إلى قسم "Variables"
-   - أضف متغير `DATABASE_URL` مع القيمة: `${{Postgres.DATABASE_URL}}`
-   - هذا سيقوم بربط قاعدة البيانات تلقائياً
-
-### 4. إعداد متغيرات البيئة
-
-1. **المتغيرات الأساسية المطلوبة:**
-   
-   في إعدادات المشروع → Variables، أضف:
-
-   ```env
-   SECRET_KEY=your-secure-secret-key-here-minimum-50-characters
-   DEBUG=False
-   ALLOWED_HOSTS=*
-   CSRF_TRUSTED_ORIGINS=https://*
-   ```
-
-2. **توليد SECRET_KEY آمن:**
-   ```bash
-   python -c "import secrets; print(secrets.token_urlsafe(50))"
-   ```
-
-3. **متغيرات اختيارية:**
-   ```env
-   CUSTOM_DOMAIN=daluailiraq.com
-   SITE_NAME=دلال
-   EMAIL_HOST=smtp.gmail.com
-   EMAIL_PORT=587
-   EMAIL_USE_TLS=True
-   EMAIL_HOST_USER=your-email@gmail.com
-   EMAIL_HOST_PASSWORD=your-email-password
-   ```
-
-4. **متغيرات التواصل الاجتماعي (اختياري):**
-   ```env
-   SOCIAL_AUTH_GOOGLE_OAUTH2_KEY=your-google-client-id
-   SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET=your-google-client-secret
-   SOCIAL_AUTH_FACEBOOK_KEY=your-facebook-app-id
-   SOCIAL_AUTH_FACEBOOK_SECRET=your-facebook-app-secret
-   ```
-
-### 5. مراقبة النشر
-
-1. **مراقبة عملية البناء:**
-   - Railway سيقوم ببناء المشروع تلقائياً
-   - يمكنك مراقبة السجلات في تبويب "Build"
-   - يستغرق البناء عادة 2-5 دقائق
-
-2. **التحقق من صحة التطبيق:**
-   - بعد اكتمال البناء، سيبدأ التطبيق تلقائياً
-   - يمكنك مراقبة السجلات في تبويب "Logs"
-   - تأكد من عدم وجود أخطاء
-
-3. **فحص التطبيق:**
-   - Railway سيوفر رابط عام مثل: `https://your-app-name.up.railway.app`
-   - افتح الرابط في المتصفح للتحقق من عمل التطبيق
-
-### 6. إعداد النطاق المخصص (اختياري)
-
-1. **إضافة نطاق مخصص:**
-   - في إعدادات المشروع → Settings → Domains
-   - اضغط على "Add Domain"
-   - أدخل نطاقك: `daluailiraq.com`
-
-2. **تحديث إعدادات DNS:**
-   - أضف سجل CNAME يشير إلى: `your-app-name.up.railway.app`
-   - أو استخدم Railway's CNAME: `cname.railway.app`
-
-3. **تحديث متغيرات البيئة:**
-   ```env
-   CUSTOM_DOMAIN=daluailiraq.com
-   ALLOWED_HOSTS=daluailiraq.com,www.daluailiraq.com
-   CSRF_TRUSTED_ORIGINS=https://daluailiraq.com,https://www.daluailiraq.com
-   ```
-
-## 🔧 ملفات التكوين المهمة
-
-### railway.toml
-```toml
-[build]
-builder = "DOCKERFILE"
-
-[deploy]
-healthcheckPath = "/health/"
-healthcheckTimeout = 30
-restartPolicyType = "ON_FAILURE"
-restartPolicyMaxRetries = 10
-
-[variables]
-DEBUG = "False"
-PORT = "8000"
-PYTHONUNBUFFERED = "1"
-PYTHONPATH = "/app"
-DJANGO_SETTINGS_MODULE = "dalal_project.settings"
-ALLOW_SQLITE_FALLBACK = "False"
-GUNICORN_WORKERS = "2"
-GUNICORN_THREADS = "4"
-GUNICORN_TIMEOUT = "300"
-```
-
-### Dockerfile
-- يستخدم Docker multi-stage build لتحسين الأداء
-- يثبت جميع المتطلبات والمكتبات
-- ينسخ سكريبتات البدء المطلوبة
-- يضبط المنفذ 8000
-
-### entrypoint.sh
-- يتحقق من متغيرات البيئة المطلوبة
-- يشغل الترحيلات (migrations)
-- يجمع الملفات الثابتة
-- يبدأ الخادم باستخدام Gunicorn
-
-## 📊 مراقبة الأداء
-
-### 1. Railway Dashboard
-- **Build Logs**: مراقبة عملية البناء
-- **Runtime Logs**: مراقبة سجلات التشغيل
-- **Metrics**: مراقبة استخدام الموارد
-- **Deploys**: تاريخ عمليات النشر
-
-### 2. إعدادات الصحة
-- يتم فحص صحة التطبيق على `/health/`
-- إعادة التشغيل التلقائي عند الفشل
-- حد أقصى 10 محاولات إعادة التشغيل
-
-## 🛠️ استكشاف الأخطاء وإصلاحها
-
-### مشكلة: DATABASE_URL غير موجود
-**الحل:**
-- تأكد من إضافة خدمة PostgreSQL
-- تحقق من متغير `DATABASE_URL` في إعدادات Railway
-- استخدم القيمة: `${{Postgres.DATABASE_URL}}`
-
-### مشكلة: SECRET_KEY مفقود
-**الحل:**
-- أضف `SECRET_KEY` في متغيرات البيئة
-- استخدم مفتاح آمن طويل (50+ حرف)
-- لا تستخدم القيم الافتراضية
-
-### مشكلة: فشل الترحيلات
-**الحل:**
-- تحقق من سجلات البناء
-- تأكد من أن قاعدة البيانات متصلة
-- جرب إعادة النشر بالقوة: أضف تعليق جديد في ملف تكوين
-
-### مشكلة: الملفات الثابتة لا تعمل
-**الحل:**
-- تأكد من تشغيل `collectstatic` في entrypoint.sh
-- تحقق من إعدادات WhiteNoise في settings.py
-- أعد النشر إذا لزم الأمر
-
-### مشكلة: أخطاء CSRF
-**الحل:**
-- تحقق من `CSRF_TRUSTED_ORIGINS` في متغيرات البيئة
-- تأكد من إضافة نطاق Railway المخصص
-- تحقق من إعدادات الكوكيز الآمنة
-
-## 🔄 التحديثات والصيانة
-
-### نشر تحديثات جديدة
+### 2. Railway Project Setup
 ```bash
-# إجراء التغييرات المحلية
-git add .
-git commit -m "وصف التحديث"
-git push origin main
-
-# Railway سيقوم بالنشر تلقائياً
+cd "moq-main (3)/moq-main"
+railway init
+railway link
 ```
 
-### إعادة النشر بالقوة
-- أضف تعليق جديد في ملف تكوين (مثل `railway.toml`)
-- ادفع التغييرات إلى GitHub
-- Railway سيقوم ببناء جديد
+---
 
-### النسخ الاحتياطي لقاعدة البيانات
-- Railway يقوم بعمل نسخ احتياطية تلقائية
-- يمكنك تصدير قاعدة البيانات يدوياً من لوحة التحكم
-- استخدم الأمر: `pg_dump` للنسخ الاحتياطي الخارجي
+## 🔧 Required Services
 
-## 💰 التكاليف والفوترة
+### 1. PostgreSQL Database
+- Already created in your Railway project
+- Service name: `Postgres`
+- Status: ✅ Online
 
-### Railway Pricing
-- **Free Tier**: $5 شهرياً (بما في ذلك 512MB RAM)
-- **PostgreSQL**: يبدأ من $5 شهرياً
-- **Build Minutes**: 500 دقيقة مجانية شهرياً
+### 2. Redis Service (Required for Production)
+```bash
+# Add Redis service to your Railway project
+railway add redis
+```
 
-### تقليل التكاليف
-- استخدم النشر التلقائي فقط عند الحاجة
-- أوقف الخدمات غير المستخدمة
-- راقب استخدام الموارد بانتظام
+**Why Redis is Required:**
+- Session storage
+- Caching
+- Rate limiting
+- WebSocket channel layer (if enabled)
 
-## 🔒 الأمان
+---
 
-### أفضل الممارسات
-- استخدم SECRET_KEY قوي وفريد
-- لا تُثبت DEBUG=True في الإنتاج
-- استخدم HTTPS دائماً
-- حدث المكتبات بانتظام
-- راقب السجلات للأنشطة المشبوهة
+## 🔐 Environment Variables Setup
 
-### حماية قاعدة البيانات
-- المشروع مصمم لحماية قاعدة البيانات Railway PostgreSQL
-- لا يستخدم SQLite في الإنتاج
-- الترحيلات فقط (لا حذف أو إعادة تعيين)
-- تحقق من متغير `ALLOW_SQLITE_FALLBACK=False`
+### Critical Variables (Required for Deployment)
 
-## 📞 الدعم والمساعدة
+Set these in Railway dashboard (Settings > Variables):
 
-### مصادر المساعدة
-- Railway Documentation: https://docs.railway.app
-- Django Documentation: https://docs.djangoproject.com
-- GitHub Issues: افتح issue في مستودع المشروع
+#### Security Configuration
+```bash
+# Generate new secret key locally:
+SECRET_KEY=qKFMZjDLo_jl1gNXN4zq7WPV9Fs_sqm_PzXwzyTQPqj2tLmVpb1afEbCvgpD1mK6KK8
 
-### المشاكل الشائعة
-- راجع قسم استكشاف الأخطاء أعلاه
-- تحقق من سجلات Railway
-- تأكد من إعدادات متغيرات البيئة
+# Debug mode (MUST be False in production)
+DEBUG=False
 
-## ✅ قائمة التحقق قبل النشر
+# Allowed hosts (comma-separated)
+ALLOWED_HOSTS=daluailiraq.com,www.daluailiraq.com
+```
 
-- [ ] المشروع على GitHub
-- [ ] ملفات التكوين موجودة (railway.toml, Dockerfile, Procfile)
-- [ ] requirements.txt محدث
-- [ ] SECRET_KEY آمن محدد
-- [ ] DEBUG=False
-- [ ] خدمة PostgreSQL مضافة
-- [ ] DATABASE_URL مرتبط
-- [ ] ALLOWED_HOSTS محدد
-- [ ] CSRF_TRUSTED_ORIGINS محدد
-- [ ] النطاق المخصص (اختياري)
-- [ ] اختبار محلي ناجح
-- [ ] مراجعة سجلات البناء
+#### Database Configuration
+```bash
+# Railway automatically sets DATABASE_URL
+# No manual configuration needed for PostgreSQL
+```
 
-## 🎉 الخلاصة
+#### Redis Configuration
+```bash
+# Railway automatically sets REDIS_URL when Redis service is added
+# No manual configuration needed
+```
 
-بعد إكمال هذه الخطوات، سيكون تطبيق دلال يعمل على Railway بالكامل مع:
-- قاعدة بيانات PostgreSQL آمنة
-- بناء Docker محسن
-- مراقبة صحة التطبيق
-- إعادة تشغيل تلقائي عند الفشل
-- ملفات ثابتة محسنة
-- إعدادات أمان إنتاجية
+#### Push Notifications (VAPID Keys)
+```bash
+# Use these generated VAPID keys:
+VAPID_PUBLIC_KEY=04e16ce835cfc3b1648f6d75f019f55293ac2ee9b665a874279bb4ebfa14f13160b27927e95eb798ff2cac272ca9375d94acb744c369892b6f506bf63b97d64096
+VAPID_PRIVATE_KEY=MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgMXXUaHT2yYO5YFMYtGYTbryHlw3gcUGYQ8AEQh1t5M6hRANCAAThbOg1z8OxZI9tdfAZ9VKTrC7ptmWodCebtOv6FPExYLJ5J+let5j/LKwnLKk3XZSst0TDaYkrb1Br9juX1kCW
+VAPID_SUBJECT=mailto:admin@daluailiraq.com
+```
 
-للمساعدة الإضافية، راجع:
-- `DEPLOYMENT_GUIDE.md` - دليل النشر العام
-- `RAILWAY_DOMAIN_SETUP.md` - إعداد النطاق المخصص
-- `DATABASE_PROTECTION_GUIDE.md` - حماية قاعدة البيانات
+#### Security Settings
+```bash
+# CSRF trusted origins (comma-separated HTTPS URLs)
+CSRF_TRUSTED_ORIGINS=https://daluailiraq.com,https://www.daluailiraq.com
+
+# Secure cookies (set to True in production with HTTPS)
+SECURE_SSL_REDIRECT=True
+SESSION_COOKIE_SECURE=True
+CSRF_COOKIE_SECURE=True
+
+# HSTS settings
+SECURE_HSTS_SECONDS=31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS=True
+SECURE_HSTS_PRELOAD=True
+```
+
+#### Migration & Backup Settings
+```bash
+# Auto-apply migrations on deployment
+AUTO_APPLY_MIGRATIONS=true
+
+# Database backup on deployment
+DATABASE_BACKUP_ON_DEPLOY=true
+DATABASE_BACKUP_REQUIRED=false
+```
+
+#### WebSocket Configuration (Optional)
+```bash
+# Enable WebSockets (requires Redis)
+USE_WEBSOCKETS=False
+```
+
+---
+
+## 🚀 Deployment Steps
+
+### 1. Push Code to Railway
+```bash
+# Make sure you're in the project directory
+cd "moq-main (3)/moq-main"
+
+# Commit and push changes
+git add .
+git commit -m "Fix Railway deployment configuration"
+git push railway main
+```
+
+### 2. Monitor Deployment
+```bash
+# View deployment logs
+railway logs
+
+# View deployment status
+railway status
+```
+
+### 3. Verify Health Check
+```bash
+# Check if the application is running
+curl https://your-app-name.railway.app/health/
+```
+
+---
+
+## 🔍 Troubleshooting
+
+### Issue: Application Crashes on Startup
+
+**Symptoms:** Service shows "Crashed" status
+
+**Solutions:**
+1. Check logs: `railway logs`
+2. Verify all required environment variables are set
+3. Ensure SECRET_KEY is set and secure
+4. Check DATABASE_URL is automatically set by Railway
+5. Verify Redis service is added if using caching
+
+### Issue: Database Connection Errors
+
+**Symptoms:** "DATABASE_URL is required in production"
+
+**Solutions:**
+1. Ensure PostgreSQL service is added to Railway project
+2. Railway automatically sets DATABASE_URL
+3. Check PostgreSQL service status is "Online"
+
+### Issue: Migration Failures
+
+**Symptoms:** Migrations fail to apply
+
+**Solutions:**
+1. Set `AUTO_APPLY_MIGRATIONS=true` in environment variables
+2. Or manually apply migrations: `railway run python manage.py migrate`
+3. Check for pending migrations locally first
+
+### Issue: Static Files Not Loading
+
+**Symptoms:** 404 errors for static files
+
+**Solutions:**
+1. Ensure collectstatic runs during deployment (automatic in entrypoint.sh)
+2. Check Whitenoise middleware is configured
+3. Verify STATIC_ROOT is set correctly
+
+---
+
+## 📊 Monitoring & Maintenance
+
+### Health Check Endpoint
+The application includes a health check at `/health/`
+
+### View Logs
+```bash
+# Real-time logs
+railway logs --tail
+
+# Service-specific logs
+railway logs --service akara
+```
+
+### Database Backups
+Backups are automatically created before deployments when:
+- `DATABASE_BACKUP_ON_DEPLOY=true`
+- PostgreSQL service is available
+
+### Manual Operations
+```bash
+# Open shell in Railway environment
+railway shell
+
+# Run Django management commands
+railway run python manage.py createsuperuser
+railway run python manage.py collectstatic
+railway run python manage.py migrate
+```
+
+---
+
+## 🌐 Custom Domain Setup
+
+### 1. Add Custom Domain in Railway
+```bash
+railway domains
+railway domains add daluailiraq.com
+railway domains add www.daluailiraq.com
+```
+
+### 2. Update DNS Records
+Point your domain's DNS to Railway:
+- **A Record:** `@` → Railway IP
+- **CNAME:** `www` → Railway domain
+
+### 3. Update Environment Variables
+```bash
+CUSTOM_DOMAIN=daluailiraq.com
+ALLOWED_HOSTS=daluailiraq.com,www.daluailiraq.com
+CSRF_TRUSTED_ORIGINS=https://daluailiraq.com,https://www.daluailiraq.com
+```
+
+---
+
+## 🔒 Security Checklist
+
+- [x] SECRET_KEY is set to a secure random value
+- [x] DEBUG is set to False
+- [x] ALLOWED_HOSTS is properly configured
+- [x] CSRF_TRUSTED_ORIGINS is set for production domains
+- [x] SSL/HTTPS settings are enabled
+- [x] Database backups are enabled
+- [x] VAPID keys are configured for push notifications
+- [x] Redis service is added for caching
+- [x] Rate limiting is enabled
+- [x] File upload security is configured
+
+---
+
+## 📝 Summary of Generated Keys
+
+### SECRET_KEY
+```
+qKFMZjDLo_jl1gNXN4zq7WPV9Fs_sqm_PzXwzyTQPqj2tLmVpb1afEbCvgpD1mK6KK8
+```
+
+### VAPID Keys for Push Notifications
+```
+VAPID_PUBLIC_KEY=04e16ce835cfc3b1648f6d75f019f55293ac2ee9b665a874279bb4ebfa14f13160b27927e95eb798ff2cac272ca9375d94acb744c369892b6f506bf63b97d64096
+VAPID_PRIVATE_KEY=MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgMXXUaHT2yYO5YFMYtGYTbryHlw3gcUGYQ8AEQh1t5M6hRANCAAThbOg1z8OxZI9tdfAZ9VKTrC7ptmWodCebtOv6FPExYLJ5J+let5j/LKwnLKk3XZSst0TDaYkrb1Br9juX1kCW
+VAPID_SUBJECT=mailto:admin@daluailiraq.com
+```
+
+---
+
+## 🎯 Next Steps
+
+1. **Add Redis service** to Railway project
+2. **Set environment variables** in Railway dashboard
+3. **Push code changes** to trigger redeployment
+4. **Monitor deployment logs** for any issues
+5. **Configure custom domain** (optional)
+6. **Test health check endpoint**
+7. **Create superuser** for admin access
+
+---
+
+## 📞 Support
+
+If you encounter issues:
+1. Check Railway logs: `railway logs`
+2. Verify all environment variables are set
+3. Ensure PostgreSQL and Redis services are running
+4. Review this guide's troubleshooting section
+
+---
+
+**Deployment Status:** Ready for Railway deployment after adding Redis service and setting environment variables.

@@ -2,7 +2,7 @@
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
-# Trigger redeploy to pick up VAPID fix
+# Trigger redeploy to pick up configuration fixes - 2026-09-24
 
 [deploy]
 healthcheckPath = "/health/"
@@ -15,3 +15,12 @@ restartPolicyMaxRetries = 10
 # and add a Redis service for ChannelLayer (REDIS_URL)
 [variables]
 USE_WEBSOCKETS = "False"
+DEBUG = "False"
+AUTO_APPLY_MIGRATIONS = "true"
+DATABASE_BACKUP_ON_DEPLOY = "true"
+DATABASE_BACKUP_REQUIRED = "false"
+
+# Gunicorn configuration
+GUNICORN_WORKERS = "2"
+GUNICORN_THREADS = "4"
+GUNICORN_TIMEOUT = "300"
