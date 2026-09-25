@@ -210,8 +210,8 @@ fi
 # =============================================================================
 log_step "7" "Applying Database Migrations"
 
-# Migration auto-apply control (disabled by default for safety)
-AUTO_APPLY_MIGRATIONS="${AUTO_APPLY_MIGRATIONS:-false}"
+# Migration auto-apply control (enabled by default for Railway deployment)
+AUTO_APPLY_MIGRATIONS="${AUTO_APPLY_MIGRATIONS:-true}"
 
 if [ "$AUTO_APPLY_MIGRATIONS" != "True" ] && [ "$AUTO_APPLY_MIGRATIONS" != "true" ]; then
     log_warn "AUTO_APPLY_MIGRATIONS is not set to 'true' - skipping automatic migrations"
@@ -366,6 +366,74 @@ except Exception as e:
 " || log_warn "Superuser setup failed - continuing"
 else
     log_info "No superuser credentials provided (skipping)"
+fi
+
+# Create SuperAdmin with Role if credentials provided
+if [ -n "${SUPER_ADMIN_USERNAME:-}" ] && [ -n "${SUPER_ADMIN_PASSWORD:-}" ]; then
+    log_info "Ensuring SuperAdmin '${SUPER_ADMIN_USERNAME}' exists with role..."
+    
+    python manage.py shell -c "
+import os
+from django.contrib.auth import get_user_model
+from properties.models import Role, UserRole
+User = get_user_model()
+username = os.environ['SUPER_ADMIN_USERNAME']
+password = os.environ['SUPER_ADMIN_PASSWORD']
+try:
+    user, created = User.objects.get_or_create(
+        username=username, 
+        defaults={'email': f'{username}@example.com'}
+    )
+    user.set_password(password)
+    user.save()
+    
+    # Create or get Super Admin role
+    role, role_created = Role.objects.get_or_create(
+        name='super_admin',
+        defaults={
+            'display_name': 'Super Admin',
+            'is_active': True,
+            'priority': 100,
+            'can_access_admin_panel': True,
+            'can_manage_users': True,
+            'can_manage_brokers': True,
+            'can_manage_properties': True,
+            'can_approve_content': True,
+            'can_view_statistics': True,
+            'can_export_data': True,
+            'can_manage_settings': True,
+            'can_send_notifications': True,
+            'can_moderate_users': True,
+            'can_issue_warnings': True,
+            'can_suspend_users': True,
+            'can_delete_users': True,
+        }
+    )
+    
+    # Assign role to user
+    user_role, role_assigned = UserRole.objects.get_or_create(
+        user=user,
+        role=role,
+        defaults={'assigned_by': user}
+    )
+    
+    if created:
+        print(f'✓ SuperAdmin {username!r} created')
+    else:
+        print(f'✓ SuperAdmin {username!r} updated')
+    
+    if role_created:
+        print(f'✓ Super Admin role created')
+    
+    if role_assigned:
+        print(f'✓ Super Admin role assigned to {username!r}')
+        
+except Exception as e:
+    print(f'✗ SuperAdmin setup failed: {e}')
+    exit(1)
+" || log_warn "SuperAdmin setup failed - continuing"
+else
+    log_info "No SuperAdmin credentials provided (skipping role setup)"
 fi
 
 # =============================================================================
