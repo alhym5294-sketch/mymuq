@@ -30,6 +30,16 @@ from .permissions import (
 logger = logging.getLogger('properties')
 
 
+def safe_log_activity(*args, **kwargs):
+    """Safely log activity, handling missing tables gracefully."""
+    try:
+        from .models import ActivityLog
+        return ActivityLog.log(*args, **kwargs)
+    except Exception as e:
+        logger.warning(f"ActivityLog not available: {e}")
+        return None
+
+
 def _generate_password(length=10):
     alphabet = string.ascii_letters + string.digits
     return ''.join(secrets.choice(alphabet) for _ in range(length))
@@ -911,7 +921,7 @@ def broker_create(request):
             )
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='create',
                 model_type='broker',
@@ -984,7 +994,7 @@ def broker_edit(request, broker_id):
             form.save()
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='update',
                 model_type='broker',
@@ -1024,7 +1034,7 @@ def broker_toggle_active(request, broker_id):
     status = 'تفعيل' if broker.is_active else 'إيقاف'
     
     # Log activity
-    ActivityLog.log(
+    safe_log_activity(
         user=request.user,
         action='activate' if broker.is_active else 'suspend',
         model_type='broker',
@@ -1058,7 +1068,7 @@ def broker_delete(request, broker_id):
         return redirect('broker_list')
     
     # Log activity before deletion
-    ActivityLog.log(
+    safe_log_activity(
         user=request.user,
         action='delete',
         model_type='broker',
@@ -1112,7 +1122,7 @@ def broker_renew_subscription(request, broker_id):
             broker.save(update_fields=['custom_ads_limit'])
     
     # Log activity
-    ActivityLog.log(
+    safe_log_activity(
         user=request.user,
         action='renew',
         model_type='broker',
@@ -1185,7 +1195,7 @@ def pay_property_view_commission(request, property_id):
             property_obj.pay_view_commission(amount)
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='pay_commission',
                 model_type='property',
@@ -1996,7 +2006,7 @@ def map_api_update_property_location(request):
         property_obj.save(update_fields=['latitude', 'longitude'])
         
         # Log activity
-        ActivityLog.log(
+        safe_log_activity(
             user=request.user,
             action='edit',
             model_type='property',
@@ -2045,7 +2055,7 @@ def map_api_bulk_update_coordinates(request):
                     updated_count += 1
         
         # Log activity
-        ActivityLog.log(
+        safe_log_activity(
             user=request.user,
             action='bulk_edit',
             model_type='property',

@@ -12,6 +12,16 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+def safe_log_activity(*args, **kwargs):
+    """Safely log activity, handling missing tables gracefully."""
+    try:
+        from .models import ActivityLog
+        return ActivityLog.log(*args, **kwargs)
+    except Exception as e:
+        logger.warning(f"ActivityLog not available: {e}")
+        return None
+
+
 def login_required(view_func):
     """
     Enhanced login_required decorator with activity logging
@@ -273,8 +283,7 @@ def log_activity(action, model_type=None, description=''):
             result = view_func(request, *args, **kwargs)
             
             # Log activity
-            from .models import ActivityLog
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action=action,
                 model_type=model_type,

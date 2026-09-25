@@ -28,6 +28,16 @@ from django.conf import settings
 from django.utils import timezone
 from decimal import Decimal
 from datetime import timedelta
+
+
+def safe_log_activity(*args, **kwargs):
+    """Safely log activity, handling missing tables gracefully."""
+    try:
+        from .models import ActivityLog
+        return ActivityLog.log(*args, **kwargs)
+    except Exception as e:
+        logger.warning(f"ActivityLog not available: {e}")
+        return None
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
@@ -1741,8 +1751,7 @@ def login_view(request):
                     user_type = 'user'  # Default to regular user if broker table is missing
                 
                 # Log successful login
-                from .models import ActivityLog
-                ActivityLog.log(
+                safe_log_activity(
                     user=user,
                     action='login',
                     model_type='user',
@@ -1897,8 +1906,7 @@ def register_view(request):
                     )
                 
                 # Log activity
-                from .models import ActivityLog
-                ActivityLog.log(
+                safe_log_activity(
                     user=user,
                     action='create',
                     model_type='user',
@@ -2005,7 +2013,7 @@ def verify_email(request):
         
         # Log activation
         from .models import ActivityLog
-        ActivityLog.log(
+        safe_log_activity(
             user=user,
             action='update',
             model_type='user',
@@ -2045,7 +2053,7 @@ def logout_view(request):
     # Log logout before logout, but only if user is authenticated
     from .models import ActivityLog
     if request.user.is_authenticated:
-        ActivityLog.log(
+        safe_log_activity(
             user=request.user,
             action='logout',
             model_type='user',
@@ -2190,7 +2198,7 @@ def password_reset_confirm(request):
                 
                 # Log password reset
                 from .models import ActivityLog
-                ActivityLog.log(
+                safe_log_activity(
                     user=user,
                     action='update',
                     model_type='user',
@@ -2248,7 +2256,7 @@ def password_change(request):
                 
                 # Log password change
                 from .models import ActivityLog
-                ActivityLog.log(
+                safe_log_activity(
                     user=request.user,
                     action='update',
                     model_type='user',
@@ -2284,7 +2292,7 @@ def account_delete(request):
         else:
             # Log account deletion
             from .models import ActivityLog
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='delete',
                 model_type='user',
@@ -6242,7 +6250,7 @@ def enhanced_add_property(request):
             save_gallery_videos(prop, request.FILES.getlist('gallery_videos'))
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='create',
                 model_type='property',
@@ -6314,7 +6322,7 @@ def enhanced_add_outside_property(request):
             save_gallery_videos(prop, request.FILES.getlist('gallery_videos'))
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='create',
                 model_type='outside_property',
@@ -6441,7 +6449,7 @@ def add_property(request):
         save_gallery_videos(prop, request.FILES.getlist('gallery_videos'))
         
         # Log activity
-        ActivityLog.log(
+        safe_log_activity(
             user=request.user,
             action='create',
             model_type='property',
@@ -6587,7 +6595,7 @@ def edit_property(request, property_id):
             save_gallery_videos(prop, request.FILES.getlist('gallery_videos'))
             
             # Log activity
-            ActivityLog.log(
+            safe_log_activity(
                 user=request.user,
                 action='update',
                 model_type='property',
@@ -6888,7 +6896,7 @@ def delete_property(request, property_id):
         title = prop.display_title
         
         # Log activity before deletion
-        ActivityLog.log(
+        safe_log_activity(
             user=request.user,
             action='delete',
             model_type='property',
