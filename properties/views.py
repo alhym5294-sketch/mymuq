@@ -1221,10 +1221,13 @@ def subscription_plans(request):
 @permission_classes([IsAuthenticated])
 def subscription_expire_notification(request):
     """Handle subscription expiration notification from client."""
-    if not request.user.is_authenticated or not hasattr(request.user, 'broker_profile'):
+    if not request.user.is_authenticated:
         return Response({'error': 'Unauthorized'}, status=401)
     
-    broker = request.user.broker_profile
+    try:
+        broker = request.user.broker_profile
+    except Exception as e:
+        return Response({'error': 'Broker profile not available'}, status=401)
     
     # Create notification for broker
     from django.core.mail import send_mail
@@ -1389,11 +1392,11 @@ def admin_brokers_management(request):
 @login_required
 def main_broker_panel(request):
     """Main broker panel to manage sub brokers and their properties"""
-    if not hasattr(request.user, 'broker_profile'):
+    try:
+        broker = request.user.broker_profile
+    except Exception as e:
         messages.error(request, 'يجب أن تكون دلالاً للوصول إلى هذه الصفحة')
         return redirect('home')
-    
-    broker = request.user.broker_profile
     
     # Check if user is main broker
     if broker.role != Broker.ROLE_MAIN and broker.role != Broker.ROLE_ADMIN:
@@ -1730,7 +1733,12 @@ def login_view(request):
                 cache.delete(rate_limit_key)
                 
                 login(request, user)
-                user_type = get_user_type(user)
+                try:
+                    user_type = get_user_type(user)
+                except Exception as e:
+                    # Handle database errors during login
+                    logger.error(f"Error getting user type during login: {e}")
+                    user_type = 'user'  # Default to regular user if broker table is missing
                 
                 # Log successful login
                 from .models import ActivityLog
@@ -16897,6 +16905,9 @@ def broker_create_auction(request):
     except Broker.DoesNotExist:
         messages.error(request, 'يجب أن تكون دلالاً لإنشاء مزاد')
         return redirect('broker_auctions')
+    except Exception as e:
+        messages.error(request, 'خطأ في الوصول إلى ملف الدلال')
+        return redirect('broker_auctions')
     
     # التحقق من الاشتراك
     # Check if user has any active subscription
@@ -17025,6 +17036,9 @@ def broker_create_auction(request):
     except Broker.DoesNotExist:
         messages.error(request, 'يجب أن تكون دلالاً لإنشاء مزاد')
         return redirect('broker_auctions')
+    except Exception as e:
+        messages.error(request, 'خطأ في الوصول إلى ملف الدلال')
+        return redirect('broker_auctions')
     
     context = {
         'properties': properties,
@@ -17043,6 +17057,10 @@ def broker_auctions(request):
         auctions = Auction.objects.filter(broker=broker).order_by('-created_at')
     except Broker.DoesNotExist:
         # User doesn't have a broker profile, show empty list
+        auctions = Auction.objects.none()
+    except Exception as e:
+        # Handle database errors
+        auctions = Auction.objects.none()
         auctions = Auction.objects.none()
         broker = None
     

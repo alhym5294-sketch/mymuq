@@ -19,8 +19,18 @@ def get_broker(user):
     if not user or not user.is_authenticated:
         return None
     try:
+        # Check if the broker table exists by trying to access it
         return user.broker_profile
     except Broker.DoesNotExist:
+        return None
+    except Exception as e:
+        # Handle database errors (e.g., table doesn't exist)
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Error accessing broker profile: {e}")
+        # Check if it's a table doesn't exist error
+        if "does not exist" in str(e).lower() or "relation" in str(e).lower():
+            logger.error("Broker table does not exist - migrations may not have been applied")
         return None
 
 
@@ -31,6 +41,12 @@ def get_user_profile(user):
     try:
         return user.user_profile
     except UserProfile.DoesNotExist:
+        return None
+    except Exception as e:
+        # Handle database errors (e.g., table doesn't exist)
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Error accessing user profile: {e}")
         return None
 
 
