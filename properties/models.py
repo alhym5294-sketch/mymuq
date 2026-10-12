@@ -10133,6 +10133,7 @@ class ChatMessage(models.Model):
     TYPE_PROPERTY = 'property'
     TYPE_HOTEL = 'hotel'
     TYPE_RESORT = 'resort'
+    TYPE_OFFER = 'offer'
     TYPE_SYSTEM = 'system'
 
     TYPE_CHOICES = [
@@ -10145,6 +10146,7 @@ class ChatMessage(models.Model):
         (TYPE_PROPERTY, 'عقار'),
         (TYPE_HOTEL, 'فندق'),
         (TYPE_RESORT, 'منتجع'),
+        (TYPE_OFFER, 'عرض سعر'),
         (TYPE_SYSTEM, 'نظام'),
     ]
 
@@ -10238,6 +10240,14 @@ class ChatMessage(models.Model):
         blank=True,
         related_name='chat_messages',
         verbose_name='المنتجع'
+    )
+    offer = models.ForeignKey(
+        'PropertyOffer',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='chat_messages',
+        verbose_name='عرض السعر'
     )
     is_edited = models.BooleanField(
         default=False,
@@ -18935,6 +18945,20 @@ class PropertyOffer(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='الحالة')
     responded_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الرد')
     response_message = models.TextField(blank=True, verbose_name='رسالة الرد')
+
+    # Messenger negotiation threading
+    conversation = models.ForeignKey(
+        'Conversation', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='offers', verbose_name='محادثة التفاوض'
+    )
+    parent_offer = models.ForeignKey(
+        'self', on_delete=models.CASCADE, null=True, blank=True,
+        related_name='counters', verbose_name='العرض الأصل'
+    )
+    proposed_by = models.ForeignKey(
+        'auth.User', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='proposed_offers', verbose_name='قدّمه'
+    )
     
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ العرض')
@@ -18987,6 +19011,56 @@ class PropertyOffer(models.Model):
         self.status = 'withdrawn'
         self.updated_at = timezone.now()
         self.save()
+
+    @property
+    def seller(self):
+        """ الطرف البائع: الدلال المالك للإعلان إن وُجد، وإلا صاحب الإعلان """
+        broker = self.property_obj.broker
+        if broker is not None and broker.user_id:
+            return broker.user
+        return self.property_obj.owner
+
+    @property
+    def proposer(self):
+        return self.proposed_by or self.buyer
+
+    @property
+    def responder(self):
+        """الطرف الذي يجب أن يرد على هذا العرض"""
+        return self.seller if self.proposer == self.buyer else self.buyer
+
+    def is_expired_stale(self):
+        """تحول الحالة إلى expired إذا تجاوزت صلاحية العرض"""
+        from django.utils import timezone
+        return self.status == 'pending' and timezone.now() > self.valid_until
+
+    def can_respond(self, user):
+        return bool(user) and self.is_active and user == self.responder
+
+    def can_withdraw_by(self, user):
+        return bool(user) and self.status == 'pending' and user == self.proposer
+
+    def counter(self, offered_price, by_user, message='', valid_days=7, currency=None):
+        """عرض مضاد: يقفل هذا العرض وينشئ عرضاً مرتبطاً به"""
+        from datetime import timedelta
+        from django.utils import timezone
+        if self.status != 'pending':
+            raise ValueError('لا يمكن تقديم عرض مضاد على عرض غير قيد المراجعة')
+        self.status = 'countered'
+        self.responded_at = timezone.now()
+        self.response_message = message
+        self.save(update_fields=['status', 'responded_at', 'response_message', 'updated_at'])
+        return PropertyOffer.objects.create(
+            property_obj=self.property_obj,
+            buyer=self.buyer,
+            offered_price=offered_price,
+            currency=currency or self.currency,
+            message=message,
+            valid_until=timezone.now() + timedelta(days=valid_days),
+            conversation_id=self.conversation_id,
+            parent_offer=self,
+            proposed_by=by_user,
+        )
 
 
 class PropertyNegotiation(models.Model):

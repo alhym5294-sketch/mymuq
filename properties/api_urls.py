@@ -12,6 +12,9 @@ from .chat_views import (
     user_list, scheduled_messages_api, scheduled_message_detail_api,
     message_draft_api
 )
+from .messenger_offers import (
+    messenger_offer_send_api, messenger_offer_action_api, messenger_offer_list_api
+)
 from .views import create_admin_conversation
 from . import map_api
 from .ai_multimodal_api import (
@@ -71,6 +74,10 @@ urlpatterns = [
     path('messaging/scheduled/', scheduled_messages_api, name='messaging-scheduled'),
     path('messaging/scheduled/<int:pk>/', scheduled_message_detail_api, name='messaging-scheduled-detail'),
     path('messaging/draft/', message_draft_api, name='messaging-draft'),
+    # Price offers inside the messenger (negotiation cards)
+    path('messaging/offers/send/', messenger_offer_send_api, name='messaging-offer-send'),
+    path('messaging/offers/<int:offer_id>/action/', messenger_offer_action_api, name='messaging-offer-action'),
+    path('messaging/conversations/<uuid:conversation_id>/offers/', messenger_offer_list_api, name='messaging-offer-list'),
     path('', include(router.urls)),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),

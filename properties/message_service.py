@@ -36,6 +36,7 @@ from .models import (
     Property,
     Hotel,
     Resort,
+    PropertyOffer,
 )
 
 logger = logging.getLogger('properties')
@@ -185,7 +186,53 @@ def serialize_chat_message(message: ChatMessage, for_user: Optional[User] = None
             url=f'/resort/{message.resort.slug}/',
         )
 
+    if message.offer_id and message.offer is not None:
+        data['offer_data'] = _offer_card(message.offer, for_user)
+
     return data
+
+
+OFFER_STATUS_LABELS = {
+    'pending': 'قيد المراجعة',
+    'accepted': 'مقبول',
+    'rejected': 'مرفوض',
+    'countered': 'عرض مضاد',
+    'expired': 'منتهي الصلاحية',
+    'withdrawn': 'مسحوب',
+}
+
+
+def _offer_card(offer, for_user: Optional[User] = None) -> Dict[str, Any]:
+    """بطاقة عرض سعر تُعرض داخل الماسنجر، مع الصلاحيات المحسوبة للمشاهد."""
+    property_obj = offer.property_obj
+    proposer = offer.proposer
+    responder = offer.responder
+    return {
+        'id': offer.pk,
+        'status': offer.status,
+        'status_label': OFFER_STATUS_LABELS.get(offer.status, offer.status),
+        'offered_price': str(offer.offered_price),
+        'currency': offer.currency,
+        'message': offer.message,
+        'is_expired': offer.is_expired,
+        'is_active': offer.is_active,
+        'valid_until': offer.valid_until.isoformat() if offer.valid_until else None,
+        'responded_at': offer.responded_at.isoformat() if offer.responded_at else None,
+        'response_message': offer.response_message,
+        'parent_offer_id': offer.parent_offer_id,
+        'property': {
+            'id': property_obj.pk,
+            'title': getattr(property_obj, 'display_title', None) or property_obj.title,
+            'url': f'/property/{property_obj.slug}/',
+            'listing_price': str(property_obj.price),
+        },
+        'proposer_id': proposer.pk if proposer else None,
+        'proposer_name': (proposer.get_full_name() or proposer.username) if proposer else '',
+        'responder_id': responder.pk if responder else None,
+        'can_respond': bool(for_user is not None and offer.can_respond(for_user)),
+        'can_withdraw': bool(for_user is not None and offer.can_withdraw_by(for_user)),
+        'created_at': offer.created_at.isoformat(),
+    }
 
 
 def _share_card(instance, title, location, price, image, url) -> Dict[str, Any]:
@@ -306,12 +353,13 @@ class MessageService:
     TYPE_PROPERTY = 'property'
     TYPE_HOTEL = 'hotel'
     TYPE_RESORT = 'resort'
+    TYPE_OFFER = 'offer'
     TYPE_SYSTEM = 'system'
 
     MESSAGE_TYPES = [
         TYPE_TEXT, TYPE_IMAGE, TYPE_VIDEO, TYPE_AUDIO,
         TYPE_FILE, TYPE_LOCATION, TYPE_PROPERTY,
-        TYPE_HOTEL, TYPE_RESORT, TYPE_SYSTEM
+        TYPE_HOTEL, TYPE_RESORT, TYPE_OFFER, TYPE_SYSTEM
     ]
 
     # Message status
@@ -435,6 +483,7 @@ class MessageService:
         property_obj: Optional[Property] = None,
         hotel: Optional[Hotel] = None,
         resort: Optional[Resort] = None,
+        offer: Optional[PropertyOffer] = None,
         latitude: Optional[float] = None,
         longitude: Optional[float] = None,
         location_name: str = '',
@@ -513,6 +562,7 @@ class MessageService:
                     property=property_obj,
                     hotel=hotel,
                     resort=resort,
+                    offer=offer,
                     client_message_id=parsed_client_id,
                 )
         except IntegrityError:
@@ -1120,6 +1170,48 @@ class MessageService:
             content=f"Shared resort: {resort.name}",
             resort=resort
         )
+
+    @staticmethod
+    @transaction.atomic
+    def send_offer_card(
+        sender: User,
+        conversation: Conversation,
+        offer: PropertyOffer,
+        content: str = ''
+    ) -> ChatMessage:
+        """
+        Post a price-offer card into a conversation and bind the offer to it.
+        """
+        if offer.conversation_id != conversation.pk:
+            offer.conversation = conversation
+            offer.save(update_fields=['conversation'])
+
+        return MessageService.send_message(
+            sender=sender,
+            conversation=conversation,
+            message_type=MessageService.TYPE_OFFER,
+            content=content or f"عرض سعر: {offer.offered_price} {offer.currency}",
+            offer=offer,
+        )
+
+    @staticmethod
+    def record_offer_event(offer: PropertyOffer, actor: Optional[User], text: str) -> Optional[ChatMessage]:
+        """Append a system line documenting an offer event; never raises."""
+        conversation = offer.conversation
+        if conversation is None or actor is None:
+            return None
+        try:
+            if not MessageService.check_conversation_access(actor, conversation):
+                return None
+            return MessageService.send_message(
+                sender=actor,
+                conversation=conversation,
+                message_type=MessageService.TYPE_SYSTEM,
+                content=text,
+            )
+        except Exception as exc:
+            logger.warning(f"Offer event not recorded in chat: {exc}")
+            return None
 
     @staticmethod
     def get_unread_count(user: User, conversation: Conversation) -> int:

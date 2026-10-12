@@ -71,6 +71,47 @@
     </div>
 </div>
 
+<!-- Send Price Offer Modal -->
+<div class="modal" id="offerModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>إرسال عرض سعر داخل المحادثة</h3>
+            <button class="close-btn" onclick="document.getElementById('offerModal').style.display='none'">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="offerForm" onsubmit="return submitOffer(event)">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>العقار</label>
+                    <select name="property_id" id="offerProperty" required>
+                        <option value="">جارٍ تحميل العقارات...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>السعر المقدم</label>
+                    <input type="number" name="offered_price" min="1" step="any" placeholder="مثال: 250000" required>
+                </div>
+                <div class="form-group">
+                    <label>العملة</label>
+                    <select name="currency">
+                        <option value="IQD">دينار عراقي</option>
+                        <option value="USD">دولار</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>مدة الصلاحية (أيام)</label>
+                    <input type="number" name="valid_days" min="1" max="90" value="7">
+                </div>
+                <div class="form-group">
+                    <label>رسالة مع العرض</label>
+                    <textarea name="message" rows="3" placeholder="مثال: الدفع نقداً خلال شهر"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">إرسال العرض</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <style>
 .chat-container {
     display: flex;
@@ -560,6 +601,80 @@
     font-size: 13px;
 }
 
+.offer-card {
+    border-right: 4px solid #f59e0b;
+    background: #fffdf5;
+}
+
+.offer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.offer-label {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.offer-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.offer-badge-pending { background: #fef3c7; color: #92400e; }
+.offer-badge-accepted { background: #d1fae5; color: #065f46; }
+.offer-badge-rejected, .offer-badge-countered { background: #e5e7eb; color: #374151; }
+.offer-badge-expired { background: #fee2e2; color: #991b1b; }
+
+.offer-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 4px;
+}
+
+.offer-note, .offer-valid, .offer-from {
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 2px;
+}
+
+.offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.offer-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: white;
+}
+
+.offer-accept { background: #10b981; }
+.offer-counter { background: #3b82f6; }
+.offer-reject { background: #ef4444; }
+
+.chat-offer-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
 /* Typing Indicator */
 .typing-indicator {
     padding: 8px 16px;
@@ -684,38 +799,45 @@ async function loadConversations() {
     try {
         const response = await fetch('/api/conversations/');
         const data = await response.json();
-        conversations = data.results || data;
+        // The list endpoint wraps rows as {conversations: [...], counts: {...}};
+        // a bare list/paginated shape is accepted too for older responses.
+        const rows = data.conversations || data.results || data;
+        conversations = Array.isArray(rows) ? rows : [];
         renderConversations(conversations);
     } catch (error) {
         console.error('Error loading conversations:', error);
     }
 }
 
+function convId(conv) {
+    return conv.conversation_id || conv.id;
+}
+
 function renderConversations(convs) {
     const list = document.getElementById('conversationsList');
-    
-    if (convs.length === 0) {
+    if (!Array.isArray(convs) || convs.length === 0) {
         list.innerHTML = '<div class="loading">لا توجد محادثات</div>';
         return;
     }
+    const me = '{{ request.user.username }}';
     
     list.innerHTML = convs.map(conv => `
-        <div class="conversation-item ${currentConversation === conv.conversation_id ? 'active' : ''}" 
-             onclick="openConversation('${conv.conversation_id}')">
+        <div class="conversation-item ${currentConversation === convId(conv) ? 'active' : ''}" 
+             onclick="openConversation('${convId(conv)}')">
             <div class="conversation-avatar">
-                ${conv.conversation_type === 'group' ? '👥' : '👤'}
+                ${(conv.type === 'مجموعة' || conv.conversation_type === 'group') ? '👥' : '👤'}
             </div>
             <div class="conversation-info">
                 <div class="conversation-name">
-                    ${conv.name || getConversationName(conv)}
+                    ${escapeHtml(conv.name || getConversationName(conv))}
                 </div>
                 <div class="conversation-last-message">
-                    ${conv.last_message ? conv.last_message.content : 'لا توجد رسائل'}
+                    ${escapeHtml(conv.preview || (conv.last_message ? conv.last_message.content : '') || 'لا توجد رسائل')}
                 </div>
             </div>
             <div class="conversation-meta">
-                <div>${formatTime(conv.last_message_at)}</div>
-                ${conv.unread_count > 0 ? `<div class="unread-badge">${conv.unread_count}</div>` : ''}
+                <div>${escapeHtml(conv.time || formatTime(conv.last_message_at))}</div>
+                ${(conv.unread_count > 0 || conv.unread) ? `<div class="unread-badge">${escapeHtml(conv.unread_count || '!')}</div>` : ''}
             </div>
         </div>
     `).join('');
@@ -811,19 +933,21 @@ async function togglePin(dbId, pin) {
 
 function renderChatView(conversationId, messages) {
     const chatMain = document.getElementById('chatMain');
-    const conversation = conversations.find(c => c.conversation_id === conversationId);
+    const conversation = (conversations || []).find(c => convId(c) === conversationId) || {};
+    const participants = conversation.participants || [];
+    const isGroup = conversation.conversation_type === 'group' || conversation.type === 'مجموعة';
 
     chatMain.innerHTML = `
         <div class="chat-header-bar">
             <div class="conversation-avatar">
-                ${conversation.conversation_type === 'group' ? '👥' : '👤'}
+                ${isGroup ? '👥' : '👤'}
             </div>
             <div class="chat-header-info">
                 <div class="chat-header-name">
-                    ${conversation.name || getConversationName(conversation)}
+                    ${escapeHtml(conversation.name || getConversationName(conversation))}
                 </div>
                 <div class="chat-header-status">
-                    ${conversation.participants.length} مشارك
+                    ${participants.length ? `${participants.length} مشارك` : 'محادثة مباشرة'}
                 </div>
             </div>
             <div class="connection-status" id="connectionStatus">غير متصل</div>
@@ -842,6 +966,7 @@ function renderChatView(conversationId, messages) {
                       placeholder="اكتب رسالتك..."
                       onkeypress="handleKeyPress(event)"
                       oninput="handleTyping()"></textarea>
+            <button class="chat-offer-btn" onclick="openOfferModal()" title="أرسل عرض سعر داخل المحادثة">💰 عرض سعر</button>
             <button class="chat-send-btn" onclick="sendMessage()">
                 ➤
             </button>
@@ -864,6 +989,8 @@ function renderMessage(msg) {
         contentHtml = renderHotelCard(msg.hotel_data);
     } else if (msg.message_type === 'resort' && msg.resort_data) {
         contentHtml = renderResortCard(msg.resort_data);
+    } else if (msg.message_type === 'offer' && msg.offer_data) {
+        contentHtml = renderOfferCard(msg.offer_data);
     }
 
     return `
@@ -927,6 +1054,135 @@ function scrollToBottom() {
     const messagesContainer = document.getElementById('chatMessages');
     if (messagesContainer) {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+}
+
+const OFFER_BADGE_CLASS = {
+    pending: 'offer-badge-pending',
+    accepted: 'offer-badge-accepted',
+    rejected: 'offer-badge-rejected',
+    countered: 'offer-badge-countered',
+    expired: 'offer-badge-expired',
+    withdrawn: 'offer-badge-expired'
+};
+
+function renderOfferCard(offer) {
+    const validity = offer.valid_until ? new Date(offer.valid_until) : null;
+    const validityText = validity
+        ? validity.toLocaleDateString('ar-IQ', { day: 'numeric', month: 'long', year: 'numeric' })
+        : '';
+    const badge = OFFER_BADGE_CLASS[offer.status] || 'offer-badge-pending';
+    let actions = '';
+    if (offer.can_respond) {
+        actions = `
+            <button class="offer-btn offer-accept" onclick="respondToOffer(${offer.id}, 'accept')">قبول</button>
+            <button class="offer-btn offer-counter" onclick="counterOffer(${offer.id})">عرض مضاد</button>
+            <button class="offer-btn offer-reject" onclick="respondToOffer(${offer.id}, 'reject')">رفض</button>`;
+    } else if (offer.can_withdraw) {
+        actions = `<button class="offer-btn offer-reject" onclick="respondToOffer(${offer.id}, 'withdraw')">سحب العرض</button>`;
+    }
+    return `
+        <div class="message-card offer-card">
+            <div class="offer-head">
+                <span class="offer-label">عرض سعر</span>
+                <span class="offer-badge ${badge}">${escapeHtml(offer.status_label)}</span>
+            </div>
+            <div class="offer-price">${escapeHtml(offer.offered_price)} ${escapeHtml(offer.currency)}</div>
+            ${offer.property && offer.property.title ? `<div class="message-card-info">🏠 <a href="${escapeHtml(offer.property.url || ('/property/' + offer.property.id + '/'))}" target="_blank">${escapeHtml(offer.property.title)}</a></div>` : ''}
+            ${offer.message ? `<div class="offer-note">${escapeHtml(offer.message)}</div>` : ''}
+            ${offer.response_message && offer.status !== 'pending' ? `<div class="offer-note">رد: ${escapeHtml(offer.response_message)}</div>` : ''}
+            ${validityText ? `<div class="offer-valid">صالح حتى ${escapeHtml(validityText)}</div>` : ''}
+            <div class="offer-from">من: ${escapeHtml(offer.proposer_name || '-')}</div>
+            ${actions ? `<div class="offer-actions">${actions}</div>` : ''}
+        </div>
+    `;
+}
+
+async function respondToOffer(offerId, action, extra) {
+    if (!currentConversation) return;
+    const body = new URLSearchParams();
+    body.append('action', action);
+    if (extra && extra.message) body.append('message', extra.message);
+    if (extra && extra.offered_price) body.append('offered_price', extra.offered_price);
+
+    try {
+        const response = await fetch(`/api/messaging/offers/${offerId}/action/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': getCSRFToken() },
+            body: body.toString()
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.error || 'تعذّر تنفيذ الإجراء على العرض');
+            return;
+        }
+        await openConversation(currentConversation);
+    } catch (error) {
+        console.error('Offer action failed:', error);
+        alert('حدث خطأ أثناء تنفيذ الإجراء');
+    }
+}
+
+function counterOffer(offerId) {
+    const price = prompt('أدخل سعر العرض المضاد:');
+    if (price === null || !price.trim()) return;
+    const note = prompt('رسالة مع العرض المضاد (اختياري):') || '';
+    respondToOffer(offerId, 'counter', { offered_price: price.trim(), message: note });
+}
+
+function openOfferModal() {
+    const modal = document.getElementById('offerModal');
+    if (!modal) return;
+    if (!currentConversation) {
+        alert('افتح محادثة أولاً قبل إرسال عرض سعر');
+        return;
+    }
+    modal.style.display = 'flex';
+    loadOfferProperties();
+}
+
+async function loadOfferProperties() {
+    const select = document.getElementById('offerProperty');
+    if (!select || select.options.length > 1) return;
+    try {
+        const response = await fetch('/api/messenger/properties/');
+        const data = await response.json();
+        (data.properties || []).forEach(prop => {
+            const option = document.createElement('option');
+            option.value = prop.id;
+            option.textContent = `${prop.title} — ${prop.price}`;
+            select.appendChild(option);
+        });
+        if (!select.options.length) {
+            select.innerHTML = '<option value="">لا توجد عقارات متاحة</option>';
+        }
+    } catch (error) {
+        console.error('Could not load properties for offer:', error);
+    }
+}
+
+async function submitOffer(event) {
+    event.preventDefault();
+    if (!currentConversation) return;
+    const body = new URLSearchParams(new FormData(document.getElementById('offerForm')));
+    body.append('conversation_id', currentConversation);
+
+    try {
+        const response = await fetch('/api/messaging/offers/send/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': getCSRFToken() },
+            body: body.toString()
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.error || 'تعذّر إرسال العرض');
+            return;
+        }
+        document.getElementById('offerModal').style.display = 'none';
+        await openConversation(currentConversation);
+    } catch (error) {
+        console.error('Offer send failed:', error);
+        alert('حدث خطأ أثناء إرسال العرض');
     }
 }
 
@@ -1221,10 +1477,11 @@ function toggleGroupName() {
 async function loadUsers() {
     try {
         const response = await fetch('/api/users/');
-        const users = await response.json();
+        const payload = await response.json();
+        const users = Array.isArray(payload) ? payload : (payload.users || payload.results || []);
         const select = document.getElementById('participantSelect');
-        select.innerHTML = users.map(user => 
-            `<option value="${user.id}">${user.username}</option>`
+        select.innerHTML = users.map(user =>
+            `<option value="${user.id}">${escapeHtml(user.username)}</option>`
         ).join('');
     } catch (error) {
         console.error('Error loading users:', error);
