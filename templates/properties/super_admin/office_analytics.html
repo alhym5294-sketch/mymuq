@@ -1,0 +1,198 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}تقارير وإحصائيات المكاتب - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">📊 تقارير وإحصائيات المكاتب</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للمكاتب
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات عامة -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">{{ total_offices }}</div>
+            <div class="stat-label">إجمالي المكاتب</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ active_offices }}</div>
+            <div class="stat-label">مكاتب نشطة</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">{{ total_brokers }}</div>
+            <div class="stat-label">إجمالي الدلالين</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">🏠</div>
+            <div class="stat-value">{{ total_properties }}</div>
+            <div class="stat-label">إجمالي العقارات</div>
+        </div>
+    </div>
+</div>
+
+<!-- توزيع المكاتب حسب المحافظة -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                🗺️ توزيع المكاتب حسب المحافظة
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for gov in offices_by_governorate %}
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="flex: 1; color: var(--text);">{{ gov.governorate|default:"غير محدد" }}</div>
+                    <div style="width: 150px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden;">
+                        <div style="background: var(--primary); height: 20px; width: {% widthratio gov.count total_offices 100 %}%;"></div>
+                    </div>
+                    <div style="width: 50px; text-align: center; color: var(--text); font-weight: 700;">{{ gov.count }}</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 20px;">لا توجد بيانات</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                📊 إحصائيات حسب الفئات
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for cat in offices_by_category %}
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="flex: 1; color: var(--text;">{{ cat.get_category_display|default:cat.category }}</div>
+                    <div style="width: 150px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden;">
+                        <div style="background: var(--primary); height: 20px; width: {% widthratio cat.count total_offices 100 %}%;"></div>
+                    </div>
+                    <div style="width: 50px; text-align: center; color: var(--text); font-weight: 700;">{{ cat.count }}</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 20px;">لا توجد بيانات</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أفضل المكاتب أداءً -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                🏆 أفضل المكاتب أداءً
+            </h4>
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>المكتب</th>
+                            <th>المحافظة</th>
+                            <th>الدلالين</th>
+                            <th>العقارات</th>
+                            <th>التقييم</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for office in top_offices %}
+                        <tr>
+                            <td>
+                                <strong style="color: var(--text);">{{ office.name }}</strong>
+                            </td>
+                            <td style="color: var(--text);">{{ office.governorate|default:"-" }}</td>
+                            <td style="color: var(--text); font-weight: 700;">{{ office.broker_count_annotated|default:office.broker_count }}</td>
+                            <td style="color: var(--text); font-weight: 700;">{{ office.property_count_annotated|default:office.property_count }}</td>
+                            <td>
+                                {% if office.rating > 0 %}
+                                <span style="color: #ffc107;">{% for i in "12345" %}{% if forloop.counter <= office.rating %}⭐{% endif %}{% endfor %}</span>
+                                {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'super_admin_office_detail' office.id %}" class="action-btn btn-view">👁️</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);">لا توجد بيانات</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المكاتب الأعلى تقييماً -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                ⭐ المكاتب الأعلى تقييماً
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                {% for office in top_rated_offices %}
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                            🏢
+                        </div>
+                        <div>
+                            <div style="color: var(--text); font-weight: 700;">{{ office.name }}</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">{{ office.governorate|default:"-" }}</div>
+                        </div>
+                    </div>
+                    <div style="color: #ffc107; font-size: 1.2rem; margin-bottom: 5px;">{% for i in "12345" %}{% if forloop.counter <= office.rating %}⭐{% endif %}{% endfor %}</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">{{ office.broker_count_annotated|default:office.broker_count }} دلال | {{ office.property_count_annotated|default:office.property_count }} عقار</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 20px;">لا توجد بيانات</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- تقرير شهري -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                📅 تقرير شهلي
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for stat in monthly_stats %}
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 120px; color: var(--text);">{{ stat.month|date:"Y-m" }}</div>
+                    <div style="flex: 1; background: var(--bg-elevated); border-radius: 4px; overflow: hidden;">
+                        <div style="background: var(--primary); height: 25px; width: {% widthratio stat.count total_offices 100 %}%;"></div>
+                    </div>
+                    <div style="width: 50px; text-align: center; color: var(--text); font-weight: 700;">{{ stat.count }}</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 20px;">لا توجد بيانات</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

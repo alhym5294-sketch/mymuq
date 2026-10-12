@@ -1,0 +1,220 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}{{ platform.name }} - تفاصيل المنصة{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">{{ platform.name }} - تفاصيل المنصة</h4>
+                    <div class="btn-group">
+                        <a href="{% url 'super_admin_platform_edit' platform.id %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a href="{% url 'super_admin_panel_create' platform.id %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة لوحة إدارة
+                        </a>
+                        <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i> العودة
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- معلومات المنصة -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>المعلومات الأساسية</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>اسم المنصة:</th>
+                                    <td>{{ platform.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>الرابط المختصر:</th>
+                                    <td><code>{{ platform.slug }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>الحالة:</th>
+                                    <td>
+                                        {% if platform.status == 'active' %}
+                                        <span class="badge badge-success">نشط</span>
+                                        {% elif platform.status == 'inactive' %}
+                                        <span class="badge badge-secondary">غير نشط</span>
+                                        {% elif platform.status == 'suspended' %}
+                                        <span class="badge badge-danger">معلق</span>
+                                        {% else %}
+                                        <span class="badge badge-warning">صيانة</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>النطاق:</th>
+                                    <td>{{ platform.get_full_domain|default:"غير محدد" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>تاريخ الإنشاء:</th>
+                                    <td>{{ platform.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>إحصائيات المنصة</h5>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="stat-card bg-info">
+                                        <h3>{{ stats.total_panels }}</h3>
+                                        <p>لوحات الإدارة</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-card bg-success">
+                                        <h3>{{ stats.active_panels }}</h3>
+                                        <p>لوحات نشطة</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-card bg-primary">
+                                        <h3>{{ stats.total_users }}</h3>
+                                        <p>المستخدمين</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-card bg-warning">
+                                        <h3>{{ stats.active_users }}</h3>
+                                        <p>مستخدمين نشطين</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- لوحات الإدارة -->
+                    <h5 class="mb-3">لوحات الإدارة</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>اسم اللوحة</th>
+                                    <th>النوع</th>
+                                    <th>الحالة</th>
+                                    <th>الصلاحيات</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for panel in admin_panels %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ panel.name }}</strong>
+                                        {% if panel.description %}
+                                        <br><small class="text-muted">{{ panel.description|truncatewords:8 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if panel.panel_type == 'main' %}
+                                        <span class="badge badge-primary">الرئيسية</span>
+                                        {% elif panel.panel_type == 'broker' %}
+                                        <span class="badge badge-info">الوسطاء</span>
+                                        {% elif panel.panel_type == 'office' %}
+                                        <span class="badge badge-success">المكاتب</span>
+                                        {% elif panel.panel_type == 'property' %}
+                                        <span class="badge badge-warning">العقارات</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">{{ panel.get_panel_type_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if panel.status == 'active' %}
+                                        <span class="badge badge-success">نشط</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {% if panel.can_manage_users %}<span class="badge badge-light">مستخدمين</span> {% endif %}
+                                        {% if panel.can_manage_properties %}<span class="badge badge-light">عقارات</span> {% endif %}
+                                        {% if panel.can_view_analytics %}<span class="badge badge-light">تحليلات</span> {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'super_admin_panel_edit' panel.id %}" 
+                                               class="btn btn-sm btn-warning" title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'super_admin_panel_delete' panel.id %}" 
+                                               class="btn btn-sm btn-danger" title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        لا توجد لوحات إدارة لهذه المنصة.
+                                        <a href="{% url 'super_admin_panel_create' platform.id %}" class="btn btn-sm btn-primary">
+                                            إنشاء لوحة جديدة
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- المستخدمين -->
+                    <h5 class="mb-3 mt-4">المستخدمين</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>المستخدم</th>
+                                    <th>الدور</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ الانضمام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for platform_user in platform_users %}
+                                <tr>
+                                    <td>{{ platform_user.user.username }}</td>
+                                    <td>
+                                        {% if platform_user.role == 'owner' %}
+                                        <span class="badge badge-danger">المالك</span>
+                                        {% elif platform_user.role == 'admin' %}
+                                        <span class="badge badge-warning">مدير</span>
+                                        {% elif platform_user.role == 'moderator' %}
+                                        <span class="badge badge-info">مشرف</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">{{ platform_user.get_role_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if platform_user.is_active %}
+                                        <span class="badge badge-success">نشط</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ platform_user.joined_at|date:"Y-m-d" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">
+                                        لا يوجد مستخدمين مسجلين في هذه المنصة.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

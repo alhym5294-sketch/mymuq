@@ -53,7 +53,18 @@ class IntentDetector:
     Detects user intent from natural language input
     Supports multiple patterns and Iraqi Arabic dialect
     """
-    
+
+    _AR_TRANSLATION = str.maketrans({
+        'أ': 'ا', 'إ': 'ا', 'آ': 'ا',
+        'ؤ': 'و', 'ئ': 'ي', 'ى': 'ي',
+    })
+
+    @classmethod
+    def _norm(cls, text: str) -> str:
+        """Strip Arabic orthographic variants so patterns match both
+        hamzed and plain forms (أريد == اريد)."""
+        return text.translate(cls._AR_TRANSLATION)
+
     def __init__(self):
         # Keyword patterns for each intent
         self.patterns = {
@@ -70,6 +81,7 @@ class IntentDetector:
                 r'محتاج.*دار',
                 r'بدي.*اشتري',
                 r'بدي.*أشتري',
+                r'أدور على',
                 r'اريد.*بيت',
                 r'اريد.*دار',
                 r'search.*house',
@@ -110,6 +122,7 @@ class IntentDetector:
                 r'محتاج.*فنادق',
                 r'بدي.*فندق',
                 r'بدي.*فنادق',
+                r'أدور.*فندق',
                 r'hotel',
                 r'فندق.*بغداد',
                 r'فندق.*بصرة',
@@ -281,7 +294,7 @@ class IntentDetector:
         Returns:
             Tuple of (intent, confidence_score)
         """
-        text = text.lower().strip()
+        text = self._norm(text.lower().strip())
         
         if not text:
             return Intent.GENERAL_QUESTION, 0.0
@@ -290,7 +303,13 @@ class IntentDetector:
         best_intent = Intent.GENERAL_QUESTION
         best_score = 0.0
         
-        for intent, patterns in self.patterns.items():
+        if not hasattr(self, '_norm_patterns'):
+            self._norm_patterns = {
+                intent: [self._norm(p) for p in patterns]
+                for intent, patterns in self.patterns.items()
+            }
+        
+        for intent, patterns in self._norm_patterns.items():
             for pattern in patterns:
                 if re.search(pattern, text, re.IGNORECASE):
                     # Calculate confidence based on match strength
@@ -343,27 +362,32 @@ class IntentDetector:
     def extract_price(self, text: str) -> Optional[Dict]:
         """
         Extract price information from text
-        Returns dict with value and currency
+        Returns dict with value and currency.
+
+        Currency is decided by an explicit dollar sign / 'دولار' anywhere in
+        the text; the number magnitude (مليون / ألف, with or without a
+        leading digit) is resolved separately so '100 ألف دولار' is 100000 usd.
         """
-        price_info = None
+        normalized = self._norm(text.lower())
         
-        # Try to match price patterns
-        for pattern, currency in self.currency_patterns.items():
-            match = re.search(pattern, text, re.IGNORECASE)
+        currency = 'usd' if re.search(r'(?:دولار|دولارات|\$|usd)', normalized) else 'iqd'
+        
+        match = re.search(r'(\d[\d,]*)\s*(?:مليون|ملايين)', normalized)
+        if match:
+            value = int(match.group(1).replace(',', '')) * 1_000_000
+        else:
+            match = re.search(r'(\d[\d,]*)\s*(?:الف|الاف|الوف)', normalized)
             if match:
-                value = int(match.group(1))
-                if currency == 'million_iqd':
-                    value *= 1_000_000
-                elif currency == 'thousand_iqd':
-                    value *= 1_000
-                
-                price_info = {
-                    'value': value,
-                    'currency': currency if currency != 'million_iqd' and currency != 'thousand_iqd' else 'iqd'
-                }
-                break
+                value = int(match.group(1).replace(',', '')) * 1_000
+            elif re.search(r'(?:مليون|ملايين)', normalized):
+                value = 1_000_000
+            else:
+                match = re.search(r'(\d[\d,]*)', normalized)
+                if not match:
+                    return None
+                value = int(match.group(1).replace(',', ''))
         
-        return price_info
+        return {'value': value, 'currency': currency}
     
     def extract_area(self, text: str) -> Optional[int]:
         """Extract area (square meters) from text"""

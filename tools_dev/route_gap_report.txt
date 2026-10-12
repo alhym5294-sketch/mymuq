@@ -1,0 +1,400 @@
+WARNING 2026-10-09 14:26:36,916 web_push_service VAPID_PRIVATE_KEY not configured - push notifications will not work
+WARNING 2026-10-09 14:26:36,916 web_push_service VAPID_PUBLIC_KEY not configured - push notifications will not work
+INFO 2026-10-09 14:26:36,951 ai_agent_tools Registered tool: search_properties
+INFO 2026-10-09 14:26:36,951 ai_agent_tools Registered tool: get_property
+INFO 2026-10-09 14:26:36,952 ai_agent_tools Registered tool: search_agents
+INFO 2026-10-09 14:26:36,952 ai_agent_tools Registered tool: search_jobs
+INFO 2026-10-09 14:26:36,952 ai_agent_tools Registered tool: save_property
+INFO 2026-10-09 14:26:36,953 ai_agent_tools Registered tool: contact_agent
+INFO 2026-10-09 14:26:36,954 ai_agent_tools Registered tool: create_property_listing
+INFO 2026-10-09 14:26:37,137 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 14:26:37,138 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 14:26:37,138 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 14:26:37,139 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+INFO 2026-10-09 14:26:37,274 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 14:26:37,275 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 14:26:37,276 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 14:26:37,276 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+unregistered names referenced by templates: 95
+
+### admin_broker_subscriptions
+    templates: ['templates/properties/brokers_management_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### admin_chat
+    templates: ['templates/properties/admin_chat.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### broker_hotels
+    templates: ['templates/properties/broker_manage_hotels.html', 'templates/properties/hotel_post_form.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def broker_hotels(request)
+### broker_hotels_outside
+    templates: ['templates/properties/broker_manage_hotels_outside.html'] (1 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def broker_hotels_outside(request)
+### broker_resorts
+    templates: ['templates/properties/broker_manage_resorts.html', 'templates/properties/resort_post_form.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def broker_resorts(request)
+### broker_resorts_outside
+    templates: ['templates/properties/broker_manage_resorts_outside.html'] (1 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def broker_resorts_outside(request)
+### channels
+    templates: ['templates/properties/broker_channel_detail.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### create_hotel_booking
+    templates: ['templates/properties/hotel_booking.html'] (1 refs)
+    args passed: [()]
+    view: properties/hotel_travel_views.py -> def create_hotel_booking(request)
+### crm_contact_create
+    templates: ['templates/properties/crm_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### dallal_hotel_create
+    templates: ['templates/properties/broker_hotels.html', 'templates/properties/broker_manage_hotels.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def dallal_hotel_create(request)
+### dallal_hotel_edit
+    templates: ['templates/properties/broker_manage_hotels.html'] (1 refs)
+    args passed: [('hotel.id',)]
+    view: properties/dallal_views.py -> def dallal_hotel_edit(request, hotel_id)
+### dallal_hotel_outside_create
+    templates: ['templates/properties/broker_hotels_outside.html', 'templates/properties/broker_manage_hotels_outside.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def dallal_hotel_outside_create(request)
+### dallal_hotel_outside_delete
+    templates: ['templates/properties/broker_manage_hotels_outside.html'] (1 refs)
+    args passed: [('hotel.id',)]
+    view: properties/dallal_views.py -> def dallal_hotel_outside_delete(request, hotel_id)
+### dallal_hotel_outside_edit
+    templates: ['templates/properties/broker_manage_hotels_outside.html'] (1 refs)
+    args passed: [('hotel.id',)]
+    view: properties/dallal_views.py -> def dallal_hotel_outside_edit(request, hotel_id)
+### dallal_resort_create
+    templates: ['templates/properties/broker_manage_resorts.html', 'templates/properties/broker_resorts.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def dallal_resort_create(request)
+### dallal_resort_delete
+    templates: ['templates/properties/hotel_page_detail.html'] (1 refs)
+    args passed: [('page.id',)]
+    view: properties/dallal_views.py -> def dallal_resort_delete(request, resort_id)
+### dallal_resort_edit
+    templates: ['templates/properties/broker_manage_resorts.html', 'templates/properties/hotel_page_detail.html'] (2 refs)
+    args passed: [('page.id',), ('resort.id',)]
+    view: properties/dallal_views.py -> def dallal_resort_edit(request, resort_id)
+### dallal_resort_outside_create
+    templates: ['templates/properties/broker_manage_resorts_outside.html', 'templates/properties/broker_resorts_outside.html'] (3 refs)
+    args passed: [()]
+    view: properties/dallal_views.py -> def dallal_resort_outside_create(request)
+### dallal_resort_outside_delete
+    templates: ['templates/properties/broker_manage_resorts_outside.html', 'templates/properties/hotel_page_detail.html'] (2 refs)
+    args passed: [('page.id',), ('resort.id',)]
+    view: properties/dallal_views.py -> def dallal_resort_outside_delete(request, resort_id)
+### dallal_resort_outside_edit
+    templates: ['templates/properties/broker_manage_resorts_outside.html', 'templates/properties/hotel_page_detail.html'] (2 refs)
+    args passed: [('page.id',), ('resort.id',)]
+    view: properties/dallal_views.py -> def dallal_resort_outside_edit(request, resort_id)
+### dallal_travel_company_delete
+    templates: ['templates/properties/travel_company_detail.html'] (1 refs)
+    args passed: [('company.id',)]
+    view: properties/dallal_views.py -> def dallal_travel_company_delete(request, company_id)
+### discover
+    templates: ['templates/properties/user_dashboard_enhanced.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### hotel_detail
+    templates: ['templates/properties/channel_public.html', 'templates/properties/unified_marketplace.html'] (2 refs)
+    args passed: [('hotel.id',), ('result.item.id',)]
+    view: NOT FOUND
+### hotel_outside_post_create
+    templates: ['templates/properties/broker_hotels_outside.html', 'templates/properties/broker_manage_hotels_outside.html'] (2 refs)
+    args passed: [('hotel.id',)]
+    view: properties/dallal_views.py -> def hotel_outside_post_create(request, hotel_id)
+### hotel_page_detail_by_id
+    templates: ['templates/properties/broker_manage_hotels_outside.html', 'templates/properties/broker_manage_resorts_outside.html'] (2 refs)
+    args passed: [('hotel.id',), ('resort.id',)]
+    view: properties/broker_views.py -> def hotel_page_detail_by_id(request, pk)
+### message_create
+    templates: ['templates/properties/channel_public.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### office_detail
+    templates: ['templates/properties/super_admin/office_detail.html'] (1 refs)
+    args passed: [('office.short_link',)]
+    view: NOT FOUND
+### office_posts
+    templates: ['templates/properties/office_detail.html', 'templates/properties/office_search.html', 'templates/properties/super_admin/office_detail.html'] (3 refs)
+    args passed: [('office.id',), ('office.short_link',)]
+    view: NOT FOUND
+### office_search
+    templates: ['templates/properties/base.html', 'templates/properties/office_detail.html', 'templates/properties/office_search.html'] (3 refs)
+    args passed: [()]
+    view: NOT FOUND
+### paper_document_upload
+    templates: ['templates/properties/paper_documents_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### payment_create
+    templates: ['templates/properties/contract_payments.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### platform_dashboard
+    templates: ['templates/properties/multi_tenant/assign_panel_permissions.html', 'templates/properties/multi_tenant/manage_platform_users.html', 'templates/properties/multi_tenant/panel_view.html', 'templates/properties/multi_tenant/platform_selector.html'] (5 refs)
+    args passed: [('platform.slug',)]
+    view: properties/multi_tenant_views.py -> def platform_dashboard(request, *args, **kwargs)
+    view: properties/super_admin_views.py -> def platform_dashboard(request, platform_slug)
+### property_booking
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_create
+    templates: ['templates/properties/channel_public.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### property_negotiation
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_offer
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_outside_create
+    templates: ['templates/properties/settings_hub_enhanced.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### renewal_request
+    templates: ['templates/properties/contract_renewals_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### resort_outside_post_create
+    templates: ['templates/properties/broker_manage_resorts_outside.html', 'templates/properties/broker_resorts_outside.html'] (2 refs)
+    args passed: [('resort.id',)]
+    view: properties/dallal_views.py -> def resort_outside_post_create(request, resort_id)
+### resort_post_create
+    templates: ['templates/properties/broker_manage_resorts.html', 'templates/properties/broker_resorts.html'] (2 refs)
+    args passed: [('resort.id',)]
+    view: properties/dallal_views.py -> def resort_post_create(request, resort_id)
+### service_detail
+    templates: ['templates/properties/unified_marketplace.html'] (1 refs)
+    args passed: [('result.item.id',)]
+    view: NOT FOUND
+### settings
+    templates: ['templates/properties/base.html', 'templates/properties/password_change.html', 'templates/properties/password_change_done.html'] (4 refs)
+    args passed: [()]
+    view: NOT FOUND
+### social:begin
+    templates: ['templates/properties/login.html', 'templates/properties/register.html', 'templates/properties/social_settings.html'] (4 refs)
+    args passed: [("'facebook'",), ("'google-oauth2'",)]
+    view: NOT FOUND
+### social:disconnect
+    templates: ['templates/properties/social_settings.html'] (2 refs)
+    args passed: [("'facebook'",), ("'google-oauth2'",)]
+    view: NOT FOUND
+### super_admin_add_task_comment
+    templates: ['templates/properties/super_admin/task_detail.html'] (1 refs)
+    args passed: [('0',)]
+    view: properties/super_admin_views.py -> def super_admin_add_task_comment(request, task_id)
+### super_admin_alert_detail
+    templates: ['templates/properties/super_admin/system_alerts.html'] (1 refs)
+    args passed: [('alert.id',)]
+    view: NOT FOUND
+### super_admin_analytics
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/create_analytics_dashboard.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_analytics(request)
+### super_admin_api_database_backup
+    templates: ['templates/properties/super_admin/overview.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_api_database_backup(request)
+### super_admin_archived_offices
+    templates: ['templates/properties/super_admin/offices_list.html', 'templates/properties/super_admin/overview.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_archived_offices(request)
+### super_admin_create_analytics_dashboard
+    templates: ['templates/properties/super_admin/analytics.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_create_analytics_dashboard(request)
+### super_admin_create_notification_rule
+    templates: ['templates/properties/super_admin/notification_rules.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_create_notification_rule(request)
+### super_admin_create_performance_alert
+    templates: ['templates/properties/super_admin/performance_alerts.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_create_performance_alert(request)
+### super_admin_create_report
+    templates: ['templates/properties/super_admin/reports.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_create_report(request)
+### super_admin_create_task
+    templates: ['templates/properties/super_admin/admin_tasks.html', 'templates/properties/super_admin/tasks.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_create_task(request)
+### super_admin_delete_notification
+    templates: ['templates/properties/super_admin/notifications.html'] (1 refs)
+    args passed: [('notification.id',)]
+    view: properties/super_admin_views.py -> def super_admin_delete_notification(request, notification_id)
+### super_admin_delete_notification_rule
+    templates: ['templates/properties/super_admin/notification_rules.html'] (1 refs)
+    args passed: [('rule.id',)]
+    view: properties/super_admin_views.py -> def super_admin_delete_notification_rule(request, rule_id)
+### super_admin_delete_report
+    templates: ['templates/properties/super_admin/reports.html'] (1 refs)
+    args passed: [('report.id',)]
+    view: properties/super_admin_views.py -> def super_admin_delete_report(request, report_id)
+### super_admin_delete_task
+    templates: ['templates/properties/super_admin/tasks.html'] (1 refs)
+    args passed: [('task.id',)]
+    view: properties/super_admin_views.py -> def super_admin_delete_task(request, task_id)
+### super_admin_generate_report
+    templates: ['templates/properties/super_admin/report_detail.html', 'templates/properties/super_admin/reports.html'] (2 refs)
+    args passed: [('report.id',)]
+    view: properties/super_admin_views.py -> def super_admin_generate_report(request, report_id)
+### super_admin_mark_all_read
+    templates: ['templates/properties/super_admin/notifications.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_mark_all_read(request)
+### super_admin_mark_notification_read
+    templates: ['templates/properties/super_admin/notifications.html'] (1 refs)
+    args passed: [('notification.id',)]
+    view: properties/super_admin_views.py -> def super_admin_mark_notification_read(request, notification_id)
+### super_admin_moderate_content
+    templates: ['templates/properties/super_admin/content_moderation.html'] (1 refs)
+    args passed: [('moderation.id',)]
+    view: NOT FOUND
+### super_admin_notification_rules
+    templates: ['templates/properties/super_admin/create_notification_rule.html'] (1 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_notification_rules(request)
+### super_admin_notifications
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/overview.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_notifications(request)
+### super_admin_office_analytics
+    templates: ['templates/properties/super_admin/offices_list.html', 'templates/properties/super_admin/overview.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_office_analytics(request)
+### super_admin_office_brokers
+    templates: ['templates/properties/super_admin/office_add_broker.html'] (2 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_brokers(request, office_id)
+### super_admin_office_create
+    templates: ['templates/properties/super_admin/office_brokers.html', 'templates/properties/super_admin/offices_list.html', 'templates/properties/super_admin/overview.html'] (5 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_office_create(request)
+### super_admin_office_delete
+    templates: ['templates/properties/super_admin/office_detail.html', 'templates/properties/super_admin/offices_list.html'] (2 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_delete(request, office_id)
+### super_admin_office_detail
+    templates: ['templates/properties/super_admin/office_analytics.html', 'templates/properties/super_admin/offices_list.html'] (2 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_detail(request, office_id)
+### super_admin_office_edit
+    templates: ['templates/properties/super_admin/office_detail.html', 'templates/properties/super_admin/office_detail_complete.html', 'templates/properties/super_admin/offices_list.html'] (3 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_edit(request, office_id)
+### super_admin_office_permanent_delete
+    templates: ['templates/properties/super_admin/archived_offices.html'] (1 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_permanent_delete(request, office_id)
+### super_admin_office_restore
+    templates: ['templates/properties/super_admin/archived_offices.html'] (1 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_restore(request, office_id)
+### super_admin_office_toggle
+    templates: ['templates/properties/super_admin/office_detail.html'] (2 refs)
+    args passed: [('office.id',)]
+    view: properties/super_admin_views.py -> def super_admin_office_toggle(request, office_id)
+### super_admin_offices_list
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/archived_offices.html', 'templates/properties/super_admin/base.html', 'templates/properties/super_admin/office_analytics.html'] (19 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_offices_list(request)
+### super_admin_panel_create
+    templates: ['templates/properties/super_admin/platform_detail.html'] (2 refs)
+    args passed: [('platform.id',)]
+    view: properties/super_admin_views.py -> def super_admin_panel_create(request, platform_id)
+### super_admin_panel_delete
+    templates: ['templates/properties/super_admin/platform_detail.html'] (1 refs)
+    args passed: [('panel.id',)]
+    view: properties/super_admin_views.py -> def super_admin_panel_delete(request, panel_id)
+### super_admin_panel_edit
+    templates: ['templates/properties/super_admin/platform_detail.html'] (1 refs)
+    args passed: [('panel.id',)]
+    view: properties/super_admin_views.py -> def super_admin_panel_edit(request, panel_id)
+### super_admin_performance_alerts
+    templates: ['templates/properties/super_admin/analytics.html', 'templates/properties/super_admin/create_performance_alert.html'] (2 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_performance_alerts(request)
+### super_admin_platform_create
+    templates: ['templates/properties/super_admin/overview.html', 'templates/properties/super_admin/platforms_list.html'] (3 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_platform_create(request)
+### super_admin_platform_delete
+    templates: ['templates/properties/super_admin/platforms_list.html'] (1 refs)
+    args passed: [('platform.id',)]
+    view: properties/super_admin_views.py -> def super_admin_platform_delete(request, platform_id)
+### super_admin_platform_detail
+    templates: ['templates/properties/super_admin/panel_create.html', 'templates/properties/super_admin/panel_delete.html', 'templates/properties/super_admin/panel_edit.html', 'templates/properties/super_admin/platform_delete.html'] (6 refs)
+    args passed: [('admin_panel.platform.id',), ('platform.id',)]
+    view: properties/super_admin_views.py -> def super_admin_platform_detail(request, platform_id)
+### super_admin_platform_edit
+    templates: ['templates/properties/super_admin/platform_detail.html', 'templates/properties/super_admin/platforms_list.html'] (2 refs)
+    args passed: [('platform.id',)]
+    view: properties/super_admin_views.py -> def super_admin_platform_edit(request, platform_id)
+### super_admin_platforms_list
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/base.html', 'templates/properties/super_admin/office_detail.html', 'templates/properties/super_admin/overview.html'] (8 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_platforms_list(request)
+### super_admin_report_detail
+    templates: ['templates/properties/super_admin/reports.html'] (1 refs)
+    args passed: [('report.id',)]
+    view: properties/super_admin_views.py -> def super_admin_report_detail(request, report_id)
+### super_admin_reports
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/create_report.html', 'templates/properties/super_admin/report_detail.html', 'templates/properties/super_admin/reports.html'] (5 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_reports(request)
+### super_admin_task_detail
+    templates: ['templates/properties/super_admin/admin_tasks.html', 'templates/properties/super_admin/tasks.html'] (2 refs)
+    args passed: [('task.id',)]
+    view: properties/super_admin_views.py -> def super_admin_task_detail(request, task_id)
+### super_admin_tasks
+    templates: ['templates/properties/partials/super_admin_sidebar.html', 'templates/properties/super_admin/create_task.html', 'templates/properties/super_admin/task_detail.html', 'templates/properties/super_admin/tasks.html'] (7 refs)
+    args passed: [()]
+    view: properties/super_admin_views.py -> def super_admin_tasks(request)
+### super_admin_toggle_notification_rule
+    templates: ['templates/properties/super_admin/notification_rules.html'] (1 refs)
+    args passed: [('0',)]
+    view: properties/super_admin_views.py -> def super_admin_toggle_notification_rule(request, rule_id)
+### super_admin_update_task_status
+    templates: ['templates/properties/super_admin/task_detail.html', 'templates/properties/super_admin/tasks.html'] (2 refs)
+    args passed: [('0',)]
+    view: properties/super_admin_views.py -> def super_admin_update_task_status(request, task_id)
+### task_create
+    templates: ['templates/properties/tasks_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### toggle_advertisement_status
+    templates: ['templates/properties/service_provider_dashboard.html'] (2 refs)
+    args passed: [('ad.id',)]
+    view: NOT FOUND
+### track_tour_interaction
+    templates: ['templates/properties/view_virtual_tour.html'] (1 refs)
+    args passed: [('tour.id',)]
+    view: NOT FOUND
+### travel_company_post_create
+    templates: ['templates/properties/broker_travel_companies.html', 'templates/properties/travel_company_detail.html'] (2 refs)
+    args passed: [('company.id',)]
+    view: properties/dallal_views.py -> def travel_company_post_create(request, company_id)
+### travel_company_post_delete
+    templates: ['templates/properties/travel_company_detail.html'] (1 refs)
+    args passed: [('company.id', 'post.id')]
+    view: properties/dallal_views.py -> def travel_company_post_delete(request, company_id, post_id)
+### travel_company_post_edit
+    templates: ['templates/properties/travel_company_detail.html'] (1 refs)
+    args passed: [('company.id', 'post.id')]
+    view: properties/dallal_views.py -> def travel_company_post_edit(request, company_id, post_id)

@@ -1,0 +1,42 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}أرشفة مكتب - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="max-width: 600px; margin: 50px auto; padding: 30px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border);">
+            <div class="text-center">
+                <div style="font-size: 60px; margin-bottom: 20px;">📦</div>
+                <h2 style="color: var(--primary); margin-bottom: 20px;">تأكيد أرشفة المكتب</h2>
+                
+                <div style="background: var(--bg-elevated); padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: right;">
+                    <h3 style="color: var(--text); margin-bottom: 10px;">{{ office.name }}</h3>
+                    <p style="color: var(--text-muted); margin: 0;">{{ office.search_number }}</p>
+                    <p style="color: var(--text-muted); margin: 5px 0 0 0;">📍 {{ office.governorate|default:'' }} {% if office.city %}— {{ office.city }}{% endif %}</p>
+                </div>
+                
+                <div style="background: rgba(255, 122, 0, 0.1); border: 1px solid var(--primary); padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+                    <p style="color: var(--primary); margin: 0; font-weight: bold;">
+                        ⚠️ هل أنت متأكد من أرشفة هذا المكتب؟
+                    </p>
+                    <p style="color: var(--text-muted); margin: 10px 0 0 0; font-size: 14px;">
+                        سيتم تعطيل المكتب وإيقاف جميع الخدمات المرتبطة به. يمكنك استعادته لاحقاً من المكاتب المؤرشفة.
+                    </p>
+                </div>
+                
+                <form method="post" style="display: flex; gap: 15px; justify-content: center;">
+                    {% csrf_token %}
+                    <a href="{% url 'super_admin_offices_list' %}" class="btn" style="background: var(--bg-elevated); color: var(--text); padding: 12px 30px; border-radius: 8px; text-decoration: none; border: 1px solid var(--border); cursor: pointer;">
+                        إلغاء
+                    </a>
+                    <button type="submit" class="btn" style="background: var(--primary); color: var(--primary-contrast); padding: 12px 30px; border-radius: 8px; border: none; cursor: pointer;">
+                        نعم، أرشف المكتب
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -12,9 +12,17 @@ import logging
 import math
 
 from .models import Property, AreaStats, Amenity, HeatmapData
+from .constants import PUBLIC_LISTING_STATUSES
 from .permissions_centralized import rate_limit, get_client_ip
 
 logger = logging.getLogger(__name__)
+
+# Iraq plus a margin, and the globe as the hard ceiling for outside-Iraq listings.
+IRAQ_LAT_RANGE = (29.0, 38.0)
+IRAQ_LNG_RANGE = (38.0, 49.0)
+
+MAX_RADIUS_KM = 100
+MAX_MAP_LIMIT = 200
 
 
 def get_cache_key(*args):
@@ -22,9 +30,85 @@ def get_cache_key(*args):
     return "map_" + "_".join(str(arg) for arg in args)
 
 
+def public_properties():
+    """Base queryset of listings that may appear on a public map."""
+    return Property.objects.filter(
+        status__in=PUBLIC_LISTING_STATUSES
+    ).exclude(is_frozen=True).exclude(
+        latitude__isnull=True
+    ).exclude(longitude__isnull=True).exclude(
+        latitude=0, longitude=0
+    )
+
+
+def parse_coordinate(value, name, kind):
+    """Return (float, None) for a usable coordinate, else (None, error message).
+
+    kind is 'lat' or 'lng'. Iraq-only enforcement lives in
+    gps_utils.LocationValidator; outside-Iraq listings are legitimate here, so the
+    only gate is the geographic range of the planet.
+    """
+    low, high = (-90.0, 90.0) if kind == 'lat' else (-180.0, 180.0)
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None, f'Invalid value for {name}'
+    if not low <= number <= high:
+        return None, f'{name} must be between {low} and {high}'
+    return number, None
+
+
+def parse_positive_number(value, name, default, maximum):
+    """Clamp a numeric request parameter into (0, maximum]; reject non-numeric input.
+
+    maximum=None means the value has no upper bound.
+    """
+    if value in (None, ''):
+        return default, None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None, f'Invalid value for {name}'
+    if number <= 0:
+        return None, f'{name} must be greater than zero'
+    if maximum is not None:
+        number = min(number, maximum)
+    return number, None
+
+
+def parse_int(value, name, default, maximum):
+    """Clamp an integer parameter into [0, maximum]; maximum=None means unbounded."""
+    if value in (None, ''):
+        return default, None
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None, f'Invalid value for {name}'
+    if number < 0:
+        return None, f'{name} must not be negative'
+    if maximum is not None:
+        number = min(number, maximum)
+    return number, None
+
+
+def bounding_box(lat, lng, radius_km):
+    """SQL-filterable bbox so distance work never scans the whole table."""
+    lat_delta = radius_km / 111.0
+    cos_lat = math.cos(math.radians(lat))
+    # Flatten the pole singularity: a listing near lat 90 gets the full longitude range.
+    lng_delta = radius_km / 111.0 / max(cos_lat, 0.01)
+    return (
+        max(lat - lat_delta, -90.0), min(lat + lat_delta, 90.0),
+        max(lng - lng_delta, -180.0), min(lng + lng_delta, 180.0),
+    )
+
+
+def bad_request(message):
+    return JsonResponse({'error': message}, status=400)
+
+
 @rate_limit(max_requests=50, period=60)
 @require_GET
-@login_required
 def price_heatmap_api(request):
     """
     API: Get price heatmap data for a specific area
@@ -33,10 +117,15 @@ def price_heatmap_api(request):
     governorate = request.GET.get('governorate')
     city = request.GET.get('city')
     property_type = request.GET.get('property_type', '')
-    grid_size = float(request.GET.get('grid_size', 0.01))
+    grid_size, grid_error = parse_positive_number(
+        request.GET.get('grid_size', 0.01), 'grid_size', 0.01, 1.0
+    )
+    if grid_error:
+        return JsonResponse({'error': grid_error}, status=400)
     
     if not governorate or not city:
-        logger.warning(f'Missing parameters in heatmap API by user {request.user.username}')
+        user_info = request.user.username if request.user.is_authenticated else 'anonymous'
+        logger.warning(f'Missing parameters in heatmap API by user {user_info}')
         return JsonResponse({
             'error': 'Missing required parameters: governorate and city'
         }, status=400)
@@ -112,7 +201,7 @@ def area_stats_api(request):
         stats_query = stats_query.filter(area=area)
     
     try:
-        stats = stats_query.select_related().order_by('-updated_at')
+        stats = stats_query.order_by('-updated_at')[:100]
         
         response_data = {
             'areas': [
@@ -141,7 +230,7 @@ def area_stats_api(request):
                 }
                 for stat in stats
             ],
-            'total': stats.count()
+            'total': len(stats)
         }
         
         return JsonResponse(response_data)
@@ -162,21 +251,17 @@ def average_price_by_area_api(request):
     """
     governorate = request.GET.get('governorate')
     property_type = request.GET.get('property_type', '')
-    transaction_type = request.GET.get('transaction_type', '')
+    purpose = request.GET.get('transaction_type', '')
     
     # Build property query
-    property_query = Property.objects.filter(
-        status='available',
-        latitude__isnull=False,
-        longitude__isnull=False
-    )
+    property_query = public_properties()
     
     if governorate:
         property_query = property_query.filter(governorate=governorate)
     if property_type:
         property_query = property_query.filter(type=property_type)
-    if transaction_type:
-        property_query = property_query.filter(transaction_type=transaction_type)
+    if purpose:
+        property_query = property_query.filter(purpose=purpose)
     
     try:
         # Group by city and calculate averages
@@ -237,20 +322,30 @@ def nearby_amenities_api(request):
     """
     latitude = request.GET.get('latitude')
     longitude = request.GET.get('longitude')
-    radius_km = float(request.GET.get('radius', 2.0))  # Default 2km radius
     amenity_types = request.GET.get('types', '').split(',') if request.GET.get('types') else []
-    
-    if not latitude or not longitude:
-        return JsonResponse({
-            'error': 'Missing required parameters: latitude and longitude'
-        }, status=400)
-    
+
+    lat, lat_error = parse_coordinate(latitude, 'latitude', 'lat')
+    if lat_error:
+        return JsonResponse({'error': lat_error}, status=400)
+    lng, lng_error = parse_coordinate(longitude, 'longitude', 'lng')
+    if lng_error:
+        return JsonResponse({'error': lng_error}, status=400)
+    radius_km, radius_error = parse_positive_number(
+        request.GET.get('radius', 2.0), 'radius', 2.0, MAX_RADIUS_KM
+    )
+    if radius_error:
+        return JsonResponse({'error': radius_error}, status=400)
+
     try:
-        lat = float(latitude)
-        lng = float(longitude)
-        
-        # Build amenity query
-        amenities_query = Amenity.objects.all()
+        # Narrow with a SQL bbox first, then measure exactly; Amenity.objects.all()
+        # would run a Haversine in Python over every row in the table.
+        min_lat, max_lat, min_lng, max_lng = bounding_box(lat, lng, radius_km)
+        amenities_query = Amenity.objects.filter(
+            latitude__gte=min_lat,
+            latitude__lte=max_lat,
+            longitude__gte=min_lng,
+            longitude__lte=max_lng,
+        )
         
         if amenity_types:
             amenities_query = amenities_query.filter(amenity_type__in=amenity_types)
@@ -321,12 +416,15 @@ def distance_calculation_api(request):
     to_lat = request.GET.get('to_latitude')
     to_lng = request.GET.get('to_longitude')
     transport_mode = request.GET.get('transport_mode', 'car')  # car, walking, cycling
-    
-    if not all([from_lat, from_lng, to_lat, to_lng]):
-        return JsonResponse({
-            'error': 'Missing required coordinates'
-        }, status=400)
-    
+
+    for raw, name, kind in (
+        (from_lat, 'from_latitude', 'lat'), (from_lng, 'from_longitude', 'lng'),
+        (to_lat, 'to_latitude', 'lat'), (to_lng, 'to_longitude', 'lng'),
+    ):
+        value, error = parse_coordinate(raw, name, kind)
+        if error:
+            return JsonResponse({'error': error}, status=400)
+
     try:
         # Calculate distance using Haversine formula
         lat1, lng1 = math.radians(float(from_lat)), math.radians(float(from_lng))
@@ -341,7 +439,8 @@ def distance_calculation_api(request):
         # Earth's radius in km
         distance_km = 6371 * c
         
-        # Estimate travel time (simple estimation)
+        # Straight-line distance is not a road route, so this is explicitly a
+        # rough estimate; road distance comes from map_api_directions (OSRM).
         transport_speeds = {
             'car': 40,      # Average speed in km/h for urban areas
             'walking': 5,   # Average walking speed in km/h
@@ -362,8 +461,11 @@ def distance_calculation_api(request):
                 'longitude': float(to_lng)
             },
             'distance_km': round(distance_km, 2),
+            'distance_type': 'straight_line',
             'transport_mode': transport_mode,
             'travel_time_minutes': travel_time_minutes,
+            'travel_time_is_estimate': True,
+            'travel_time_note': 'تقدير مبني على المسافة المستقيمة وسرعة متوسطة، وليس مسافة الطرق الفعلية',
             'travel_time_formatted': f"{travel_time_minutes // 60}h {travel_time_minutes % 60}m" if travel_time_minutes >= 60 else f"{travel_time_minutes}m"
         }
         
@@ -385,40 +487,56 @@ def location_based_search_api(request):
     """
     latitude = request.GET.get('latitude')
     longitude = request.GET.get('longitude')
-    radius_km = float(request.GET.get('radius', 5.0))  # Default 5km radius
     property_type = request.GET.get('property_type', '')
-    transaction_type = request.GET.get('transaction_type', '')
+    purpose = request.GET.get('transaction_type', '')
     max_price = request.GET.get('max_price', '')
     min_area = request.GET.get('min_area', '')
-    
-    if not latitude or not longitude:
-        return JsonResponse({
-            'error': 'Missing required parameters: latitude and longitude'
-        }, status=400)
-    
+
+    lat, lat_error = parse_coordinate(latitude, 'latitude', 'lat')
+    if lat_error:
+        return JsonResponse({'error': lat_error}, status=400)
+    lng, lng_error = parse_coordinate(longitude, 'longitude', 'lng')
+    if lng_error:
+        return JsonResponse({'error': lng_error}, status=400)
+    radius_km, radius_error = parse_positive_number(
+        request.GET.get('radius', 5.0), 'radius', 5.0, MAX_RADIUS_KM
+    )
+    if radius_error:
+        return JsonResponse({'error': radius_error}, status=400)
+
     try:
-        lat = float(latitude)
-        lng = float(longitude)
-        
-        # Build property query
-        property_query = Property.objects.filter(
-            status='available',
-            latitude__isnull=False,
-            longitude__isnull=False
+        min_lat, max_lat, min_lng, max_lng = bounding_box(lat, lng, radius_km)
+
+        # The client-facing name is transaction_type; the model field is purpose.
+        property_query = public_properties().filter(
+            latitude__gte=min_lat,
+            latitude__lte=max_lat,
+            longitude__gte=min_lng,
+            longitude__lte=max_lng,
         )
         
         if property_type:
             property_query = property_query.filter(type=property_type)
-        if transaction_type:
-            property_query = property_query.filter(transaction_type=transaction_type)
+        if purpose:
+            property_query = property_query.filter(purpose=purpose)
         if max_price:
-            property_query = property_query.filter(price__lte=float(max_price))
+            price, price_error = parse_positive_number(max_price, 'max_price', None, None)
+            if price_error:
+                return JsonResponse({'error': price_error}, status=400)
+            property_query = property_query.filter(price__lte=price)
         if min_area:
-            property_query = property_query.filter(total_area__gte=float(min_area))
+            area, area_error = parse_positive_number(min_area, 'min_area', None, None)
+            if area_error:
+                return JsonResponse({'error': area_error}, status=400)
+            # Property keeps the legacy `area` column alongside `total_area`, and
+            # stored rows only populate `area`.
+            property_query = property_query.filter(
+                Q(total_area__gte=area) | Q(total_area__isnull=True, area__gte=area)
+            )
         
         # Filter by distance
         nearby_properties = []
-        for property_obj in property_query:
+        for property_obj in property_query.order_by('-is_featured', '-created_at')[:MAX_MAP_LIMIT]:
             distance = calculate_haversine_distance(
                 lat, lng,
                 float(property_obj.latitude),
@@ -430,10 +548,10 @@ def location_based_search_api(request):
                     'slug': property_obj.slug,
                     'title': property_obj.display_title,
                     'type': property_obj.type,
-                    'transaction_type': property_obj.transaction_type,
+                    'purpose': property_obj.purpose,
                     'price': property_obj.price,
                     'currency': property_obj.currency,
-                    'total_area': property_obj.total_area,
+                    'total_area': property_obj.total_area or property_obj.area,
                     'bedrooms': property_obj.bedrooms,
                     'bathrooms': property_obj.bathrooms,
                     'latitude': float(property_obj.latitude),
@@ -442,7 +560,8 @@ def location_based_search_api(request):
                     'governorate': property_obj.governorate,
                     'city': property_obj.city,
                     'district': property_obj.district,
-                    'image': property_obj.get_main_image() if hasattr(property_obj, 'get_main_image') else None,
+                    'is_featured': property_obj.is_featured,
+                    'image': property_obj.get_main_image(),
                 })
         
         # Sort by distance
@@ -454,11 +573,12 @@ def location_based_search_api(request):
                 'longitude': lng
             },
             'radius_km': radius_km,
+            'distance_type': 'straight_line',
             'filters': {
                 'property_type': property_type,
-                'transaction_type': transaction_type,
+                'transaction_type': purpose,
                 'max_price': max_price,
-                'min_area': min_area
+                'min_area': min_area,
             },
             'total_count': len(nearby_properties),
             'properties': nearby_properties
@@ -479,13 +599,17 @@ def area_comparison_api(request):
     API: Compare multiple areas by prices and services
     Returns comparison data for selected areas
     """
-    areas = request.GET.get('areas', '').split(',')  # Format: "governorate,city,district;governorate,city,district"
-    
-    if not areas or not areas[0]:
+    # Format: "governorate,city,district;governorate,city,district"
+    raw_areas = [a.strip() for a in request.GET.get('areas', '').split(';') if a.strip()]
+
+    if not raw_areas:
         return JsonResponse({
             'error': 'Missing required parameter: areas'
         }, status=400)
-    
+
+    # Each area costs two queries, so the list needs a ceiling.
+    areas = raw_areas[:10]
+
     try:
         comparison_data = []
         
@@ -497,11 +621,12 @@ def area_comparison_api(request):
                 district = parts[2].strip() if len(parts) > 2 else ''
                 
                 # Get area stats
-                area_stats = AreaStats.objects.filter(
-                    governorate=governorate,
-                    city=city,
-                    district=district if district else None
-                ).first()
+                area_query = AreaStats.objects.filter(
+                    governorate=governorate, city=city
+                )
+                if district:
+                    area_query = area_query.filter(district=district)
+                area_stats = area_query.first()
                 
                 # Get nearby amenities count
                 if area_stats and area_stats.bounds_south:
@@ -550,29 +675,68 @@ def properties_on_map_api(request):
     governorate = request.GET.get('governorate')
     city = request.GET.get('city')
     property_type = request.GET.get('property_type', '')
-    transaction_type = request.GET.get('transaction_type', '')
-    limit = int(request.GET.get('limit', 100))
-    offset = int(request.GET.get('offset', 0))
+    purpose = request.GET.get('transaction_type', '')
+
+    limit, limit_error = parse_int(request.GET.get('limit', 100), 'limit', 100, MAX_MAP_LIMIT)
+    if limit_error:
+        return JsonResponse({'error': limit_error}, status=400)
+    limit = int(limit)
+    offset, offset_error = parse_int(request.GET.get('offset', 0), 'offset', 0, None)
+    if offset_error:
+        return JsonResponse({'error': offset_error}, status=400)
+    offset = int(offset)
+
+    # Bounds come from the Leaflet viewport as south,west,north,east.
+    bounds = request.GET.get('bounds', '')
     
-    # Build query
-    property_query = Property.objects.filter(
-        status='available',
-        latitude__isnull=False,
-        longitude__isnull=False
-    )
-    
-    if governorate:
-        property_query = property_query.filter(governorate=governorate)
-    if city:
-        property_query = property_query.filter(city=city)
-    if property_type:
-        property_query = property_query.filter(type=property_type)
-    if transaction_type:
-        property_query = property_query.filter(transaction_type=transaction_type)
+    # Generate cache key
+    cache_key = get_cache_key('properties', governorate, city, property_type, purpose, limit, offset, bounds)
+    cached_data = cache.get(cache_key)
+    if cached_data:
+        return JsonResponse(cached_data)
     
     try:
+        # No select_related here: the payload uses no broker/owner field, and joining
+        # Broker would also drag in subscription_plan, which this database lacks.
+        property_query = public_properties()
+
+        if governorate:
+            property_query = property_query.filter(governorate=governorate)
+        if city:
+            property_query = property_query.filter(city=city)
+        if property_type:
+            property_query = property_query.filter(type=property_type)
+        if purpose:
+            property_query = property_query.filter(purpose=purpose)
+        if bounds:
+            parts = bounds.split(',')
+            if len(parts) != 4:
+                return JsonResponse(
+                    {'error': 'bounds must be south,west,north,east'}, status=400
+                )
+            parsed = []
+            for raw, name, kind in zip(
+                parts, ('south', 'west', 'north', 'east'), ('lat', 'lng', 'lat', 'lng')
+            ):
+                value, error = parse_coordinate(raw, name, kind)
+                if error:
+                    return JsonResponse({'error': error}, status=400)
+                parsed.append(value)
+            south, west, north, east = parsed
+            if south > north or west > east:
+                return JsonResponse(
+                    {'error': 'bounds corners are inverted'}, status=400
+                )
+            property_query = property_query.filter(
+                latitude__gte=south, latitude__lte=north,
+                longitude__gte=west, longitude__lte=east,
+            )
+        
+        # Get total count efficiently (only once)
+        total_count = property_query.count()
+        
         # Get properties with pagination
-        properties = property_query[offset:offset+limit]
+        properties = property_query.order_by('-is_featured', '-created_at')[offset:offset + limit]
         
         # Format for map display
         map_properties = []
@@ -582,10 +746,10 @@ def properties_on_map_api(request):
                 'slug': property_obj.slug,
                 'title': property_obj.display_title,
                 'type': property_obj.type,
-                'transaction_type': property_obj.transaction_type,
+                'purpose': property_obj.purpose,
                 'price': property_obj.price,
                 'currency': property_obj.currency,
-                'total_area': property_obj.total_area,
+                'total_area': property_obj.total_area or property_obj.area,
                 'bedrooms': property_obj.bedrooms,
                 'bathrooms': property_obj.bathrooms,
                 'latitude': float(property_obj.latitude),
@@ -595,21 +759,24 @@ def properties_on_map_api(request):
                 'district': property_obj.district,
                 'is_featured': property_obj.is_featured,
                 'created_at': property_obj.created_at.isoformat() if property_obj.created_at else None,
-                'image': property_obj.get_main_image() if hasattr(property_obj, 'get_main_image') else None,
+                'image': property_obj.get_main_image(),
             })
         
         response_data = {
             'properties': map_properties,
-            'total_count': property_query.count(),
+            'total_count': total_count,
             'limit': limit,
             'offset': offset,
-            'has_more': property_query.count() > offset + limit
+            'has_more': total_count > offset + limit
         }
+        
+        # Cache for 5 minutes
+        cache.set(cache_key, response_data, 300)
         
         return JsonResponse(response_data)
     
-    except Exception as e:
-        logger.error(f"Error fetching properties for map: {str(e)}")
+    except Exception:
+        logger.exception("Error fetching properties for map")
         return JsonResponse({
             'error': 'Failed to fetch properties for map'
         }, status=500)

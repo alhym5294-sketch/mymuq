@@ -86,6 +86,25 @@ _audit_*.py
 _audit_*.txt
 _makemigrations_out.txt
 template_errors*.json
+check_*.py
+fix_*.py
+comprehensive_*.py
+final_*.py
+remove_*.py
+restore_*.py
+clean_*.py
+disable_*.py
+comment_*.py
+stub_*.py
+auto_*.py
+diagnose_*.py
+drop_*.py
+iterative_*.py
+ultimate_*.py
+smart_*.py
+deep_*.py
+office_*.py
+nul
 
 # --- pytest ---
 .pytest_cache/
@@ -128,3 +147,7 @@ docs/_build/
 
 # Migration backups
 *.BACKUP
+
+# Local tooling binaries (installed linters)
+tools_dev/_lintlibs/
+*.presync

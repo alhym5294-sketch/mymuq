@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة المستخدمين - {{ platform.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1>إدارة المستخدمين</h1>
+                        <p class="text-muted">{{ platform.name }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'platform_dashboard' platform.slug %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i> العودة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">إضافة مستخدم جديد</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="username">اسم المستخدم</label>
+                                    <input type="text" class="form-control" id="username" name="username" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="role">الدور</label>
+                                    <select class="form-control" id="role" name="role">
+                                        <option value="user">مستخدم عادي</option>
+                                        <option value="moderator">مشرف</option>
+                                        <option value="admin">مدير</option>
+                                        <option value="owner">مالك</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة مستخدم
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">المستخدمون الحاليون</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>المستخدم</th>
+                                    <th>الدور</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ الانضمام</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for platform_user in platform_users %}
+                                <tr>
+                                    <td>{{ platform_user.user.username }}</td>
+                                    <td>
+                                        {% if platform_user.role == 'owner' %}
+                                        <span class="badge badge-danger">المالك</span>
+                                        {% elif platform_user.role == 'admin' %}
+                                        <span class="badge badge-warning">مدير</span>
+                                        {% elif platform_user.role == 'moderator' %}
+                                        <span class="badge badge-info">مشرف</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">مستخدم</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if platform_user.is_active %}
+                                        <span class="badge badge-success">نشط</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ platform_user.joined_at|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-warning" title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        لا يوجد مستخدمين في هذه المنصة.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -3,6 +3,7 @@
 Targeted Advertising Utilities for Building Projects
 """
 
+from django.db import models
 from django.db.models import Q, Sum
 from django.utils import timezone
 from .models import BuildingAdvertisement, AdMatch, Property, Broker

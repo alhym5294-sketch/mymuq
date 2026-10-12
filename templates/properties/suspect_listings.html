@@ -1,0 +1,173 @@
+{% extends 'properties/dashboard_base.html' %}
+
+{% block title %}مراجعة الإعلانات المشبوهة{% endblock %}
+{% block dashboard_title %}مراجعة <span>الإعلانات المشبوهة</span>{% endblock %}
+
+{% block dashboard_actions %}
+<a href="{% url 'content_moderation' %}" class="btn btn-outline">رجوع للإشراف على المحتوى</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card" style="padding: 28px;">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <p class="muted-note">
+    النتائج هنا اقتراحات للمراجعة البشرية فقط. لا يُحذف أي إعلان ولا تتغيّر حالته تلقائياً اعتماداً على نتيجة الكشف.
+  </p>
+
+  {% if stale_scan %}
+    <div class="alert alert-warning">انتهت صلاحية نتائج هذا الفحص. شغّل فحصاً جديداً.</div>
+  {% endif %}
+
+  <!-- Scan controls -->
+  <div class="content-section">
+    <h3>🔍 تشغيل فحص</h3>
+    <form method="post" action="{% url 'suspect_listings_scan' %}" class="scan-form">
+      {% csrf_token %}
+      <label>
+        عدد الأيام الأخيرة
+        <input type="number" name="days" min="1" max="365" value="{{ scan_days }}">
+      </label>
+      <label>
+        حد عدد الإعلانات
+        <input type="number" name="limit" min="1" max="200" value="{{ scan_limit }}">
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="include_images" value="1" {% if include_images %}checked{% endif %}>
+        فحص تكرار الصور (قراءة للملفات — أبطأ)
+      </label>
+      <button type="submit" class="btn btn-primary">تشغيل الفحص</button>
+    </form>
+    {% if scan_summary %}
+      <p class="muted-note">
+        فُحص {{ scan_summary.scanned }} إعلاناً · {{ scan_summary.flagged }} نتيجة ·
+        {{ scan_summary.images_scanned }} صورة مقروءة · {{ scan_summary.images_skipped }} صورة متجاهلة ·
+        {{ scan_summary.below_threshold }} نتيجة ضعيفة مُتجاهلة (ثقة أقل من الحد)
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Live scan findings -->
+  {% if findings is not None %}
+  <div class="content-section">
+    <h3>⚠️ نتائج الفحص الحالي ({{ findings.paginator.count }})</h3>
+    {% if findings.object_list %}
+      <div class="items-grid">
+        {% for item in findings %}
+          <div class="item-card">
+            <div class="item-info">
+              <h4>{{ item.property.title|default:'بدون عنوان' }}</h4>
+              <p>
+                إعلان رقم {{ item.property_id }} · {{ item.property.location|default:'بدون موقع' }} ·
+                حالة الإعلان: {{ item.property.status }}
+              </p>
+              <p class="reasons">الأسباب: {{ item.reasons_text }}</p>
+              <p class="muted-note">
+                النوع: {{ item.kind }} · المستوى: {{ item.level }} · الدرجة: {{ item.score|floatformat:2 }}
+                {% if item.related_property_id %}· الإعلان الآخر: {{ item.related_property_id }}{% endif %}
+              </p>
+              {% if item.already_open %}
+                <span class="badge">مفتوح للمراجعة مسبقاً</span>
+              {% else %}
+                <form method="post" action="{% url 'confirm_suspicious_listing' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="property_id" value="{{ item.property_id }}">
+                  <input type="hidden" name="reason" value="{{ item.reason }}">
+                  <input type="hidden" name="confidence" value="{{ item.score }}">
+                  <input type="hidden" name="reasons" value="{{ item.reasons_text }}">
+                  <button type="submit" class="btn btn-warning btn-sm">تأكيد الاشتباه وفتح بلاغ</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% include 'properties/_suspect_pagination.html' with page=findings param_name='fpage' %}
+    {% else %}
+      <div class="empty-state">لا توجد نتائج في هذا الفحص</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Persisted review queue -->
+  <div class="content-section">
+    <h3>📋 طابور المراجعة ({{ reports_page.paginator.count }})</h3>
+
+    <form method="get" class="filter-form">
+      {% if scan_token %}<input type="hidden" name="scan" value="{{ scan_token }}">{% endif %}
+      <label>
+        الحالة
+        <select name="queue_status">
+          <option value="open" {% if queue_status == 'open' %}selected{% endif %}>مفتوحة</option>
+          <option value="closed" {% if queue_status == 'closed' %}selected{% endif %}>مغلقة</option>
+        </select>
+      </label>
+      <label>
+        السبب
+        <select name="reason">
+          <option value="">الكل</option>
+          {% for value, label in REASON_LISTING_CHOICES %}
+            <option value="{{ value }}" {% if reason_filter == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-outline btn-sm">تصفية</button>
+    </form>
+
+    {% if reports_page.object_list %}
+      <div class="items-grid">
+        {% for report in reports_page %}
+          <div class="item-card">
+            <div class="item-info">
+              <h4>{{ report.reported_property.title|default:'إعلان محذوف' }}</h4>
+              <p>بلاغ #{{ report.id }} · {{ report.get_reason_display }} · أولوية {{ report.get_priority_display }}</p>
+              <p>{{ report.description|truncatechars:160 }}</p>
+              <p class="muted-note">
+                الحالة: {{ report.get_status_display }} · أُنشئ {{ report.created_at|date:'Y-m-d H:i' }} ·
+                بواسطة {{ report.reporter.username }}
+              </p>
+              <div class="item-actions">
+                <a href="{{ report.reported_property.get_absolute_url }}" class="btn btn-outline btn-sm">فتح الإعلان</a>
+                {% if report.status == 'new' or report.status == 'reviewing' %}
+                <form method="post" action="{% url 'dismiss_suspicious_listing' report.id %}">
+                  {% csrf_token %}
+                  <input type="text" name="note" placeholder="ملاحظة الرفض (اختياري)" maxlength="2000">
+                  <button type="submit" class="btn btn-danger btn-sm">رفض الاشتباه</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% include 'properties/_suspect_pagination.html' with page=reports_page param_name='rpage' %}
+    {% else %}
+      <div class="empty-state">لا توجد بلاغات في هذا الطابور</div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.scan-form, .filter-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 16px; }
+.scan-form label, .filter-form label { display: flex; flex-direction: column; gap: 6px; font-size: .95rem; color: var(--text-light); }
+.scan-form label.checkbox { flex-direction: row; align-items: center; }
+.scan-form input[type=number], .filter-form select, .filter-form input[type=text] {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text);
+}
+.content-section { margin-bottom: 40px; }
+.content-section h3 { margin-bottom: 16px; color: var(--text); font-size: 1.25rem; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.item-card { background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.item-card h4 { margin-bottom: 6px; color: var(--text); }
+.reasons { color: #b26a00; font-weight: 600; }
+.muted-note { color: var(--text-light); font-size: .85rem; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: .8rem; }
+.item-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.empty-state { padding: 24px; text-align: center; color: var(--text-light); background: var(--bg-alt); border: 1px dashed var(--border); border-radius: var(--radius); }
+</style>
+{% endblock %}

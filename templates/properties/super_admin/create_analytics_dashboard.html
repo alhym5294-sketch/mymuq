@@ -1,0 +1,69 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء لوحة تحليلات - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">📈 إنشاء لوحة تحليلات جديدة</h2>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>اسم اللوحة *</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_public">
+                        عام (متاح للجميع)
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>مشاركة مع</label>
+                    <select name="share_with" class="form-control" multiple>
+                        {% for admin in super_admins %}
+                        <option value="{{ admin.id }}">{{ admin.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">اضغط Ctrl لاختيار أكثر من مستخدم</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">إنشاء اللوحة</button>
+                <a href="{% url 'super_admin_analytics' %}" class="btn btn-secondary">إلغاء</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4>معلومات المساعدة</h4>
+            <p>لوحات التحليلات تسمح لك بإنشاء لوحات مخصصة لعرض المقاييس والتحليلات حسب احتياجاتك.</p>
+            
+            <h5>الميزات:</h5>
+            <ul>
+                <li><strong>لوحات عامة:</strong> متاحة لجميع المستخدمين</li>
+                <li><strong>لوحات خاصة:</strong> متاحة فقط للمستخدمين المحددين</li>
+                <li><strong>تخصيص:</strong> يمكنك إضافة أدوات وتخطيطات مخصصة</li>
+                <li><strong>مشاركة:</strong> يمكنك مشاركة اللوحات مع مستخدمين آخرين</li>
+            </ul>
+            
+            <h5>الخطوات التالية:</h5>
+            <p>بعد إنشاء اللوحة، يمكنك إضافة أدوات الرسوم البيانية والمقاييس من صفحة التحليلات.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

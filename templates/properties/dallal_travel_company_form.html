@@ -558,8 +558,8 @@ input[type="file"]::file-selector-button:hover {
     <a href="{% url 'dallal_travel_company_create' %}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); border: none;">
       🟧 إنشاء شركة سفر جديدة
     </a>
-    <a href="{% url 'broker_travel_companies' %}" class="btn btn-secondary btn-sm" style="background: #1E3A5F; border: 1px solid #2C5282;">
-      🟦 إنشاء منشور داخل صفحة موجودة
+    <a href="{% url 'travel_companies' %}" class="btn btn-secondary btn-sm" style="background: #1E3A5F; border: 1px solid #2C5282;">
+      🟦 عرض شركات السفر
     </a>
   </div>
 </div>
@@ -739,6 +739,28 @@ input[type="file"]::file-selector-button:hover {
                                     <div class="text-danger">{{ form.address.errors }}</div>
                                     {% endif %}
                                 </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">خط العرض</label>
+                                    {{ form.latitude }}
+                                    {% if form.latitude.errors %}
+                                    <div class="text-danger">{{ form.latitude.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">خط الطول</label>
+                                    {{ form.longitude }}
+                                    {% if form.longitude.errors %}
+                                    <div class="text-danger">{{ form.longitude.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <button type="button" class="btn btn-outline" onclick="getLocationGPSTravel()">
+                                        <i class="fas fa-map-marker-alt"></i> تحديد الموقع تلقائياً
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         
@@ -823,6 +845,12 @@ input[type="file"]::file-selector-button:hover {
                                     <div class="text-danger">{{ form.cover_image.errors }}</div>
                                     {% endif %}
                                 </div>
+
+                                <div class="form-group full-width">
+                                    <label class="form-label">مدة النشر (أيام) <span class="required">*</span></label>
+                                    <input type="number" name="publication_days" class="form-control" value="30" placeholder="30" min="1" max="30" required>
+                                    <small style="color: rgba(255,255,255,0.6); display: block; margin-top: 5px;">مدة ظهور الإعلان (من 1 إلى 30 يوماً كحد أقصى ويُحذف الإعلان بعدها تلقائياً)</small>
+                                </div>
                             </div>
                         </div>
                         
@@ -837,7 +865,7 @@ input[type="file"]::file-selector-button:hover {
                             <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
                                 <i class="fas fa-plus-circle"></i> إنشاء صفحة شركة السفر
                             </button>
-                            <a href="{% url 'travel_companies' %}" class="btn btn-secondary">
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> إلغاء
                             </a>
                         </div>
@@ -928,8 +956,10 @@ function prevStep() {
 function getLocationGPSTravel() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(function(position) {
-            document.getElementById('latitude-input-travel').value = position.coords.latitude;
-            document.getElementById('longitude-input-travel').value = position.coords.longitude;
+            const latitudeField = document.querySelector('input[name="latitude"]');
+            const longitudeField = document.querySelector('input[name="longitude"]');
+            if (latitudeField) latitudeField.value = position.coords.latitude;
+            if (longitudeField) longitudeField.value = position.coords.longitude;
         }, function(error) {
             alert('تعذر الحصول على الموقع: ' + error.message);
         });

@@ -1,4 +1,5 @@
 import logging
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Property, PropertyImage, PropertyVideo, Notification
@@ -308,16 +309,16 @@ def save_gallery_videos(property_obj, files):
 
 
 def create_notification(user, notification_type, title, message, link='', metadata=None):
-    """Create a notification for a user."""
-    if metadata is None:
-        metadata = {}
-    Notification.objects.create(
-        user=user,
-        notification_type=notification_type,
-        title=title,
-        message=message,
+    """Create a notification for a user (unified dispatcher)."""
+    from .notification_system import notify_user
+    return notify_user(
+        user,
+        notification_type,
+        title,
+        message,
         link=link,
-        metadata=metadata,
+        metadata=metadata or {},
+        dedupe_key=f'evt:{notification_type}:{getattr(user, "id", "?")}:{title}',
     )
 
 

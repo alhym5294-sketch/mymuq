@@ -1,5 +1,5 @@
 {% extends 'properties/base.html' %}
-{% load static %}
+{% load static l10n %}
 
 {% block title %}
     {{ page.name }} - {{ site_name }}
@@ -743,11 +743,11 @@
 {% if page.latitude and page.longitude %}
 <script>
 function initMap() {
-    const map = L.map('provider-map').setView([{{ page.latitude }}, {{ page.longitude }}], 13);
+    const map = L.map('provider-map').setView([{{ page.latitude|unlocalize }}, {{ page.longitude|unlocalize }}], 13);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '© OpenStreetMap'
     }).addTo(map);
-    L.marker([{{ page.latitude }}, {{ page.longitude }}]).addTo(map)
+    L.marker([{{ page.latitude|unlocalize }}, {{ page.longitude|unlocalize }}]).addTo(map)
         .bindPopup('{{ page.name }}');
 }
 </script>

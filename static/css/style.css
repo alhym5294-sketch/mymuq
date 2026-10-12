@@ -1814,13 +1814,13 @@ svg {
   width: 100%;
   height: 400px;
   object-fit: cover;
-  background: #262626;
+  background: var(--surface-2);
 }
 
 .detail-gallery-placeholder {
   width: 100%;
   height: 400px;
-  background: linear-gradient(135deg, #262626 0%, #1a1a1a 100%);
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--bg-elevated) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2007,7 +2007,7 @@ svg {
   height: 75px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  background: linear-gradient(135deg, #262626 0%, #1a1a1a 100%);
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--bg-elevated) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4686,9 +4686,9 @@ svg {
 
 /* Contract Styles */
 .stat-card {
-  background: linear-gradient(135deg, #0B0B0B 0%, #161616 100%);
-  border: 1px solid #e67e22;
-  border-radius: 12px;
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 20px;
   text-align: center;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -4696,7 +4696,7 @@ svg {
 
 .stat-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(230, 126, 34, 0.3);
+  box-shadow: var(--shadow-primary);
 }
 
 .stat-icon {
@@ -4707,30 +4707,31 @@ svg {
 .stat-number {
   font-size: 2rem;
   font-weight: bold;
-  color: #fff;
+  color: var(--text);
   margin-bottom: 5px;
 }
 
 .stat-label {
-  color: #e67e22;
+  color: var(--primary);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 /* Contract List Styles */
 .table {
-  background: #0B0B0B;
-  border-radius: 10px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .table thead {
-  background: #161616;
-  border-bottom: 2px solid #e67e22;
+  background: var(--bg-secondary);
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .table th {
-  color: #e67e22;
+  color: var(--text-light);
   font-weight: 600;
   padding: 15px;
   text-align: right;
@@ -4738,52 +4739,52 @@ svg {
 
 .table td {
   padding: 15px;
-  border-bottom: 1px solid #333;
-  color: #fff;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
 }
 
 .table tbody tr:hover {
-  background: #161616;
+  background: var(--hover);
 }
 
 /* Contract Form Styles */
 .section {
-  background: #0B0B0B;
-  border: 1px solid #333;
-  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 25px;
   margin-bottom: 25px;
 }
 
 .section-title {
-  color: #e67e22;
+  color: var(--primary);
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 20px;
   padding-bottom: 10px;
-  border-bottom: 2px solid #e67e22;
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .form-group label {
-  color: #fff;
+  color: var(--text);
   font-weight: 600;
   margin-bottom: 8px;
   display: block;
 }
 
 .form-control {
-  background: #161616;
-  border: 1px solid #333;
-  color: #fff;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
   padding: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
 }
 
 .form-control:focus {
-  border-color: #e67e22;
+  border-color: var(--primary);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .form-actions {
@@ -4791,88 +4792,88 @@ svg {
   gap: 10px;
   margin-top: 30px;
   padding-top: 20px;
-  border-top: 2px solid #333;
+  border-top: 2px solid var(--border);
 }
 
 /* Contract Detail Styles */
 .info-item {
   margin-bottom: 15px;
-  color: #fff;
+  color: var(--text);
 }
 
 .info-item label {
-  color: #e67e22;
+  color: var(--primary);
   font-weight: 600;
   margin-left: 10px;
 }
 
 .card {
-  background: #0B0B0B;
-  border: 1px solid #333;
-  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   margin-bottom: 20px;
 }
 
 .card-header {
-  background: #161616;
-  border-bottom: 1px solid #333;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
   padding: 20px;
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .card-header h4 {
-  color: #e67e22;
+  color: var(--text);
   margin: 0;
 }
 
 .card-body {
   padding: 20px;
-  color: #fff;
+  color: var(--text);
 }
 
 .alert {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 15px;
   margin-bottom: 20px;
 }
 
 .alert-success {
-  background: rgba(76, 175, 80, 0.1);
-  border: 1px solid #4caf50;
-  color: #4caf50;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: var(--success);
 }
 
 .alert-warning {
-  background: rgba(255, 152, 0, 0.1);
-  border: 1px solid #ff9800;
-  color: #ff9800;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--warning);
 }
 
 .alert-danger {
-  background: rgba(244, 67, 54, 0.1);
-  border: 1px solid #f44336;
-  color: #f44336;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: var(--danger);
 }
 
 .alert-info {
-  background: rgba(255, 122, 0, 0.1);
-  border: 1px solid #2196f3;
-  color: #2196f3;
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--primary-dark);
 }
 
 /* Search Form Styles */
 .search-form input,
 .search-form select {
-  background: #161616;
-  border: 1px solid #333;
-  color: #fff;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
   padding: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .search-form input:focus,
 .search-form select:focus {
-  border-color: #e67e22;
+  border-color: var(--primary);
   outline: none;
 }
 

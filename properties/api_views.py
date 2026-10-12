@@ -10,7 +10,8 @@ from rest_framework.response import Response
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
-from django.db.models import Q
+from django.core.cache import cache
+from django.db.models import Q, Count
 from django.contrib.auth.models import User
 from typing import Dict, List, Any, Optional
 import logging
@@ -41,7 +42,8 @@ class PropertyViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
-        queryset = Property.objects.filter(status='available')
+        from .constants import PUBLIC_LISTING_STATUSES
+        queryset = Property.objects.filter(status__in=PUBLIC_LISTING_STATUSES)
         
         # Apply filters
         governorate = self.request.query_params.get('governorate')
@@ -50,7 +52,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
         
         property_type = self.request.query_params.get('property_type')
         if property_type:
-            queryset = queryset.filter(property_type=property_type)
+            queryset = queryset.filter(type=property_type)
         
         min_price = self.request.query_params.get('min_price')
         if min_price:
@@ -645,8 +647,8 @@ def _generate_recommendations(profile: Dict, user: User) -> List[Dict]:
     
     # Query properties based on profile
     from .models import Property
-    
-    query = Property.objects.filter(status='available')
+    from .constants import PUBLIC_LISTING_STATUSES
+    query = Property.objects.filter(status__in=PUBLIC_LISTING_STATUSES)
     
     if budget:
         if budget.get('max'):

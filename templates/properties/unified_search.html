@@ -1063,7 +1063,7 @@
           </div>
           
           {% if result.type == 'property' %}
-          <a href="{% url 'property_detail' result.object.slug %}" class="btn-view-details">عرض التفاصيل</a>
+          <a href="{% url 'property_detail' result.object.slug|default:result.object.id %}" class="btn-view-details">عرض التفاصيل</a>
           {% endif %}
         </div>
       </div>

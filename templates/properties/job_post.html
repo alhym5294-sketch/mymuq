@@ -350,26 +350,14 @@
                         <h5 class="mb-3">مدة النشر</h5>
                         <div class="card mb-4 bg-light">
                             <div class="card-body">
-                                {% if broker and broker.subscription_plan %}
-                                    <div class="alert alert-info mb-3">
-                                        <strong>اشتراكك الحالي:</strong> {{ broker.subscription_plan.name }}
-                                        <br>
-                                        <strong>مدة النشر المتاحة:</strong> {{ available_days }} يوم
-                                    </div>
-                                {% else %}
-                                    <div class="alert alert-warning mb-3">
-                                        <strong>المستخدم العادي:</strong> مدة النشر الافتراضية {{ available_days }} يوم
-                                        <br>
-                                        <small>للحصول على مدة أطول، يمكنك الاشتراك في خطة دلال</small>
-                                    </div>
-                                {% endif %}
+                                
                                 
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label class="form-label" for="posting_duration_days">مدة النشر بالأيام</label>
                                         <input type="number" name="posting_duration_days" id="posting_duration_days" class="form-control" 
-                                               value="{{ available_days }}" min="1" max="{{ available_days }}" required autocomplete="off">
-                                        <small class="text-muted">الحد الأقصى: {{ available_days }} يوم</small>
+                                               value="30" min="1" max="30" required autocomplete="off">
+                                        <small class="text-muted">الحد الأقصى: 30 يوماً ويُحذف الإعلان بعدها تلقائياً</small>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="expectedExpiry">تاريخ الانتهاء المتوقع</label>

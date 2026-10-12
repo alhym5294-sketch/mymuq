@@ -8,14 +8,8 @@
 <div class="hotel-actions" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding: 15px; background: rgba(0, 150, 136, 0.1); border: 2px solid rgba(0, 150, 136, 0.3); border-radius: 12px;">
   <h4 style="margin: 0 0 10px 0; color: #009688; font-size: 1rem;">🏨 صفحات الفنادق داخل العراق</h4>
   <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-    <a href="{% url 'dallal_hotel_create' %}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #009688 0%, #00BFA5 100%); border: none;">
-      🟩 إنشاء صفحة فندق جديدة
-    </a>
-    <a href="{% url 'broker_hotels' %}" class="btn btn-secondary btn-sm" style="background: #004D40; border: 1px solid #00695C;">
-      🟦 إنشاء منشور داخل فندق
-    </a>
-    <a href="{% url 'broker_manage_hotels' %}" class="btn btn-secondary btn-sm" style="background: #004D40; border: 1px solid #00695C;">
-      🟪 إدارة صفحات الفنادق
+    <a href="{% url 'category_hotels' %}" class="btn btn-secondary btn-sm" style="background: #004D40; border: 1px solid #00695C;">
+      🟦 عرض الفنادق داخل العراق
     </a>
   </div>
 </div>
@@ -122,7 +116,7 @@
     background-color: #111111 !important;
     border-color: #FF7A00 !important;
     color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.2);
     outline: none;
 }
 
@@ -443,6 +437,19 @@ select.form-control option {
                                         {{ hotel_form.direct_booking }} الحجز المباشر
                                     </label>
                                 </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Publication Duration -->
+                        <h3 class="section-title">
+                            <i class="fas fa-clock section-icon"></i>
+                            مدة النشر
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label class="form-label">مدة النشر (أيام) <span class="required">*</span></label>
+                                <input type="number" name="publication_days" class="form-control" value="30" placeholder="30" min="1" max="30" required>
+                                <small style="color: rgba(255,255,255,0.6); display: block; margin-top: 5px;">مدة ظهور الإعلان (من 1 إلى 30 يوماً كحد أقصى ويُحذف الإعلان بعدها تلقائياً)</small>
                             </div>
                         </div>
                         

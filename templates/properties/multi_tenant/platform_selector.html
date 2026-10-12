@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}اختيار المنصة - دلال{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-5">
+                <h1>اختر المنصة</h1>
+                <p class="text-muted">المسافات المتاحة للوصول: {{ total_platforms }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for platform in user_platforms %}
+        <div class="col-md-4 mb-4">
+            <div class="card platform-card">
+                <div class="card-body">
+                    <div class="platform-icon">
+                        <i class="fas fa-globe fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">{{ platform.name }}</h5>
+                    <p class="card-text text-muted">{{ platform.description|truncatewords:15 }}</p>
+                    <div class="platform-info">
+                        <small class="text-muted">
+                            <i class="fas fa-link"></i> {{ platform.get_full_domain|default:"localhost" }}
+                        </small>
+                    </div>
+                    <a href="{% url 'platform_dashboard' platform.slug %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-arrow-left"></i> الدخول
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h4><i class="fas fa-info-circle"></i> لا توجد منصات متاحة</h4>
+                <p>ليس لديك صلاحية الوصول إلى أي منصة حالياً.</p>
+                <p>يرجى التواصل مع المسؤول للحصول على الصلاحيات.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.platform-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.platform-card:hover {
+    border-color: #007bff;
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+}
+
+.platform-icon {
+    color: #007bff;
+    margin-bottom: 15px;
+}
+
+.platform-info {
+    margin-top: 10px;
+}
+</style>
+{% endblock %}

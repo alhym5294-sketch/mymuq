@@ -141,6 +141,10 @@ if not DEBUG and not PUSH_NOTIFICATIONS_ENABLED:
         'Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in environment variables to enable.'
     )
 
+# --- Advanced Messaging Configuration ---
+# Undo-send (recall) window in seconds; configurable via env for Railway.
+MESSAGE_UNDO_WINDOW_SECONDS = int(os.getenv('MESSAGE_UNDO_WINDOW_SECONDS', '60'))
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -156,7 +160,7 @@ INSTALLED_APPS = [
     'drf_yasg',
     'dalal_project',
     'properties',
-    'social_django',
+    # 'social_django',  # Disabled due to Django 4.2 compatibility issue
 ]
 
 # Log INSTALLED_APPS for debugging (only in development)
@@ -173,12 +177,10 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'social_django.middleware.SocialAuthExceptionMiddleware',
+    # 'social_django.middleware.SocialAuthExceptionMiddleware',  # Disabled due to Django 4.2 compatibility
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'properties.middleware.HealthCheckMiddleware',
     'properties.middleware.BaseURLMiddleware',
     'properties.middleware.MaintenanceModeMiddleware',
-    'properties.middleware.SubscriptionCheckMiddleware',
     'properties.middleware.ImageOptimizationMiddleware',
     'properties.middleware.CDNMiddleware',
     'properties.rate_limiting.RateLimitMiddleware',
@@ -460,6 +462,7 @@ if DEBUG:
                 'maxBytes': 5 * 1024 * 1024,
                 'backupCount': 5,
                 'formatter': 'verbose',
+                'encoding': 'utf-8',
             },
             'console': {
                 'class': 'logging.StreamHandler',
@@ -515,20 +518,23 @@ MESSAGE_TAGS = {
 SITE_NAME = os.getenv('SITE_NAME', 'دلال')
 
 # --- Social Authentication ---
+# Disabled due to Django 4.2 compatibility issue with python-social-auth
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
-    'social_core.backends.google.GoogleOAuth2',
-    'social_core.backends.facebook.FacebookOAuth2',
+    # 'social_core.backends.google.GoogleOAuth2',
+    # 'social_core.backends.facebook.FacebookOAuth2',
 ]
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '').strip()
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '').strip()
-SOCIAL_AUTH_FACEBOOK_KEY = os.getenv('SOCIAL_AUTH_FACEBOOK_KEY', '').strip()
-SOCIAL_AUTH_FACEBOOK_SECRET = os.getenv('SOCIAL_AUTH_FACEBOOK_SECRET', '').strip()
+# SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '').strip()
+# SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '').strip()
+# SOCIAL_AUTH_FACEBOOK_KEY = os.getenv('SOCIAL_AUTH_FACEBOOK_KEY', '').strip()
+# SOCIAL_AUTH_FACEBOOK_SECRET = os.getenv('SOCIAL_AUTH_FACEBOOK_SECRET', '').strip()
 
 # تحديد ما إذا كانت مصادقة Google متاحة
-GOOGLE_AUTH_AVAILABLE = bool(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET)
-FACEBOOK_AUTH_AVAILABLE = bool(SOCIAL_AUTH_FACEBOOK_KEY and SOCIAL_AUTH_FACEBOOK_SECRET)
+# GOOGLE_AUTH_AVAILABLE = bool(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET)
+# FACEBOOK_AUTH_AVAILABLE = bool(SOCIAL_AUTH_FACEBOOK_KEY and SOCIAL_AUTH_FACEBOOK_SECRET)
+GOOGLE_AUTH_AVAILABLE = False
+FACEBOOK_AUTH_AVAILABLE = False
 
 RAILWAY_PUBLIC_DOMAIN = os.getenv('RAILWAY_PUBLIC_DOMAIN', '')
 if RAILWAY_PUBLIC_DOMAIN:

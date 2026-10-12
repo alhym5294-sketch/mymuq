@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}تعيين الصلاحيات - {{ admin_panel.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1>تعيين صلاحيات اللوحة</h1>
+                        <p class="text-muted">{{ platform.name }} - {{ admin_panel.name }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'platform_dashboard' platform.slug %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i> العودة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">تعيين صلاحيات لمستخدم جديد</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="username">اسم المستخدم</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">الصلاحيات</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_view" name="can_view" checked>
+                                    <label class="form-check-label" for="can_view">
+                                        عرض
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_create" name="can_create">
+                                    <label class="form-check-label" for="can_create">
+                                        إنشاء
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_edit" name="can_edit">
+                                    <label class="form-check-label" for="can_edit">
+                                        تعديل
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_delete" name="can_delete">
+                                    <label class="form-check-label" for="can_delete">
+                                        حذف
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_export" name="can_export">
+                                    <label class="form-check-label" for="can_export">
+                                        تصدير
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_import" name="can_import">
+                                    <label class="form-check-label" for="can_import">
+                                        استيراد
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus"></i> تعيين الصلاحيات
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">المستخدمون الذين لديهم صلاحيات هذه اللوحة</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>المستخدم</th>
+                                    <th>الصلاحيات</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for perm in panel_permissions %}
+                                <tr>
+                                    <td>{{ perm.platform_user.user.username }}</td>
+                                    <td>
+                                        <small>
+                                        {% if perm.can_view %}<span class="badge badge-light">عرض</span> {% endif %}
+                                        {% if perm.can_create %}<span class="badge badge-light">إنشاء</span> {% endif %}
+                                        {% if perm.can_edit %}<span class="badge badge-light">تعديل</span> {% endif %}
+                                        {% if perm.can_delete %}<span class="badge badge-light">حذف</span> {% endif %}
+                                        {% if perm.can_export %}<span class="badge badge-light">تصدير</span> {% endif %}
+                                        {% if perm.can_import %}<span class="badge badge-light">استيراد</span> {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-warning" title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" title="سحب الصلاحيات">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        لا يوجد مستخدمين لديهم صلاحيات هذه اللوحة.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

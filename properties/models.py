@@ -1,12 +1,13 @@
 import os
 import uuid
 import logging
+import builtins
 
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.utils import timezone
 from django.db import models
-from django.db.models import Max, Q, Avg
+from django.db.models import Max, Q, Avg, Count, Min
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.utils.text import slugify
@@ -26,6 +27,7 @@ from .constants import (
     RESORT_TYPES,
     TRAVEL_COMPANY_TYPES,
     TRAVEL_TYPES,
+    PUBLIC_LISTING_STATUSES,
 )
 
 
@@ -3053,6 +3055,8 @@ class Property(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+
+    platform = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='properties', to='properties.platform', verbose_name='المنصة')
     class Meta:
         verbose_name = 'عقار'
         verbose_name_plural = 'العقارات'
@@ -3146,12 +3150,33 @@ class Property(models.Model):
                 self.is_subscription_based = True
                 # Set publication dates based on subscription
                 if self.broker.subscription_end_date:
-                    from django.utils import timezone
                     self.publication_start_date = timezone.now()
                     self.publication_end_date = timezone.now().replace(
                         hour=23, minute=59, second=59
                     ) if not self.publication_end_date else self.publication_end_date
         
+        # Set publication date on first save if not set
+        if is_new and not self.publication_date:
+            self.publication_date = timezone.now()
+
+        # Calculate expiry date on first save if not set
+        if is_new and not self.expiry_date and hasattr(self, 'owner'):
+            try:
+                broker = Broker.objects.filter(user=self.owner).first()
+                if broker:
+                    self.expiry_date = self.calculate_expiry_date(broker)
+            except:
+                pass
+
+        # Check if property should be frozen due to expired subscription
+        if self.pk and not self.is_frozen:
+            try:
+                broker = Broker.objects.filter(user=self.owner).first()
+                if broker and broker.is_subscription_expired():
+                    self.freeze('انتهاء الاشتراك')
+            except:
+                pass
+
         super().save(*args, **kwargs)
         if is_new or not self.slug:
             base = slugify(f'{self.title}-{self.district}-{self.pk}', allow_unicode=True)
@@ -3362,34 +3387,6 @@ class Property(models.Model):
         
         # Use subscription end date as expiry
         return broker.subscription_end_date
-    
-    def save(self, *args, **kwargs):
-        # Set publication date on first save if not set
-        if not self.pk and not self.publication_date:
-            from django.utils import timezone
-            self.publication_date = timezone.now()
-        
-        # Calculate expiry date on first save if not set
-        if not self.pk and not self.expiry_date and hasattr(self, 'owner'):
-            try:
-                from .models import Broker
-                broker = Broker.objects.filter(user=self.owner).first()
-                if broker:
-                    self.expiry_date = self.calculate_expiry_date(broker)
-            except:
-                pass
-        
-        # Check if property should be frozen due to expired subscription
-        if self.pk and not self.is_frozen:
-            try:
-                from .models import Broker
-                broker = Broker.objects.filter(user=self.owner).first()
-                if broker and broker.is_subscription_expired():
-                    self.freeze('انتهاء الاشتراك')
-            except:
-                pass
-        
-        super().save(*args, **kwargs)
     
     # Hotel/Resort specific fields
     hotel_stars = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name='عدد النجوم')
@@ -5248,6 +5245,10 @@ class VirtualTour360(models.Model):
     start_in_autoplay = models.BooleanField(default=False, verbose_name='بدء التشغيل التلقائي')
     autoplay_duration = models.IntegerField(default=10, verbose_name='مدة التشغيل التلقائي (ثواني)')
 
+    # إحصائيات الاستخدام — تُحدَّث من عرض الجولة والتفاعل داخل المشغّل
+    view_count = models.PositiveIntegerField(default=0, verbose_name='عدد المشاهدات')
+    interaction_count = models.PositiveIntegerField(default=0, verbose_name='عدد التفاعلات')
+
     class Meta:
         verbose_name = 'جولة افتراضية'
         verbose_name_plural = 'الجولات الافتراضية'
@@ -5255,6 +5256,19 @@ class VirtualTour360(models.Model):
 
     def __str__(self):
         return f'{self.title} - {self.property.display_title}'
+
+    # NOTE: this class defines a `property` field which shadows the built-in
+    # decorator, so the property must be applied via `builtins.property`.
+    @builtins.property
+    def is_playable(self):
+        """هل تحتوي الجولة على ما يمكن تشغيله فعلياً في المشغّل؟"""
+        if self.tour_type == 'external':
+            return bool(self.external_url)
+        if self.tour_type == 'file':
+            return bool(self.tour_file)
+        if self.tour_type == 'multi':
+            return self.tour_points.filter(image__isnull=False).exists() or bool(self.image)
+        return bool(self.image)
 
 
 class VirtualTourPoint(models.Model):
@@ -6817,6 +6831,64 @@ class Office(models.Model):
     is_active = models.BooleanField(default=True, verbose_name='نشط')
     created_at = models.DateTimeField(auto_now_add=True)
 
+
+    # Restored from the migration history: these columns exist in the database
+    # but had disappeared from the model definition.
+    description = models.TextField(blank=True, verbose_name='وصف المكتب')
+    image = models.ImageField(blank=True, null=True, upload_to='office_images/', verbose_name='صورة المكتب')
+    search_number = models.CharField(blank=True, default='', help_text='رقم خاص بالمكتب للبحث', max_length=20, unique=True, verbose_name='رقم البحث')
+    short_link = models.SlugField(blank=True, default='', help_text='رابط مختصر للمكتب', max_length=100, unique=True, verbose_name='الرابط المختصر')
+    platform = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='offices', to='properties.platform', verbose_name='المنصة')
+    access_level = models.CharField(choices=[('public', 'عام'), ('restricted', 'مقيد'), ('private', 'خاص')], default='public', max_length=20, verbose_name='مستوى الوصول')
+    archived_at = models.DateTimeField(blank=True, null=True, verbose_name='تاريخ الأرشفة')
+    archived_by = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='archived_offices', to='auth.user', verbose_name='من قام بالأرشفة')
+    broker_threshold = models.IntegerField(default=0, help_text='عند وصول عدد الدلالين لهذا الحد، يتم إرسال إشعار', verbose_name='حد الدلالين')
+    category = models.CharField(blank=True, choices=[('residential', 'سكني'), ('commercial', 'تجاري'), ('luxury', 'فاخر'), ('budget', 'اقتصادي')], max_length=50, verbose_name='الفئة')
+    is_archived = models.BooleanField(default=False, verbose_name='مؤرشف')
+    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    notification_settings = models.JSONField(default=dict, help_text='إعدادات الإشعارات للمكتب', verbose_name='إعدادات الإشعارات')
+    rating = models.IntegerField(default=0, help_text='من 1 إلى 5 نجوم', verbose_name='التقييم')
+    region = models.CharField(blank=True, max_length=100, verbose_name='المنطقة')
+    review_status = models.CharField(choices=[('pending', 'قيد المراجعة'), ('approved', 'موافق عليه'), ('rejected', 'مرفوض')], default='approved', max_length=20, verbose_name='حالة المراجعة')
+    tags = models.JSONField(default=list, help_text='قائمة الوسوم للمكتب', verbose_name='الوسوم')
+    features = models.JSONField(default=dict, help_text='المميزات المفعلة للمكتب', verbose_name='المميزات')
+    area = models.CharField(blank=True, max_length=100, verbose_name='المنطقة')
+    city = models.CharField(blank=True, max_length=100, verbose_name='المدينة')
+    commercial_name = models.CharField(blank=True, max_length=200, verbose_name='الاسم التجاري')
+    district = models.CharField(blank=True, max_length=100, verbose_name='القضاء')
+    email = models.EmailField(blank=True, max_length=254, verbose_name='البريد الإلكتروني')
+    employee_count = models.IntegerField(default=0, verbose_name='عدد الموظفين')
+    enable_gps = models.BooleanField(default=False, verbose_name='نشر GPS')
+    house_number = models.CharField(blank=True, max_length=20, verbose_name='رقم الدار')
+    is_restricted = models.BooleanField(default=False, verbose_name='مقيد')
+    is_suspended = models.BooleanField(default=False, verbose_name='موقوف')
+    landmark = models.CharField(blank=True, max_length=200, verbose_name='أقرب نقطة دالة')
+    last_activity = models.DateTimeField(blank=True, null=True, verbose_name='آخر نشاط')
+    last_login = models.DateTimeField(blank=True, null=True, verbose_name='آخر تسجيل دخول')
+    latitude = models.DecimalField(blank=True, decimal_places=7, max_digits=10, null=True, verbose_name='خط العرض')
+    longitude = models.DecimalField(blank=True, decimal_places=7, max_digits=10, null=True, verbose_name='خط الطول')
+    mahalla = models.CharField(blank=True, max_length=100, verbose_name='المحلة')
+    manager_email = models.EmailField(blank=True, max_length=254, verbose_name='بريد المدير')
+    manager_name = models.CharField(blank=True, max_length=200, verbose_name='اسم المدير')
+    manager_phone = models.CharField(blank=True, max_length=30, verbose_name='هاتف المدير')
+    neighborhood = models.CharField(blank=True, max_length=100, verbose_name='الحي')
+    property_number = models.CharField(blank=True, max_length=20, verbose_name='رقم العقار')
+    restricted_at = models.DateTimeField(blank=True, null=True, verbose_name='تاريخ التقييد')
+    restricted_by = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='restricted_offices', to='auth.user', verbose_name='من قام بالتقييد')
+    restriction_reason = models.TextField(blank=True, verbose_name='سبب التقييد')
+    restriction_until = models.DateTimeField(blank=True, null=True, verbose_name='التقييد حتى')
+    status = models.CharField(choices=[('active', 'نشط'), ('inactive', 'غير نشط'), ('restricted', 'مقيد'), ('suspended', 'موقوف'), ('pending', 'بانتظار التفعيل'), ('archived', 'مؤرشف')], default='active', max_length=20, verbose_name='الحالة')
+    street = models.CharField(blank=True, max_length=100, verbose_name='الشارع')
+    subdistrict = models.CharField(blank=True, max_length=100, verbose_name='الناحية')
+    suspended_at = models.DateTimeField(blank=True, null=True, verbose_name='تاريخ الإيقاف')
+    suspended_by = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='suspended_offices', to='auth.user', verbose_name='من قام بالإيقاف')
+    suspension_reason = models.TextField(blank=True, verbose_name='سبب الإيقاف')
+    suspension_until = models.DateTimeField(blank=True, null=True, verbose_name='الإيقاف حتى')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    website = models.URLField(blank=True, verbose_name='الموقع الإلكتروني')
+    whatsapp = models.CharField(blank=True, max_length=30, verbose_name='واتساب')
+    allowed_users = models.ManyToManyField(blank=True, related_name='accessible_offices', to='auth.user', verbose_name='المستخدمون المسموح لهم')
+
     class Meta:
         verbose_name = 'مكتب عقاري'
         verbose_name_plural = 'المكاتب العقارية'
@@ -7233,6 +7305,8 @@ class Broker(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+
+    platform = models.ForeignKey(blank=True, null=True, on_delete=models.SET_NULL, related_name='brokers', to='properties.platform', verbose_name='المنصة')
     class Meta:
         verbose_name = 'دلال'
         verbose_name_plural = 'الدلالين'
@@ -7565,12 +7639,14 @@ class Report(models.Model):
     TYPE_OFFICE = 'office'
     TYPE_COMMENT = 'comment'
     TYPE_TECHNICAL = 'technical'
+    TYPE_PROPERTY = 'property'
     
     TYPE_CHOICES = [
         (TYPE_USER, 'بلاغ على مستخدم'),
         (TYPE_OFFICE, 'بلاغ على مكتب عقاري'),
         (TYPE_COMMENT, 'بلاغ على تعليق أو مراجعة'),
         (TYPE_TECHNICAL, 'بلاغ تقني'),
+        (TYPE_PROPERTY, 'بلاغ على إعلان عقاري'),
     ]
     
     # أسباب بلاغ المستخدم
@@ -7639,6 +7715,19 @@ class Report(models.Model):
         (REASON_TECH_OTHER, 'أخرى'),
     ]
     
+    # أسباب بلاغ الإعلان (تشمل نتائج الكشف الآلي)
+    REASON_LISTING_SUSPICIOUS_PATTERN = 'suspicious_pattern'
+    REASON_LISTING_DUPLICATE_IMAGES = 'duplicate_images'
+    REASON_LISTING_DUPLICATE_TEXT = 'duplicate_text'
+    REASON_LISTING_OTHER = 'other'
+    
+    LISTING_REASON_CHOICES = [
+        (REASON_LISTING_SUSPICIOUS_PATTERN, 'نمط إعلان مشبوه'),
+        (REASON_LISTING_DUPLICATE_IMAGES, 'صور مكررة'),
+        (REASON_LISTING_DUPLICATE_TEXT, 'نص مكرر'),
+        (REASON_LISTING_OTHER, 'أخرى'),
+    ]
+    
     # حالات البلاغ
     STATUS_NEW = 'new'
     STATUS_REVIEWING = 'reviewing'
@@ -7679,6 +7768,7 @@ class Report(models.Model):
     ACTION_REQUEST_EDIT = 'request_edit'
     ACTION_REJECT_REPORT = 'reject_report'
     ACTION_CLOSE_REPORT = 'close_report'
+    ACTION_MARK_SUSPICIOUS = 'mark_suspicious'
     
     ACTION_CHOICES = [
         (ACTION_DELETE_AD, 'حذف الإعلان'),
@@ -7688,6 +7778,7 @@ class Report(models.Model):
         (ACTION_REQUEST_EDIT, 'طلب تعديل البيانات'),
         (ACTION_REJECT_REPORT, 'رفض البلاغ'),
         (ACTION_CLOSE_REPORT, 'إغلاق البلاغ بعد الحل'),
+        (ACTION_MARK_SUSPICIOUS, 'تأكيد الاشتباه للمراجعة'),
     ]
     
     reporter = models.ForeignKey(
@@ -7766,6 +7857,8 @@ class Report(models.Model):
             return dict(self.COMMENT_REASON_CHOICES).get(self.reason, self.reason)
         elif self.report_type == self.TYPE_TECHNICAL:
             return dict(self.TECHNICAL_REASON_CHOICES).get(self.reason, self.reason)
+        elif self.report_type == self.TYPE_PROPERTY:
+            return dict(self.LISTING_REASON_CHOICES).get(self.reason, self.reason)
         return self.reason
 
 
@@ -10073,6 +10166,12 @@ class ChatMessage(models.Model):
         editable=False,
         verbose_name='معرف الرسالة'
     )
+    client_message_id = models.UUIDField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name='معرّف العميل لمنع التكرار'
+    )
     conversation = models.ForeignKey(
         Conversation,
         on_delete=models.CASCADE,
@@ -10162,6 +10261,42 @@ class ChatMessage(models.Model):
         default=False,
         verbose_name='مثبتة'
     )
+    pinned_until = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='مثبتة حتى'
+    )
+    pinned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='pinned_messages',
+        verbose_name='مثبتة بواسطة'
+    )
+    pinned_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='وقت التثبيت'
+    )
+    is_recalled = models.BooleanField(
+        default=False,
+        verbose_name='تم التراجع عن إرسالها'
+    )
+    recalled_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='وقت التراجع عن الإرسال'
+    )
+    remind_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='تذكير بالرد عند'
+    )
+    reminder_sent = models.BooleanField(
+        default=False,
+        verbose_name='تم إرسال التذكير'
+    )
     read_by = models.ManyToManyField(
         User,
         through='MessageReadStatus',
@@ -10189,6 +10324,13 @@ class ChatMessage(models.Model):
             models.Index(fields=['is_pinned', '-created_at']),
             models.Index(fields=['status', '-created_at']),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['conversation', 'sender', 'client_message_id'],
+                name='uniq_chat_msg_client_id_per_sender',
+                condition=models.Q(client_message_id__isnull=False),
+            ),
+        ]
     
     def __str__(self):
         return f'{self.sender.username if self.sender else "Unknown"}: {self.content[:50] if self.content else self.message_type}'
@@ -10207,6 +10349,28 @@ class ChatMessage(models.Model):
     def is_read_by_user(self, user):
         """Check if message is read by user"""
         return self.read_by.filter(id=user.id).exists()
+
+    def get_read_users(self):
+        return self.read_by.all()
+
+    def mark_as_delivered(self):
+        # Never downgrade a message that is already read.
+        if self.status in (self.STATUS_READ, self.STATUS_DELIVERED):
+            return
+        self.status = self.STATUS_DELIVERED
+        self.delivered_at = timezone.now()
+        self.save(update_fields=['status', 'delivered_at'])
+
+    def edit(self, new_content):
+        self.content = new_content
+        self.is_edited = True
+        self.edited_at = timezone.now()
+        self.save(update_fields=['content', 'is_edited', 'edited_at'])
+
+    def soft_delete(self):
+        self.is_deleted = True
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['is_deleted', 'deleted_at'])
 
 
 class ChatMessageReaction(models.Model):
@@ -10272,29 +10436,6 @@ class ChatMessageReaction(models.Model):
     def get_emoji(self):
         """الحصول على الرموز التعبيرية للرد"""
         return self.REACTION_EMOJIS.get(self.reaction_type, '')
-
-    def get_read_users(self):
-        """Get list of users who read this message"""
-        return self.read_by.all()
-
-    def mark_as_delivered(self):
-        """Mark message as delivered"""
-        self.status = self.STATUS_DELIVERED
-        self.delivered_at = timezone.now()
-        self.save(update_fields=['status', 'delivered_at'])
-
-    def edit(self, new_content):
-        """Edit message content"""
-        self.content = new_content
-        self.is_edited = True
-        self.edited_at = timezone.now()
-        self.save()
-
-    def soft_delete(self):
-        """Soft delete message"""
-        self.is_deleted = True
-        self.deleted_at = timezone.now()
-        self.save()
 
 
 class ChatMessageAttachment(models.Model):
@@ -10416,6 +10557,109 @@ class MessageReadStatus(models.Model):
     
     def __str__(self):
         return f'{self.user.username} قرأ {self.message}'
+
+
+class ScheduledMessage(models.Model):
+    """رسالة مجدولة تُرسل تلقائياً في وقت محدد"""
+
+    STATUS_PENDING = 'pending'
+    STATUS_PROCESSING = 'processing'
+    STATUS_SENT = 'sent'
+    STATUS_CANCELLED = 'cancelled'
+    STATUS_FAILED = 'failed'
+
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'في الانتظار'),
+        (STATUS_PROCESSING, 'قيد الإرسال'),
+        (STATUS_SENT, 'أُرسلت'),
+        (STATUS_CANCELLED, 'ملغاة'),
+        (STATUS_FAILED, 'فشلت'),
+    ]
+
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name='scheduled_messages',
+        verbose_name='المحادثة'
+    )
+    sender = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='scheduled_messages',
+        verbose_name='المرسل'
+    )
+    content = models.TextField(verbose_name='المحتوى')
+    message_type = models.CharField(
+        max_length=20, choices=ChatMessage.TYPE_CHOICES, default=ChatMessage.TYPE_TEXT,
+        verbose_name='نوع الرسالة'
+    )
+    reply_to = models.ForeignKey(
+        ChatMessage, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='scheduled_replies', verbose_name='رد على'
+    )
+    scheduled_at = models.DateTimeField(verbose_name='وقت الإرسال المجدول')
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING,
+        verbose_name='الحالة'
+    )
+    created_message = models.ForeignKey(
+        ChatMessage, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='scheduled_source', verbose_name='الرسالة الناتجة'
+    )
+    idempotency_key = models.UUIDField(
+        null=True, blank=True, unique=True, verbose_name='مفتاح منع التكرار'
+    )
+    error = models.TextField(blank=True, verbose_name='رسالة الخطأ')
+    attempts = models.PositiveIntegerField(default=0, verbose_name='عدد المحاولات')
+    processed_at = models.DateTimeField(null=True, blank=True, verbose_name='وقت المعالجة')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+
+    class Meta:
+        verbose_name = 'رسالة مجدولة'
+        verbose_name_plural = 'الرسائل المجدولة'
+        ordering = ['scheduled_at']
+        indexes = [
+            models.Index(fields=['status', 'scheduled_at']),
+            models.Index(fields=['conversation', 'status']),
+            models.Index(fields=['sender', '-created_at']),
+        ]
+
+    def __str__(self):
+        return f'رسالة مجدولة {self.id} - {self.sender.username} @ {self.scheduled_at:%Y-%m-%d %H:%M}'
+
+    def cancel(self):
+        """إلغاء الجدولة (مسموح فقط قبل بدء المعالجة)"""
+        claimed = ScheduledMessage.objects.filter(
+            pk=self.pk, status__in=[self.STATUS_PENDING, self.STATUS_PROCESSING]
+        ).update(status=self.STATUS_CANCELLED, updated_at=timezone.now())
+        self.refresh_from_db()
+        return bool(claimed)
+
+
+class MessageDraft(models.Model):
+    """مسودة رسالة محفوظة تلقائياً لكل مستخدم في كل محادثة"""
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='message_drafts',
+        verbose_name='المستخدم'
+    )
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name='drafts',
+        verbose_name='المحادثة'
+    )
+    content = models.TextField(blank=True, verbose_name='المحتوى')
+    reply_to = models.ForeignKey(
+        ChatMessage, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='drafts', verbose_name='رد على'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='آخر حفظ')
+
+    class Meta:
+        verbose_name = 'مسودة رسالة'
+        verbose_name_plural = 'مسودات الرسائل'
+        unique_together = ['user', 'conversation']
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return f'مسودة {self.user.username} في {self.conversation_id}'
 
 
 class UserOnlineStatus(models.Model):
@@ -11406,12 +11650,6 @@ class AdminChat(models.Model):
     # Read status
     is_read = models.BooleanField(default=False, verbose_name='تمت القراءة')
     read_at = models.DateTimeField(null=True, blank=True, verbose_name='وقت القراءة')
-    
-    # Subscription request reference
-    subscription_request = models.ForeignKey(
-        'SubscriptionRequest', on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='chat_messages', verbose_name='طلب الاشتراك'
-    )
     
     created_at = models.DateTimeField(auto_now_add=True)
     
@@ -19416,6 +19654,27 @@ class CRMContact(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_crm_contacts', verbose_name="أنشأ بواسطة")
     assigned_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_crm_contacts', verbose_name="مسند إلى")
 
+    # ---- Mini-CRM extensions (Phase 3): office isolation + lead pipeline ----
+    LEAD_STATUSES = (
+        ('new', 'جديد'),
+        ('contacting', 'قيد التواصل'),
+        ('interested', 'مهتم'),
+        ('viewing_scheduled', 'معاينة مجدولة'),
+        ('negotiating', 'تفاوض'),
+        ('won', 'ناجح'),
+        ('lost', 'غير مهتم'),
+    )
+    office = models.ForeignKey(
+        'Office', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='crm_contacts', verbose_name="المكتب")
+    lead_status = models.CharField(
+        max_length=20, choices=LEAD_STATUSES, default='new',
+        verbose_name="حالةLead")
+    interest_score = models.PositiveSmallIntegerField(
+        default=0, verbose_name="درجة الاهتمام (0-100)")
+    followup_reminded_at = models.DateTimeField(
+        null=True, blank=True, verbose_name="آخر تذكير متابعة")
+
     class Meta:
         verbose_name = "جهة اتصال CRM"
         verbose_name_plural = "جهات اتصال CRM"
@@ -19427,10 +19686,71 @@ class CRMContact(models.Model):
             models.Index(fields=['next_followup']),
             models.Index(fields=['stage', '-created_at']),
             models.Index(fields=['source']),
+            models.Index(fields=['office', 'lead_status']),
+            models.Index(fields=['lead_status']),
         ]
 
     def __str__(self):
         return self.name
+
+
+class CRMLeadActivity(models.Model):
+    """Timeline of actions on a CRM contact/lead (status changes, assignments,
+    calls, viewings, notes, follow-ups)."""
+    ACTION_TYPES = (
+        ('created', 'إنشاء'),
+        ('status_change', 'تغيير حالة'),
+        ('assignment', 'إسناد لموظف'),
+        ('note', 'ملاحظة داخلية'),
+        ('call', 'مكالمة'),
+        ('viewing', 'معاينة'),
+        ('followup', 'متابعة'),
+        ('message', 'رسالة'),
+        ('other', 'أخرى'),
+    )
+    contact = models.ForeignKey(
+        CRMContact, on_delete=models.CASCADE, related_name='activities',
+        verbose_name="جهة الاتصال")
+    action = models.CharField(
+        max_length=20, choices=ACTION_TYPES, default='other',
+        verbose_name="نوع الإجراء")
+    description = models.TextField(blank=True, verbose_name="الوصف")
+    actor = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='crm_activities', verbose_name="المنفذ")
+    metadata = models.JSONField(default=dict, blank=True, verbose_name="بيانات إضافية")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="التاريخ")
+
+    class Meta:
+        verbose_name = "نشاط lead"
+        verbose_name_plural = "أنشطة الـ leads"
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['contact', '-created_at'])]
+
+    def __str__(self):
+        return f'{self.get_action_display()} - {self.contact_id}'
+
+
+class CRMInternalNote(models.Model):
+    """Internal staff-only note on a lead; never shown to the other party."""
+    contact = models.ForeignKey(
+        CRMContact, on_delete=models.CASCADE, related_name='internal_notes',
+        verbose_name="جهة الاتصال")
+    author = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='crm_internal_notes', verbose_name="الكاتب")
+    text = models.TextField(verbose_name="النص")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاريخ الإنشاء")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="آخر تحديث")
+
+    class Meta:
+        verbose_name = "ملاحظة داخلية"
+        verbose_name_plural = "الملاحظات الداخلية"
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['contact', '-created_at'])]
+
+    def __str__(self):
+        return f'ملاحظة داخلية #{self.pk} لـ {self.contact_id}'
 
 
 # ==================== MAP & LOCATION MODELS ====================
@@ -19501,12 +19821,14 @@ class AreaStats(models.Model):
         if self.area:
             location_filter &= Q(region=self.area)
         
-        properties = Property.objects.filter(location_filter, status='available')
+        properties = Property.objects.filter(
+            location_filter, status__in=PUBLIC_LISTING_STATUSES
+        )
         
         # Update counts
         self.total_properties = properties.count()
-        self.sale_properties = properties.filter(transaction_type='sale').count()
-        self.rent_properties = properties.filter(transaction_type='rent').count()
+        self.sale_properties = properties.filter(purpose='sale').count()
+        self.rent_properties = properties.filter(purpose='rent').count()
         
         # Update price statistics
         if properties.exists():
@@ -19658,7 +19980,7 @@ class HeatmapData(models.Model):
             city=city,
             latitude__isnull=False,
             longitude__isnull=False,
-            status='available'
+            status__in=PUBLIC_LISTING_STATUSES
         )
         
         if property_type:
@@ -19813,7 +20135,7 @@ class Task(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='assigned_tasks',
+        related_name='property_assigned_tasks',
         verbose_name='معين إلى'
     )
     created_by = models.ForeignKey(
@@ -19821,7 +20143,7 @@ class Task(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='created_tasks',
+        related_name='property_created_tasks',
         verbose_name='أنشأ بواسطة'
     )
     
@@ -19963,33 +20285,32 @@ class Subtask(models.Model):
 
 
 class TaskComment(models.Model):
-    """التعليقات على المهام"""
-    
+    """التعليقات على مهام مسؤول النظام"""
+
     task = models.ForeignKey(
-        Task,
+        'properties.SuperAdminTask',
         on_delete=models.CASCADE,
         related_name='comments',
         verbose_name='المهمة'
     )
-    user = models.ForeignKey(
+    author = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name='المستخدم'
+        related_name='super_admin_task_comments',
+        verbose_name='الكاتب'
     )
     content = models.TextField(verbose_name='المحتوى')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
-    
+
     class Meta:
-        db_table = 'task_comments'
         verbose_name = 'تعليق مهمة'
         verbose_name_plural = 'تعليقات المهام'
         ordering = ['-created_at']
     
     def __str__(self):
-        return f'{self.user.username if self.user else "مجهول"}: {self.content[:50]}'
+        return f'{self.author.username if self.author else "مجهول"}: {self.content[:50]}'
 
 
 
@@ -20457,6 +20778,35 @@ from .ai_training_models import (
     KnowledgeBaseEntry,
     ToolUsageLog,
     VoiceInteractionLog,
+)
+
+from .admin_system_models import (  # noqa: F401
+    AdminPanel,
+    AdminTask,
+    AnalyticsDashboard,
+    ContentModeration,
+    NotificationRule,
+    PanelPermission,
+    PerformanceAlert,
+    PerformanceMetric,
+    PerformanceReport,
+    Platform,
+    PlatformUser,
+    ReportSchedule,
+    SuperAdminNotification,
+    SuperAdminReport,
+    SuperAdminTask,
+    SystemAlert,
+    SystemConfiguration,
+    SystemMetric,
+    TaskSchedule,
+    UserActivityLog,
+)
+
+from .ai_feature_models import (  # noqa: F401
+    AIPropertyAgent,
+    AIPriceWatch,
+    SmartAlert,
 )
 
 

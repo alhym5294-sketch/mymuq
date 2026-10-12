@@ -1,0 +1,121 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إدارة مستخدمي المكتب - {{ office.name }}{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <a href="{% url 'super_admin_offices_list' %}" style="color: var(--text-muted); text-decoration: none;">← العودة للمكاتب</a>
+                <h2 style="color: var(--text); margin: 10px 0 0 0;">👥 إدارة مستخدمي المكتب</h2>
+                <p style="color: var(--text-muted); margin: 5px 0 0 0;">{{ office.name }} ({{ office.short_link }})</p>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm">
+                ➕ إضافة مستخدم جديد
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">{{ users.count }}</div>
+            <div class="stat-label">إجمالي المستخدمين</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ users.filter(is_active=True).count }}</div>
+            <div class="stat-label">مستخدمين نشطين</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon">⏸️</div>
+            <div class="stat-value">{{ users.filter(is_active=False).count }}</div>
+            <div class="stat-label">مستخدمين غير نشطين</div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 15px;">قائمة المستخدمين</h4>
+            
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الدور</th>
+                            <th>تاريخ الانضمام</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                        👤
+                                    </div>
+                                    <div>
+                                        <strong style="color: var(--text);">{{ user.username }}</strong>
+                                        {% if user.get_full_name %}
+                                        <br><small style="color: var(--text-muted);">{{ user.get_full_name }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color: var(--text);">{{ user.email|default:"-" }}</td>
+                            <td>
+                                {% if user.is_superuser %}
+                                <span class="status-badge status-active">SuperAdmin</span>
+                                {% elif user.is_staff %}
+                                <span class="status-badge status-suspended">Admin</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">User</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted);">{{ user.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                {% if user.is_active %}
+                                <span class="status-badge status-active">نشط</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">غير نشط</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <a href="#" class="action-btn btn-view" title="عرض التفاصيل">👁️</a>
+                                    <a href="#" class="action-btn btn-edit" title="تعديل">✏️</a>
+                                    <a href="#" class="action-btn btn-suspend" title="تعطيل/تفعيل">⏸️</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                <div style="font-size: 3rem; margin-bottom: 10px;">👥</div>
+                                <div style="font-size: 1.2rem; margin-bottom: 10px;">لا يوجد مستخدمين في هذا المكتب</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

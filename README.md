@@ -1,6 +1,53 @@
+
+## 📢 ملاحظة مهمة
+
+**تم إزالة نظام الاشتراكات بالكامل من المشروع**
+
+- ✅ جميع الميزات مفتوحة للجميع
+- ✅ لا توجد قيود على النشر
+- ✅ لا حاجة لتفعيل اشتراكات
+- ✅ نظام مفتوح بالكامل
+
+---
+
 # دلال — منصة العقارات العراقية 🏠
 
 منصة عقارية متكاملة مبنية بـ Django، تدعم المزادات والوسطاء والفنادق والمنتجعات وشركات السياحة.
+
+**حالة المشروع:** ✅ Production Ready
+
+---
+
+## 🚀 البدء السريع (Local Development)
+
+```bash
+# 1. استنساخ المشروع
+git clone <your-repo-url>
+cd moq-main
+
+# 2. إنشاء بيئة افتراضية
+python -m venv venv
+venv\Scripts\activate  # Windows
+# source venv/bin/activate  # Linux/Mac
+
+# 3. تثبيت الحزم
+pip install -r requirements.txt
+
+# 4. نسخ ملف البيئة
+copy .env.example .env
+# عدّل .env حسب الحاجة
+
+# 5. تطبيق migrations
+python manage.py migrate
+
+# 6. إنشاء مدير
+python manage.py createsuperuser
+
+# 7. تشغيل السيرفر
+python manage.py runserver
+```
+
+افتح المتصفح على: http://localhost:8000
 
 ---
 
@@ -301,3 +348,42 @@ python manage.py runserver
 ## 📞 المتغيرات البيئية الكاملة
 
 راجع ملف [`.env.example`](.env.example) للحصول على قائمة جميع المتغيرات المتاحة مع شرح لكل منها.
+
+---
+
+## ✅ التحقق من صحة المشروع
+
+### فحص النظام
+```bash
+python manage.py check
+```
+
+### فحص إعدادات الإنتاج
+```bash
+python manage.py check --deploy
+```
+
+### اختبار Health Check
+```bash
+curl http://localhost:8000/health/
+```
+
+النتيجة المتوقعة:
+```json
+{
+  "status": "healthy",
+  "database": {
+    "status": "connected",
+    "engine": "sqlite3",
+    "name": "database"
+  }
+}
+```
+
+---
+
+## 📚 الموارد الإضافية
+
+- [Deployment Checklist](DEPLOYMENT_CHECKLIST.md) - قائمة شاملة للنشر
+- [.env.example](.env.example) - جميع متغيرات البيئة
+- [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) - دليل النشر التفصيلي

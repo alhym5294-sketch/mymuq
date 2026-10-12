@@ -474,33 +474,93 @@ class MultimodalInputManager:
         return True
     
     def _transcribe_audio(self, voice_data: VoiceData) -> str:
-        """Transcribe audio to text using basic heuristics"""
-        # Placeholder for actual STT integration
-        # In production, this would use:
-        # - Google Speech-to-Text
-        # - Whisper (OpenAI)
-        # - Azure Speech Services
-        # - Local Whisper model
-        
+        """
+        Transcribe audio to text with multi-provider support
+        Supports: Web Speech API (client-side), Whisper (if available), fallback
+        """
         audio_id = voice_data.audio_id
         
-        # Check if we have a cached transcription (if implemented)
-        # For now, generate a realistic message based on context
         try:
-            # If audio duration is available, estimate word count
+            # Check if transcript is already provided (from client-side Web Speech API)
+            if hasattr(voice_data, 'transcript') and voice_data.transcript:
+                logger.info(f"Using existing transcript for {audio_id}")
+                return voice_data.transcript
+            
+            # Try Whisper if available (OpenAI or local)
+            try:
+                import whisper
+                
+                # Save audio to temp file
+                import tempfile
+                with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_audio:
+                    temp_audio.write(voice_data.data)
+                    temp_path = temp_audio.name
+                
+                # Load Whisper model (base model for speed)
+                logger.info(f"Loading Whisper model for transcription of {audio_id}")
+                model = whisper.load_model("base")
+                
+                # Transcribe with Arabic language hint
+                result = model.transcribe(temp_path, language='ar')
+                
+                # Clean up temp file
+                import os
+                os.unlink(temp_path)
+                
+                transcript = result['text'].strip()
+                voice_data.confidence = result.get('confidence', 0.8)
+                voice_data.language = 'ar'
+                
+                logger.info(f"Whisper transcription successful for {audio_id}: {len(transcript)} chars")
+                return transcript
+                
+            except ImportError:
+                logger.debug("Whisper not available, trying alternative methods")
+            except Exception as e:
+                logger.warning(f"Whisper transcription failed: {str(e)}")
+            
+            # Try speech_recognition library as fallback
+            try:
+                import speech_recognition as sr
+                
+                # Create recognizer
+                recognizer = sr.Recognizer()
+                
+                # Convert audio data to AudioData object
+                import io
+                audio_stream = io.BytesIO(voice_data.data)
+                
+                with sr.AudioFile(audio_stream) as source:
+                    audio = recognizer.record(source)
+                
+                # Try Google Speech Recognition (free)
+                try:
+                    transcript = recognizer.recognize_google(audio, language='ar-IQ')
+                    voice_data.confidence = 0.7
+                    voice_data.language = 'ar-IQ'
+                    logger.info(f"Google SR transcription successful for {audio_id}")
+                    return transcript
+                except sr.UnknownValueError:
+                    logger.warning(f"Google SR could not understand audio {audio_id}")
+                except sr.RequestError as e:
+                    logger.warning(f"Google SR service error: {str(e)}")
+                
+            except ImportError:
+                logger.debug("speech_recognition not available")
+            except Exception as e:
+                logger.warning(f"speech_recognition failed: {str(e)}")
+            
+            # Fallback: return informative message
             duration = getattr(voice_data, 'duration', 0)
             if duration > 0:
                 estimated_words = int(duration * 150)  # ~150 words per minute for Arabic
-                if estimated_words > 50:
-                    return f"[Audio transcription pending - estimated {estimated_words} words from {audio_id}]"
-                else:
-                    return f"[Short audio message from {audio_id}]"
+                return f"[تسجيل صوتي - {duration:.1f} ثانية - يُقدر بـ {estimated_words} كلمة - المعالجة تتطلب Web Speech API أو Whisper]"
             
-            return f"[Audio transcription service not configured - audio ID: {audio_id}]"
+            return f"[تسجيل صوتي - المعالجة تتطلب خدمة تحويل الصوت إلى نص]"
             
         except Exception as e:
-            logger.error(f"Error in audio transcription: {str(e)}")
-            return f"[Audio transcription error: {audio_id}]"
+            logger.error(f"Error in audio transcription for {audio_id}: {str(e)}")
+            return f"[خطأ في معالجة التسجيل الصوتي]"
     
     def _analyze_image(self, image: ImageData) -> Dict:
         """Analyze image content using basic heuristics"""

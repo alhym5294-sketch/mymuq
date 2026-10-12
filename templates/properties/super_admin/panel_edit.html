@@ -1,0 +1,180 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تعديل لوحة الإدارة - {{ admin_panel.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">تعديل لوحة الإدارة: {{ admin_panel.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name">اسم اللوحة *</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ admin_panel.name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="slug">الرابط المختصر *</label>
+                                    <input type="text" class="form-control" id="slug" name="slug" value="{{ admin_panel.slug }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">وصف اللوحة</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ admin_panel.description }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="panel_type">نوع اللوحة</label>
+                                    <select class="form-control" id="panel_type" name="panel_type">
+                                        <option value="main" {% if admin_panel.panel_type == 'main' %}selected{% endif %}>اللوحة الرئيسية</option>
+                                        <option value="broker" {% if admin_panel.panel_type == 'broker' %}selected{% endif %}>لوحة الوسطاء</option>
+                                        <option value="office" {% if admin_panel.panel_type == 'office' %}selected{% endif %}>لوحة المكاتب</option>
+                                        <option value="channel" {% if admin_panel.panel_type == 'channel' %}selected{% endif %}>لوحة القنوات</option>
+                                        <option value="property" {% if admin_panel.panel_type == 'property' %}selected{% endif %}>لوحة العقارات</option>
+                                        <option value="user" {% if admin_panel.panel_type == 'user' %}selected{% endif %}>لوحة المستخدمين</option>
+                                        <option value="analytics" {% if admin_panel.panel_type == 'analytics' %}selected{% endif %}>لوحة التحليلات</option>
+                                        <option value="settings" {% if admin_panel.panel_type == 'settings' %}selected{% endif %}>لوحة الإعدادات</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="status">الحالة</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="active" {% if admin_panel.status == 'active' %}selected{% endif %}>نشط</option>
+                                        <option value="inactive" {% if admin_panel.status == 'inactive' %}selected{% endif %}>غير نشط</option>
+                                        <option value="maintenance" {% if admin_panel.status == 'maintenance' %}selected{% endif %}>صيانة</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="access_level">مستوى الوصول</label>
+                                    <select class="form-control" id="access_level" name="access_level">
+                                        <option value="restricted" {% if admin_panel.access_level == 'restricted' %}selected{% endif %}>محدود</option>
+                                        <option value="public" {% if admin_panel.access_level == 'public' %}selected{% endif %}>عام</option>
+                                        <option value="private" {% if admin_panel.access_level == 'private' %}selected{% endif %}>خاص</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">الصلاحيات</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_users" name="can_manage_users" {% if admin_panel.can_manage_users %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_manage_users">
+                                        إدارة المستخدمين
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_properties" name="can_manage_properties" {% if admin_panel.can_manage_properties %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_manage_properties">
+                                        إدارة العقارات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_brokers" name="can_manage_brokers" {% if admin_panel.can_manage_brokers %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_manage_brokers">
+                                        إدارة الوسطاء
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_view_analytics" name="can_view_analytics" {% if admin_panel.can_view_analytics %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_view_analytics">
+                                        عرض التحليلات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_settings" name="can_manage_settings" {% if admin_panel.can_manage_settings %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_manage_settings">
+                                        إدارة الإعدادات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_approve_content" name="can_approve_content" {% if admin_panel.can_approve_content %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_approve_content">
+                                        اعتماد المحتوى
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_send_notifications" name="can_send_notifications" {% if admin_panel.can_send_notifications %}checked{% endif %}>
+                                    <label class="form-check-label" for="can_send_notifications">
+                                        إرسال الإشعارات
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">التخصيص</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="icon">الأيقونة</label>
+                                    <input type="text" class="form-control" id="icon" name="icon" value="{{ admin_panel.icon }}" placeholder="fas fa-cog">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="color_scheme">مخطط الألوان</label>
+                                    <select class="form-control" id="color_scheme" name="color_scheme">
+                                        <option value="default" {% if admin_panel.color_scheme == 'default' %}selected{% endif %}>الافتراضي</option>
+                                        <option value="dark" {% if admin_panel.color_scheme == 'dark' %}selected{% endif %}>داكن</option>
+                                        <option value="light" {% if admin_panel.color_scheme == 'light' %}selected{% endif %}>فاتح</option>
+                                        <option value="custom" {% if admin_panel.color_scheme == 'custom' %}selected{% endif %}>مخصص</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="layout">التخطيط</label>
+                                    <select class="form-control" id="layout" name="layout">
+                                        <option value="default" {% if admin_panel.layout == 'default' %}selected{% endif %}>الافتراضي</option>
+                                        <option value="sidebar" {% if admin_panel.layout == 'sidebar' %}selected{% endif %}>شريط جانبي</option>
+                                        <option value="top" {% if admin_panel.layout == 'top' %}selected{% endif %}>علوي</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> حفظ التغييرات
+                            </button>
+                            <a href="{% url 'super_admin_platform_detail' admin_panel.platform.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

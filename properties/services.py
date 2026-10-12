@@ -63,14 +63,9 @@ class NotificationService:
             elif notification.target_account_type == 'user':
                 users = users.filter(user_profile__isnull=False)
         
-        # Filter by subscription type
+        # Filter by subscription type - disabled (all subscriptions removed)
         if notification.target_subscription_type:
-            from .models import BrokerPlanSubscription
-            broker_ids = BrokerPlanSubscription.objects.filter(
-                plan__name=notification.target_subscription_type,
-                status='active'
-            ).values_list('broker_id', flat=True)
-            users = users.filter(broker_profile__id__in=broker_ids)
+            pass
         
         # Filter by account status
         if notification.target_account_status:
@@ -119,14 +114,9 @@ class NotificationService:
             ).values_list('owner', flat=True)
             users = users.filter(id__in=property_owners)
         
-        # Filter by broker criteria
+        # Filter by broker criteria - disabled
         if notification.target_premium_brokers:
-            from .models import BrokerPlanSubscription
-            broker_ids = BrokerPlanSubscription.objects.filter(
-                plan__name__icontains='premium',
-                status='active'
-            ).values_list('broker_id', flat=True)
-            users = users.filter(broker_profile__id__in=broker_ids)
+            pass
         
         if notification.target_min_properties:
             from .models import Property
@@ -210,245 +200,34 @@ class NotificationService:
 # ==================== Subscription Security Service ====================
 
 class SubscriptionService:
-    """خدمة مركزية للتحقق من الاشتراكات وتأمين النظام"""
-    
+    """خدمة الاشتراكات - وصول مفتوح ومجاني للجميع بدون قيود"""
+
     @staticmethod
-    def get_broker_subscription(broker):
-        """الحصول على الاشتراك النشط للدلال"""
-        from django.db.models import Q
-        from django.utils import timezone
-        from .models import BrokerPlanSubscription
+    def get_broker_subscription(broker=None):
+        return None
 
-        if not broker:
-            return None
-        now = timezone.now()
-        return BrokerPlanSubscription.objects.filter(
-            broker=broker,
-            status='active',
-        ).filter(
-            Q(actual_end_date__gt=now) |
-            Q(actual_end_date__isnull=True, end_date__gt=now)
-        ).select_related('plan').order_by('-actual_end_date', '-end_date').first()
-    
-    @staticmethod
-    def is_subscription_active(subscription):
-        """التحقق من أن الاشتراك نشط ولم ينتهِ"""
-        if not subscription:
-            return False
-        return subscription.is_active()
-    
-    @staticmethod
-    def can_add_property(broker):
-        """التحقق من إمكانية إضافة عقار (مع الحماية من Race Conditions)"""
-        from django.db import transaction
-        from .models import BrokerPlanSubscription, Property
-
-        if not broker:
-            return False, "ملف الدلال غير موجود"
-
-        # Force expiry side-effects server-side
-        try:
-            broker.check_subscription_status()
-        except Exception:
-            pass
-
-        if getattr(broker, 'is_suspended', False):
-            return False, "الحساب موقوف"
-        if not getattr(broker, 'can_add_properties', True):
-            return False, "غير مسموح بإضافة عقارات"
-
-        with transaction.atomic():
-            # Prefer advanced plan subscription when available
-            subscription = BrokerPlanSubscription.objects.filter(
-                broker=broker,
-                status='active'
-            ).select_for_update().select_related('plan').first()
-
-            if subscription:
-                if not subscription.is_active():
-                    return False, "الاشتراك منتهي"
-                if subscription.properties_used >= subscription.plan.max_properties:
-                    return False, "تجاوزت الحد الأقصى للعقارات حسب الباقة"
-                return True, "يمكن إضافة عقار"
-
-            # Fallback: classic broker subscription fields
-            if not broker.is_subscription_active():
-                return False, "لا يوجد اشتراك نشط"
-
-            limit = None
-            if broker.subscription_plan_id:
-                limit = broker.subscription_plan.ads_limit
-            if limit is None:
-                # Unlimited classic plan or no hard limit set
-                return True, "يمكن إضافة عقار"
-
-            used = Property.objects.filter(broker=broker).exclude(status__in=['expired', 'rejected']).count()
-            if used >= limit:
-                return False, f"تجاوزت الحد الأقصى للعقارات ({limit})"
-
-            return True, "يمكن إضافة عقار"
-    
-    @staticmethod
-    def increment_property_count(broker):
-        """زيادة عداد العقارات (مع الحماية من Race Conditions)"""
-        from django.db import transaction
-        from django.db.models import F
-        from .models import BrokerPlanSubscription, Property
-
-        with transaction.atomic():
-            subscription = BrokerPlanSubscription.objects.filter(
-                broker=broker,
-                status='active'
-            ).select_for_update().first()
-
-            if subscription:
-                if not subscription.is_active():
-                    raise Exception("الاشتراك منتهي")
-                if subscription.properties_used >= subscription.plan.max_properties:
-                    raise Exception("تجاوزت الحد الأقصى للعقارات")
-                subscription.properties_used = F('properties_used') + 1
-                subscription.save()
-                subscription.refresh_from_db()
-                return subscription.properties_used
-
-            # Classic subscription fallback — re-validate before counting
-            if not broker.is_subscription_active():
-                raise Exception("لا يوجد اشتراك نشط")
-            if broker.subscription_plan_id:
-                limit = broker.subscription_plan.ads_limit
-                used = Property.objects.filter(broker=broker).exclude(status__in=['expired', 'rejected']).count()
-                if used >= limit:
-                    raise Exception(f"تجاوزت الحد الأقصى للعقارات ({limit})")
-            return Property.objects.filter(broker=broker).count()
-    
-    @staticmethod
-    def decrement_property_count(broker):
-        """تقليل عداد العقارات (مع الحماية من Race Conditions)"""
-        from django.db import transaction
-        from django.db.models import F
-        from .models import BrokerPlanSubscription
-        
-        with transaction.atomic():
-            subscription = BrokerPlanSubscription.objects.filter(
-                broker=broker,
-                status='active'
-            ).select_for_update().first()
-            
-            if not subscription:
-                return
-            
-            # Use F expression to prevent race conditions
-            subscription.properties_used = F('properties_used') - 1
-            subscription.save()
-            
-            # Ensure count doesn't go negative
-            subscription.refresh_from_db()
-            if subscription.properties_used < 0:
-                subscription.properties_used = 0
-                subscription.save()
-    
-    @staticmethod
-    def can_add_auction(broker):
-        """التحقق من إمكانية إضافة مزاد"""
-        from django.db import transaction
-        from .models import BrokerPlanSubscription
-        
-        with transaction.atomic():
-            subscription = BrokerPlanSubscription.objects.filter(
-                broker=broker,
-                status='active'
-            ).select_for_update().select_related('plan').first()
-            
-            if not subscription:
-                return False, "لا يوجد اشتراك نشط"
-            
-            if not subscription.is_active():
-                return False, "الاشتراك منتهي"
-            
-            if subscription.auctions_used >= subscription.plan.max_auctions:
-                return False, "تجاوزت الحد الأقصى للمزادات"
-            
-            return True, "يمكن إضافة مزاد"
-    
-    @staticmethod
-    def log_bypass_attempt(user, action, ip_address, user_agent, details):
-        """تسجيل محاولة تجاوز الاشتراك"""
-        from .models import SecurityLog
-        
-        SecurityLog.objects.create(
-            user=user,
-            action=action,
-            ip_address=ip_address,
-            user_agent=user_agent,
-            details=details,
-            severity='high'
-        )
-    
     @staticmethod
     def check_subscription_before_action(user, action, ip_address=None, user_agent=None):
-        """التحقق من الاشتراك قبل أي إجراء"""
-        from .models import Broker
-        
-        broker = Broker.objects.filter(user=user).first()
-        if not broker:
-            return False, "ليس دلالاً"
+        return True, "الوصول مفتوح ومجاني للجميع بدون اشتراك"
 
-        # Use the same authoritative check as the creation flow.  It supports
-        # both the current advanced plans and legacy SubscriptionPlan records.
-        if str(action).strip().lower() in {'add property', 'add_property'}:
-            allowed, message = SubscriptionService.can_add_property(broker)
-            if allowed:
-                return True, message
-            SubscriptionService.log_bypass_attempt(
-                user, action, ip_address, user_agent,
-                f"محاولة إضافة عقار مرفوضة: {message}"
-            )
-            return False, message
+    @staticmethod
+    def check_subscription(user):
+        return True
 
-        subscription = SubscriptionService.get_broker_subscription(broker)
-        if not subscription or not SubscriptionService.is_subscription_active(subscription):
-            SubscriptionService.log_bypass_attempt(
-                user, action, ip_address, user_agent,
-                "محاولة إجراء بدون اشتراك نشط"
-            )
-            return False, "لا يوجد اشتراك نشط"
-        
-        return True, "الاشتراك نشط"
-    
     @staticmethod
-    def get_subscription_stats(broker):
-        """الحصول على إحصائيات الاشتراك"""
-        subscription = SubscriptionService.get_broker_subscription(broker)
-        
-        if not subscription:
-            return None
-        
-        return {
-            'plan_name': subscription.plan.name,
-            'properties_used': subscription.properties_used,
-            'properties_limit': subscription.plan.max_properties,
-            'properties_remaining': subscription.plan.max_properties - subscription.properties_used,
-            'auctions_used': subscription.auctions_used,
-            'auctions_limit': subscription.plan.max_auctions,
-            'auctions_remaining': subscription.plan.max_auctions - subscription.auctions_used,
-            'start_date': subscription.start_date,
-            'end_date': subscription.end_date,
-            'days_remaining': subscription.get_seconds_remaining() // 86400 if subscription.get_seconds_remaining() > 0 else 0,
-            'is_active': subscription.is_active(),
-            'status': subscription.status
-        }
-    
+    def is_subscription_active(user):
+        return True
+
     @staticmethod
-    def validate_subscription_limits(broker, action_type):
-        """التحقق من حدود الاشتراك لنوع محدد من الإجراءات"""
-        actions_map = {
-            'add_property': SubscriptionService.can_add_property,
-            'add_auction': SubscriptionService.can_add_auction,
-            'add_building_request': SubscriptionService.can_add_building_request,
-        }
-        
-        check_function = actions_map.get(action_type)
-        if not check_function:
-            return False, "نوع الإجراء غير معروف"
-        
-        return check_function(broker)
+    def can_publish(user, post_type=None):
+        return True
+
+    @staticmethod
+    def can_add_property(broker=None):
+        return True, "الوصول مفتوح ومجاني للجميع بدون قيود"
+
+    @staticmethod
+    def increment_property_count(broker=None):
+        pass  # No-op since subscriptions are disabled
+
+

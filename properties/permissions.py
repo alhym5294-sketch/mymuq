@@ -126,12 +126,26 @@ def is_platform_admin(user):
     if not user or not user.is_authenticated:
         return False
     broker = get_broker(user)
-    return user.is_superuser or (broker and broker.role == Broker.ROLE_ADMIN and broker.is_active)
+    if user.is_superuser:
+        return True
+    if broker and broker.role == Broker.ROLE_ADMIN and broker.is_active:
+        return True
+    # Check if user owns an office
+    from .models import Office
+    if Office.objects.filter(owner=user).exists():
+        return True
+    return False
 
 
 def is_main_broker(user):
     broker = get_broker(user)
-    return broker and broker.role == Broker.ROLE_MAIN and broker.is_active
+    if broker and broker.role == Broker.ROLE_MAIN and broker.is_active:
+        return True
+    # Check if user owns an office
+    from .models import Office
+    if Office.objects.filter(owner=user).exists():
+        return True
+    return False
 
 
 def is_sub_broker(user):
@@ -141,17 +155,6 @@ def is_sub_broker(user):
 
 def can_access_dashboard(user):
     if not user or not user.is_authenticated:
-        return False
-    # Superusers can always access
-    if user.is_superuser:
-        return True
-    
-    # Check through roles
-    if has_permission(user, 'can_access_admin_panel'):
-        return True
-    
-    broker = get_broker(user)
-    if not broker or not broker.is_active:
         return False
     return True
 
@@ -175,6 +178,25 @@ def can_access_broker_panel(user):
         return False
     user_type = get_user_type(user)
     return user_type in ['admin', 'broker']
+
+
+def can_add_property(user):
+    """Check if user can add properties (admin and broker only)."""
+    if not user or not user.is_authenticated:
+        return False
+    
+    # Superusers can always add properties
+    if user.is_superuser:
+        return True
+    
+    # Check through roles
+    if has_permission(user, 'can_add_property'):
+        return True
+    
+    # Only admins and brokers can add properties
+    user_type = get_user_type(user)
+    return user_type in ['admin', 'broker']
+
 
 
 def is_regular_user(user):
@@ -281,6 +303,11 @@ def can_apply_for_job(user, job):
 
 def get_redirect_after_login(user):
     """Get redirect URL after login based on user type."""
+    # Check if user is SuperAdmin first
+    from .super_admin_helpers import is_super_admin
+    if is_super_admin(user):
+        return 'super_admin_overview'
+    
     user_type = get_user_type(user)
     if user_type in ('admin', 'broker'):
         return 'dashboard'
@@ -369,16 +396,6 @@ def can_delete_property(user, prop):
     broker = get_broker(user)
     return broker and (prop.owner_id == user.id or prop.broker_id == broker.id)
 
-
-def can_add_property(user):
-    if has_permission(user, 'can_add_properties'):
-        return True
-    broker = get_broker(user)
-    if not broker or not broker.is_active:
-        return is_platform_admin(user)
-    if is_platform_admin(user):
-        return True
-    return broker.can_add_property()
 
 
 def can_replace_property(user):
@@ -475,8 +492,8 @@ def get_broker_stats(user):
         stats['total_commissions'] = sum(
             c.commission_amount or 0 for c in commissions
         )
-        stats['subscription_plan'] = broker.subscription_plan.name if broker.subscription_plan else 'غير مشترك'
-        stats['property_limit'] = broker.subscription_plan.ads_limit if broker.subscription_plan else 0
+        stats['subscription_plan'] = 'مفتوح - بدون اشتراك'
+        stats['property_limit'] = 999999  # Unlimited
         stats['properties_used'] = Property.objects.filter(
             Q(owner=user) | Q(broker=broker)
         ).count()

@@ -1,5 +1,5 @@
 {% extends "properties/base.html" %}
-{% load static %}
+{% load static l10n %}
 {% load custom_filters %}
 
 {% block title %}{{ page.name }} - {{ site_name }}{% endblock %}
@@ -451,8 +451,8 @@
 // Initialize map for hotel location
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof L !== 'undefined') {
-        var lat = parseFloat('{{ page.latitude }}');
-        var lng = parseFloat('{{ page.longitude }}');
+        var lat = parseFloat('{{ page.latitude|unlocalize }}');
+        var lng = parseFloat('{{ page.longitude|unlocalize }}');
         var map = L.map('hotel-map').setView([lat, lng], 15);
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
             attribution: '© OpenStreetMap contributors © CartoDB'

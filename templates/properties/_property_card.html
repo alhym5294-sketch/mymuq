@@ -33,9 +33,15 @@
     </div>
   </div>
   <a href="{{ property.get_absolute_url }}" class="property-card-body">
-    <div class="property-card-type">
-      <span class="type-icon">{% if property.type == 'apartment' %}🏢{% elif property.type == 'house' %}🏡{% elif property.type == 'land' %}🌳{% elif property.type == 'building' %}🏗{% elif property.type == 'residential_building' %}🏢{% elif property.type == 'commercial_building' %}🏢{% elif property.type == 'industrial_building' %}🏭{% elif property.type == 'mixed_use_building' %}🏢{% elif property.type == 'under_construction' %}🏗{% elif property.type == 'building_project' %}🏗{% else %}🏠{% endif %}</span>
-      <span>{{ property.get_type_display }}</span>
+    <div class="property-card-header">
+      <div class="property-card-type">
+        <span class="type-icon">{% if property.type == 'apartment' %}🏢{% elif property.type == 'house' %}🏡{% elif property.type == 'land' %}🌳{% elif property.type == 'building' %}🏗{% elif property.type == 'residential_building' %}🏢{% elif property.type == 'commercial_building' %}🏢{% elif property.type == 'industrial_building' %}🏭{% elif property.type == 'mixed_use_building' %}🏢{% elif property.type == 'under_construction' %}🏗{% elif property.type == 'building_project' %}🏗{% else %}🏠{% endif %}</span>
+        <span>{{ property.get_type_display }}</span>
+      </div>
+      <div class="property-card-price">
+        <span class="price-value">{{ property.price_formatted }}</span>
+        <span class="price-currency">د.ع</span>
+      </div>
     </div>
     <h3 class="property-card-title">{{ property.display_title }}</h3>
     <p class="property-card-location">
@@ -60,9 +66,16 @@
       </div>
       {% endif %}
     </div>
-    <div class="property-card-price">
-      <span class="price-value">{{ property.price_formatted }}</span>
-      <span class="price-currency">د.ع</span>
+    <div class="property-card-footer">
+      <div class="property-features">
+        {% if property.furnished %}<span class="feature-tag">مفروش</span>{% endif %}
+        {% if property.has_garden %}<span class="feature-tag">حديقة</span>{% endif %}
+        {% if property.has_elevator %}<span class="feature-tag">مصعد</span>{% endif %}
+      </div>
+      <div class="card-indicator">
+        <span class="indicator-dot"></span>
+        <span>متاح</span>
+      </div>
     </div>
   </a>
 </article>

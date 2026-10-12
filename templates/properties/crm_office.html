@@ -1,0 +1,257 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}CRM المكتب - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.office-crm { padding: 1.5rem; }
+.oc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.oc-card { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 10px; padding: 1rem; text-align: center; }
+.oc-card .num { font-size: 1.6rem; font-weight: 700; color: #d4af37; }
+.oc-card .lbl { font-size: .85rem; color: #999; }
+.oc-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.oc-toolbar select, .oc-toolbar input { background: #111; color: #eee; border: 1px solid #333; border-radius: 6px; padding: .4rem .7rem; }
+.oc-toolbar button, .oc-btn { background: #d4af37; color: #000; border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font-weight: 600; }
+table.oc-table { width: 100%; border-collapse: collapse; background: #141414; }
+.oc-table th, .oc-table td { padding: .55rem .7rem; border-bottom: 1px solid #262626; font-size: .88rem; text-align: right; }
+.oc-table th { color: #d4af37; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: .75rem; background: #2c2c2c; }
+.oc-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 60; }
+.oc-modal.active { display: flex; align-items: center; justify-content: center; }
+.oc-modal-box { background: #181818; border: 1px solid #333; border-radius: 12px; padding: 1.4rem; width: min(520px, 92vw); }
+.oc-modal-box label { display: block; margin: .6rem 0 .2rem; color: #bbb; font-size: .85rem; }
+.oc-modal-box input, .oc-modal-box select, .oc-modal-box textarea { width: 100%; background: #0f0f0f; border: 1px solid #333; color: #eee; border-radius: 6px; padding: .45rem .6rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="office-crm" dir="rtl">
+    <h2 style="color:#eee; margin-bottom:1rem;">لوحة CRM المكتب</h2>
+
+    <div class="oc-cards" id="summaryCards">
+        <div class="oc-card"><div class="num" id="stTotal">-‎</div><div class="lbl">إجمالي الـ leads</div></div>
+        <div class="oc-card"><div class="num" id="stWon">-‎</div><div class="lbl">ناجحة</div></div>
+        <div class="oc-card"><div class="num" id="stRate">-‎</div><div class="lbl">نسبة التحويل %</div></div>
+        <div class="oc-card"><div class="num" id="stOverdue">-‎</div><div class="lbl">متابعات متأخرة</div></div>
+    </div>
+
+    <div class="oc-toolbar">
+        <select id="statusFilter" onchange="loadLeads()">
+            <option value="">كل الحالات</option>
+            {% for s in lead_statuses %}<option value="{{ s.key }}">{{ s.label }}</option>{% endfor %}
+        </select>
+        <input id="searchBox" placeholder="بحث بالاسم..." oninput="debounceLoad()">
+        <button class="oc-btn" onclick="openLeadModal()">+ lead جديد</button>
+        <button class="oc-btn" style="background:#333;color:#eee;" onclick="loadLeads();loadSummary()">تحديث</button>
+    </div>
+
+    <table class="oc-table">
+        <thead><tr>
+            <th>الاسم</th><th>الحالة</th><th>المسؤول</th><th>درجة الاهتمام</th>
+            <th>المتابعة القادمة</th><th>المحادثة</th><th></th>
+        </tr></thead>
+        <tbody id="leadsBody"><tr><td colspan="7" style="text-align:center;color:#888;">جارٍ التحميل...</td></tr></tbody>
+    </table>
+
+    <h3 style="color:#eee; margin-top:2rem;">توزيع الـ leads على الموظفين</h3>
+    <table class="oc-table"><thead><tr><th>الموظف</th><th>عدد الـ leads</th></tr></thead>
+        <tbody id="empBody"></tbody></table>
+
+    <h3 style="color:#eee; margin-top:2rem;">إحصائيات المراسلة</h3>
+    <div class="oc-cards" id="msgStatsCards">
+        <div class="oc-card"><div class="num" id="msConv">-‎</div><div class="lbl">محادثات</div></div>
+        <div class="oc-card"><div class="num" id="msAnswered">-‎</div><div class="lbl">نسبة الرد %</div></div>
+        <div class="oc-card"><div class="num" id="msFirst">-‎</div><div class="lbl">متوسط أول رد</div></div>
+        <div class="oc-card"><div class="num" id="msLate">-‎</div><div class="lbl">متأخرة</div></div>
+    </div>
+    <table class="oc-table"><thead><tr><th>الموظف</th><th>محادثات تمت الإجابة</th><th>متوسط أول رد</th></tr></thead>
+        <tbody id="msEmpBody"><tr><td colspan="3" style="color:#888;">—</td></tr></tbody></table>
+
+    <div class="oc-modal" id="leadModal">
+        <div class="oc-modal-box">
+            <h3 style="color:#eee;">lead جديد</h3>
+            <label>الاسم *</label><input id="fName">
+            <label>الهاتف</label><input id="fPhone">
+            <label>البريد</label><input id="fEmail">
+            <label>الحالة</label>
+            <select id="fStatus">{% for s in lead_statuses %}<option value="{{ s.key }}">{{ s.label }}</option>{% endfor %}</select>
+            <label>المصدر</label>
+            <select id="fSource">
+                <option value="">—</option>
+                <option value="website">الموقع</option><option value="phone">الهاتف</option>
+                <option value="referral">إحالة</option><option value="social_media">تواصل اجتماعي</option>
+                <option value="property_inquiry">استفسار عقار</option><option value="walk_in">زيارة</option>
+                <option value="other">أخرى</option>
+            </select>
+            <label>درجة الاهتمام (0-100)</label><input id="fScore" type="number" min="0" max="100" value="0">
+            <div style="margin-top:1rem; display:flex; gap:.6rem;">
+                <button class="oc-btn" onclick="createLead()">حفظ</button>
+                <button class="oc-btn" style="background:#333;color:#eee;" onclick="closeLeadModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="oc-modal" id="detailModal">
+        <div class="oc-modal-box" style="width:min(720px,94vw); max-height:85vh; overflow:auto;">
+            <h3 style="color:#eee;" id="dTitle">تفاصيل الـ lead</h3>
+            <div class="oc-toolbar">
+                <label style="color:#bbb;">الحالة:</label>
+                <select id="dStatus">{% for s in lead_statuses %}<option value="{{ s.key }}">{{ s.label }}</option>{% endfor %}</select>
+                <button class="oc-btn" onclick="saveStatus()">تحديث الحالة</button>
+            </div>
+            <label style="color:#bbb;">متابعة قادمة</label>
+            <input type="datetime-local" id="dFollowup" style="background:#0f0f0f;color:#eee;border:1px solid #333;border-radius:6px;padding:.4rem;">
+            <button class="oc-btn" onclick="saveFollowup()">حفظ الموعد</button>
+            <h4 style="color:#eee; margin-top:1rem;">ملاحظات داخلية (للموظفين فقط)</h4>
+            <textarea id="noteText" rows="2" style="width:100%;background:#0f0f0f;color:#eee;border:1px solid #333;border-radius:6px;padding:.5rem;"></textarea>
+            <button class="oc-btn" onclick="addNote()">إضافة ملاحظة</button>
+            <ul id="notesList" style="color:#ccc;"></ul>
+            <h4 style="color:#eee;">الخط الزمني</h4>
+            <ul id="activityList" style="color:#ccc;"></ul>
+            <div style="margin-top:1rem;"><button class="oc-btn" style="background:#333;color:#eee;" onclick="closeDetail()">إغلاق</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let csrf = '';
+function getCsrf() {
+    const m = document.querySelector('meta[name="csrf-token"]');
+    if (m) return m.getAttribute('content');
+    const c = document.cookie.match(/csrftoken=([^;]+)/);
+    return c ? c[1] : '';
+}
+
+async function api(url, opts = {}) {
+    opts.headers = Object.assign({'Content-Type': 'application/json', 'X-CSRFToken': csrf}, opts.headers || {});
+    const r = await fetch(url, opts);
+    return r.json();
+}
+
+let loadTimer = null;
+function debounceLoad() { clearTimeout(loadTimer); loadTimer = setTimeout(loadLeads, 400); }
+
+async function loadSummary() {
+    const d = await api('/api/office/crm/summary/');
+    if (!d.success) return;
+    document.getElementById('stTotal').textContent = d.summary.total;
+    document.getElementById('stWon').textContent = d.summary.won;
+    document.getElementById('stRate').textContent = d.summary.conversion_rate;
+    document.getElementById('stOverdue').textContent = d.summary.overdue_followups;
+    document.getElementById('empBody').innerHTML =
+        (d.employees || []).map(e => `<tr><td>${e.username}</td><td>${e.leads}</td></tr>`).join('') ||
+        '<tr><td colspan="2" style="color:#888;">لا توجد بيانات</td></tr>';
+}
+
+async function loadLeads() {
+    const st = document.getElementById('statusFilter').value;
+    const q = document.getElementById('searchBox').value;
+    const d = await api(`/api/office/crm/leads/?lead_status=${encodeURIComponent(st)}&q=${encodeURIComponent(q)}`);
+    const tbody = document.getElementById('leadsBody');
+    if (!d.success) { tbody.innerHTML = `<tr><td colspan="7">${d.error || 'خطأ'}</td></tr>`; return; }
+    if (!d.results.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">لا توجد leads</td></tr>'; return; }
+    tbody.innerHTML = d.results.map(c => `
+        <tr>
+            <td>${c.name}</td>
+            <td><span class="badge">${c.lead_status_display}</span></td>
+            <td>${c.assigned_to_name || '-'}</td>
+            <td>${c.interest_score}</td>
+            <td>${c.next_followup ? new Date(c.next_followup).toLocaleString('ar-EG') : '-'}</td>
+            <td>${c.conversation_id ? '<a href="/dashboard/messages/?conversation_id=' + c.conversation_id + '" style="color:#d4af37;">فتح</a>' : '-'}</td>
+            <td><button class="oc-btn" onclick="openDetail(${c.id})">عرض</button></td>
+        </tr>`).join('');
+}
+
+function openLeadModal() { document.getElementById('leadModal').classList.add('active'); }
+function closeLeadModal() { document.getElementById('leadModal').classList.remove('active'); }
+
+async function createLead() {
+    const body = {
+        name: document.getElementById('fName').value,
+        phone: document.getElementById('fPhone').value,
+        email: document.getElementById('fEmail').value,
+        lead_status: document.getElementById('fStatus').value,
+        source: document.getElementById('fSource').value || null,
+        interest_score: parseInt(document.getElementById('fScore').value || '0', 10),
+    };
+    const d = await api('/api/office/crm/leads/', {method: 'POST', body: JSON.stringify(body)});
+    if (d.success) { closeLeadModal(); loadLeads(); loadSummary(); }
+    else alert(d.error || 'تعذّر الإنشاء');
+}
+
+let currentLead = null;
+async function openDetail(id) {
+    currentLead = id;
+    const d = await api(`/api/office/crm/leads/${id}/`);
+    if (!d.success) { alert(d.error); return; }
+    document.getElementById('dTitle').textContent = 'lead: ' + d.contact.name;
+    document.getElementById('dStatus').value = d.contact.lead_status;
+    document.getElementById('detailModal').classList.add('active');
+    loadNotes(); loadActivity();
+}
+function closeDetail() { document.getElementById('detailModal').classList.remove('active'); }
+
+async function saveStatus() {
+    const d = await api(`/api/office/crm/leads/${currentLead}/`, {
+        method: 'PATCH', body: JSON.stringify({lead_status: document.getElementById('dStatus').value})});
+    if (!d.success) alert(d.error || 'فشل');
+    loadActivity(); loadLeads(); loadSummary();
+}
+async function saveFollowup() {
+    const v = document.getElementById('dFollowup').value;
+    const d = await api(`/api/office/crm/leads/${currentLead}/`, {
+        method: 'PATCH', body: JSON.stringify({next_followup: v || null})});
+    if (!d.success) alert(d.error || 'فشل');
+    loadActivity(); loadLeads();
+}
+async function loadNotes() {
+    const d = await api(`/api/office/crm/leads/${currentLead}/notes/`);
+    document.getElementById('notesList').innerHTML =
+        (d.results || []).map(n => `<li>${n.text} <small>— ${n.author}</small></li>`).join('');
+}
+async function addNote() {
+    const text = document.getElementById('noteText').value;
+    const d = await api(`/api/office/crm/leads/${currentLead}/notes/`, {method: 'POST', body: JSON.stringify({text})});
+    if (d.success) { document.getElementById('noteText').value = ''; loadNotes(); }
+}
+async function loadActivity() {
+    const d = await api(`/api/office/crm/leads/${currentLead}/activity/`);
+    document.getElementById('activityList').innerHTML =
+        (d.results || []).map(a => `<li>${a.action_display}: ${a.description} <small>— ${a.actor || ''} ${new Date(a.created_at).toLocaleString('ar-EG')}</small></li>`).join('');
+}
+
+function fmtDur(sec) {
+    if (sec == null) return '-';
+    if (sec < 60) return sec + ' ث';
+    if (sec < 3600) return Math.round(sec / 60) + ' د';
+    if (sec < 86400) return Math.round(sec / 3600) + ' س';
+    return Math.round(sec / 86400) + ' يوم';
+}
+
+async function loadMsgStats() {
+    const d = await api('/api/office/crm/stats/messaging/');
+    if (!d.success) {
+        document.getElementById('msEmpBody').innerHTML =
+            `<tr><td colspan="3" style="color:#888;">${d.error || 'غير متاح'}</td></tr>`;
+        return;
+    }
+    document.getElementById('msConv').textContent = d.summary.conversations;
+    document.getElementById('msAnswered').textContent = d.summary.answered_percentage;
+    document.getElementById('msFirst').textContent = fmtDur(d.summary.avg_first_response_seconds);
+    document.getElementById('msLate').textContent = d.summary.late_conversations;
+    document.getElementById('msEmpBody').innerHTML =
+        (d.employees || []).map(e => `<tr><td>${e.username}</td><td>${e.answered_conversations}</td><td>${fmtDur(e.avg_first_response_seconds)}</td></tr>`).join('') ||
+        '<tr><td colspan="3" style="color:#888;">لا بيانات</td></tr>';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    csrf = getCsrf();
+    loadSummary();
+    loadLeads();
+    loadMsgStats();
+});
+</script>
+{% endblock %}

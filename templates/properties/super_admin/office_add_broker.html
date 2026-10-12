@@ -1,0 +1,97 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إضافة دلال - {{ office.name }}{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <a href="{% url 'super_admin_office_brokers' office.id %}" style="color: var(--text-muted); text-decoration: none;">← العودة للدلالين</a>
+                <h2 style="color: var(--text); margin: 10px 0 0 0;">➕ إضافة دلال جديد</h2>
+                <p style="color: var(--text-muted); margin: 5px 0 0 0;">{{ office.name }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">اسم المستخدم *</label>
+                    <input type="text" name="username" class="form-control" required placeholder="أدخل اسم المستخدم" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">البريد الإلكتروني *</label>
+                    <input type="email" name="email" class="form-control" required placeholder="أدخل البريد الإلكتروني" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">كلمة المرور *</label>
+                    <input type="password" name="password" class="form-control" required placeholder="أدخل كلمة المرور (8 أحرف على الأقل)" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">الاسم الكامل</label>
+                    <input type="text" name="full_name" class="form-control" placeholder="أدخل الاسم الكامل" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">رقم الهاتف *</label>
+                    <input type="text" name="phone" class="form-control" required placeholder="أدخل رقم الهاتف" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text); font-weight: 600; display: block; margin-bottom: 8px;">الدور</label>
+                    <select name="broker_role" class="form-control" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); color: var(--text);">
+                        <option value="sub">دلال فرعي</option>
+                        <option value="main">دلال رئيسي</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        ➕ إضافة الدلال
+                    </button>
+                    <a href="{% url 'super_admin_office_brokers' office.id %}" class="btn btn-outline" style="flex: 1; text-align: center; display: inline-block; padding: 12px 20px; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; color: var(--text);">
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                ℹ️ معلومات المكتب
+            </h4>
+            <div style="color: var(--text-muted);">
+                <p><strong>اسم المكتب:</strong> {{ office.name }}</p>
+                <p><strong>المحافظة:</strong> {{ office.governorate|default:"غير محدد" }}</p>
+                <p><strong>الهاتف:</strong> {{ office.phone|default:"غير محدد" }}</p>
+                <p><strong>الدلالين الحاليين:</strong> {{ office.broker_count }}</p>
+                <p><strong>العقارات المنشورة:</strong> {{ office.property_count }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="margin-top: 20px;">
+            <h4 style="color: var(--text); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                📊 حدود النشر
+            </h4>
+            <div style="color: var(--text-muted;">
+                <p><strong>حد العقارات:</strong> {{ office.max_properties }}</p>
+                <p><strong>حد المزادات:</strong> {{ office.max_auctions }}</p>
+                <p><strong>حد الوظائف:</strong> {{ office.max_jobs }}</p>
+                <p><strong>نسبة الاستخدام:</strong> {{ office.get_usage_percentage|floatformat:1 }}%</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

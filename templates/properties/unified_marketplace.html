@@ -154,7 +154,7 @@
                                     </div>
                                     
                                     <div class="card-footer">
-                                        <a href="{% url 'hotel_detail' result.item.id %}" class="btn btn-success btn-block">
+                                        <a href="{% url 'hotel_page_detail_by_id' result.item.id %}" class="btn btn-success btn-block">
                                             {% trans "عرض التفاصيل" %}
                                         </a>
                                     </div>
@@ -208,7 +208,7 @@
                                     </div>
                                     
                                     <div class="card-footer">
-                                        <a href="{% url 'service_detail' result.item.id %}" class="btn btn-warning btn-block">
+                                        <a href="{% url 'service_advertisement_detail' result.item.id %}" class="btn btn-warning btn-block">
                                             {% trans "عرض التفاصيل" %}
                                         </a>
                                     </div>

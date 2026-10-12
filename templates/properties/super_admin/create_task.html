@@ -1,0 +1,90 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء مهمة - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">✅ إنشاء مهمة جديدة</h2>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>عنوان المهمة *</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الوصف *</label>
+                    <textarea name="description" class="form-control" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>نوع المهمة *</label>
+                    <select name="task_type" class="form-control" required>
+                        {% for type_value, type_label in task_types %}
+                        <option value="{{ type_value }}">{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>الأولوية</label>
+                    <select name="priority" class="form-control">
+                        <option value="low">منخفض</option>
+                        <option value="medium" selected>متوسط</option>
+                        <option value="high">عالي</option>
+                        <option value="urgent">عاجل</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>تاريخ الاستحقاق</label>
+                    <input type="datetime-local" name="due_date" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label>مسند إلى</label>
+                    <select name="assigned_to" class="form-control">
+                        <option value="">غير مسند</option>
+                        {% for admin in super_admins %}
+                        <option value="{{ admin.id }}">{{ admin.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">إنشاء المهمة</button>
+                <a href="{% url 'super_admin_tasks' %}" class="btn btn-secondary">إلغاء</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4>معلومات المساعدة</h4>
+            <p>المهام تساعدك في تنظيم ومتابعة الأنشطة الإدارية المختلفة.</p>
+            
+            <h5>أنواع المهام:</h5>
+            <ul>
+                {% for type_value, type_label in task_types %}
+                <li>{{ type_label }}</li>
+                {% endfor %}
+            </ul>
+            
+            <h5>مستويات الأولوية:</h5>
+            <ul>
+                <li><strong>منخفض:</strong> مهام عادية</li>
+                <li><strong>متوسط:</strong> مهام مهمة</li>
+                <li><strong>عالي:</strong> مهام عاجلة</li>
+                <li><strong>عاجل:</strong> مهام حرجة تتطلب انتباه فوري</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

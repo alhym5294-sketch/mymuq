@@ -1,0 +1,180 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء لوحة إدارة - {{ platform.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">إنشاء لوحة إدارة جديدة - {{ platform.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name">اسم اللوحة *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="slug">الرابط المختصر *</label>
+                                    <input type="text" class="form-control" id="slug" name="slug" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">وصف اللوحة</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="panel_type">نوع اللوحة</label>
+                                    <select class="form-control" id="panel_type" name="panel_type">
+                                        <option value="main">اللوحة الرئيسية</option>
+                                        <option value="broker">لوحة الوسطاء</option>
+                                        <option value="office">لوحة المكاتب</option>
+                                        <option value="channel">لوحة القنوات</option>
+                                        <option value="property">لوحة العقارات</option>
+                                        <option value="user">لوحة المستخدمين</option>
+                                        <option value="analytics">لوحة التحليلات</option>
+                                        <option value="settings">لوحة الإعدادات</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="status">الحالة</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="active">نشط</option>
+                                        <option value="inactive">غير نشط</option>
+                                        <option value="maintenance">صيانة</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="access_level">مستوى الوصول</label>
+                                    <select class="form-control" id="access_level" name="access_level">
+                                        <option value="restricted">محدود</option>
+                                        <option value="public">عام</option>
+                                        <option value="private">خاص</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">الصلاحيات</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_users" name="can_manage_users">
+                                    <label class="form-check-label" for="can_manage_users">
+                                        إدارة المستخدمين
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_properties" name="can_manage_properties">
+                                    <label class="form-check-label" for="can_manage_properties">
+                                        إدارة العقارات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_brokers" name="can_manage_brokers">
+                                    <label class="form-check-label" for="can_manage_brokers">
+                                        إدارة الوسطاء
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_view_analytics" name="can_view_analytics">
+                                    <label class="form-check-label" for="can_view_analytics">
+                                        عرض التحليلات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_manage_settings" name="can_manage_settings">
+                                    <label class="form-check-label" for="can_manage_settings">
+                                        إدارة الإعدادات
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_approve_content" name="can_approve_content">
+                                    <label class="form-check-label" for="can_approve_content">
+                                        اعتماد المحتوى
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_send_notifications" name="can_send_notifications">
+                                    <label class="form-check-label" for="can_send_notifications">
+                                        إرسال الإشعارات
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">التخصيص</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="icon">الأيقونة</label>
+                                    <input type="text" class="form-control" id="icon" name="icon" placeholder="fas fa-cog">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="color_scheme">مخطط الألوان</label>
+                                    <select class="form-control" id="color_scheme" name="color_scheme">
+                                        <option value="default">الافتراضي</option>
+                                        <option value="dark">داكن</option>
+                                        <option value="light">فاتح</option>
+                                        <option value="custom">مخصص</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="layout">التخطيط</label>
+                                    <select class="form-control" id="layout" name="layout">
+                                        <option value="default">الافتراضي</option>
+                                        <option value="sidebar">شريط جانبي</option>
+                                        <option value="top">علوي</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> إنشاء اللوحة
+                            </button>
+                            <a href="{% url 'super_admin_platform_detail' platform.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

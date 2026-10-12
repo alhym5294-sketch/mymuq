@@ -6,6 +6,8 @@ Ensures all AI responses are based on actual data with proper verification
 from typing import Dict, List, Any, Optional, Tuple
 from enum import Enum
 import logging
+import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 import uuid

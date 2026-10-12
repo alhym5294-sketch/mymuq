@@ -4,23 +4,32 @@ __pycache__/
 *$py.class
 *.so
 .Python
-*.egg-info/
-dist/
-build/
-*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
 
 # Django
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-/media
+db.sqlite3-shm
+db.sqlite3-wal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+/staticfiles/
+/media/
 
-# Virtual Environment
-venv/
-env/
-ENV/
-.venv
+# Secrets
+.env
+.env.local
+.env.production
+.env.staging
 
 # IDE
 .vscode/
@@ -28,41 +37,37 @@ ENV/
 *.swp
 *.swo
 *~
+.cursor/
+.windsurf/
 
 # OS
 .DS_Store
 Thumbs.db
 
+# Backup files
+*.bak
+*.backup
+*.zip
+.tar.gz
+/backups/
+
 # Git
 .git/
 .gitignore
-.github/
 
 # Documentation
 *.md
-docs/
+!README.md
 
-# Environment
-.env
-.env.local
-.env.*.local
-
-# Logs
-logs/
-*.log
-
-# Backups
-backups/
-*.backup
-
-# Testing
+# Test files
 .pytest_cache/
 .coverage
 htmlcov/
-.tox/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
 
 # Railway
-railway.json
-
-# Force rebuild marker
-# Force Railway Docker rebuild - 2026-09-06-05-30
+.railway/

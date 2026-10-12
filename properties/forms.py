@@ -1,3 +1,5 @@
+import os
+
 from django import forms
 from django.db.models import Q
 from django.core.exceptions import ValidationError
@@ -5,8 +7,10 @@ from django.core.validators import MinValueValidator
 from django.contrib.auth.models import User
 from django.utils import timezone
 
+import os
+
 from .constants import COMMON_NASIRIYAH_DISTRICTS, IRAQ_GOVERNORATES
-from .models import Property, PropertyVerification, Message, SiteSettings, PropertyImage, PropertyVideo, PropertyNote, VirtualTour360, Auction, Bid, FinancialTransaction, Expense, Payment, Report, Profit, SubscriptionPlan, UserSettings, BlockedUser, SavedSearch, OfficePresence, PresenceNotification, BrokerSubscription, BrokerNotificationSettings, AutoBid, AuctionRating, AuctionLiveStream, AuctionAdvertisement, Hotel, Resort, PaymentMethod, PropertyPayment, PropertyNotification, SubscriptionRequest, BrokerChannel, ChannelRating, ChannelReview, ChannelReviewReply, ChannelMilestone, OutsideProperty, PropertyHotel, PropertyResort, PropertyDocument, PropertyMediaStats, WhatsAppMessage, TelegramMessage, AppointmentBooking, PropertyInquiry, LiveStream, LiveStreamComment, UserProfile, ServiceProvider, ServiceAdvertisement, HotelPage, HotelPost, HotelRoom, HotelOffer, HotelBooking, ServiceProviderCategory, ServiceProviderPage, ServiceProviderWork, ServiceProviderService, ServiceProviderGallery, ServiceProviderVideo, ServiceProvider360, ServiceProviderFollower, ServiceProviderRating, ServiceProviderContact, ServiceProviderQuote, Job, JobCategory, JobImage, JobVideo, BuildingAdvertisement, AdResponse, AdNotificationSettings, ChannelSubscription, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement, SupportMessage, Notification, NotificationRecipient, Broker, BrokerConversation, BrokerMessage, RealEstateContract, ContractPayment, ContractDocument, ContractReminder, ContractParty, ContractAuditLog, TravelPackage, TravelPackageImage, TravelPackageBooking, TravelPackageReview, Customer, Agent
+from .models import Property, PropertyVerification, Message, SiteSettings, PropertyImage, PropertyVideo, PropertyNote, VirtualTour360, VirtualTourPoint, VirtualTourConnection, Auction, Bid, FinancialTransaction, Expense, Payment, Report, Profit, UserSettings, BlockedUser, SavedSearch, OfficePresence, PresenceNotification, BrokerNotificationSettings, AutoBid, AuctionRating, AuctionLiveStream, AuctionAdvertisement, Hotel, Resort, PaymentMethod, PropertyPayment, PropertyNotification, BrokerChannel, ChannelRating, ChannelReview, ChannelReviewReply, ChannelMilestone, OutsideProperty, PropertyHotel, PropertyResort, PropertyDocument, PropertyMediaStats, WhatsAppMessage, TelegramMessage, AppointmentBooking, PropertyInquiry, LiveStream, LiveStreamComment, UserProfile, ServiceProvider, ServiceAdvertisement, HotelPage, HotelPost, HotelRoom, HotelOffer, HotelBooking, ServiceProviderCategory, ServiceProviderPage, ServiceProviderWork, ServiceProviderService, ServiceProviderGallery, ServiceProviderVideo, ServiceProvider360, ServiceProviderFollower, ServiceProviderRating, ServiceProviderContact, ServiceProviderQuote, Job, JobCategory, JobImage, JobVideo, BuildingAdvertisement, AdResponse, AdNotificationSettings, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement, SupportMessage, Notification, NotificationRecipient, Broker, BrokerConversation, BrokerMessage, RealEstateContract, ContractPayment, ContractDocument, ContractReminder, ContractParty, ContractAuditLog, TravelPackage, TravelPackageImage, TravelPackageBooking, TravelPackageReview, Customer, Agent
 
 
 def _fc(placeholder=''):
@@ -227,6 +231,19 @@ class PropertyForm(forms.ModelForm):
         self.fields['needs_renovation'].label = 'هل يحتاج ترميم؟'
         self.fields['completion_percentage'].label = 'نسبة الإنجاز إذا قيد الإنشاء'
 
+    def clean(self):
+        cleaned_data = super().clean()
+        latitude = cleaned_data.get('latitude')
+        longitude = cleaned_data.get('longitude')
+        if latitude is None and longitude is None:
+            return cleaned_data
+
+        from .gps_utils import LocationValidator
+        is_valid, error, _ = LocationValidator.validate_storable(latitude, longitude)
+        if not is_valid:
+            raise forms.ValidationError(error)
+        return cleaned_data
+
 
 class PropertySearchForm(forms.Form):
     q = forms.CharField(required=False, label='بحث', widget=forms.TextInput(attrs=_fc('ابحث عن عقار، فندق، منتجع...')))
@@ -315,43 +332,179 @@ class PropertyNoteForm(forms.ModelForm):
         fields = '__all__'
 
 
+PANORAMA_MIN_WIDTH = 1500
+PANORAMA_MIN_RATIO = 1.6
+PANORAMA_MAX_RATIO = 2.6
+PANORAMA_MAX_SIZE = 30 * 1024 * 1024
+TOUR_FILE_EXTENSIONS = ('.mp4', '.webm', '.mov')
+TOUR_FILE_MAX_SIZE = 100 * 1024 * 1024
+
+
+def validate_panorama_image(image):
+    """
+    تأكد أن الصورة المرفوعة بانوراما 360° صالحة (نوع ملف، أبعاد، نسبة عرض
+    equirectangular) حتى لا تُعامَل صورة عادية على أنها جولة 360°.
+    تعتمد على Pillow مباشرة لأن python-magic يتطلب libmagic1 (متوفر في Docker
+    وغير متوفر على Windows المحلي).
+    """
+    if image.size > PANORAMA_MAX_SIZE:
+        raise ValidationError('حجم صورة الجولة يجب أن يكون أقل من 30MB')
+    try:
+        from PIL import Image
+        image.seek(0)
+        with Image.open(image) as img:
+            fmt = (img.format or '').lower()
+            width, height = img.size
+        image.seek(0)
+    except ValidationError:
+        raise
+    except Exception:
+        raise ValidationError('ملف الصورة غير صالح أو تالف. استخدم صورة JPG/PNG/WebP بانورامية.')
+    if fmt not in ('JPEG', 'PNG', 'WEBP', 'GIF'):
+        raise ValidationError('صيغ صورة الجولة المدعومة: JPG، PNG، WEBP.')
+    if height <= 0:
+        raise ValidationError('أبعاد الصورة غير صحيحة.')
+    ratio = width / height
+    if width < PANORAMA_MIN_WIDTH or not (PANORAMA_MIN_RATIO <= ratio <= PANORAMA_MAX_RATIO):
+        raise ValidationError(
+            'هذه الصورة ليست بانوراما 360° صالحة: يجب أن تكون بعرض '
+            f'{PANORAMA_MIN_WIDTH}px على الأقل وبنسبة عرض/ارتفاع قريبة من 2:1 '
+            f'(الحالية: {width}×{height}).'
+        )
+    return True
+
+
 class VirtualTour360Form(forms.ModelForm):
+    """نموذج إنشاء/تعديل جولة 360° — الحقول مطابقة لحقول النموذج في قاعدة البيانات."""
+
+    # property يُحدَّد من المسار (URL) وليس من النموذج حتى لا يفشل الحفظ.
     class Meta:
         model = VirtualTour360
-        fields = '__all__'
+        fields = [
+            'title', 'tour_type', 'image', 'tour_file', 'external_url',
+            'external_service', 'description', 'order', 'is_active',
+            'auto_rotate', 'auto_rotate_speed', 'enable_zoom', 'min_zoom',
+            'max_zoom', 'enable_fullscreen', 'enable_vr', 'initial_view_pitch',
+            'initial_view_yaw', 'start_in_autoplay', 'autoplay_duration',
+        ]
         widgets = {
             'title': forms.TextInput(attrs=_fc('عنوان الجولة')),
             'tour_type': forms.Select(attrs={'class': 'form-control'}),
-            'image': forms.FileInput(attrs={'accept': 'image/*'}),
-            'tour_file': forms.FileInput(),
+            'image': forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'tour_file': forms.ClearableFileInput(attrs={'accept': '.mp4,.webm,.mov,video/mp4,video/webm,video/quicktime'}),
             'external_url': forms.URLInput(attrs=_fc('https://example.com/tour')),
             'external_service': forms.Select(attrs={'class': 'form-control'}),
-            'description': forms.Textarea(attrs={'rows': 4}),
-            'order': forms.NumberInput(attrs={'min': 0}),
+            'description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
+            'order': forms.NumberInput(attrs={'min': 0, 'class': 'form-control'}),
             'is_active': forms.CheckboxInput(),
-            'is_featured': forms.CheckboxInput(),
             'auto_rotate': forms.CheckboxInput(),
-            'auto_rotate_speed': forms.NumberInput(attrs={'min': 1, 'max': 10}),
+            'auto_rotate_speed': forms.NumberInput(attrs={'min': 1, 'max': 10, 'class': 'form-control'}),
             'enable_zoom': forms.CheckboxInput(),
-            'min_zoom': forms.NumberInput(attrs={'step': 0.1, 'min': 0.5, 'max': 2.0}),
-            'max_zoom': forms.NumberInput(attrs={'step': 0.1, 'min': 1.0, 'max': 5.0}),
+            'min_zoom': forms.NumberInput(attrs={'step': 0.1, 'min': 0.5, 'class': 'form-control'}),
+            'max_zoom': forms.NumberInput(attrs={'step': 0.1, 'min': 1.0, 'class': 'form-control'}),
             'enable_fullscreen': forms.CheckboxInput(),
             'enable_vr': forms.CheckboxInput(),
-            'initial_view_pitch': forms.NumberInput(attrs={'step': 1, 'min': -90, 'max': 90}),
-            'initial_view_yaw': forms.NumberInput(attrs={'step': 1, 'min': -180, 'max': 180}),
+            'initial_view_pitch': forms.NumberInput(attrs={'step': 1, 'min': -90, 'max': 90, 'class': 'form-control'}),
+            'initial_view_yaw': forms.NumberInput(attrs={'step': 1, 'min': -180, 'max': 180, 'class': 'form-control'}),
             'start_in_autoplay': forms.CheckboxInput(),
-            'autoplay_duration': forms.NumberInput(attrs={'min': 1}),
-            'enable_hotspots': forms.CheckboxInput(),
-            'enable_audio': forms.CheckboxInput(),
-            'audio_file': forms.FileInput(attrs={'accept': 'audio/*'}),
-            'enable_compass': forms.CheckboxInput(),
-            'enable_minimap': forms.CheckboxInput(),
-            'thumbnail': forms.FileInput(attrs={'accept': 'image/*'}),
-            'resolution': forms.Select(attrs={'class': 'form-control'}),
-            'loading_animation': forms.CheckboxInput(),
-            'background_music': forms.CheckboxInput(),
-            'transition_effect': forms.Select(attrs={'class': 'form-control'}),
+            'autoplay_duration': forms.NumberInput(attrs={'min': 1, 'class': 'form-control'}),
         }
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image:
+            validate_panorama_image(image)
+        return image
+
+    def clean_tour_file(self):
+        tour_file = self.cleaned_data.get('tour_file')
+        if tour_file:
+            ext = os.path.splitext(tour_file.name)[1].lower()
+            if ext not in TOUR_FILE_EXTENSIONS:
+                raise ValidationError('ملف الجولة المدعوم يجب أن يكون فيديو (mp4, webm, mov).')
+            if tour_file.size > TOUR_FILE_MAX_SIZE:
+                raise ValidationError('حجم ملف الجولة يجب أن يكون أقل من 100MB.')
+        return tour_file
+
+    def clean(self):
+        cleaned = super().clean()
+        tour_type = cleaned.get('tour_type') or (self.instance.tour_type if self.instance.pk else 'image')
+        min_zoom = cleaned.get('min_zoom')
+        max_zoom = cleaned.get('max_zoom')
+        if min_zoom is not None and max_zoom is not None and min_zoom > max_zoom:
+            self.add_error('min_zoom', 'أدنى تكبير يجب أن يكون أقل من أقصى تكبير.')
+
+        if tour_type in ('image', 'multi'):
+            has_new_image = bool(cleaned.get('image'))
+            has_old_image = bool(self.instance.pk and self.instance.image)
+            if not has_new_image and not has_old_image:
+                msg = 'أرفق صورة بانورامية 360°.' if tour_type == 'image' else \
+                    'أرفق الصورة الرئيسية للجولة، ثم أضف بقية المشاهد من صفحة إدارة الجولة.'
+                self.add_error('image', msg)
+        elif tour_type == 'file':
+            has_new_file = bool(cleaned.get('tour_file'))
+            has_old_file = bool(self.instance.pk and self.instance.tour_file)
+            if not has_new_file and not has_old_file:
+                self.add_error('tour_file', 'أرفق ملف الجولة (فيديو).')
+        elif tour_type == 'external':
+            url = cleaned.get('external_url') or (self.instance.external_url if self.instance.pk else '')
+            if not url:
+                self.add_error('external_url', 'أدخل رابط الجولة الخارجي.')
+        return cleaned
+
+
+class VirtualTourPointForm(forms.ModelForm):
+    """نقطة/مشهد داخل جولة متعددة المشاهد."""
+
+    class Meta:
+        model = VirtualTourPoint
+        fields = ['name', 'description', 'image', 'order']
+        widgets = {
+            'name': forms.TextInput(attrs=_fc('مثال: المدخل، الصالون، السطح')),
+            'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'image': forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'order': forms.NumberInput(attrs={'min': 0, 'class': 'form-control'}),
+        }
+
+    def clean_image(self):
+        validate_panorama_image(self.cleaned_data['image'])
+        return self.cleaned_data['image']
+
+
+class VirtualTourConnectionForm(forms.ModelForm):
+    """ربط مشهد بمشهد آخر داخل نفس الجولة."""
+
+    class Meta:
+        model = VirtualTourConnection
+        fields = ['from_point', 'to_point', 'label']
+        widgets = {
+            'from_point': forms.Select(attrs={'class': 'form-control'}),
+            'to_point': forms.Select(attrs={'class': 'form-control'}),
+            'label': forms.TextInput(attrs=_fc('مثال: الانتقال إلى الصالون')),
+        }
+
+    def __init__(self, *args, tour_id=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        qs = VirtualTourPoint.objects.filter(image__isnull=False)
+        if tour_id:
+            qs = qs.filter(virtual_tour_id=tour_id)
+        elif self.instance.pk:
+            qs = qs.filter(virtual_tour_id=self.instance.from_point.virtual_tour_id)
+        else:
+            qs = qs.none()
+        self.fields['from_point'].queryset = qs
+        self.fields['to_point'].queryset = qs
+
+    def clean(self):
+        cleaned = super().clean()
+        from_point = cleaned.get('from_point')
+        to_point = cleaned.get('to_point')
+        if from_point and to_point:
+            if from_point.pk == to_point.pk:
+                raise ValidationError('لا يمكن ربط المشهد بنفسه.')
+            if from_point.virtual_tour_id != to_point.virtual_tour_id:
+                raise ValidationError('يجب أن ينتمي المشهدان إلى نفس الجولة.')
+        return cleaned
 
 
 class AuctionForm(forms.ModelForm):
@@ -387,12 +540,6 @@ class ExpenseForm(forms.ModelForm):
 class ProfitForm(forms.ModelForm):
     class Meta:
         model = Profit
-        fields = '__all__'
-
-
-class SubscriptionPlanForm(forms.ModelForm):
-    class Meta:
-        model = SubscriptionPlan
         fields = '__all__'
 
 
@@ -539,6 +686,15 @@ class PropertyPaymentForm(forms.ModelForm):
     class Meta:
         model = PropertyPayment
         fields = '__all__'
+
+
+class PaymentForm(forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = ['payment_type', 'amount', 'status', 'payment_date', 'payment_method', 'notes']
+        widgets = {
+            'notes': forms.Textarea(attrs={'rows': 3}),
+        }
 
 
 class ServiceProviderForm(forms.ModelForm):
@@ -2267,3 +2423,36 @@ class AgentForm(forms.ModelForm):
         for field in json_fields:
             if not self.instance.pk:  # Only for new instances
                 self.fields[field].initial = ''
+
+
+# Subscription system removed - SubscriptionPlanForm disabled
+class SubscriptionPlanForm(forms.Form):
+    """Stub form for disabled subscription plans"""
+    pass
+
+
+class ChannelReviewForm(forms.ModelForm):
+    channel_id = forms.IntegerField(widget=forms.HiddenInput())
+    rating = forms.IntegerField(required=False)
+
+    class Meta:
+        model = ChannelReview
+        fields = ['title', 'content']
+
+
+class ChannelReviewReplyForm(forms.ModelForm):
+    class Meta:
+        model = ChannelReviewReply
+        fields = ['content']
+
+
+try:
+    from .channel_forms import ChannelSearchForm
+except Exception:
+    class ChannelSearchForm(forms.Form):
+        search_query = forms.CharField(required=False)
+        governorate = forms.CharField(required=False)
+        min_rating = forms.FloatField(required=False)
+        min_followers = forms.IntegerField(required=False)
+        is_verified = forms.BooleanField(required=False)
+        sort_by = forms.CharField(required=False)

@@ -1,0 +1,185 @@
+{% comment %}
+Reusable location picker.
+
+Include it with the ids of the two numeric inputs it should keep in sync:
+include "properties/_location_picker.html" with lat_id="id_latitude" lng_id="id_longitude"
+
+Coordinates only ever come from a map click, a marker drag, manual entry or the
+browser's own geolocation prompt. Nothing is derived from city or governorate names.
+{% endcomment %}
+<div class="location-picker" id="location-picker"
+     data-lat-id="{{ lat_id|default:'id_latitude' }}"
+     data-lng-id="{{ lng_id|default:'id_longitude' }}"
+     dir="rtl">
+    <div class="lp-status" id="lp-status"></div>
+    <div class="lp-map" id="lp-map"></div>
+    <div class="lp-actions">
+        <button type="button" class="btn btn-outline" id="lp-use-gps">📍 استخدام موقعي</button>
+        <button type="button" class="btn btn-outline" id="lp-clear">🗑️ مسح الإحداثيات</button>
+    </div>
+    <p class="lp-hint">انقر على الخريطة لتحديد الموقع، أو اسحب العلامة لتعديلها. القيمتان تُحفظان مع النموذج.</p>
+</div>
+
+<style>
+.location-picker { margin: 12px 0; }
+.location-picker .lp-map { height: 320px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.15); }
+.location-picker .lp-status { margin-bottom: 8px; font-size: .9rem; }
+.location-picker .lp-status.missing { color: #b45309; }
+.location-picker .lp-status.saved { color: #0f766e; }
+.location-picker .lp-status.error { color: #b91c1c; }
+.location-picker .lp-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.location-picker .lp-hint { font-size: .8rem; opacity: .75; margin-top: 6px; }
+</style>
+
+<script>
+(function() {
+    function initLocationPicker() {
+        const root = document.getElementById('location-picker');
+        if (!root) return;
+
+        const latInput = document.getElementById(root.dataset.latId);
+        const lngInput = document.getElementById(root.dataset.lngId);
+        const statusEl = document.getElementById('lp-status');
+        if (!latInput || !lngInput) {
+            statusEl.className = 'lp-status error';
+            statusEl.textContent = 'حقلا الإحداثيات غير موجودين في هذا النموذج.';
+            return;
+        }
+        if (typeof L === 'undefined') {
+            statusEl.className = 'lp-status error';
+            statusEl.textContent = 'مكتبة الخريطة غير محمّلة، يمكن إدخال الإحداثيات يدوياً فقط.';
+            return;
+        }
+
+        // Same rules the server applies in LocationValidator.validate_storable.
+        function validate(lat, lng) {
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                return 'الإحداثيات يجب أن تكون أرقاماً';
+            }
+            if (lat < -90 || lat > 90) return 'خط العرض يجب أن يكون بين -90 و 90';
+            if (lng < -180 || lng > 180) return 'خط الطول يجب أن يكون بين -180 و 180';
+            if (lat === 0 && lng === 0) return 'الإحداثيات (0، 0) ليست موقعاً صالحاً';
+            return null;
+        }
+
+        function setStatus(text, kind) {
+            statusEl.className = 'lp-status ' + kind;
+            statusEl.textContent = text;
+        }
+
+        function readInputs() {
+            const lat = latInput.value === '' ? NaN : parseFloat(latInput.value);
+            const lng = lngInput.value === '' ? NaN : parseFloat(lngInput.value);
+            return { lat: lat, lng: lng };
+        }
+
+        function writePoint(lat, lng) {
+            latInput.value = Number(lat).toFixed(6);
+            lngInput.value = Number(lng).toFixed(6);
+            marker.setLatLng([lat, lng]);
+            setStatus('الموقع المحدد: ' + lat.toFixed(6) + '، ' + lng.toFixed(6), 'saved');
+        }
+
+        const saved = readInputs();
+        const hasSaved = Number.isFinite(saved.lat) && Number.isFinite(saved.lng) && !validate(saved.lat, saved.lng);
+        const start = hasSaved ? [saved.lat, saved.lng] : [33.22, 43.7];
+
+        const pickerMap = L.map('lp-map').setView(start, hasSaved ? 14 : 6);
+        L.tileLayer(window.DALAL_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(pickerMap);
+
+        const marker = L.marker(hasSaved ? start : null, {
+            draggable: true,
+            opacity: hasSaved ? 1 : 0.35,
+            keyboard: false,
+            icon: L.icon({
+                iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+                iconAnchor: [12, 41],
+                popupAnchor: [1, -34]
+            })
+        });
+        if (hasSaved) marker.addTo(pickerMap);
+
+        function placeMarker(lat, lng) {
+            if (!mapHasMarker) { marker.addTo(pickerMap); mapHasMarker = true; }
+            writePoint(lat, lng);
+        }
+        let mapHasMarker = hasSaved;
+
+        if (hasSaved) setStatus('إحداثيات محفوظة: ' + saved.lat + '، ' + saved.lng, 'saved');
+        else setStatus('لا توجد إحداثيات محفوظة لهذا الإعلان بعد.', 'missing');
+
+        pickerMap.on('click', function(event) {
+            placeMarker(event.latlng.lat, event.latlng.lng);
+        });
+
+        marker.on('drag', function(event) {
+            const p = event.target.getLatLng();
+            latInput.value = p.lat.toFixed(6);
+            lngInput.value = p.lng.toFixed(6);
+        });
+        marker.on('dragend', function(event) {
+            const p = event.target.getLatLng();
+            writePoint(p.lat, p.lng);
+        });
+
+        // Manual typing must move the marker too, otherwise map and fields disagree.
+        [latInput, lngInput].forEach(function(input) {
+            input.addEventListener('change', function() {
+                const point = readInputs();
+                const error = validate(point.lat, point.lng);
+                if (error) { setStatus(error, 'error'); return; }
+                placeMarker(point.lat, point.lng);
+                pickerMap.setView([point.lat, point.lng], Math.max(pickerMap.getZoom(), 13));
+            });
+        });
+
+        document.getElementById('lp-clear').addEventListener('click', function() {
+            latInput.value = '';
+            lngInput.value = '';
+            if (mapHasMarker) { pickerMap.removeLayer(marker); mapHasMarker = false; }
+            setStatus('تم مسح الإحداثيات، لن يظهر هذا الإعلان على الخرائط.', 'missing');
+        });
+
+        document.getElementById('lp-use-gps').addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                setStatus('المتصفح لا يدعم تحديد الموقع.', 'error');
+                return;
+            }
+            setStatus('يطلب المتصفح إذن الوصول إلى موقعك...', 'missing');
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const error = validate(lat, lng);
+                    if (error) { setStatus(error, 'error'); return; }
+                    placeMarker(lat, lng);
+                    pickerMap.setView([lat, lng], 15);
+                },
+                function(error) {
+                    const messages = {
+                        1: 'تم رفض إذن تحديد الموقع، يمكنك النقر على الخريطة بدلاً من ذلك.',
+                        2: 'معلومات الموقع غير متوفرة.',
+                        3: 'انتهت مهلة تحديد الموقع.'
+                    };
+                    setStatus(messages[error.code] || 'فشل تحديد الموقع.', 'error');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        });
+
+        // Leaflet measures its container on creation; modals and collapsed panels
+        // report the wrong size until this runs.
+        window.addEventListener('resize', function() { pickerMap.invalidateSize(); });
+        setTimeout(function() { pickerMap.invalidateSize(); }, 200);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLocationPicker);
+    } else {
+        initLocationPicker();
+    }
+})();
+</script>

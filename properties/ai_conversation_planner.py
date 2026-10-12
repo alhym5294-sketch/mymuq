@@ -606,7 +606,7 @@ class ConversationPlanner:
             queryset = Property.objects.filter(status='published')
             
             if governorate:
-                queryset = queryset.filter(governorate=governate)
+                queryset = queryset.filter(governorate=governorate)
             if property_type:
                 queryset = queryset.filter(category=property_type)
             if price:

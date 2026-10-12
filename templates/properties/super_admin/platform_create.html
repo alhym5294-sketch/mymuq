@@ -1,0 +1,182 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إنشاء مكتب جديد - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">🏢 إنشاء مكتب جديد</h2>
+            <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if messages %}
+                <div class="alert alert-danger" style="background: rgba(220, 53, 69, 0.1); border: 1px solid #dc3545; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    {% for message in messages %}
+                    <div style="color: #dc3545; margin-bottom: 5px;">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- المعلومات الأساسية -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📋 المعلومات الأساسية
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="name" style="color: var(--text);">اسم المكتب *</label>
+                            <input type="text" class="form-control" id="name" name="name" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">اسم المكتب أو الشركة</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="slug" style="color: var(--text);">الرابط المختصر *</label>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="color: var(--text-muted);">localhost:8000/platform/</span>
+                                <input type="text" class="form-control" id="slug" name="slug" required
+                                       style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            </div>
+                            <small style="color: var(--text-muted);">سيكون الرابط النهائي: localhost:8000/platform/[الرابط المختصر]</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="description" style="color: var(--text);">وصف المكتب</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"
+                              style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);"></textarea>
+                </div>
+
+                <!-- معلومات الملكية -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    👤 معلومات المالك
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner_name" style="color: var(--text);">اسم المالك *</label>
+                            <input type="text" class="form-control" id="owner_name" name="owner_name" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner_phone" style="color: var(--text);">رقم الهاتف *</label>
+                            <input type="text" class="form-control" id="owner_phone" name="owner_phone" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner_email" style="color: var(--text);">البريد الإلكتروني *</label>
+                            <input type="email" class="form-control" id="owner_email" name="owner_email" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="company_name" style="color: var(--text);">اسم الشركة</label>
+                            <input type="text" class="form-control" id="company_name" name="company_name"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="owner_address" style="color: var(--text);">عنوان المالك</label>
+                    <textarea class="form-control" id="owner_address" name="owner_address" rows="2"
+                              style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);"></textarea>
+                </div>
+
+                <!-- معلومات الدخول للمسؤول -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🔐 معلومات الدخول لمسؤول المكتب
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="admin_username" style="color: var(--text);">اسم المستخدم *</label>
+                            <input type="text" class="form-control" id="admin_username" name="admin_username" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">سيتم إنشاء حساب للمسؤول للدخول إلى إدارة المكتب</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="admin_password" style="color: var(--text);">كلمة المرور *</label>
+                            <input type="password" class="form-control" id="admin_password" name="admin_password" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">كلمة المرور لمسؤول المكتب</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معلومات الاتصال -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📞 معلومات الاتصال
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="contact_email" style="color: var(--text);">البريد الإلكتروني للتواصل</label>
+                            <input type="email" class="form-control" id="contact_email" name="contact_email"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="contact_phone" style="color: var(--text);">رقم الهاتف للتواصل</label>
+                            <input type="text" class="form-control" id="contact_phone" name="contact_phone"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- زر الإرسال -->
+                <div style="margin-top: 30px; text-align: center;">
+                    <button type="submit" class="btn btn-primary btn-lg" style="background: var(--primary); border: none; color: white; padding: 12px 40px;">
+                        ✅ إنشاء المكتب
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- نصائح مهمة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 15px;">💡 نصائح مهمة</h4>
+            <ul style="color: var(--text-muted); line-height: 2;">
+                <li>الرابط المختصر يجب أن يكون باللغة الإنجليزية وبدون مسافات (مثلاً: al-ameen-office)</li>
+                <li>سيتم إنشاء مستخدم مسؤول تلقائياً بالاسم وكلمة المرور التي تحددها</li>
+                <li>سيتم إنشاء مكتب تلقائياً مرتبط بالمنصة</li>
+                <li>يمكنك الوصول إلى لوحة المنصة عبر الرابط: <code style="background: var(--bg-elevated); padding: 2px 6px; border-radius: 3px;">/platform/[الرابط المختصر]/</code></li>
+                <li>المستخدم المسؤول سيكون لديه صلاحية الوصول إلى لوحة المنصة فقط</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

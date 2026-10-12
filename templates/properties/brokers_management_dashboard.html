@@ -204,9 +204,7 @@
         <button class="btn-management" onclick="bulkActivate()">
             ✅ تفعيل جماعي
         </button>
-        <button class="btn-management" onclick="manageSubscriptions()">
-            💰 إدارة الاشتراكات
-        </button>
+        
         <button class="btn-management" onclick="commissionsReport()">
             💵 تقرير العمولات
         </button>
@@ -341,7 +339,7 @@ function bulkActivate() {
 }
 
 function manageSubscriptions() {
-    window.location.href = '{% url "admin_broker_subscriptions" %}';
+    window.location.href = '{% url "admin_subscriptions_list" %}';
 }
 
 function commissionsReport() {

@@ -1,0 +1,72 @@
+from properties.models import Platform, AdminPanel, Office, PlatformUser
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
+# Create a demo platform
+platform = Platform.objects.create(
+    name='Al Ameen Real Estate',
+    slug='al-ameen-office',
+    description='Real estate office specializing in buying and selling properties',
+    status='active',
+    contact_email='info@alameen.com',
+    contact_phone='07700000000',
+    owner_name='Ahmed Mohammed',
+    owner_phone='07700000000',
+    owner_email='ahmed@alameen.com',
+    owner_address='Baghdad, Karrada',
+    company_name='Al Ameen Real Estate Company'
+)
+
+# Create admin user
+admin_user = User.objects.create_user(
+    username='alameen_demo',
+    email='ahmed@alameen.com',
+    password='admin123',
+    first_name='Ahmed',
+    is_staff=True,
+    is_active=True
+)
+
+# Link user to platform
+PlatformUser.objects.create(
+    platform=platform,
+    user=admin_user,
+    role='admin',
+    is_active=True
+)
+
+# Create admin panel
+AdminPanel.objects.create(
+    platform=platform,
+    name=f'Admin Panel for {platform.name}',
+    slug='al-ameen-office',
+    panel_type='main',
+    status='active',
+    can_manage_users=True,
+    can_manage_properties=True,
+    can_manage_brokers=True,
+    can_view_analytics=True,
+    can_manage_settings=True,
+    can_approve_content=True,
+    can_send_notifications=True
+)
+
+# Create office
+Office.objects.create(
+    name=platform.name,
+    owner=admin_user,
+    phone='07700000000',
+    address='Baghdad, Karrada, 14 Ramadan Street',
+    governorate='Baghdad',
+    search_number='',
+    short_link='al-ameen-office',
+    description=platform.description,
+    is_active=True,
+    platform=platform
+)
+
+print('Platform created:', platform.name)
+print('User created:', admin_user.username)
+print('Office created:', platform.name)
+print('Platform URL: /platform/', platform.slug, '/')
+print('Login:', admin_user.username, '/ admin123')

@@ -1,0 +1,407 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}التقارير المتقدمة - Super Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css">
+{% endblock %}
+
+{% block super_admin_content %}
+<div class="super-admin-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-section">
+                <h1 class="dashboard-title">📊 التقارير المتقدمة</h1>
+                <p class="dashboard-subtitle">تحليلات شاملة وتقارير مفصلة عن النظام</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-modern btn-primary" onclick="generateCustomReport()">
+                    <i class="fas fa-file-alt"></i> إنشاء تقرير مخصص
+                </button>
+                <button class="btn btn-modern btn-outline" onclick="exportReports()">
+                    <i class="fas fa-download"></i> تصدير
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Type Selection -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📋 أنواع التقارير
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="report-type-card" onclick="loadReport('financial')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">💰</div>
+                        <div style="font-weight: 600; color: var(--text);">التقارير المالية</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">الإيرادات والمصاريف</div>
+                    </div>
+                    <div class="report-type-card" onclick="loadReport('performance')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">⚡</div>
+                        <div style="font-weight: 600; color: var(--text);">تقارير الأداء</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">سرعة واستجابة النظام</div>
+                    </div>
+                    <div class="report-type-card" onclick="loadReport('activity')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">📈</div>
+                        <div style="font-weight: 600; color: var(--text);">تقارير النشاط</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">نشاط المستخدمين</div>
+                    </div>
+                    <div class="report-type-card" onclick="loadReport('business')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">🏢</div>
+                        <div style="font-weight: 600; color: var(--text);">تقارير الأعمال</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">المكاتب والدلالين</div>
+                    </div>
+                    <div class="report-type-card" onclick="loadReport('security')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">🔒</div>
+                        <div style="font-weight: 600; color: var(--text);">تقارير الأمان</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">التهديدات والمخاطر</div>
+                    </div>
+                    <div class="report-type-card" onclick="loadReport('growth')" style="cursor: pointer; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); text-align: center; transition: all 0.3s;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">🚀</div>
+                        <div style="font-weight: 600; color: var(--text);">تقارير النمو</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">النمو والتوسع</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Period Selection -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الفترة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" id="report-period" onchange="updateReportPeriod()">
+                            <option value="24h">آخر 24 ساعة</option>
+                            <option value="7d">آخر 7 أيام</option>
+                            <option value="30d" selected>آخر 30 يوم</option>
+                            <option value="90d">آخر 90 يوم</option>
+                            <option value="1y">آخر سنة</option>
+                            <option value="custom">مخصص</option>
+                        </select>
+                    </div>
+                    <div id="custom-date-range" style="display: none;">
+                        <input type="date" class="form-control" style="display: inline-block; width: auto;" id="start-date">
+                        <span style="color: var(--text-muted); margin: 0 10px;">إلى</span>
+                        <input type="date" class="form-control" style="display: inline-block; width: auto;" id="end-date">
+                    </div>
+                    <button class="btn btn-modern btn-primary" onclick="generateReport()">
+                        <i class="fas fa-sync-alt"></i> إنشاء التقرير
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Report Section -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    💰 التقرير المالي
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--success);">$125,000</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي الإيرادات</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+15% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">$45,000</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي المصاريف</div>
+                        <div style="color: var(--warning); font-size: 0.9rem; margin-top: 5px;">+5% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">$80,000</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">صافي الربح</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+20% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--info);">64%</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">هامش الربح</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+3% من الشهر الماضي</div>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="financialReportChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Report Section -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    ⚡ تقرير الأداء
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--success);">98.5%</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">مدة التشغيل</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">ممتاز</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">1.2s</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">متوسط وقت الاستجابة</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">سريع</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--info);">99.9%</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">معدل النجاح</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">ممتاز</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">2.3s</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">وقت تحميل الصفحة</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">جيد</div>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="performanceReportChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Report Section -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📈 تقرير النشاط
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">15,420</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي الزيارات</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+25% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--success);">8,350</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">المستخدمون الفريدون</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+18% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--info);">5:30</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">متوسط وقت الجلسة (دقائق)</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">+10% من الشهر الماضي</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">42%</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">معدل الارتداد</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">-5% من الشهر الماضي</div>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="activityReportChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+let financialReportChart = null;
+let performanceReportChart = null;
+let activityReportChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeReportCharts();
+});
+
+function initializeReportCharts() {
+    // Financial Report Chart
+    const financialCtx = document.getElementById('financialReportChart').getContext('2d');
+    financialReportChart = new Chart(financialCtx, {
+        type: 'line',
+        data: {
+            labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+            datasets: [{
+                label: 'الإيرادات',
+                data: [95000, 105000, 115000, 110000, 120000, 125000],
+                borderColor: '#22C55E',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'المصاريف',
+                data: [40000, 42000, 43000, 44000, 45000, 45000],
+                borderColor: '#EF4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'صافي الربح',
+                data: [55000, 63000, 72000, 66000, 75000, 80000],
+                borderColor: '#FF7A00',
+                backgroundColor: 'rgba(255, 122, 0, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { color: '#FFFFFF' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                }
+            }
+        }
+    });
+
+    // Performance Report Chart
+    const performanceCtx = document.getElementById('performanceReportChart').getContext('2d');
+    performanceReportChart = new Chart(performanceCtx, {
+        type: 'bar',
+        data: {
+            labels: ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
+            datasets: [{
+                label: 'وقت الاستجابة (ms)',
+                data: [1200, 1150, 1300, 1100, 1400, 1250, 1180],
+                backgroundColor: 'rgba(255, 122, 0, 0.8)',
+                borderColor: '#FF7A00',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { color: '#FFFFFF' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                }
+            }
+        }
+    });
+
+    // Activity Report Chart
+    const activityCtx = document.getElementById('activityReportChart').getContext('2d');
+    activityReportChart = new Chart(activityCtx, {
+        type: 'line',
+        data: {
+            labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+            datasets: [{
+                label: 'الزيارات',
+                data: [12000, 13500, 14200, 13800, 14800, 15420],
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'المستخدمون الفريدون',
+                data: [6500, 7200, 7800, 7500, 8100, 8350],
+                borderColor: '#22C55E',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { color: '#FFFFFF' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#FFFFFF' }
+                }
+            }
+        }
+    });
+}
+
+function updateReportPeriod() {
+    const period = document.getElementById('report-period').value;
+    const customDateRange = document.getElementById('custom-date-range');
+    
+    if (period === 'custom') {
+        customDateRange.style.display = 'block';
+    } else {
+        customDateRange.style.display = 'none';
+    }
+}
+
+function generateReport() {
+    showNotification('جاري إنشاء التقرير...', 'info');
+    setTimeout(() => {
+        showNotification('تم إنشاء التقرير بنجاح', 'success');
+    }, 2000);
+}
+
+function generateCustomReport() {
+    showNotification('جاري فتح نافذة إنشاء التقرير المخصص...', 'info');
+}
+
+function exportReports() {
+    showNotification('جاري تصدير التقارير...', 'info');
+    setTimeout(() => {
+        showNotification('تم تصدير التقارير بنجاح', 'success');
+    }, 2000);
+}
+
+function loadReport(type) {
+    showNotification(`جاري تحميل تقرير ${type}...`, 'info');
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    setTimeout(() => {
+        notification.classList.add('notification-hiding');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

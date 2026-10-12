@@ -1,4 +1,4 @@
-{% load static %}
+{% load static l10n %}
 
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -8,9 +8,6 @@
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
-<!-- Interactive Map JS -->
-<script src="{% static 'js/interactive-map.js' %}" defer></script>
 
 <!-- Map Section -->
 <section class="listing-map-section" id="map-section">
@@ -30,85 +27,81 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize interactive map
-    const map = new InteractiveMap('interactive-map', {
-        enableGPS: true,
-        enableDistanceSearch: true,
-        enableClustering: true
-    });
+    const mapEl = document.getElementById('interactive-map');
+    if (!mapEl || typeof L === 'undefined') return;
 
-    // Add markers from Django context
+    // Rendered from the page's own published listings only; entries without real
+    // coordinates are skipped instead of being pinned to (0, 0).
     const mapItems = [
-        {% for item in page_obj %}
-        {
-            id: {{ item.id }},
-            type: 'property',
-            title: '{{ item.title|escapejs }}',
-            latitude: {{ item.latitude|default:0 }},
-            longitude: {{ item.longitude|default:0 }},
-            location: '{{ item.district|default:"" }}{{ item.governorate|default:"" }}',
-            price: '{{ item.price_formatted|default:"" }}',
-            image: '{{ item.get_main_image|escapejs }}',
-            url: '/property/{{ item.slug }}/'
-        }{% if not forloop.last %},{% endif %}
+        {% for property in properties %}
+            {% if property.latitude and property.longitude %}
+            {
+                id: {{ property.id }},
+                title: '{{ property.display_title|escapejs }}',
+                latitude: {{ property.latitude|unlocalize }},
+                longitude: {{ property.longitude|unlocalize }},
+                location: '{{ property.district|default:"" }} {{ property.governorate|default:"" }}',
+                price: '{{ property.price_formatted|escapejs }}',
+                image: '{{ property.get_main_image|escapejs }}',
+                url: '/property/{{ property.slug }}/'
+            },
+            {% endif %}
         {% endfor %}
     ];
 
-    // Filter items with valid coordinates
-    const validItems = mapItems.filter(item => item.latitude !== 0 && item.longitude !== 0);
+    const map = L.map('interactive-map').setView([33.22, 43.7], 6);
 
-    if (validItems.length > 0) {
-        map.addMarkers(validItems);
-        map.fitBounds();
+    // window.DALAL_TILE_URL should point at the self-hosted tile server before
+    // launch; the public OSM server is a development fallback only.
+    L.tileLayer(window.DALAL_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const markerGroup = (typeof L.markerClusterGroup === 'function')
+        ? L.markerClusterGroup()
+        : L.layerGroup();
+
+    mapItems.forEach(function(item) {
+        const marker = L.marker([item.latitude, item.longitude]);
+        marker.bindPopup(
+            '<div dir="rtl" style="min-width:180px;text-align:right">' +
+                '<img src="' + item.image + '" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:6px">' +
+                '<strong style="display:block;margin-top:6px">' + item.title + '</strong>' +
+                '<span style="display:block">' + item.price + '</span>' +
+                '<span style="display:block;color:#666">' + item.location + '</span>' +
+                '<a href="' + item.url + '" style="display:inline-block;margin-top:6px">عرض التفاصيل</a>' +
+            '</div>'
+        );
+        markerGroup.addLayer(marker);
+    });
+
+    map.addLayer(markerGroup);
+
+    if (mapItems.length > 0) {
+        map.fitBounds(markerGroup.getBounds(), { padding: [40, 40] });
+    } else {
+        const notice = document.createElement('p');
+        notice.textContent = 'لا توجد عقارات لها مواقع محددة على هذه الخريطة بعد.';
+        notice.style.cssText = 'padding:12px;text-align:center;color:#888';
+        mapEl.parentNode.appendChild(notice);
     }
 
-    // Handle distance filter
-    document.getElementById('interactive-map').addEventListener('distanceFilterApplied', function(e) {
-        const { latitude, longitude, distance } = e.detail;
-        // Update URL with distance parameters
-        const url = new URL(window.location);
-        url.searchParams.set('lat', latitude);
-        url.searchParams.set('lng', longitude);
-        url.searchParams.set('distance', distance);
-        // Preserve existing filters
-        const currentParams = new URLSearchParams(window.location.search);
-        currentParams.forEach((value, key) => {
-            if (!['lat', 'lng', 'distance'].includes(key)) {
-                url.searchParams.set(key, value);
-            }
-        });
-        window.location.href = url.toString();
-    });
-
-    // Handle map location selection
-    document.getElementById('interactive-map').addEventListener('mapLocationSelected', function(e) {
-        const { latitude, longitude } = e.detail;
-        // Update URL with location parameters
-        const url = new URL(window.location);
-        url.searchParams.set('lat', latitude);
-        url.searchParams.set('lng', longitude);
-        // Preserve existing filters
-        const currentParams = new URLSearchParams(window.location.search);
-        currentParams.forEach((value, key) => {
-            if (!['lat', 'lng'].includes(key)) {
-                url.searchParams.set(key, value);
-            }
-        });
-        window.location.href = url.toString();
-    });
-
-    // Toggle map visibility
     const toggleBtn = document.getElementById('toggle-map-btn');
     const mapSection = document.getElementById('map-section');
 
     toggleBtn.addEventListener('click', function() {
-        if (mapSection.classList.contains('map-collapsed')) {
-            mapSection.classList.remove('map-collapsed');
-            toggleBtn.textContent = 'إخفاء الخريطة';
-        } else {
-            mapSection.classList.add('map-collapsed');
-            toggleBtn.textContent = 'عرض الخريطة';
+        const collapsed = mapSection.classList.toggle('map-collapsed');
+        toggleBtn.textContent = collapsed ? 'عرض الخريطة' : 'إخفاء الخريطة';
+        // Leaflet measures its container when created; a hidden container needs a
+        // resize pass once it becomes visible again.
+        if (!collapsed) {
+            setTimeout(function() { map.invalidateSize(); }, 50);
         }
+    });
+
+    window.addEventListener('resize', function() {
+        map.invalidateSize();
     });
 });
 </script>
@@ -163,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function() {
     background: var(--primary-dark, #FF9500);
 }
 
-.map-section.map-collapsed .map-container {
+.listing-map-section.map-collapsed .map-container {
     display: none;
 }
 

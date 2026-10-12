@@ -1,0 +1,118 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تفاصيل التقرير - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">📊 تفاصيل التقرير: {{ report.title }}</h2>
+            <div>
+                <a href="{% url 'super_admin_reports' %}" class="btn btn-secondary">عودة</a>
+                {% if report.status == 'completed' or report.status == 'failed' %}
+                <a href="{% url 'super_admin_generate_report' report.id %}" class="btn btn-warning">إعادة التوليد</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- معلومات التقرير -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4>معلومات التقرير</h4>
+            <table class="table table-sm">
+                <tr>
+                    <th>العنوان:</th>
+                    <td>{{ report.title }}</td>
+                </tr>
+                <tr>
+                    <th>النوع:</th>
+                    <td>{{ report.get_report_type_display }}</td>
+                </tr>
+                <tr>
+                    <th>الحالة:</th>
+                    <td>
+                        {% if report.status == 'generating' %}
+                        <span class="badge badge-warning">قيد الإنشاء</span>
+                        {% elif report.status == 'completed' %}
+                        <span class="badge badge-success">مكتمل</span>
+                        {% elif report.status == 'failed' %}
+                        <span class="badge badge-danger">فشل</span>
+                        {% elif report.status == 'scheduled' %}
+                        <span class="badge badge-info">مجدول</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ report.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>التكرار:</th>
+                    <td>{{ report.get_frequency_display }}</td>
+                </tr>
+                <tr>
+                    <th>أنشأ بواسطة:</th>
+                    <td>{{ report.created_by.username if report.created_by else '-' }}</td>
+                </tr>
+                <tr>
+                    <th>تاريخ الإنشاء:</th>
+                    <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% if report.completed_at %}
+                <tr>
+                    <th>تاريخ الإكمال:</th>
+                    <td>{{ report.completed_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4>الوصف</h4>
+            <p>{{ report.description|default:"لا يوجد وصف" }}</p>
+            
+            {% if report.date_from or report.date_to %}
+            <h4>الفترة الزمنية</h4>
+            <p>
+                من: {{ report.date_from|date:"Y-m-d H:i" if report.date_from else 'غير محدد' }}<br>
+                إلى: {{ report.date_to|date:"Y-m-d H:i" if report.date_to else 'غير محدد' }}
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- بيانات التقرير -->
+{% if report.data %}
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4>بيانات التقرير</h4>
+            <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto;">{{ report.data|pprint }}</pre>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- حالة التقرير -->
+{% if report.status == 'generating' %}
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <i class="fas fa-spinner fa-spin"></i> التقرير قيد الإنشاء حالياً...
+        </div>
+    </div>
+</div>
+{% elif report.status == 'failed' %}
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> فشل توليد التقرير. حاول إعادة التوليد.
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}مراجعة المحتوى - Super Admin{% endblock %}
+
+{% block super_admin_content %}
+<div class="super-admin-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-section">
+                <h1 class="dashboard-title">🛡️ مراجعة المحتوى</h1>
+                <p class="dashboard-subtitle">إدارة ومراجعة المحتوى المقدم من المستخدمين</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">نوع المحتوى:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?type='+this.value">
+                            <option value="all" {% if content_type == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="property" {% if content_type == 'property' %}selected{% endif %}>عقارات</option>
+                            <option value="comment" {% if content_type == 'comment' %}selected{% endif %}>تعليقات</option>
+                            <option value="message" {% if content_type == 'message' %}selected{% endif %}>رسائل</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الحالة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?status='+this.value+'&type={{ content_type }}'">
+                            <option value="pending" {% if status == 'pending' %}selected{% endif %}>قيد المراجعة</option>
+                            <option value="approved" {% if status == 'approved' %}selected{% endif %}>موافق عليه</option>
+                            <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>مرفوض</option>
+                            <option value="flagged" {% if status == 'flagged' %}selected{% endif %}>محجوز</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ type_counts.all }}</div>
+                <div style="color: var(--text-muted);">إجمالي المحتوى</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">{{ status_counts.pending }}</div>
+                <div style="color: var(--text-muted);">قيد المراجعة</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ status_counts.approved }}</div>
+                <div style="color: var(--text-muted);">موافق عليه</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">{{ status_counts.flagged }}</div>
+                <div style="color: var(--text-muted);">محجوز</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>المعرف</th>
+                            <th>العنوان</th>
+                            <th>درجة المراجعة</th>
+                            <th>الحالة</th>
+                            <th>AI Detection</th>
+                            <th>الوقت</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for moderation in page_obj %}
+                        <tr>
+                            <td>{{ moderation.get_content_type_display }}</td>
+                            <td>{{ moderation.content_id }}</td>
+                            <td>
+                                <strong>{{ moderation.content_title|truncatewords:5 }}</strong>
+                            </td>
+                            <td>
+                                <div style="background: var(--bg-alt); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: var(--primary); height: 100%; width: {{ moderation.moderation_score }}%;"></div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ moderation.moderation_score }}%</div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ moderation.status }}">
+                                    {{ moderation.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if moderation.ai_detected %}
+                                <span style="color: var(--info);">✓ AI ({{ moderation.ai_confidence|floatformat:1 }}%)</span>
+                                {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ moderation.created_at|timesince }} ago</td>
+                            <td>
+                                <a href="{% url 'super_admin_moderate_content' moderation.id %}" class="btn btn-modern btn-sm btn-primary">
+                                    مراجعة
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-shield-alt" style="font-size: 48px; color: var(--text-muted); margin-bottom: 15px;"></i>
+                                <p style="color: var(--text-muted);">لا يوجد محتوى للمراجعة</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div style="text-align: center; margin-top: 20px;">
+                    <nav>
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                            <li><a href="?page={{ page_obj.previous_page_number }}&type={{ content_type }}&status={{ status }}">السابق</a></li>
+                            {% endif %}
+                            <li><span class="current">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span></li>
+                            {% if page_obj.has_next %}
+                            <li><a href="?page={{ page_obj.next_page_number }}&type={{ content_type }}&status={{ status }}">التالي</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

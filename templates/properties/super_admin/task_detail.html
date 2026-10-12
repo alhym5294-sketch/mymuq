@@ -1,0 +1,199 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تفاصيل المهمة - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">✅ تفاصيل المهمة: {{ task.title }}</h2>
+            <div>
+                <a href="{% url 'super_admin_tasks' %}" class="btn btn-secondary">عودة</a>
+                {% if task.status == 'pending' %}
+                <button class="btn btn-warning" onclick="updateTaskStatus({{ task.id }}, 'in_progress')">بدء التنفيذ</button>
+                {% elif task.status == 'in_progress' %}
+                <button class="btn btn-success" onclick="updateTaskStatus({{ task.id }}, 'completed')">إكمال المهمة</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- معلومات المهمة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4>معلومات المهمة</h4>
+            <table class="table table-sm">
+                <tr>
+                    <th>العنوان:</th>
+                    <td>{{ task.title }}</td>
+                </tr>
+                <tr>
+                    <th>النوع:</th>
+                    <td>{{ task.get_task_type_display }}</td>
+                </tr>
+                <tr>
+                    <th>الحالة:</th>
+                    <td>
+                        {% if task.status == 'pending' %}
+                        <span class="badge badge-secondary">قيد الانتظار</span>
+                        {% elif task.status == 'in_progress' %}
+                        <span class="badge badge-warning">قيد التنفيذ</span>
+                        {% elif task.status == 'completed' %}
+                        <span class="badge badge-success">مكتمل</span>
+                        {% else %}
+                        <span class="badge badge-danger">{{ task.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>الأولوية:</th>
+                    <td>
+                        {% if task.priority == 'urgent' %}
+                        <span class="badge badge-danger">عاجل</span>
+                        {% elif task.priority == 'high' %}
+                        <span class="badge badge-warning">عالي</span>
+                        {% elif task.priority == 'medium' %}
+                        <span class="badge badge-info">متوسط</span>
+                        {% else %}
+                        <span class="badge badge-secondary">منخفض</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>مسند إلى:</th>
+                    <td>{{ task.assigned_to.username if task.assigned_to else 'غير مسند' }}</td>
+                </tr>
+                <tr>
+                    <th>أنشأ بواسطة:</th>
+                    <td>{{ task.created_by.username if task.created_by else '-' }}</td>
+                </tr>
+                <tr>
+                    <th>تاريخ الإنشاء:</th>
+                    <td>{{ task.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                <tr>
+                    <th>تاريخ الاستحقاق:</th>
+                    <td>
+                        {{ task.due_date|date:"Y-m-d H:i" if task.due_date else 'غير محدد' }}
+                        {% if task.is_overdue %}
+                        <span class="badge badge-danger">متأخرة</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if task.started_at %}
+                <tr>
+                    <th>تاريخ البدء:</th>
+                    <td>{{ task.started_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endif %}
+                {% if task.completed_at %}
+                <tr>
+                    <th>تاريخ الإكمال:</th>
+                    <td>{{ task.completed_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h4>الوصف</h4>
+            <p>{{ task.description }}</p>
+            
+            {% if task.notes %}
+            <h4>ملاحظات</h4>
+            <p>{{ task.notes }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- التعليقات -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4>التعليقات</h4>
+            
+            <!-- إضافة تعليق جديد -->
+            <div class="form-group" style="margin-bottom: 20px;">
+                <textarea id="new-comment" class="form-control" rows="3" placeholder="أضف تعليقاً جديداً..."></textarea>
+                <button class="btn btn-primary" style="margin-top: 10px;" onclick="addComment({{ task.id }})">إضافة تعليق</button>
+            </div>
+            
+            <!-- قائمة التعليقات -->
+            {% if comments %}
+            <div class="comments-list">
+                {% for comment in comments %}
+                <div class="comment-item" style="padding: 15px; border-bottom: 1px solid #eee;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <strong>{{ comment.author.username }}</strong>
+                        <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                    </div>
+                    <p>{{ comment.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد تعليقات</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateTaskStatus(taskId, newStatus) {
+    fetch(`{% url 'super_admin_update_task_status' 0 %}`.replace('0', taskId), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('فشل: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ: ' + error);
+    });
+}
+
+function addComment(taskId) {
+    const content = document.getElementById('new-comment').value;
+    if (!content.trim()) {
+        alert('الرجاء إدخال محتوى التعليق');
+        return;
+    }
+    
+    fetch(`{% url 'super_admin_add_task_comment' 0 %}`.replace('0', taskId), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ content: content })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('فشل: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ: ' + error);
+    });
+}
+</script>
+{% endblock %}

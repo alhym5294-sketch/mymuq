@@ -133,6 +133,9 @@ class WebSocketManager {
                 case 'chat_message':
                     this.emit('message', data);
                     break;
+                case 'message_ack':
+                    this.emit('messageAck', data);
+                    break;
                 case 'typing_indicator':
                     this.emit('typing', data);
                     break;

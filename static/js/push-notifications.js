@@ -1,132 +1,130 @@
 /**
- * Web Push Notifications System
- * Handles push notification subscription and display
+ * Web Push Notifications System (دلال)
+ * - Service worker registered at /sw.js with root scope (served by Django)
+ * - Subscription is created only on explicit user action (enable button)
+ * - Subscription stored server-side (endpoint + p256dh + auth + user + device)
+ * - Test button reports real server/push-service result
  */
 
 class PushNotificationManager {
     constructor() {
-        this.subscription = null;
         this.vapidPublicKey = null;
-        this.isSupported = this.checkSupport();
+        this.subscription = null;
+        this.isSupported = ('serviceWorker' in navigator) && ('PushManager' in window);
     }
 
-    checkSupport() {
-        return 'serviceWorker' in navigator && 'PushManager' in window;
-    }
-
-    async init() {
-        if (!this.isSupported) {
-            console.warn('Push notifications not supported');
-            return false;
-        }
-
-        try {
-            // Register service worker with proper scope
-            const registration = await navigator.serviceWorker.register('/static/js/sw.js', {
-                scope: '/static/js/'
-            });
-            console.log('Service Worker registered:', registration);
-
-            // Get VAPID public key
-            const vapidKey = await this.getVapidPublicKey();
-            if (!vapidKey) {
-                console.warn('VAPID key not available, push notifications disabled');
-                return false;
-            }
-
-            // Check existing subscription
-            this.subscription = await registration.pushManager.getSubscription();
-            console.log('Existing subscription:', this.subscription);
-
-            // Subscribe if not subscribed
-            if (!this.subscription) {
-                await this.subscribe();
-            }
-
-            return true;
-        } catch (error) {
-            console.warn('Push notifications not available:', error.message);
-            return false;
-        }
+    async getRegistration() {
+        return navigator.serviceWorker.register('/sw.js', { scope: '/' });
     }
 
     async getVapidPublicKey() {
         try {
             const response = await fetch('/api/push/vapid-key/');
-            if (!response.ok) {
-                console.warn('VAPID key endpoint not available, push notifications disabled');
-                return null;
-            }
-            const contentType = response.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                console.warn('VAPID key endpoint returned non-JSON response, push notifications disabled');
-                return null;
-            }
+            if (!response.ok) return null;
             const data = await response.json();
+            if (!data.enabled || !data.publicKey) return null;
             this.vapidPublicKey = data.publicKey;
             return this.vapidPublicKey;
-        } catch (error) {
-            console.warn('Push notifications not available:', error.message);
+        } catch (e) {
             return null;
         }
     }
 
-    async subscribe() {
-        if (!this.vapidPublicKey) {
-            await this.getVapidPublicKey();
+    /**
+     * Full enable flow (called from a click handler so the permission
+     * prompt is a user gesture). Returns {success, error?, message?}.
+     */
+    async enablePush() {
+        if (!this.isSupported) {
+            return { success: false, error: 'unsupported', message: 'متصفحك لا يدعم الإشعارات' };
+        }
+        if (!('Notification' in window)) {
+            return { success: false, error: 'unsupported', message: 'متصفحك لا يدعم الإشعارات' };
+        }
+
+        const key = this.vapidPublicKey || await this.getVapidPublicKey();
+        if (!key) {
+            return { success: false, error: 'vapid_missing', message: 'الإشعارات غير مفعّلة على الخادم (مفاتيح VAPID غير مضبوطة)' };
+        }
+
+        let permission = Notification.permission;
+        if (permission === 'denied') {
+            return { success: false, error: 'permission_denied', message: 'تم رفض إذن الإشعارات من المتصفح. فعّله من إعدادات الموقع ثم أعد المحاولة' };
+        }
+        if (permission !== 'granted') {
+            permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                return { success: false, error: 'permission_denied', message: 'لم يتم منح إذن الإشعارات' };
+            }
         }
 
         try {
-            const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.subscribe({
-                userVisibleOnly: true,
-                applicationServerKey: this.urlBase64ToUint8Array(this.vapidPublicKey)
-            });
+            const registration = await this.getRegistration();
+            await navigator.serviceWorker.ready;
 
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: this.urlBase64ToUint8Array(key),
+                });
+            }
             this.subscription = subscription;
 
-            // Send subscription to server
-            await this.sendSubscriptionToServer(subscription);
-
-            console.log('Push subscription successful:', subscription);
-            return subscription;
+            const result = await this.sendSubscriptionToServer(subscription);
+            if (!result || !result.success) {
+                return { success: false, error: (result && result.error) || 'server_error',
+                         message: (result && result.message) || 'فشل حفظ الاشتراك على الخادم' };
+            }
+            return { success: true, subscriptionId: result.subscriptionId };
         } catch (error) {
             console.error('Push subscription error:', error);
-            throw error;
+            return { success: false, error: 'subscribe_failed', message: 'تعذّر إنشاء الاشتراك: ' + (error.message || error) };
         }
     }
 
-    async unsubscribe() {
-        if (!this.subscription) {
-            return;
-        }
-
+    async disablePush() {
         try {
-            await this.subscription.unsubscribe();
-            await this.sendUnsubscriptionToServer(this.subscription);
+            const registration = await navigator.serviceWorker.getRegistration('/');
+            const subscription = this.subscription ||
+                (registration && await registration.pushManager.getSubscription());
+            if (!subscription) {
+                return { success: true, alreadyUnsubscribed: true };
+            }
+            const result = await this.sendUnsubscriptionToServer(subscription);
+            await subscription.unsubscribe();
+            if (registration) {
+                await registration.sync && registration.sync.unregister &&
+                    registration.sync.unregister('push').catch(() => {});
+            }
             this.subscription = null;
-            console.log('Push unsubscription successful');
+            return { success: !result || result.success !== false };
         } catch (error) {
             console.error('Push unsubscription error:', error);
+            return { success: false, error: error.message };
         }
     }
 
     async sendSubscriptionToServer(subscription) {
         try {
+            const json = subscription.toJSON();
             const response = await fetch('/api/push/subscribe/', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': this.getCsrfToken()
                 },
-                body: JSON.stringify(subscription.toJSON())
+                body: JSON.stringify({
+                    endpoint: json.endpoint,
+                    keys: json.keys,
+                    expirationTime: json.expirationTime || null
+                })
             });
-
-            const data = await response.json();
-            console.log('Subscription sent to server:', data);
-            return data;
+            return await response.json();
         } catch (error) {
             console.error('Error sending subscription to server:', error);
+            return { success: false, error: 'network_error' };
         }
     }
 
@@ -134,18 +132,69 @@ class PushNotificationManager {
         try {
             const response = await fetch('/api/push/unsubscribe/', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': this.getCsrfToken()
                 },
                 body: JSON.stringify({ endpoint: subscription.endpoint })
             });
-
-            const data = await response.json();
-            console.log('Unsubscription sent to server:', data);
-            return data;
+            return await response.json();
         } catch (error) {
             console.error('Error sending unsubscription to server:', error);
+            return { success: false, error: 'network_error' };
+        }
+    }
+
+    async getSubscriptionState() {
+        if (!this.isSupported) return { subscribed: false, supported: false };
+        try {
+            const registration = await navigator.serviceWorker.getRegistration('/');
+            const subscription = registration && await registration.pushManager.getSubscription();
+            this.subscription = subscription;
+            return {
+                subscribed: !!subscription,
+                supported: true,
+                permission: ('Notification' in window) ? Notification.permission : 'unsupported'
+            };
+        } catch (e) {
+            return { subscribed: false, supported: this.isSupported, error: e.message };
+        }
+    }
+
+    async testPush() {
+        try {
+            const response = await fetch('/api/push/test/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRFToken': this.getCsrfToken() }
+            });
+            const data = await response.json();
+            return data;
+        } catch (e) {
+            return { success: false, error: 'network_error', message: 'تعذّر الاتصال بالخادم' };
+        }
+    }
+
+    async listDevices() {
+        try {
+            const response = await fetch('/api/push/subscriptions/', { credentials: 'same-origin' });
+            return await response.json();
+        } catch (e) {
+            return { count: 0, subscriptions: [], error: 'network_error' };
+        }
+    }
+
+    async removeDevice(subscriptionId) {
+        try {
+            const response = await fetch('/api/push/subscriptions/' + subscriptionId + '/', {
+                method: 'DELETE',
+                credentials: 'same-origin',
+                headers: { 'X-CSRFToken': this.getCsrfToken() }
+            });
+            return await response.json();
+        } catch (e) {
+            return { success: false, error: 'network_error' };
         }
     }
 
@@ -166,18 +215,18 @@ class PushNotificationManager {
     }
 
     getCsrfToken() {
-        // Priority: meta tag > form input > cookie
         const metaTag = document.querySelector('meta[name="csrf-token"]');
         if (metaTag) {
-            return metaTag.getAttribute('content');
+            const content = metaTag.getAttribute('content') || '';
+            // Some pages render {% csrf_token %} inside the meta (full <input> HTML)
+            const m = content.match(/value="([^"]+)"/);
+            if (m) return m[1];
+            if (content && !content.includes('<')) return content;
         }
-        
         const formInput = document.querySelector('[name=csrfmiddlewaretoken]');
         if (formInput) {
             return formInput.value;
         }
-        
-        // Fallback to cookie (won't work with HttpOnly)
         const cookies = document.cookie.split(';');
         for (let cookie of cookies) {
             const [name, value] = cookie.trim().split('=');
@@ -188,26 +237,8 @@ class PushNotificationManager {
         return '';
     }
 
-    async requestPermission() {
-        if (!('Notification' in window)) {
-            console.warn('This browser does not support desktop notification');
-            return false;
-        }
-
-        if (Notification.permission === 'granted') {
-            return true;
-        }
-
-        if (Notification.permission !== 'denied') {
-            const permission = await Notification.requestPermission();
-            return permission === 'granted';
-        }
-
-        return false;
-    }
-
     showLocalNotification(title, options = {}) {
-        if (Notification.permission === 'granted') {
+        if ('Notification' in window && Notification.permission === 'granted') {
             const notification = new Notification(title, {
                 icon: '/static/images/favicon.svg',
                 badge: '/static/images/favicon.svg',
@@ -222,9 +253,7 @@ class PushNotificationManager {
                 notification.close();
             };
 
-            // Auto-close after 5 seconds
             setTimeout(() => notification.close(), 5000);
-
             return notification;
         }
     }
@@ -274,18 +303,18 @@ class ToastManager {
         `;
 
         const icon = this.getIcon(type);
-        const content = `
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+        toast.innerHTML = `
             <div style="font-size: 24px;">${icon}</div>
             <div style="flex: 1;">
-                <div style="font-weight: bold; margin-bottom: 4px;">${title}</div>
-                <div style="font-size: 14px; opacity: 0.9;">${message}</div>
+                <div style="font-weight: bold; margin-bottom: 4px;">${esc(title)}</div>
+                <div style="font-size: 14px; opacity: 0.9;">${esc(message)}</div>
             </div>
             <button style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">&times;</button>
         `;
 
-        toast.innerHTML = content;
-
-        // Add click handler
         toast.addEventListener('click', () => {
             if (link) {
                 window.location.href = link;
@@ -293,7 +322,6 @@ class ToastManager {
             this.dismiss(toast);
         });
 
-        // Add close button handler
         const closeBtn = toast.querySelector('button');
         closeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -302,7 +330,6 @@ class ToastManager {
 
         this.container.appendChild(toast);
 
-        // Auto-dismiss
         if (duration > 0) {
             setTimeout(() => this.dismiss(toast), duration);
         }
@@ -340,74 +367,99 @@ class ToastManager {
 const style = document.createElement('style');
 style.textContent = `
     @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
     }
-
     @keyframes slideOut {
-        from {
-            transform: translateX(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
     }
-
-    .toast {
-        backdrop-filter: blur(10px);
-    }
-
-    .toast-success {
-        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
-    }
-
-    .toast-error {
-        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%) !important;
-    }
-
-    .toast-warning {
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
-    }
-
-    .toast-message {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
-    }
+    .toast { backdrop-filter: blur(10px); }
+    .toast-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important; }
+    .toast-error { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%) !important; }
+    .toast-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important; }
+    .toast-message { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important; }
 `;
 document.head.appendChild(style);
 
-// Initialize
 const pushManager = new PushNotificationManager();
 const toastManager = new ToastManager();
 
-// Auto-init on page load
+// Wire generic enable/disable buttons (any page)
 document.addEventListener('DOMContentLoaded', async () => {
-    // Handle manual permission button
-    const permissionBtn = document.getElementById('push-permission-btn');
-    if (permissionBtn) {
-        // Hide button if permission already granted
-        if (Notification.permission === 'granted') {
-            permissionBtn.style.display = 'none';
-            await pushManager.init();
-        } else {
-            permissionBtn.addEventListener('click', async () => {
-                const granted = await pushManager.requestPermission();
-                if (granted) {
-                    await pushManager.init();
-                    permissionBtn.style.display = 'none';
-                    toastManager.show('تم التفعيل', 'تم تفعيل الإشعارات بنجاح!', 'success');
-                }
-            });
-        }
-    } else if (Notification.permission === 'granted') {
-        await pushManager.init();
+    const enableBtn = document.getElementById('push-permission-btn') ||
+                      document.getElementById('push-enable-btn');
+    const testBtn = document.getElementById('push-test-btn');
+    const disableBtn = document.getElementById('push-disable-btn');
+
+    const state = await pushManager.getSubscriptionState();
+
+    const refreshUi = (subscribed) => {
+        if (enableBtn) enableBtn.style.display = subscribed ? 'none' : '';
+        if (disableBtn) disableBtn.style.display = subscribed ? '' : 'none';
+        if (testBtn) testBtn.style.display = subscribed ? '' : 'none';
+    };
+    refreshUi(state.subscribed);
+
+    if (enableBtn) {
+        enableBtn.addEventListener('click', async () => {
+            enableBtn.disabled = true;
+            enableBtn.textContent = 'جارٍ التفعيل...';
+            const result = await pushManager.enablePush();
+            enableBtn.disabled = false;
+            enableBtn.textContent = 'تفعيل إشعارات المتصفح';
+            if (result.success) {
+                toastManager.show('تم التفعيل', 'تم تفعيل إشعارات المتصفح بنجاح', 'success');
+                refreshUi(true);
+                if (typeof window.refreshPushDevices === 'function') window.refreshPushDevices();
+            } else {
+                toastManager.show('تعذّر التفعيل', result.message || result.error || 'حدث خطأ', 'error');
+            }
+        });
+    }
+
+    if (testBtn) {
+        testBtn.addEventListener('click', async () => {
+            testBtn.disabled = true;
+            testBtn.textContent = 'جارٍ الاختبار...';
+            const result = await pushManager.testPush();
+            testBtn.disabled = false;
+            testBtn.textContent = 'إرسال إشعار تجريبي';
+            if (result.success) {
+                toastManager.show('نجح الاختبار', 'قبلت خدمة Push الإشعار وسيصلك خلال ثوانٍ', 'success');
+            } else {
+                const msg = result.message || result.error ||
+                    (result.errors && result.errors.length ? JSON.stringify(result.errors[0]) : 'فشل الإرسال');
+                toastManager.show('فشل الاختبار', String(msg), 'error');
+            }
+        });
+    }
+
+    if (disableBtn) {
+        disableBtn.addEventListener('click', async () => {
+            if (!confirm('إلغاء اشتراك إشعارات المتصفح لهذا الجهاز؟')) return;
+            const result = await pushManager.disablePush();
+            if (result.success) {
+                toastManager.show('تم الإلغاء', 'تم إلغاء اشتراك الإشعارات لهذا الجهاز', 'info');
+                refreshUi(false);
+                if (typeof window.refreshPushDevices === 'function') window.refreshPushDevices();
+            } else {
+                toastManager.show('خطأ', 'تعذّر إلغاء الاشتراك', 'error');
+            }
+        });
+    }
+
+    // If a push arrives while the page is open, show a toast + refresh badge
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            const msg = event.data || {};
+            if (msg.type === 'push_received') {
+                const p = msg.payload || {};
+                toastManager.show(p.title || 'إشعار جديد', p.body || '',
+                    p.type || 'info', 6000, p.link || null);
+                if (typeof window.refreshUnreadCount === 'function') window.refreshUnreadCount();
+            }
+        });
     }
 });
 

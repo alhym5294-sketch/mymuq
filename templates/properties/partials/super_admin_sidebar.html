@@ -1,0 +1,463 @@
+{% load static %}
+<aside class="dashboard-sidebar" id="dashboard-sidebar">
+  <div class="dashboard-sidebar-brand">
+    <div class="brand-container">
+      <img src="{% static 'images/logo.jpg' %}" alt="دلال" class="brand-icon logo-mark" style="height: 40px; width: auto;">
+      <div class="brand-text">
+        <h2>دلال</h2>
+        <p>لوحة SuperAdmin</p>
+      </div>
+    </div>
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- User Info Card -->
+  <div class="user-info-card">
+    <div class="user-avatar">
+      {{ user.username|first|upper }}
+    </div>
+    <div class="user-details">
+      <div class="user-name">{{ user.username }}</div>
+      <div class="user-role">مشرف عام</div>
+    </div>
+    <div class="user-status online"></div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="sidebar-stats">
+    <div class="sidebar-stat">
+      <span class="stat-icon">🏢</span>
+      <span class="stat-value" id="sidebar-offices">0</span>
+      <span class="stat-label">مكاتب</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="stat-icon">👥</span>
+      <span class="stat-value" id="sidebar-users">0</span>
+      <span class="stat-label">مستخدمين</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="stat-icon">🌐</span>
+      <span class="stat-value" id="sidebar-platforms">0</span>
+      <span class="stat-label">منصات</span>
+    </div>
+  </div>
+
+  <nav>
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-title">الرئيسية</li>
+      <li><a href="{% url 'super_admin_overview' %}" class="{% if request.resolver_match.url_name == 'super_admin_overview' %}active{% endif %}">
+        <span class="nav-icon">📊</span> <span class="nav-text">نظرة عامة</span>
+        <span class="nav-badge" id="overview-badge">0</span>
+      </a></li>
+      <li><a href="{% url 'home' %}">
+        <span class="nav-icon">🌐</span> <span class="nav-text">الموقع العام</span>
+      </a></li>
+
+      <li class="sidebar-section-title">المكاتب 🆕</li>
+      <li><a href="{% url 'super_admin_offices_list' %}" class="{% if request.resolver_match.url_name == 'super_admin_offices_list' %}active{% endif %}">
+        <span class="nav-icon">🏢</span> <span class="nav-text">إدارة المكاتب</span>
+        <span class="nav-badge" id="offices-badge">0</span>
+      </a></li>
+
+      <li class="sidebar-section-title">المنصات 🆕</li>
+      <li><a href="{% url 'super_admin_platforms_list' %}" class="{% if request.resolver_match.url_name == 'super_admin_platforms_list' %}active{% endif %}">
+        <span class="nav-icon">🌐</span> <span class="nav-text">إدارة المنصات</span>
+        <span class="nav-badge" id="platforms-badge">0</span>
+      </a></li>
+
+      <li class="sidebar-section-title">الإدارة</li>
+      <li><a href="{% url 'super_admin_dashboards' %}" class="{% if request.resolver_match.url_name == 'super_admin_dashboards' %}active{% endif %}">
+        <span class="nav-icon">🖥️</span> <span class="nav-text">اللوحات</span>
+        <span class="nav-badge" id="dashboards-badge">0</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_users' %}" class="{% if request.resolver_match.url_name == 'super_admin_users' %}active{% endif %}">
+        <span class="nav-icon">👥</span> <span class="nav-text">المستخدمون</span>
+        <span class="nav-badge" id="users-badge">0</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_audit_log' %}" class="{% if request.resolver_match.url_name == 'super_admin_audit_log' %}active{% endif %}">
+        <span class="nav-icon">📋</span> <span class="nav-text">سجل التدقيق</span>
+        <span class="nav-badge warning" id="audit-badge">0</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_sessions' %}" class="{% if request.resolver_match.url_name == 'super_admin_sessions' %}active{% endif %}">
+        <span class="nav-icon">🔒</span> <span class="nav-text">الجلسات</span>
+        <span class="nav-badge" id="sessions-badge">0</span>
+      </a></li>
+
+      <li class="sidebar-section-title">الوظائف المتقدمة 🆕</li>
+      <li><a href="{% url 'super_admin_notifications' %}" class="{% if request.resolver_match.url_name == 'super_admin_notifications' %}active{% endif %}">
+        <span class="nav-icon">🔔</span> <span class="nav-text">الإشعارات</span>
+        <span class="nav-badge" id="notifications-badge">0</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_reports' %}" class="{% if request.resolver_match.url_name == 'super_admin_reports' %}active{% endif %}">
+        <span class="nav-icon">📊</span> <span class="nav-text">التقارير</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_analytics' %}" class="{% if request.resolver_match.url_name == 'super_admin_analytics' %}active{% endif %}">
+        <span class="nav-icon">�</span> <span class="nav-text">التحليلات</span>
+      </a></li>
+      <li><a href="{% url 'super_admin_tasks' %}" class="{% if request.resolver_match.url_name == 'super_admin_tasks' %}active{% endif %}">
+        <span class="nav-icon">✅</span> <span class="nav-text">المهام</span>
+        <span class="nav-badge warning" id="tasks-badge">0</span>
+      </a></li>
+
+      <li class="sidebar-section-title">النظام</li>
+      <li><a href="#" onclick="showSystemTools()">
+        <span class="nav-icon">🔧</span> <span class="nav-text">أدوات النظام</span>
+      </a></li>
+      <li><a href="#" onclick="showSystemSettings()">
+        <span class="nav-icon">⚙️</span> <span class="nav-text">الإعدادات</span>
+      </a></li>
+
+      <li class="sidebar-section-title">العودة</li>
+      <li><a href="{% url 'dashboard' %}">
+        <span class="nav-icon">📊</span> <span class="nav-text">لوحة الدلال</span>
+      </a></li>
+      <li><a href="{% url 'logout' %}" class="logout-link">
+        <span class="nav-icon">🚪</span> <span class="nav-text">تسجيل الخروج</span>
+      </a></li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer">
+    <div class="system-status">
+      <div class="status-indicator online"></div>
+      <span>النظام متصل</span>
+    </div>
+    <div class="sidebar-version">
+      النسخة 2.0
+    </div>
+  </div>
+</aside>
+
+<style>
+/* Enhanced Sidebar Styles */
+.dashboard-sidebar {
+  background: linear-gradient(180deg, #0B0B0B 0%, #161616 100%);
+  color: white;
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 280px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.dashboard-sidebar.collapsed {
+  width: 80px;
+}
+
+.dashboard-sidebar.collapsed .brand-text,
+.dashboard-sidebar.collapsed .nav-text,
+.dashboard-sidebar.collapsed .sidebar-section-title,
+.dashboard-sidebar.collapsed .user-details,
+.dashboard-sidebar.collapsed .sidebar-stats,
+.dashboard-sidebar.collapsed .sidebar-footer {
+  display: none;
+}
+
+.dashboard-sidebar.collapsed .nav-icon {
+  margin: 0 auto;
+}
+
+.dashboard-sidebar {
+  transition: none !important;
+}
+
+.dashboard-sidebar-brand {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255, 122, 0, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-text h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.brand-text p {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.sidebar-toggle {
+  background: rgba(255, 122, 0, 0.1);
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+.user-info-card {
+  padding: 15px 20px;
+  background: rgba(255, 122, 0, 0.1);
+  margin: 15px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.user-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-name {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.user-role {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.user-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.user-status.online {
+  background: #2ecc71;
+  box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+}
+
+.sidebar-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 15px 15px;
+}
+
+.sidebar-stat {
+  background: rgba(255, 122, 0, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.stat-icon {
+  font-size: 1.2rem;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-section-title {
+  padding: 15px 20px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sidebar-nav li a {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-right: 3px solid transparent;
+  position: relative;
+}
+
+.sidebar-nav li a:hover {
+  background: rgba(0, 0, 0, 0.2);
+  color: white;
+}
+
+.sidebar-nav li a.active {
+  background: rgba(0, 0, 0, 0.3);
+  color: white;
+  border-right-color: #FF7A00;
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+  margin-left: 12px;
+  width: 25px;
+  text-align: center;
+}
+
+.nav-text {
+  flex: 1;
+}
+
+.nav-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nav-badge.warning {
+  background: rgba(231, 76, 60, 0.8);
+}
+
+.logout-link {
+  color: #EF4444 !important;
+}
+
+.logout-link:hover {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+.sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid rgba(255, 122, 0, 0.2);
+  margin-top: auto;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-indicator.online {
+  background: #2ecc71;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.5);
+}
+
+.sidebar-version {
+  font-size: 0.75rem;
+  opacity: 0.5;
+  text-align: center;
+}
+
+/* Responsive - Sidebar always visible from 1px to 1500px */
+@media (min-width: 1px) and (max-width: 1500px) {
+  .dashboard-sidebar {
+    transform: translateX(0) !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+}
+
+@media (min-width: 1501px) {
+  .dashboard-sidebar {
+    transform: translateX(0) !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+}
+</style>
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById('dashboard-sidebar');
+  sidebar.classList.toggle('collapsed');
+
+  // Save preference
+  localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+}
+
+// Load sidebar preference
+document.addEventListener('DOMContentLoaded', function() {
+  const sidebar = document.getElementById('dashboard-sidebar');
+  const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+
+  if (collapsed) {
+    sidebar.classList.add('collapsed');
+  }
+
+  // Load sidebar stats immediately
+  loadSidebarStats();
+});
+
+function loadSidebarStats() {
+  // Use Django context data instead of fetch
+  const safeSetText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && el !== null) {
+      el.textContent = value;
+    }
+  };
+
+  // Set stats from Django context
+  safeSetText('sidebar-offices', '{{ total_offices|default:"0" }}');
+  safeSetText('sidebar-users', '{{ total_users|default:"0" }}');
+  safeSetText('sidebar-platforms', '{{ total_platforms|default:"0" }}');
+  safeSetText('overview-badge', '{{ active_offices|default:"0" }}');
+  safeSetText('offices-badge', '{{ total_offices|default:"0" }}');
+  safeSetText('platforms-badge', '{{ total_platforms|default:"0" }}');
+  safeSetText('dashboards-badge', '{{ total_offices|default:"0" }}');
+  safeSetText('users-badge', '{{ total_users|default:"0" }}');
+  safeSetText('audit-badge', '0');
+  safeSetText('sessions-badge', '0');
+  safeSetText('notifications-badge', '{{ unread_notifications|default:"0" }}');
+  safeSetText('tasks-badge', '{{ pending_tasks|default:"0" }}');
+}
+
+function showSystemTools() {
+  alert('أدوات النظام - قيد التطوير');
+}
+
+function showSystemSettings() {
+  alert('إعدادات النظام - قيد التطوير');
+}
+</script>

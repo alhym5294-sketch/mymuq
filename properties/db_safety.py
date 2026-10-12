@@ -42,7 +42,6 @@ CORE_MODELS = [
     ('properties', 'Bid', 'المزايدات'),
     ('properties', 'Appointment', 'المواعيد والحجوزات'),
     ('properties', 'RealEstateContract', 'العقود العقارية'),
-    ('properties', 'BrokerPlanSubscription', 'الاشتراكات'),
     ('properties', 'Notification', 'الإشعارات'),
     ('properties', 'PropertyDocument', 'المستندات'),
     ('properties', 'CRMContact', 'جهات اتصال CRM'),

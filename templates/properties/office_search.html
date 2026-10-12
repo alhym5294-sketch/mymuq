@@ -1,0 +1,900 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}البحث عن المكاتب - نظام الدلال العراق{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+    :root {
+        --primary: #FF7A00;
+        --primary-dark: #E56D00;
+        --primary-light: #FF9F1C;
+        --primary-contrast: #FFFFFF;
+        --bg: #0B0B0B;
+        --bg-alt: #161616;
+        --bg-elevated: #1E1E1E;
+        --card-bg: #161616;
+        --text: #FFFFFF;
+        --text-light: #CFCFCF;
+        --text-muted: #9A9A9A;
+        --border: rgba(255, 122, 0, 0.18);
+        --border-strong: rgba(255, 159, 28, 0.35);
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+        --shadow-primary: 0 4px 24px rgba(255, 122, 0, 0.15);
+        --gradient-primary: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .search-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .search-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .search-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .search-header p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .search-form {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+    }
+
+    .search-form-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.2);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .btn-search {
+        background: var(--gradient-primary);
+        color: var(--primary-contrast);
+        border: none;
+        padding: 12px 30px;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-primary);
+    }
+
+    .btn-scan {
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 50px;
+    }
+
+    .btn-scan:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    /* Barcode Scanner Modal */
+    .barcode-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .barcode-modal.active {
+        display: flex;
+    }
+
+    .barcode-modal-content {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+    }
+
+    .barcode-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .barcode-modal-header h3 {
+        margin: 0;
+        color: var(--text);
+    }
+
+    .btn-close-modal {
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .btn-close-modal:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    #barcode-scanner {
+        width: 100%;
+        min-height: 300px;
+        background: var(--bg-elevated);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    #barcode-scanner video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .scanner-status {
+        margin-bottom: 15px;
+        padding: 10px;
+        background: var(--bg-elevated);
+        border-radius: var(--radius-md);
+        color: var(--text-muted);
+    }
+
+    .scanner-status.scanning {
+        color: var(--primary);
+        border: 1px solid var(--primary);
+    }
+
+    .scanner-status.success {
+        color: #28a745;
+        border: 1px solid #28a745;
+    }
+
+    .scanner-status.error {
+        color: #dc3545;
+        border: 1px solid #dc3545;
+    }
+
+    .btn-scan {
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 50px;
+    }
+
+    .btn-scan:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    /* Barcode Scanner Modal */
+    .barcode-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .barcode-modal.active {
+        display: flex;
+    }
+
+    .barcode-modal-content {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+    }
+
+    .barcode-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .barcode-modal-header h3 {
+        margin: 0;
+        color: var(--text);
+    }
+
+    .btn-close-modal {
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .btn-close-modal:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    #barcode-scanner {
+        width: 100%;
+        min-height: 300px;
+        background: var(--bg-elevated);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    #barcode-scanner video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .scanner-status {
+        margin-bottom: 15px;
+        padding: 10px;
+        background: var(--bg-elevated);
+        border-radius: var(--radius-md);
+        color: var(--text-muted);
+    }
+
+    .scanner-status.scanning {
+        color: var(--primary);
+        border: 1px solid var(--primary);
+    }
+
+    .scanner-status.success {
+        color: #28a745;
+        border: 1px solid #28a745;
+    }
+
+    .scanner-status.error {
+        color: #dc3545;
+        border: 1px solid #dc3545;
+    }
+
+    .results-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+    }
+
+    .results-count {
+        font-size: 1.1rem;
+        color: var(--text);
+    }
+
+    .results-count strong {
+        color: var(--primary);
+    }
+
+    .offices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .office-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 25px;
+        transition: var(--transition);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .office-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .office-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+    }
+
+    .office-card:hover::before {
+        opacity: 1;
+    }
+
+    .office-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .office-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: var(--primary-contrast);
+        flex-shrink: 0;
+    }
+
+    .office-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .office-location {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .office-details {
+        margin-bottom: 20px;
+    }
+
+    .office-detail {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .office-detail:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .detail-value {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .office-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: var(--bg-elevated);
+        padding: 15px;
+        border-radius: var(--radius-md);
+        text-align: center;
+        border: 1px solid var(--border);
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    .office-footer {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-view {
+        flex: 1;
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 10px;
+        border-radius: var(--radius-md);
+        text-align: center;
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .btn-view:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+    }
+
+    .no-results i {
+        font-size: 4rem;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .no-results h3 {
+        color: var(--text);
+        margin-bottom: 10px;
+    }
+
+    .no-results p {
+        color: var(--text-muted);
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 40px;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 10px 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .pagination a:hover {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    .pagination .current {
+        background: var(--primary);
+        color: var(--primary-contrast);
+        border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+        .search-form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .offices-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .search-header h1 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-header">
+        <h1>🏢 البحث عن المكاتب العقارية</h1>
+        <p>ابحث عن المكاتب العقارية في جميع أنحاء العراق - يدعم البحث بالباركود 📷</p>
+    </div>
+
+    <form class="search-form" method="GET" action="">
+        <div class="search-form-row" style="grid-template-columns: 2fr 1fr 1fr auto;">
+            <div class="form-group">
+                <label for="q">اسم المكتب أو العنوان</label>
+                <input type="text"
+                       id="q"
+                       name="q"
+                       class="form-control"
+                       placeholder="ابحث عن مكتب..."
+                       value="{{ query }}">
+            </div>
+            <div class="form-group">
+                <label for="governorate">المحافظة</label>
+                <select id="governorate" name="governorate" class="form-control">
+                    <option value="">جميع المحافظات</option>
+                    {% for gov in governorates %}
+                    <option value="{{ gov }}" {% if governorate == gov %}selected{% endif %}>{{ gov }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="search_number">رقم البحث (باركود)</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text"
+                           id="search_number"
+                           name="search_number"
+                           class="form-control"
+                           placeholder="رقم البحث أو امسح الباركود..."
+                           value="{{ search_number }}">
+                    <button type="button" class="btn-scan" onclick="openBarcodeScanner()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i>
+                بحث
+            </button>
+        </div>
+    </form>
+
+    {% if query or governorate or search_number %}
+    <div class="results-info">
+        <div class="results-count">
+            تم العثور على <strong>{{ total_offices }}</strong> مكتب
+        </div>
+        {% if query or governorate or search_number %}
+        <a href="{% url 'office_search' %}" style="color: var(--primary); text-decoration: none;">
+            <i class="fas fa-times"></i> مسح الفلاتر
+        </a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="results-info">
+        <div class="results-count">
+            إجمالي <strong>{{ total_offices }}</strong> مكتب
+        </div>
+    </div>
+    {% endif %}
+
+    {% if offices %}
+    <div class="offices-grid">
+        {% for office in offices %}
+        <div class="office-card">
+            <div class="office-header">
+                <div class="office-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <div class="office-name">{{ office.name }}</div>
+                    <div class="office-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        {{ office.governorate|default:"غير محدد" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="office-details">
+                <div class="office-detail">
+                    <span class="detail-label">رقم البحث</span>
+                    <span class="detail-value">{{ office.search_number|default:"غير محدد" }}</span>
+                </div>
+                <div class="office-detail">
+                    <span class="detail-label">العنوان</span>
+                    <span class="detail-value">{{ office.address|default:"غير محدد" }}</span>
+                </div>
+                <div class="office-detail">
+                    <span class="detail-label">الهاتف</span>
+                    <span class="detail-value">{{ office.phone|default:"غير متوفر" }}</span>
+                </div>
+            </div>
+
+            <div class="office-stats">
+                <div class="stat-box">
+                    <div class="stat-number">{{ office.broker_count }}</div>
+                    <div class="stat-label">دلال</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ office.property_count }}</div>
+                    <div class="stat-label">عقار</div>
+                </div>
+            </div>
+
+            <div class="office-footer">
+                <a href="{% url 'office_posts' office.id %}" class="btn-view">
+                    <i class="fas fa-th-large"></i> عرض منشورات المكتب
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if offices.has_other_pages %}
+    <div class="pagination">
+        {% if offices.has_previous %}
+        <a href="?page=1{% if query %}&q={{ query }}{% endif %}{% if governorate %}&governorate={{ governorate }}{% endif %}">
+            <i class="fas fa-angle-double-right"></i>
+        </a>
+        <a href="?page={{ offices.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if governorate %}&governorate={{ governorate }}{% endif %}">
+            <i class="fas fa-angle-right"></i>
+        </a>
+        {% endif %}
+
+        <span class="current">{{ offices.number }}</span>
+
+        {% if offices.has_next %}
+        <a href="?page={{ offices.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if governorate %}&governorate={{ governorate }}{% endif %}">
+            <i class="fas fa-angle-left"></i>
+        </a>
+        <a href="?page={{ offices.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if governorate %}&governorate={{ governorate }}{% endif %}">
+            <i class="fas fa-angle-double-left"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="no-results">
+        <i class="fas fa-search"></i>
+        <h3>لم يتم العثور على نتائج</h3>
+        <p>جرب البحث بكلمات مختلفة أو حدد محافظة أخرى</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Barcode Scanner Modal -->
+<div class="barcode-modal" id="barcode-modal">
+    <div class="barcode-modal-content">
+        <div class="barcode-modal-header">
+            <h3>📷 مسح الباركود</h3>
+            <button class="btn-close-modal" onclick="closeBarcodeScanner()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="scanner-status" id="scanner-status">
+            <i class="fas fa-info-circle"></i>
+            جاهز للمسح - اضغط "بدء المسح"
+        </div>
+        
+        <div id="barcode-scanner"></div>
+        
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+            <button class="btn-search" onclick="startScanning()">
+                <i class="fas fa-play"></i> بدء المسح
+            </button>
+            <button class="btn-search" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);" onclick="stopScanning()">
+                <i class="fas fa-stop"></i> إيقاف
+            </button>
+        </div>
+        
+        <p style="margin-top: 15px; color: var(--text-muted); font-size: 0.9rem;">
+            💡 ضع الباركود أمام الكاميرا للقراءة التلقائية
+        </p>
+    </div>
+</div>
+
+<script>
+let html5QrcodeScanner = null;
+let isScanning = false;
+
+function openBarcodeScanner() {
+    document.getElementById('barcode-modal').classList.add('active');
+    updateScannerStatus('ready', 'جاهز للمسح - اضغط "بدء المسح"');
+}
+
+function closeBarcodeScanner() {
+    document.getElementById('barcode-modal').classList.remove('active');
+    stopScanning();
+}
+
+function updateScannerStatus(status, message) {
+    const statusElement = document.getElementById('scanner-status');
+    statusElement.className = 'scanner-status';
+    
+    if (status === 'scanning') {
+        statusElement.classList.add('scanning');
+        statusElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + message;
+    } else if (status === 'success') {
+        statusElement.classList.add('success');
+        statusElement.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+    } else if (status === 'error') {
+        statusElement.classList.add('error');
+        statusElement.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + message;
+    } else {
+        statusElement.innerHTML = '<i class="fas fa-info-circle"></i> ' + message;
+    }
+}
+
+function startScanning() {
+    if (isScanning) return;
+    
+    updateScannerStatus('scanning', 'جاري البحث عن الكاميرا...');
+    
+    // Initialize HTML5-QRCode scanner
+    html5QrcodeScanner = new Html5Qrcode("barcode-scanner");
+    
+    const config = { 
+        fps: 10, 
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0
+    };
+    
+    html5QrcodeScanner.start(
+        { facingMode: "environment" },
+        config,
+        onScanSuccess,
+        onScanFailure
+    ).then(() => {
+        isScanning = true;
+        updateScannerStatus('scanning', 'جاري مسح الباركود...');
+    }).catch((err) => {
+        updateScannerStatus('error', 'فشل في تفعيل الكاميرا: ' + err);
+        console.error("Camera error:", err);
+    });
+}
+
+function stopScanning() {
+    if (html5QrcodeScanner && isScanning) {
+        html5QrcodeScanner.stop().then(() => {
+            isScanning = false;
+            updateScannerStatus('ready', 'جاهز للمسح - اضغط "بدء المسح"');
+        }).catch((err) => {
+            console.error("Failed to stop scanner:", err);
+        });
+    }
+}
+
+function onScanSuccess(decodedText, decodedResult) {
+    // Barcode scanned successfully
+    updateScannerStatus('success', 'تم قراءة الباركود: ' + decodedText);
+    
+    // Stop scanning
+    stopScanning();
+    
+    // Fill the search number field
+    document.getElementById('search_number').value = decodedText;
+    
+    // Close modal after a short delay
+    setTimeout(() => {
+        closeBarcodeScanner();
+        // Optionally auto-submit the search
+        document.querySelector('.search-form').submit();
+    }, 1500);
+}
+
+function onScanFailure(error) {
+    // Ignore scan failures (normal when no barcode in view)
+    // console.warn("Scan failure:", error);
+}
+
+// Close modal when clicking outside
+document.getElementById('barcode-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeBarcodeScanner();
+    }
+});
+
+// Handle escape key to close modal
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeBarcodeScanner();
+    }
+});
+</script>
+{% endblock %}

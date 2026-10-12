@@ -1,0 +1,396 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}المساعد الذكي - Dalal AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ai_smart_assistant_v2.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ai-assistant-page">
+    <!-- Sidebar: Conversation History -->
+    <aside class="conversations-sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">
+                <span class="sidebar-icon">💬</span>
+                المحادثات
+            </h2>
+            <button class="btn-new-chat" id="newChatBtn" title="محادثة جديدة">
+                <span>➕</span>
+            </button>
+        </div>
+
+        <div class="sidebar-search">
+            <input 
+                type="text" 
+                id="conversationSearch" 
+                placeholder="ابحث في المحادثات..." 
+                class="search-input"
+            >
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="conversations-list" id="conversationsList">
+            <!-- الوقت الحالي -->
+            <div class="conversation-group">
+                <div class="group-label">اليوم</div>
+                <div class="conversation-item active" data-conv-id="current">
+                    <div class="conv-icon">🤖</div>
+                    <div class="conv-info">
+                        <div class="conv-title">محادثة جديدة</div>
+                        <div class="conv-preview">كيف يمكنني مساعدتك؟</div>
+                    </div>
+                    <div class="conv-time">الآن</div>
+                </div>
+            </div>
+
+            <!-- أمثلة للمحادثات السابقة -->
+            <div class="conversation-group">
+                <div class="group-label">أمس</div>
+                <!-- سيتم ملؤها ديناميكياً من الـ backend -->
+            </div>
+
+            <div class="conversation-group">
+                <div class="group-label">هذا الأسبوع</div>
+                <!-- سيتم ملؤها ديناميكياً -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main-area">
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-left">
+                <div class="assistant-avatar-large">
+                    <span class="avatar-emoji">🤖</span>
+                    <span class="status-indicator"></span>
+                </div>
+                <div class="assistant-info">
+                    <h1 class="assistant-name">Dalal AI Assistant</h1>
+                    <p class="assistant-status">
+                        <span class="status-dot"></span>
+                        جاهز للمساعدة
+                    </p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-btn" id="settingsBtn" title="الإعدادات">
+                    <span>⚙️</span>
+                </button>
+                <button class="header-btn" id="clearChatBtn" title="مسح المحادثة">
+                    <span>🗑️</span>
+                </button>
+                <button class="header-btn" id="fullscreenBtn" title="ملء الشاشة">
+                    <span>⛶</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Actions Bar -->
+        <div class="quick-actions-bar" id="quickActionsBar">
+            <div class="quick-actions-scroll">
+                <button class="quick-action-btn" data-action="search_property" data-message="أبحث عن عقار">
+                    <span class="action-icon">🏠</span>
+                    <span class="action-label">بحث عقار</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="search_hotel" data-message="أبحث عن فندق في بغداد">
+                    <span class="action-icon">🏨</span>
+                    <span class="action-label">فنادق</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="search_resort" data-message="أبحث عن منتجع">
+                    <span class="action-icon">🏝️</span>
+                    <span class="action-label">منتجعات</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="search_job" data-message="أبحث عن وظيفة">
+                    <span class="action-icon">💼</span>
+                    <span class="action-label">وظائف</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="search_service" data-message="أحتاج خدمة كهربائي">
+                    <span class="action-icon">🔧</span>
+                    <span class="action-label">خدمات</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="search_auction" data-message="عرض المزادات المتاحة">
+                    <span class="action-icon">🔨</span>
+                    <span class="action-label">مزادات</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="price_estimate" data-message="تقدير سعر عقار">
+                    <span class="action-icon">💰</span>
+                    <span class="action-label">تقدير سعر</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="broker_search" data-message="أبحث عن دلال موثوق">
+                    <span class="action-icon">👔</span>
+                    <span class="action-label">دلالين</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="market_analysis" data-message="تحليل السوق في الناصرية">
+                    <span class="action-icon">📊</span>
+                    <span class="action-label">تحليل السوق</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="investment_calc" data-message="حاسبة الاستثمار العقاري">
+                    <span class="action-icon">📈</span>
+                    <span class="action-label">حاسبة استثمار</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="location_info" data-message="معلومات عن منطقة الجادرية">
+                    <span class="action-icon">📍</span>
+                    <span class="action-label">معلومات موقع</span>
+                </button>
+                
+                <button class="quick-action-btn" data-action="travel_companies" data-message="شركات سفر موثوقة">
+                    <span class="action-icon">✈️</span>
+                    <span class="action-label">سفر وسياحة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messagesContainer">
+            <!-- Welcome Message -->
+            <div class="message assistant-message welcome-message">
+                <div class="message-avatar">
+                    <span class="avatar-emoji">🤖</span>
+                </div>
+                <div class="message-bubble">
+                    <div class="message-content">
+                        <h3>مرحباً بك في Dalal AI! 👋</h3>
+                        <p>أنا مساعدك الذكي للعقارات والخدمات. يمكنني مساعدتك في:</p>
+                        <ul class="feature-list">
+                            <li><span class="feature-icon">🏠</span> البحث عن عقارات للشراء أو الإيجار (داخل وخارج العراق)</li>
+                            <li><span class="feature-icon">🏨</span> حجز فنادق ومنتجعات</li>
+                            <li><span class="feature-icon">💼</span> البحث عن وظائف ومقدمي خدمات</li>
+                            <li><span class="feature-icon">💰</span> تقدير أسعار العقارات وتحليل السوق</li>
+                            <li><span class="feature-icon">📊</span> تحليل البيانات من الصور والمستندات</li>
+                            <li><span class="feature-icon">🎤</span> التعرف على الصوت ومعالجة الملفات</li>
+                            <li><span class="feature-icon">📍</span> معلومات عن المواقع والمناطق</li>
+                            <li><span class="feature-icon">🤝</span> التواصل مع الدلالين والوسطاء</li>
+                        </ul>
+                        <p class="tip"><strong>💡 نصيحة:</strong> يمكنك رفع صور، مستندات، أو ملفات السيرة الذاتية لتحليلها!</p>
+                    </div>
+                    <div class="message-footer">
+                        <span class="message-time">الآن</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator (hidden by default) -->
+            <div class="message assistant-message typing-indicator-message" id="typingIndicator" style="display: none;">
+                <div class="message-avatar">
+                    <span class="avatar-emoji">🤖</span>
+                </div>
+                <div class="message-bubble typing-bubble">
+                    <div class="typing-animation">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area" id="inputArea">
+            <!-- File Preview Area (hidden by default) -->
+            <div class="file-preview-area" id="filePreviewArea" style="display: none;">
+                <div class="file-preview-content" id="filePreviewContent">
+                    <!-- سيتم ملؤها ديناميكياً -->
+                </div>
+                <button class="remove-file-btn" id="removeFileBtn" title="إزالة الملف">
+                    <span>✕</span>
+                </button>
+            </div>
+
+            <!-- Voice Recording Indicator (hidden by default) -->
+            <div class="voice-recording-indicator" id="voiceRecordingIndicator" style="display: none;">
+                <div class="recording-animation">
+                    <span class="recording-pulse"></span>
+                    <span class="recording-icon">🎤</span>
+                </div>
+                <div class="recording-info">
+                    <span class="recording-text">جاري التسجيل...</span>
+                    <span class="recording-timer" id="recordingTimer">0:00</span>
+                </div>
+                <button class="stop-recording-btn" id="stopRecordingBtn">
+                    <span>⏹️</span>
+                    إيقاف
+                </button>
+            </div>
+
+            <!-- Input Controls -->
+            <div class="input-controls">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="messageInput" 
+                        class="message-input" 
+                        placeholder="اكتب رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"
+                        rows="1"
+                    ></textarea>
+                </div>
+
+                <div class="input-actions">
+                    <!-- File Upload Button -->
+                    <button class="input-action-btn" id="fileUploadBtn" title="رفع ملف (صورة، مستند، سيرة ذاتية)">
+                        <span class="btn-icon">📎</span>
+                    </button>
+                    <input 
+                        type="file" 
+                        id="fileInput" 
+                        accept="image/*,.pdf,.doc,.docx,.txt"
+                        style="display: none;"
+                    >
+
+                    <!-- Voice Input Button -->
+                    <button class="input-action-btn" id="voiceInputBtn" title="تسجيل صوتي">
+                        <span class="btn-icon">🎤</span>
+                    </button>
+
+                    <!-- Camera Button -->
+                    <button class="input-action-btn" id="cameraBtn" title="التقاط صورة">
+                        <span class="btn-icon">📷</span>
+                    </button>
+
+                    <!-- Send Button -->
+                    <button class="send-btn" id="sendBtn" title="إرسال (Enter)">
+                        <span class="send-icon">➤</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Footer -->
+            <div class="input-footer">
+                <div class="input-hints">
+                    <span class="hint-item">💡 <strong>نصيحة:</strong> استخدم الأوامر الصوتية أو ارفع صور العقارات لتحليلها</span>
+                </div>
+                <div class="input-stats">
+                    <span class="char-count" id="charCount">0/2000</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Panel (hidden by default) -->
+    <div class="settings-panel" id="settingsPanel" style="display: none;">
+        <div class="settings-header">
+            <h3>⚙️ إعدادات المساعد الذكي</h3>
+            <button class="close-settings-btn" id="closeSettingsBtn">✕</button>
+        </div>
+        <div class="settings-content">
+            <div class="setting-item">
+                <label class="setting-label">
+                    <input type="checkbox" id="soundEnabled" checked>
+                    <span>تفعيل الأصوات</span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">
+                    <input type="checkbox" id="notificationsEnabled" checked>
+                    <span>إشعارات الرسائل</span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">
+                    <input type="checkbox" id="autoScrollEnabled" checked>
+                    <span>التمرير التلقائي</span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">
+                    <span>حجم الخط</span>
+                    <select id="fontSizeSelect">
+                        <option value="small">صغير</option>
+                        <option value="medium" selected>متوسط</option>
+                        <option value="large">كبير</option>
+                    </select>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">
+                    <span>اللغة المفضلة</span>
+                    <select id="languageSelect">
+                        <option value="ar" selected>العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates for Dynamic Content -->
+<template id="userMessageTemplate">
+    <div class="message user-message">
+        <div class="message-bubble">
+            <div class="message-content"></div>
+            <div class="message-footer">
+                <span class="message-time"></span>
+                <span class="message-status">✓✓</span>
+            </div>
+        </div>
+        <div class="message-avatar">
+            <span class="avatar-emoji">👤</span>
+        </div>
+    </div>
+</template>
+
+<template id="assistantMessageTemplate">
+    <div class="message assistant-message">
+        <div class="message-avatar">
+            <span class="avatar-emoji">🤖</span>
+        </div>
+        <div class="message-bubble">
+            <div class="message-content"></div>
+            <div class="message-footer">
+                <span class="message-time"></span>
+                <div class="message-actions">
+                    <button class="msg-action-btn" title="نسخ">📋</button>
+                    <button class="msg-action-btn" title="مشاركة">🔗</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<template id="resultCardTemplate">
+    <div class="result-card">
+        <div class="result-card-image">
+            <img src="" alt="">
+            <span class="result-badge"></span>
+        </div>
+        <div class="result-card-content">
+            <h4 class="result-title"></h4>
+            <p class="result-location"></p>
+            <div class="result-price"></div>
+            <div class="result-specs"></div>
+            <div class="result-actions">
+                <button class="result-btn primary-btn">عرض التفاصيل</button>
+                <button class="result-btn secondary-btn">تواصل</button>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/ai_smart_assistant_v2.js' %}"></script>
+<script>
+    // Initialize assistant when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        window.aiAssistant = new DalalAIAssistant({
+            apiBaseUrl: '/api/ai/smart/',
+            csrfToken: document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+            userId: {{ request.user.id|default:'null' }},
+            userName: '{{ request.user.get_full_name|default:request.user.username }}',
+        });
+    });
+</script>
+{% endblock %}

@@ -337,34 +337,39 @@ document.addEventListener('DOMContentLoaded', function() {
     const content = messageInput.value.trim();
     if (!content) return;
     
-    const formData = new FormData(messageForm);
-    
-    fetch('{% url "send_message" %}', {
+    fetch('{% url "api_messenger_send" %}', {
       method: 'POST',
-      body: formData,
       headers: {
+        'Content-Type': 'application/json',
         'X-CSRFToken': document.querySelector('[name="csrfmiddlewaretoken"]').value
-      }
+      },
+      body: JSON.stringify({
+        conversation_id: '{{ conversation.conversation_id }}',
+        content: content
+      })
     })
     .then(response => response.json())
     .then(data => {
-      if (data.success) {
+      if (data.success && data.message) {
         // إضافة الرسالة إلى الواجهة
-        const messageHtml = `
-          <div class="message-item message-sent">
-            <div class="message-bubble">
-              <div class="message-content">${data.content}</div>
-              <div class="message-meta">
-                <span class="message-time">الآن</span>
-                <span class="message-status">✓</span>
-              </div>
-            </div>
-          </div>
-        `;
-        
-        messagesContent.insertAdjacentHTML('beforeend', messageHtml);
+        const item = document.createElement('div');
+        item.className = 'message-item message-sent';
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.textContent = data.message.content;
+        const meta = document.createElement('div');
+        meta.className = 'message-meta';
+        meta.innerHTML = '<span class="message-time">الآن</span> <span class="message-status">✓</span>';
+        bubble.appendChild(contentDiv);
+        bubble.appendChild(meta);
+        item.appendChild(bubble);
+        messagesContent.appendChild(item);
         messageInput.value = '';
         messagesContent.scrollTop = messagesContent.scrollHeight;
+      } else if (data.error) {
+        alert(data.error);
       }
     })
     .catch(error => {

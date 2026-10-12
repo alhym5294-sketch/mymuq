@@ -7,7 +7,7 @@
 <a href="{% url 'dashboard' %}" class="btn btn-outline">لوحة التحكم الرئيسية</a>
 <a href="{% url 'user_moderation_panel' %}" class="btn btn-primary">👥 مراقبة المستخدمين</a>
 <a href="{% url 'user_monitoring_panel' %}" class="btn btn-primary">🔍 مراقبة متقدمة</a>
-<a href="{% url 'subscription_renewal_requests_list' %}" class="btn btn-warning">🔄 طلبات التجديد</a>
+{#  #}
 <a href="{% url 'admin_notification_panel' %}" class="btn btn-info">🔔 إدارة الإشعارات</a>
 <a href="{% url 'admin_bulk_messaging' %}" class="btn btn-success">💬 رسائل الإدارة</a>
 <a href="{% url 'appointments_management' %}" class="btn btn-outline">📅 مواعيد المستخدمين</a>
@@ -19,6 +19,62 @@
   background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
   min-height: 100vh;
   padding: 2rem;
+}
+
+/* Ensure dashboard actions are visible */
+.dashboard-quick-actions {
+  display: flex !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.dashboard-quick-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: white !important;
+  background: #FF7A00 !important;
+  border: 1px solid #FF7A00 !important;
+}
+
+.dashboard-quick-actions .btn.btn-outline {
+  background: transparent !important;
+  color: #FF7A00 !important;
+  border: 1px solid #FF7A00 !important;
+}
+
+.dashboard-quick-actions .btn.btn-primary {
+  background: #FF7A00 !important;
+  color: white !important;
+  border: 1px solid #FF7A00 !important;
+}
+
+.dashboard-quick-actions .btn.btn-info {
+  background: #17a2b8 !important;
+  color: white !important;
+  border: 1px solid #17a2b8 !important;
+}
+
+.dashboard-quick-actions .btn.btn-success {
+  background: #28a745 !important;
+  color: white !important;
+  border: 1px solid #28a745 !important;
+}
+
+.dashboard-quick-actions .btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+  opacity: 0.9 !important;
 }
 
 .stats-grid {
@@ -450,102 +506,10 @@
       <a href="{% url 'broker_create' %}" class="btn btn-outline">👔 إضافة دلال</a>
       <a href="{% url 'broker_list' %}" class="btn btn-outline">📋 إدارة الدلالين</a>
       <a href="{% url 'auction_approval' %}" class="btn btn-outline">🔨 موافقة المزادات</a>
-      <a href="{% url 'subscription_plans_list' %}" class="btn btn-outline">⭐ خطط الاشتراك</a>
+{#       #}
       <a href="/admin/" target="_blank" class="btn btn-outline">🔧 Django Admin</a>
-      {% if request.user.is_staff or request.user.is_superuser %}
-      <a href="{% url 'activity_log' %}" class="btn btn-outline">📋 سجل النشاطات</a>
-      {% endif %}
-    </div>
-  </div>
-
-  <!-- إضافة عقارات -->
-  <div class="card">
-    <h3>🏠 إضافة عقارات</h3>
-    <div class="quick-actions">
-      <a href="{% url 'dynamic_add_property' %}?category=inside_iraq" class="btn btn-primary">🏠 عقارات داخل العراق</a>
-      <a href="{% url 'dynamic_add_property' %}?category=outside_iraq" class="btn btn-primary">🌍 عقارات خارج العراق</a>
-      <a href="{% url 'dynamic_add_property' %}?category=hotel" class="btn btn-primary">🏨 فنادق</a>
-      <a href="{% url 'dynamic_add_property' %}?category=resort" class="btn btn-primary">🏖️ منتجعات وأماكن سياحية</a>
-    </div>
-  </div>
-</div>
-
-<div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); margin-top: 1.5rem;">
-  <!-- العقارات المعلقة -->
-  {% if pending_properties_list %}
-  <div class="card">
-    <div class="card-header">
-      <h3>🏠 العقارات المعلقة</h3>
-      <a href="{% url 'dashboard' %}" class="view-all">عرض الكل</a>
-    </div>
-    <div class="pending-list">
-      {% for property in pending_properties_list %}
-      <div class="pending-item">
-        <div class="pending-info">
-          <div class="pending-title">{{ property.display_title|truncatechars:40 }}</div>
-          <div class="pending-meta">
-            <span>👤 {{ property.owner.username }}</span>
-            <span>📅 {{ property.created_at|timesince }}</span>
-          </div>
-        </div>
-        <a href="{% url 'edit_property' property.id %}" class="btn btn-sm btn-outline">مراجعة</a>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- المدفوعات المعلقة -->
-  {% if pending_payments_list %}
-  <div class="card">
-    <div class="card-header">
-      <h3>💳 المدفوعات المعلقة</h3>
-      <a href="#" class="view-all">عرض الكل</a>
-    </div>
-    <div class="pending-list">
-      {% for payment in pending_payments_list %}
-      <div class="pending-item">
-        <div class="pending-info">
-          <div class="pending-title">{{ payment.property.display_title|truncatechars:40 }}</div>
-          <div class="pending-meta">
-            <span>👤 {{ payment.broker.display_name }}</span>
-            <span>💰 {{ payment.total_amount }} د.ع</span>
-            <span>📅 {{ payment.created_at|timesince }}</span>
-          </div>
-        </div>
-        <div class="pending-actions">
-          <a href="{% url 'approve_property_payment' payment.id %}" class="btn btn-sm btn-success">قبول</a>
-          <a href="{% url 'reject_property_payment' payment.id %}" class="btn btn-sm btn-danger">رفض</a>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- طلبات الاشتراك المعلقة -->
-  {% if pending_subscription_requests_list %}
-  <div class="card">
-    <div class="card-header">
-      <h3>⭐ طلبات الاشتراك المعلقة</h3>
-      <a href="{% url 'subscription_plans_list' %}" class="view-all">عرض الكل</a>
-    </div>
-    <div class="pending-list">
-      {% for request in pending_subscription_requests_list %}
-      <div class="pending-item">
-        <div class="pending-info">
-          <div class="pending-title">{{ request.broker.display_name }}</div>
-          <div class="pending-meta">
-            <span>📦 {{ request.requested_plan.name }}</span>
-            <span>📅 {{ request.created_at|timesince }}</span>
-          </div>
-        </div>
-        <a href="#" class="btn btn-sm btn-outline">مراجعة</a>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
+      
+  #}
 
   <!-- المستخدمين الجدد -->
   {% if new_users_list %}

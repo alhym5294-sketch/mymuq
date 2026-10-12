@@ -610,18 +610,75 @@
         width: 100%;
     }
 }
+
+.pinned-strip {
+    background: #1c1a12;
+    border-bottom: 1px solid #3a3320;
+    padding: .5rem 1rem;
+    max-height: 90px;
+    overflow-y: auto;
+}
+.pinned-item {
+    color: #ddd;
+    font-size: .85rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: 2px 0;
+}
+.pinned-item small { color: #998; }
+.pinned-item .pin-unpin {
+    background: none;
+    border: 1px solid #555;
+    color: #ccc;
+    border-radius: 5px;
+    font-size: .72rem;
+    cursor: pointer;
+    padding: 1px 7px;
+}
+.pin-badge { margin-inline-start: .4rem; }
+.pin-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: .45;
+    font-size: .8rem;
+}
+.pin-toggle:hover { opacity: 1; }
 </style>
 
 <script>
 let currentConversation = null;
 let websocket = null;
 let conversations = [];
+let currentMessages = [];
 
 // Load conversations on page load
 document.addEventListener('DOMContentLoaded', function() {
     loadConversations();
     loadUsers();
+    startPollingFallback();
 });
+
+// Polling fallback: when the WebSocket is down, still pick up new messages
+let pollingTimer = null;
+function startPollingFallback() {
+    if (pollingTimer) return;
+    pollingTimer = setInterval(async () => {
+        if (!currentConversation || wsManager.isConnected()) return;
+        try {
+            const response = await fetch(`/api/conversations/${currentConversation}/messages/`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const messages = data.results || data;
+            if (Array.isArray(messages)) {
+                messages.forEach(addMessageToChat);
+            }
+        } catch (error) {
+            // Silent: retried on the next tick
+        }
+    }, 8000);
+}
 
 async function loadConversations() {
     try {
@@ -688,15 +745,67 @@ function formatTime(timestamp) {
 
 async function openConversation(conversationId) {
     currentConversation = conversationId;
+    window.currentConversationId = conversationId;
     renderConversations(conversations);
     
     try {
         const response = await fetch(`/api/conversations/${conversationId}/messages/`);
         const messages = await response.json();
-        renderChatView(conversationId, messages.results || messages);
+        currentMessages = messages.results || messages;
+        renderChatView(conversationId, currentMessages);
+        renderPinnedStrip();
         connectWebSocket(conversationId);
     } catch (error) {
         console.error('Error loading conversation:', error);
+    }
+}
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+function renderPinnedStrip() {
+    const el = document.getElementById('pinnedStrip');
+    if (!el) return;
+    const pinned = (currentMessages || []).filter(m => m.is_pinned);
+    if (!pinned.length) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+    }
+    el.style.display = 'block';
+    el.innerHTML = pinned.map(m => `
+        <div class="pinned-item">
+            📌 ${escapeHtml((m.content || '[مرفق]').slice(0, 60))}
+            ${m.pinned_by_name ? `<small>— ${escapeHtml(m.pinned_by_name)} · ${formatTime(m.pinned_at)}</small>` : ''}
+            <button class="pin-unpin" onclick="togglePin('${m.db_id}', false)">إلغاء</button>
+        </div>`).join('');
+}
+
+async function togglePin(dbId, pin) {
+    if (!dbId) return;
+    try {
+        const resp = await fetch(`/api/messages/${dbId}/${pin ? 'pin' : 'unpin'}/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken()},
+            body: '{}'
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok) {
+            const m = (currentMessages || []).find(x => String(x.db_id) === String(dbId));
+            if (m) {
+                m.is_pinned = pin;
+                m.pinned_by_name = pin ? '{{ request.user.username }}' : null;
+                m.pinned_at = pin ? new Date().toISOString() : null;
+            }
+            renderPinnedStrip();
+        } else {
+            showNotification(data.error || 'فشلت العملية');
+        }
+    } catch (error) {
+        showNotification('تعذّر تحديث التثبيت');
     }
 }
 
@@ -719,6 +828,8 @@ function renderChatView(conversationId, messages) {
             </div>
             <div class="connection-status" id="connectionStatus">غير متصل</div>
         </div>
+
+        <div class="pinned-strip" id="pinnedStrip" style="display:none;"></div>
 
         <div class="chat-messages" id="chatMessages">
             ${messages.map(msg => renderMessage(msg)).join('')}
@@ -745,7 +856,7 @@ function renderMessage(msg) {
     const statusIcon = isSent ? `<span class="message-status" data-message-id="${msg.message_id}">✓</span>` : '';
 
     // Handle different message types
-    let contentHtml = msg.content;
+    let contentHtml = escapeHtml(msg.content);
 
     if (msg.message_type === 'property' && msg.property_data) {
         contentHtml = renderPropertyCard(msg.property_data);
@@ -756,18 +867,20 @@ function renderMessage(msg) {
     }
 
     return `
-        <div class="message ${isSent ? 'sent' : 'received'}" data-message-id="${msg.message_id}">
+        <div class="message ${isSent ? 'sent' : 'received'}" data-message-id="${msg.message_id}" data-db-id="${msg.db_id || ''}">
             <div class="message-avatar">
                 ${isSent ? '👤' : '👤'}
             </div>
             <div class="message-content">
                 <div class="message-bubble">
                     ${contentHtml}
+                    ${msg.is_pinned ? '<span class="pin-badge" title="مثبتة">📌</span>' : ''}
                 </div>
                 <div class="message-time">
                     ${formatTime(msg.created_at)}
                     ${msg.is_edited ? '<span class="edited-badge">✏️</span>' : ''}
                     ${statusIcon}
+                    ${msg.db_id ? `<button class="pin-toggle" title="${msg.is_pinned ? 'إلغاء التثبيت' : 'تثبيت'}" onclick="togglePin('${msg.db_id}', ${msg.is_pinned ? 'false' : 'true'})">📌</button>` : ''}
                 </div>
             </div>
         </div>
@@ -777,10 +890,10 @@ function renderMessage(msg) {
 function renderPropertyCard(property) {
     return `
         <div class="message-card">
-            ${property.image ? `<img src="${property.image}" class="message-card-image" alt="${property.display_title}">` : ''}
-            <div class="message-card-title">${property.display_title}</div>
-            <div class="message-card-info">📍 ${property.location}</div>
-            <div class="message-card-price">💰 ${property.price} د.ع</div>
+            ${property.image ? `<img src="${escapeHtml(property.image)}" class="message-card-image" alt="${escapeHtml(property.display_title)}">` : ''}
+            <div class="message-card-title">${escapeHtml(property.display_title)}</div>
+            <div class="message-card-info">📍 ${escapeHtml(property.location)}</div>
+            <div class="message-card-price">💰 ${escapeHtml(property.price)} د.ع</div>
             <a href="/property/${property.id}/" class="message-card-button" target="_blank">عرض العقار</a>
         </div>
     `;
@@ -789,10 +902,10 @@ function renderPropertyCard(property) {
 function renderHotelCard(hotel) {
     return `
         <div class="message-card">
-            <div class="message-card-title">🏨 ${hotel.name}</div>
-            <div class="message-card-info">📍 ${hotel.city}, ${hotel.country}</div>
-            <div class="message-card-info">⭐ ${hotel.rating}/5</div>
-            ${hotel.price_per_night ? `<div class="message-card-price">💰 ${hotel.price_per_night}/ليلة</div>` : ''}
+            <div class="message-card-title">🏨 ${escapeHtml(hotel.name)}</div>
+            <div class="message-card-info">📍 ${escapeHtml(hotel.city)}, ${escapeHtml(hotel.country)}</div>
+            <div class="message-card-info">⭐ ${escapeHtml(hotel.rating)}/5</div>
+            ${hotel.price_per_night ? `<div class="message-card-price">💰 ${escapeHtml(hotel.price_per_night)}/ليلة</div>` : ''}
             <a href="/hotel/${hotel.id}/" class="message-card-button" target="_blank">عرض الفندق</a>
         </div>
     `;
@@ -801,10 +914,10 @@ function renderHotelCard(hotel) {
 function renderResortCard(resort) {
     return `
         <div class="message-card">
-            <div class="message-card-title">🏖️ ${resort.name}</div>
-            <div class="message-card-info">📍 ${resort.city}, ${resort.country}</div>
-            <div class="message-card-info">⭐ ${resort.rating}/5</div>
-            ${resort.price_per_night ? `<div class="message-card-price">💰 ${resort.price_per_night}/ليلة</div>` : ''}
+            <div class="message-card-title">🏖️ ${escapeHtml(resort.name)}</div>
+            <div class="message-card-info">📍 ${escapeHtml(resort.city)}, ${escapeHtml(resort.country)}</div>
+            <div class="message-card-info">⭐ ${escapeHtml(resort.rating)}/5</div>
+            ${resort.price_per_night ? `<div class="message-card-price">💰 ${escapeHtml(resort.price_per_night)}/ليلة</div>` : ''}
             <a href="/resort/${resort.id}/" class="message-card-button" target="_blank">عرض المنتجع</a>
         </div>
     `;
@@ -838,6 +951,10 @@ function connectWebSocket(conversationId) {
     });
 
     wsManager.on('message', (data) => {
+        addMessageToChat(data.message);
+    });
+
+    wsManager.on('messageAck', (data) => {
         addMessageToChat(data.message);
     });
 
@@ -906,11 +1023,12 @@ function updateConnectionStatus(status) {
 
 function addMessageToChat(message) {
     const messagesContainer = document.getElementById('chatMessages');
-    if (messagesContainer) {
-        const messageHtml = renderMessage(message);
-        messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
-        scrollToBottom();
-    }
+    if (!messagesContainer || !message || !message.message_id) return;
+    // Deduplicate: the same message can arrive via ack, group broadcast or polling
+    if (messagesContainer.querySelector(`[data-message-id="${message.message_id}"]`)) return;
+    messagesContainer.insertAdjacentHTML('beforeend', renderMessage(message));
+    (currentMessages || (currentMessages = [])).push(message);
+    scrollToBottom();
 }
 
 function updateMessageInChat(message) {
@@ -1005,36 +1123,51 @@ function showNotification(message) {
     }, 3000);
 }
 
+function generateClientId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
 async function sendMessage() {
     const input = document.getElementById('messageInput');
     const content = input.value.trim();
 
     if (!content || !currentConversation) return;
 
+    // Idempotency key: repeated submissions of the same send are collapsed server-side
+    const clientId = generateClientId();
+
     // Send via WebSocket for real-time delivery
     if (wsManager.isConnected()) {
         wsManager.send({
             type: 'chat_message',
-            content: content
+            content: content,
+            client_message_id: clientId
         });
         input.value = '';
     } else {
         // Fallback to REST API if WebSocket not connected
         try {
-            const response = await fetch('/api/messages/send_message/', {
+            const response = await fetch(`/api/conversations/${currentConversation}/messages/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': getCSRFToken()
                 },
                 body: JSON.stringify({
-                    conversation_id: currentConversation,
                     message_type: 'text',
-                    content: content
+                    content: content,
+                    client_id: clientId
                 })
             });
 
             if (response.ok) {
+                const data = await response.json();
+                if (data.message) addMessageToChat(data.message);
                 input.value = '';
             }
         } catch (error) {

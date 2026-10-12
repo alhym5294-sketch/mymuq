@@ -4,8 +4,20 @@ Handles database backups with retention policies and S3 upload.
 """
 
 import os
+import sys
 import logging
 from datetime import datetime, timedelta
+
+# Ensure Django is set up before importing models
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+
+try:
+    import django
+    django.setup()
+except Exception:
+    # Django may not be set up during some imports
+    pass
+
 from django.conf import settings
 
 logger = logging.getLogger(__name__)

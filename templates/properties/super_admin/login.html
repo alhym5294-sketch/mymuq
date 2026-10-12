@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل دخول SuperAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card super-admin-login-card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="card-title mb-0">🔐 SuperAdmin Login</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-shield-alt"></i> منطقة محمية</h5>
+                        <p>هذه منطقة إدارية مخصصة للمشرفين الرئيسيين على النظام.</p>
+                    </div>
+                    
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="/super-admin/">
+                        
+                        <div class="form-group">
+                            <label for="username">اسم المستخدم</label>
+                            <input type="text" class="form-control" id="username" name="username" required placeholder="SuperAdmin">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">كلمة المرور</label>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="admin123">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-danger btn-block">
+                            <i class="fas fa-sign-in-alt"></i> دخول إلى SuperAdmin
+                        </button>
+                    </form>
+                    
+                    <div class="mt-3 text-center">
+                        <a href="/login/" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i> العودة للصفحة الرئيسية
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.super-admin-login-card {
+    margin-top: 50px;
+    border: 2px solid #dc3545;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.super-admin-login-card .card-header {
+    border-bottom: 2px solid #dc3545;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إيقاف مكتب - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="max-width: 600px; margin: 50px auto; padding: 30px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border);">
+            <div class="text-center">
+                <div style="font-size: 60px; margin-bottom: 20px;">⏸️</div>
+                <h2 style="color: var(--primary); margin-bottom: 20px;">تأكيد إيقاف المكتب</h2>
+                
+                <div style="background: var(--bg-elevated); padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: right;">
+                    <h3 style="color: var(--text); margin-bottom: 10px;">{{ office.name }}</h3>
+                    <p style="color: var(--text-muted); margin: 0;">{{ office.search_number }}</p>
+                    <p style="color: var(--text-muted); margin: 5px 0 0 0;">📍 {{ office.governorate|default:'' }} {% if office.city %}— {{ office.city }}{% endif %}</p>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid #F59E0B; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+                    <p style="color: #F59E0B; margin: 0; font-weight: bold;">
+                        ⚠️ هل أنت متأكد من إيقاف هذا المكتب؟
+                    </p>
+                    <p style="color: var(--text-muted); margin: 10px 0 0 0; font-size: 14px;">
+                        سيتم منع المكتب من إنشاء إعلانات جديدة ونشر العقارات. يمكن إعادة التفعيل في أي وقت.
+                    </p>
+                </div>
+                
+                <form method="post" style="text-align: right;">
+                    {% csrf_token %}
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600;">سبب الإيقاف:</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="أدخل سبب الإيقاف..." required></textarea>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600;">مدة الإيقاف:</label>
+                        <select name="until" class="form-control">
+                            <option value="indefinite">حتى إشعار آخر</option>
+                            <option value="24h">24 ساعة</option>
+                            <option value="7d">7 أيام</option>
+                            <option value="30d">30 يوم</option>
+                            <option value="90d">90 يوم</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <a href="{% url 'super_admin_offices_list' %}" class="btn" style="background: var(--bg-elevated); color: var(--text); padding: 12px 30px; border-radius: 8px; text-decoration: none; border: 1px solid var(--border); cursor: pointer;">
+                            إلغاء
+                        </a>
+                        <button type="submit" class="btn" style="background: #F59E0B; color: white; padding: 12px 30px; border-radius: 8px; border: none; cursor: pointer;">
+                            نعم، أوقف المكتب
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

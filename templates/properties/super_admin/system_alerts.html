@@ -1,0 +1,162 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}تنبيهات النظام - Super Admin{% endblock %}
+
+{% block super_admin_content %}
+<div class="super-admin-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-section">
+                <h1 class="dashboard-title">🔔 تنبيهات النظام</h1>
+                <p class="dashboard-subtitle">مراقبة وإدارة التنبيهات الحية للنظام</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">النوع:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?type='+this.value">
+                            <option value="all" {% if alert_type == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="critical" {% if alert_type == 'critical' %}selected{% endif %}>حرج</option>
+                            <option value="warning" {% if alert_type == 'warning' %}selected{% endif %}>تحذير</option>
+                            <option value="info" {% if alert_type == 'info' %}selected{% endif %}>معلومات</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الفئة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?category='+this.value+'&type={{ alert_type }}'">
+                            <option value="all" {% if category == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="system" {% if category == 'system' %}selected{% endif %}>النظام</option>
+                            <option value="security" {% if category == 'security' %}selected{% endif %}>الأمان</option>
+                            <option value="performance" {% if category == 'performance' %}selected{% endif %}>الأداء</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الحالة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?status='+this.value+'&type={{ alert_type }}&category={{ category }}'">
+                            <option value="all" {% if status == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="active" {% if status == 'active' %}selected{% endif %}>نشط</option>
+                            <option value="acknowledged" {% if status == 'acknowledged' %}selected{% endif %}>معترف به</option>
+                            <option value="resolved" {% if status == 'resolved' %}selected{% endif %}>تم الحل</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ type_counts.all }}</div>
+                <div style="color: var(--text-muted);">إجمالي التنبيهات</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">{{ type_counts.critical }}</div>
+                <div style="color: var(--text-muted);">تنبيهات حرجة</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">{{ type_counts.warning }}</div>
+                <div style="color: var(--text-muted);">تحذيرات</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ status_counts.resolved }}</div>
+                <div style="color: var(--text-muted);">تم الحل</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>العنوان</th>
+                            <th>الفئة</th>
+                            <th>الأولوية</th>
+                            <th>الحالة</th>
+                            <th>الوقت</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in page_obj %}
+                        <tr>
+                            <td>
+                                <span style="font-size: 24px;">
+                                    {% if alert.alert_type == 'critical' %}🔴
+                                    {% elif alert.alert_type == 'warning' %}🟡
+                                    {% elif alert.alert_type == 'info' %}🔵
+                                    {% else %}🟢{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>{{ alert.title }}</strong>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">{{ alert.message|truncatewords:10 }}</div>
+                            </td>
+                            <td>{{ alert.get_category_display }}</td>
+                            <td>
+                                <span class="badge" style="background: var(--bg-elevated); padding: 5px 10px; border-radius: 5px;">
+                                    {{ alert.get_priority_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ alert.status }}">
+                                    {{ alert.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ alert.created_at|timesince }} ago</td>
+                            <td>
+                                <a href="{% url 'super_admin_alert_detail' alert.id %}" class="btn btn-modern btn-sm btn-outline">
+                                    عرض التفاصيل
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-bell-slash" style="font-size: 48px; color: var(--text-muted); margin-bottom: 15px;"></i>
+                                <p style="color: var(--text-muted);">لا توجد تنبيهات</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div style="text-align: center; margin-top: 20px;">
+                    <nav>
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                            <li><a href="?page={{ page_obj.previous_page_number }}&type={{ alert_type }}&category={{ category }}&status={{ status }}">السابق</a></li>
+                            {% endif %}
+                            <li><span class="current">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span></li>
+                            {% if page_obj.has_next %}
+                            <li><a href="?page={{ page_obj.next_page_number }}&type={{ alert_type }}&category={{ category }}&status={{ status }}">التالي</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

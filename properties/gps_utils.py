@@ -9,6 +9,8 @@ from django.db.models import Q
 from django.conf import settings
 import logging
 
+from .constants import PUBLIC_LISTING_STATUSES
+
 logger = logging.getLogger(__name__)
 
 
@@ -163,7 +165,7 @@ class NearbyPropertyFinder:
             latitude__lte=max_lat,
             longitude__gte=min_lon,
             longitude__lte=max_lon,
-            status='available'
+            status__in=PUBLIC_LISTING_STATUSES
         )
         
         # Add additional filters
@@ -192,7 +194,7 @@ class NearbyPropertyFinder:
                         'distance_km': round(distance, 2),
                         'distance_miles': round(distance * 0.621371, 2),
                         'bearing': round(bearing, 2),
-                        'bearing_direction': GPSCalculator._get_bearing_direction(bearing)
+                        'bearing_direction': NearbyPropertyFinder._get_bearing_direction(bearing)
                     })
         
         # Sort by distance and limit results
@@ -237,7 +239,7 @@ class NearbyPropertyFinder:
             latitude__lte=max_lat,
             longitude__gte=min_lon,
             longitude__lte=max_lon,
-            status='available'
+            status__in=PUBLIC_LISTING_STATUSES
         )
         
         for key, value in filters.items():
@@ -323,6 +325,30 @@ class LocationValidator:
             bounds['min_lat'] <= lat <= bounds['max_lat'] and
             bounds['min_lon'] <= lon <= bounds['max_lon']
         )
+
+    @staticmethod
+    def validate_storable(lat, lon):
+        """Gate coordinates before they reach the database.
+
+        Rejects missing values, out-of-range numbers, and the 0,0 sentinel that
+        stands in no water off the coast of Ghana. Outside-Iraq listings are
+        legitimate, so Iraq bounds are advisory here, never a rejection.
+
+        Returns:
+            (is_valid, error, in_iraq)
+        """
+        try:
+            lat = float(lat)
+            lon = float(lon)
+        except (TypeError, ValueError):
+            return False, 'الإحداثيات يجب أن تكون أرقاماً', False
+        if not -90.0 <= lat <= 90.0:
+            return False, 'خط العرض يجب أن يكون بين -90 و 90', False
+        if not -180.0 <= lon <= 180.0:
+            return False, 'خط الطول يجب أن يكون بين -180 و 180', False
+        if lat == 0.0 and lon == 0.0:
+            return False, 'الإحداثيات (0، 0) ليست موقعاً صالحاً', False
+        return True, None, LocationValidator.validate_iraq_coordinates(lat, lon)
     
     @staticmethod
     def normalize_coordinates(lat: float, lon: float) -> Tuple[float, float]:

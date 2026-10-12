@@ -16,13 +16,13 @@ from django.contrib.auth.decorators import login_required
 
 from .models import Property, PropertyImage, PropertyVideo, PropertyDocument, SiteSettings, HotelPage, Job
 from .utils import get_public_properties, filter_properties, sort_properties
-from .services import SubscriptionService
 
 
+# Subscription system removed - all features are now open
 def subscription_required(view_func):
     """
-    Decorator to require active subscription for API endpoints.
-    Logs bypass attempts and blocks unauthorized access.
+    Decorator - DEPRECATED: Subscription system removed.
+    Now only checks for authentication and broker account.
     """
     @wraps(view_func)
     def _wrapped_view(request, *args, **kwargs):
@@ -41,23 +41,7 @@ def subscription_required(view_func):
                 'message': 'You must have a broker account to access this endpoint'
             }, status=403)
         
-        ip_address = request.META.get('REMOTE_ADDR')
-        user_agent = request.META.get('HTTP_USER_AGENT', '')
-        
-        # Check subscription before action
-        is_allowed, message = SubscriptionService.check_subscription_before_action(
-            request.user,
-            f"API access to {view_func.__name__}",
-            ip_address,
-            user_agent
-        )
-        
-        if not is_allowed:
-            return JsonResponse({
-                'error': 'Subscription required',
-                'message': message
-            }, status=403)
-        
+        # Subscription check removed - all features are now open
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 

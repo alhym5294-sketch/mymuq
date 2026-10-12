@@ -2,6 +2,10 @@
 
 {% block title %}تعديل عقار{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
 {% block content %}
 <div class="container" style="padding:2rem 0 3rem;max-width:900px">
   <h1 style="margin-bottom:1.5rem">تعديل: {{ property.display_title }}</h1>
@@ -39,6 +43,7 @@
           <input type="file" name="gallery_images" class="form-control" accept="image/*" multiple>
         </div>
       </div>
+      {% include 'properties/_location_picker.html' with lat_id='id_latitude' lng_id='id_longitude' %}
       <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
         <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
         <a href="{% url 'dashboard' %}" class="btn btn-outline">إلغاء</a>
@@ -46,4 +51,8 @@
     </form>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 {% endblock %}

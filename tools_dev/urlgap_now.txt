@@ -1,0 +1,61 @@
+WARNING 2026-10-09 16:29:26,628 web_push_service VAPID_PRIVATE_KEY not configured - push notifications will not work
+WARNING 2026-10-09 16:29:26,629 web_push_service VAPID_PUBLIC_KEY not configured - push notifications will not work
+INFO 2026-10-09 16:29:26,670 ai_agent_tools Registered tool: search_properties
+INFO 2026-10-09 16:29:26,671 ai_agent_tools Registered tool: get_property
+INFO 2026-10-09 16:29:26,671 ai_agent_tools Registered tool: search_agents
+INFO 2026-10-09 16:29:26,671 ai_agent_tools Registered tool: search_jobs
+INFO 2026-10-09 16:29:26,672 ai_agent_tools Registered tool: save_property
+INFO 2026-10-09 16:29:26,672 ai_agent_tools Registered tool: contact_agent
+INFO 2026-10-09 16:29:26,673 ai_agent_tools Registered tool: create_property_listing
+INFO 2026-10-09 16:29:27,005 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 16:29:27,006 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 16:29:27,007 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 16:29:27,007 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+INFO 2026-10-09 16:29:27,272 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 16:29:27,273 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 16:29:27,274 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 16:29:27,275 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+templates\properties\admin_chat.html: admin_chat
+templates\properties\base.html: office_search
+templates\properties\base.html: settings
+templates\properties\base.html: settings
+templates\properties\brokers_management_dashboard.html: admin_broker_subscriptions
+templates\properties\broker_channel_detail.html: channels
+templates\properties\broker_channel_detail.html: channels
+templates\properties\channel_public.html: message_create
+templates\properties\channel_public.html: property_create
+templates\properties\channel_public.html: property_create
+templates\properties\channel_public.html: hotel_detail
+templates\properties\contract_payments.html: payment_create
+templates\properties\contract_renewals_dashboard.html: renewal_request
+templates\properties\crm_dashboard.html: crm_contact_create
+templates\properties\login.html: social:begin
+templates\properties\office_detail.html: office_posts
+templates\properties\office_detail.html: office_search
+templates\properties\office_search.html: office_search
+templates\properties\office_search.html: office_posts
+templates\properties\paper_documents_dashboard.html: paper_document_upload
+templates\properties\password_change.html: settings
+templates\properties\password_change_done.html: settings
+templates\properties\property_detail_premium.html: property_booking
+templates\properties\property_detail_premium.html: property_offer
+templates\properties\property_detail_premium.html: property_negotiation
+templates\properties\register.html: social:begin
+templates\properties\service_provider_dashboard.html: toggle_advertisement_status
+templates\properties\service_provider_dashboard.html: toggle_advertisement_status
+templates\properties\settings_hub_enhanced.html: property_outside_create
+templates\properties\social_settings.html: social:disconnect
+templates\properties\social_settings.html: social:begin
+templates\properties\social_settings.html: social:disconnect
+templates\properties\social_settings.html: social:begin
+templates\properties\tasks_dashboard.html: task_create
+templates\properties\unified_marketplace.html: hotel_detail
+templates\properties\unified_marketplace.html: service_detail
+templates\properties\user_dashboard_enhanced.html: discover
+templates\properties\user_dashboard_enhanced.html: discover
+templates\properties\view_virtual_tour.html: track_tour_interaction
+templates\properties\super_admin\content_moderation.html: super_admin_moderate_content
+templates\properties\super_admin\office_detail.html: office_detail
+templates\properties\super_admin\office_detail.html: office_posts
+templates\properties\super_admin\system_alerts.html: super_admin_alert_detail
+missing_url_names=27 references=43

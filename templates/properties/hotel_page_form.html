@@ -121,6 +121,8 @@
                                     </div>
                                 </div>
                             </div>
+
+                            {% include 'properties/_location_picker.html' with lat_id='id_latitude' lng_id='id_longitude' %}
                         </div>
 
                         <div class="form-section">
@@ -344,4 +346,12 @@
     }
 }
 </style>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 {% endblock %}

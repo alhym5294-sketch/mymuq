@@ -70,8 +70,9 @@ class RateLimitMiddleware(MiddlewareMixin):
     def _get_client_id(self, request):
         """Get unique client identifier"""
         # Try to get user ID if authenticated
-        if request.user.is_authenticated:
-            return f"user_{request.user.id}"
+        user = getattr(request, 'user', None)
+        if user is not None and user.is_authenticated:
+            return f"user_{user.id}"
         
         # Fall back to IP address
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
@@ -214,8 +215,9 @@ class APIRateLimitMiddleware(MiddlewareMixin):
     
     def _get_client_id(self, request):
         """Get unique client identifier"""
-        if request.user.is_authenticated:
-            return f"api_user_{request.user.id}"
+        user = getattr(request, 'user', None)
+        if user is not None and user.is_authenticated:
+            return f"api_user_{user.id}"
         
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
         if x_forwarded_for:

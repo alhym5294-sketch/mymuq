@@ -1,0 +1,760 @@
+{% extends 'properties/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}إدارة العملاء - لوحة المكتب{% endblock %}
+
+{% block dashboard_title %}
+👥 إدارة العملاء
+{% endblock %}
+
+{% block dashboard_subtitle %}
+إدارة شاملة للعملاء والاستفسارات والمتابعة
+{% endblock %}
+
+{% block dashboard_actions %}
+<a href="#" class="btn btn-primary btn-sm">
+  <i class="fas fa-plus"></i> إضافة عميل
+</a>
+<a href="#" class="btn btn-outline btn-sm">
+  <i class="fas fa-download"></i> تصدير
+</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+.customers-dashboard {
+  padding: 0;
+}
+
+.customers-header {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+}
+
+.customers-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.customers-header h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.customers-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 1rem;
+}
+
+.customers-stats {
+  display: flex;
+  gap: 30px;
+}
+
+.customer-stat {
+  text-align: center;
+}
+
+.customer-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  display: block;
+}
+
+.customer-stat-label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+/* Search and Filters */
+.customers-filters {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filter-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Customers Grid */
+.customers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.customer-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.customer-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.customer-card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.customer-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.customer-info {
+  flex: 1;
+}
+
+.customer-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+  font-size: 1.1rem;
+}
+
+.customer-contact {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.customer-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.customer-status.active {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22C55E;
+}
+
+.customer-status.inactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+}
+
+.customer-status.lead {
+  background: rgba(245, 158, 11, 0.1);
+  color: #F59E0B;
+}
+
+.customer-details {
+  margin-bottom: 20px;
+}
+
+.customer-detail-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.customer-detail-item:last-child {
+  border-bottom: none;
+}
+
+.customer-detail-label {
+  color: var(--text-muted);
+}
+
+.customer-detail-value {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.customer-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.customer-action-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.customer-action-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.customer-action-btn.primary {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.customer-action-btn.primary:hover {
+  background: var(--primary-dark);
+}
+
+/* Inquiries Section */
+.inquiries-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.inquiries-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.inquiry-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.inquiry-item:last-child {
+  border-bottom: none;
+}
+
+.inquiry-item:hover {
+  background: var(--bg);
+}
+
+.inquiry-item.unread {
+  background: rgba(59, 130, 246, 0.05);
+  border-left: 3px solid #3B82F6;
+}
+
+.inquiry-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.inquiry-icon.new {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22C55E;
+}
+
+.inquiry-icon.pending {
+  background: rgba(245, 158, 11, 0.1);
+  color: #F59E0B;
+}
+
+.inquiry-icon.closed {
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+}
+
+.inquiry-content {
+  flex: 1;
+}
+
+.inquiry-title {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.inquiry-message {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.inquiry-property {
+  font-size: 0.8rem;
+  color: var(--primary);
+}
+
+.inquiry-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* CRM Pipeline */
+.pipeline-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pipeline-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.pipeline-stage {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.pipeline-stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.pipeline-stage-title {
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.pipeline-stage-count {
+  background: var(--primary);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pipeline-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pipeline-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pipeline-card:hover {
+  border-color: var(--primary);
+  transform: translateX(3px);
+}
+
+.pipeline-card-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+}
+
+.pipeline-card-property {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.pipeline-card-value {
+  font-size: 0.85rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.pipeline-card-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .customers-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .customers-stats {
+    width: 100%;
+    justify-content: space-around;
+  }
+  
+  .customers-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .pipeline-stages {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="customers-dashboard">
+  <!-- Customers Header -->
+  <div class="customers-header">
+    <div class="customers-header-content">
+      <div>
+        <h2>👥 إدارة العملاء</h2>
+        <p>إدارة شاملة للعملاء والاستفسارات والمتابعة</p>
+      </div>
+      <div class="customers-stats">
+        <div class="customer-stat">
+          <span class="customer-stat-value">145</span>
+          <span class="customer-stat-label">عميل</span>
+        </div>
+        <div class="customer-stat">
+          <span class="customer-stat-value">38</span>
+          <span class="customer-stat-label">استفسار نشط</span>
+        </div>
+        <div class="customer-stat">
+          <span class="customer-stat-value">12</span>
+          <span class="customer-stat-label">عملاء محتملين</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="customers-filters">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>البحث</label>
+        <input type="text" placeholder="ابحث باسم العميل أو رقم الهاتف...">
+      </div>
+      <div class="filter-group">
+        <label>الحالة</label>
+        <select>
+          <option value="all">الكل</option>
+          <option value="active">نشط</option>
+          <option value="inactive">غير نشط</option>
+          <option value="lead">عميل محتمل</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>المصدر</label>
+        <select>
+          <option value="all">الكل</option>
+          <option value="website">الموقع</option>
+          <option value="referral">التوصيات</option>
+          <option value="ads">الإعلانات</option>
+          <option value="social">وسائل التواصل</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary">بحث</button>
+      <button class="btn btn-outline">مسح الفلات</button>
+    </div>
+  </div>
+
+  <!-- CRM Pipeline -->
+  <div class="pipeline-section">
+    <div class="section-header">
+      <h3 class="section-title">📊 خط البيع CRM</h3>
+      <button class="btn btn-outline btn-sm">عرض الكل</button>
+    </div>
+    <div class="pipeline-stages">
+      <div class="pipeline-stage">
+        <div class="pipeline-stage-header">
+          <h4 class="pipeline-stage-title">جديد</h4>
+          <span class="pipeline-stage-count">8</span>
+        </div>
+        <div class="pipeline-cards">
+          <div class="pipeline-card">
+            <div class="pipeline-card-name">أحمد محمد</div>
+            <div class="pipeline-card-property">فيلا في المنصور</div>
+            <div class="pipeline-card-value">250,000,000 د.ع</div>
+            <div class="pipeline-card-time">منذ 2 ساعة</div>
+          </div>
+          <div class="pipeline-card">
+            <div class="pipeline-card-name">سارة علي</div>
+            <div class="pipeline-card-property">شقة في الكرادة</div>
+            <div class="pipeline-card-value">85,000,000 د.ع</div>
+            <div class="pipeline-card-time">منذ 5 ساعات</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="pipeline-stage">
+        <div class="pipeline-stage-header">
+          <h4 class="pipeline-stage-title">قيد المراجعة</h4>
+          <span class="pipeline-stage-count">5</span>
+        </div>
+        <div class="pipeline-cards">
+          <div class="pipeline-card">
+            <div class="pipeline-card-name">محمد حسن</div>
+            <div class="pipeline-card-property">أرض في الجادرية</div>
+            <div class="pipeline-card-value">120,000,000 د.ع</div>
+            <div class="pipeline-card-time">منذ يوم</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="pipeline-stage">
+        <div class="pipeline-stage-header">
+          <h4 class="pipeline-stage-title">مفاوضات</h4>
+          <span class="pipeline-stage-count">3</span>
+        </div>
+        <div class="pipeline-cards">
+          <div class="pipeline-card">
+            <div class="pipeline-card-name">كريم أحمد</div>
+            <div class="pipeline-card-property">فيلا في اليرموك</div>
+            <div class="pipeline-card-value">180,000,000 د.ع</div>
+            <div class="pipeline-card-time">منذ 3 أيام</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="pipeline-stage">
+        <div class="pipeline-stage-header">
+          <h4 class="pipeline-stage-title">مغلق</h4>
+          <span class="pipeline-stage-count">12</span>
+        </div>
+        <div class="pipeline-cards">
+          <div class="pipeline-card">
+            <div class="pipeline-card-name">فاطمة علي</div>
+            <div class="pipeline-card-property">شقة في المنصور</div>
+            <div class="pipeline-card-value">95,000,000 د.ع</div>
+            <div class="pipeline-card-time">منذ أسبوع</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Inquiries -->
+  <div class="inquiries-section">
+    <div class="section-header">
+      <h3 class="section-title">💬 الاستفسارات الأخيرة</h3>
+      <button class="btn btn-outline btn-sm">عرض الكل</button>
+    </div>
+    <div class="inquiries-list">
+      <div class="inquiry-item unread">
+        <div class="inquiry-icon new">💬</div>
+        <div class="inquiry-content">
+          <div class="inquiry-title">استفسار عن فيلا في المنصور</div>
+          <div class="inquiry-message">هل الفيلا متاحة للعرض الآن؟</div>
+          <div class="inquiry-property">فيلا فاخرة في المنصور</div>
+        </div>
+        <div class="inquiry-time">منذ ساعة</div>
+      </div>
+      <div class="inquiry-item unread">
+        <div class="inquiry-icon new">💬</div>
+        <div class="inquiry-content">
+          <div class="inquiry-title">استفسار عن شقة في الكرادة</div>
+          <div class="inquiry-message">ما هو السعر النهائي؟</div>
+          <div class="inquiry-property">شقة عصرية في الكرادة</div>
+        </div>
+        <div class="inquiry-time">منذ 3 ساعات</div>
+      </div>
+      <div class="inquiry-item">
+        <div class="inquiry-icon pending">⏳</div>
+        <div class="inquiry-content">
+          <div class="inquiry-title">طلب موعد معاينة</div>
+          <div class="inquiry-message">أريد معاينة الأرض في الجادرية</div>
+          <div class="inquiry-property">أرض تجارية في الجادرية</div>
+        </div>
+        <div class="inquiry-time">منذ يوم</div>
+      </div>
+      <div class="inquiry-item">
+        <div class="inquiry-icon closed">✅</div>
+        <div class="inquiry-content">
+          <div class="inquiry-title">استفسار مكتمل</div>
+          <div class="inquiry-message">شكراً على المعلومات</div>
+          <div class="inquiry-property">فيلا في اليرموك</div>
+        </div>
+        <div class="inquiry-time">منذ يومين</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers Grid -->
+  <div class="section-header">
+    <h3 class="section-title">👥 العملاء</h3>
+    <div class="filter-actions">
+      <button class="btn btn-outline btn-sm">عرض الكل</button>
+    </div>
+  </div>
+  <div class="customers-grid">
+    <div class="customer-card">
+      <div class="customer-card-header">
+        <div class="customer-avatar">أ</div>
+        <div class="customer-info">
+          <div class="customer-name">أحمد محمد</div>
+          <div class="customer-contact">📞 07701234567</div>
+          <div class="customer-contact">✉️ ahmed@email.com</div>
+        </div>
+        <span class="customer-status active">نشط</span>
+      </div>
+      <div class="customer-details">
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">المصدر:</span>
+          <span class="customer-detail-value">الموقع</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">العقارات المهتمة:</span>
+          <span class="customer-detail-value">3</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">آخر نشاط:</span>
+          <span class="customer-detail-value">منذ 2 ساعة</span>
+        </div>
+      </div>
+      <div class="customer-actions">
+        <a href="#" class="customer-action-btn primary">عرض الملف</a>
+        <a href="#" class="customer-action-btn">إرسال رسالة</a>
+        <a href="#" class="customer-action-btn">جدولة موعد</a>
+      </div>
+    </div>
+    
+    <div class="customer-card">
+      <div class="customer-card-header">
+        <div class="customer-avatar">م</div>
+        <div class="customer-info">
+          <div class="customer-name">محمد علي</div>
+          <div class="customer-contact">📞 07801234567</div>
+          <div class="customer-contact">✉️ mohammed@email.com</div>
+        </div>
+        <span class="customer-status lead">عميل محتمل</span>
+      </div>
+      <div class="customer-details">
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">المصدر:</span>
+          <span class="customer-detail-value">التوصيات</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">العقارات المهتمة:</span>
+          <span class="customer-detail-value">2</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">آخر نشاط:</span>
+          <span class="customer-detail-value">منذ يوم</span>
+        </div>
+      </div>
+      <div class="customer-actions">
+        <a href="#" class="customer-action-btn primary">عرض الملف</a>
+        <a href="#" class="customer-action-btn">إرسال رسالة</a>
+        <a href="#" class="customer-action-btn">جدولة موعد</a>
+      </div>
+    </div>
+    
+    <div class="customer-card">
+      <div class="customer-card-header">
+        <div class="customer-avatar">س</div>
+        <div class="customer-info">
+          <div class="customer-name">سارة أحمد</div>
+          <div class="customer-contact">📞 07901234567</div>
+          <div class="customer-contact">✉️ sara@email.com</div>
+        </div>
+        <span class="customer-status active">نشط</span>
+      </div>
+      <div class="customer-details">
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">المصدر:</span>
+          <span class="customer-detail-value">الإعلانات</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">العقارات المهتمة:</span>
+          <span class="customer-detail-value">5</span>
+        </div>
+        <div class="customer-detail-item">
+          <span class="customer-detail-label">آخر نشاط:</span>
+          <span class="customer-detail-value">منذ 3 أيام</span>
+        </div>
+      </div>
+      <div class="customer-actions">
+        <a href="#" class="customer-action-btn primary">عرض الملف</a>
+        <a href="#" class="customer-action-btn">إرسال رسالة</a>
+        <a href="#" class="customer-action-btn">جدولة موعد</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh inquiries every 30 seconds
+setInterval(() => {
+    console.log('Refreshing inquiries...');
+}, 30000);
+</script>
+{% endblock %}

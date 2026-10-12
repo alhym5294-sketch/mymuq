@@ -138,7 +138,7 @@ class SuperAdminDashboardTests(TestCase):
         # Create test dashboard data
         self.broker = Broker.objects.create(
             user=self.regular_user,
-            name='Test Broker',
+            office_name='Test Broker',
             phone='1234567890',
             role=Broker.ROLE_MAIN
         )
@@ -254,7 +254,7 @@ class SuperAdminModelsTests(TestCase):
         
         self.broker = Broker.objects.create(
             user=self.target_user,
-            name='Test Broker',
+            office_name='Test Broker',
             phone='1234567890',
             role=Broker.ROLE_MAIN
         )
@@ -359,14 +359,14 @@ class SuperAdminDataIsolationTests(TestCase):
         # Create brokers for different users
         self.broker1 = Broker.objects.create(
             user=self.user1,
-            name='Broker 1',
+            office_name='Broker 1',
             phone='1111111111',
             role=Broker.ROLE_MAIN
         )
         
         self.broker2 = Broker.objects.create(
             user=self.user2,
-            name='Broker 2',
+            office_name='Broker 2',
             phone='2222222222',
             role=Broker.ROLE_MAIN
         )
@@ -429,7 +429,7 @@ class SuperAdminAPITests(TestCase):
         
         self.broker = Broker.objects.create(
             user=self.regular_user,
-            name='Test Broker',
+            office_name='Test Broker',
             phone='1234567890',
             role=Broker.ROLE_MAIN
         )
@@ -492,14 +492,14 @@ class SuperAdminIntegrationTests(TestCase):
         
         self.broker1 = Broker.objects.create(
             user=self.user1,
-            name='Broker 1',
+            office_name='Broker 1',
             phone='1111111111',
             role=Broker.ROLE_MAIN
         )
         
         self.broker2 = Broker.objects.create(
             user=self.user2,
-            name='Broker 2',
+            office_name='Broker 2',
             phone='2222222222',
             role=Broker.ROLE_MAIN
         )

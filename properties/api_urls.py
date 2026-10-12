@@ -9,9 +9,11 @@ from .chat_views import (
     ConversationViewSet, ChatMessageViewSet,
     MessageAttachmentViewSet, MessageReportViewSet,
     ChatSettingsViewSet, BlockedUserViewSet,
-    user_list
+    user_list, scheduled_messages_api, scheduled_message_detail_api,
+    message_draft_api
 )
 from .views import create_admin_conversation
+from . import map_api
 from .ai_multimodal_api import (
     multimodal_chat, image_similarity_search,
     cv_job_matching, document_qa, pipeline_statistics
@@ -21,6 +23,11 @@ from .ai_market_api import (
     market_query, calculate_property_match,
     match_agents, market_analytics, market_summary
 )
+from .ai_services_api import (
+    api_detect_duplicate_images, api_detect_suspicious_listings,
+    api_analyze_property_images, api_ai_capabilities
+)
+from .listing_moderation import staff_json_required
 from .ai_gateway_api import (
     ai_chat, ai_multimodal, ai_market, ai_autonomous,
     conversation_state, clear_conversation, ai_chatbot_legacy
@@ -60,6 +67,10 @@ router.register(r'blocked-users', BlockedUserViewSet, basename='blockeduser')
 urlpatterns = [
     path('users/', user_list, name='user-list'),
     path('create-admin-conversation/', create_admin_conversation, name='create-admin-conversation'),
+    # Advanced messaging: scheduling, drafts
+    path('messaging/scheduled/', scheduled_messages_api, name='messaging-scheduled'),
+    path('messaging/scheduled/<int:pk>/', scheduled_message_detail_api, name='messaging-scheduled-detail'),
+    path('messaging/draft/', message_draft_api, name='messaging-draft'),
     path('', include(router.urls)),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
@@ -107,4 +118,18 @@ urlpatterns = [
     path('gps/geocode/', gps_geocode_api, name='gps-geocode'),
     path('gps/reverse-geocode/', gps_reverse_geocode_api, name='gps-reverse-geocode'),
     path('gps/distance/', gps_distance_api, name='gps-distance'),
+    # Interactive map API endpoints (consumed by static/js/interactive-map.js)
+    path('map/properties/', map_api.properties_on_map_api, name='map-properties'),
+    path('map/location-search/', map_api.location_based_search_api, name='map-location-search'),
+    path('map/heatmap/', map_api.price_heatmap_api, name='map-heatmap'),
+    path('map/nearby-amenities/', map_api.nearby_amenities_api, name='map-nearby-amenities'),
+    path('map/area-stats/', map_api.area_stats_api, name='map-area-stats'),
+    path('map/area-comparison/', map_api.area_comparison_api, name='map-area-comparison'),
+    path('map/distance/', map_api.distance_calculation_api, name='map-distance'),
+    path('map/average-price/', map_api.average_price_by_area_api, name='map-average-price'),
+    # Listing moderation AI endpoints (staff only — تشغّل كشفاً مكلفاً على بيانات حقيقية)
+    path('ai/detect-duplicate-images/', staff_json_required(api_detect_duplicate_images), name='ai-detect-duplicate-images'),
+    path('ai/detect-suspicious-listings/', staff_json_required(api_detect_suspicious_listings), name='ai-detect-suspicious-listings'),
+    path('ai/analyze-property-images/', staff_json_required(api_analyze_property_images), name='ai-analyze-property-images'),
+    path('ai/capabilities/', staff_json_required(api_ai_capabilities), name='ai-capabilities'),
 ]

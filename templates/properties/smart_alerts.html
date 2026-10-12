@@ -152,7 +152,7 @@
                         <div class="list-group-item list-group-item-action">
                             <div class="d-flex w-100 justify-content-between">
                                 <h5 class="mb-1">
-                                    <i class="fas fa-{% if notification.priority == 'high' %}exclamation-circle text-danger{% elif notification.priority == 'medium' %}info-circle text-warning{% else %}bell text-info{% endif %} ml-2"></i>
+                                    <i class="fas fa-{% if notification.priority == 'high' or notification.priority == 'urgent' %}exclamation-circle text-danger{% elif notification.priority == 'normal' %}info-circle text-warning{% else %}bell text-info{% endif %} ml-2"></i>
                                     {{ notification.title }}
                                 </h5>
                                 <small>{{ notification.created_at|timesince }}</small>
@@ -160,9 +160,9 @@
                             <p class="mb-1">{{ notification.message }}</p>
                             <small>
                                 <span class="badge badge-{% if notification.priority == 'high' %}danger{% elif notification.priority == 'medium' %}warning{% else %}info{% endif %}">
-                                    {{ notification.get_priority_display }}
+                                    {{ notification.get_priority_display|default:notification.priority }}
                                 </span>
-                                <span class="badge badge-secondary">{{ notification.category }}</span>
+                                <span class="badge badge-secondary">{{ notification.notification_type }}</span>
                             </small>
                         </div>
                     {% endfor %}

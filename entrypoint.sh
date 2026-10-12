@@ -1,7 +1,7 @@
 #!/bin/bash
 # =============================================================================
 # Django Production Deployment Script for Railway
-# With strict data safety and PostgreSQL 18 compatibility
+# Enhanced with performance optimizations and security
 # =============================================================================
 set -euo pipefail
 
@@ -9,6 +9,7 @@ set -euo pipefail
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 log_info() {
@@ -26,7 +27,7 @@ log_error() {
 log_step() {
     echo ""
     echo "========================================================================"
-    echo "[$1] $2"
+    echo -e "${BLUE}[$1]${NC} $2"
     echo "========================================================================"
 }
 
@@ -170,11 +171,20 @@ if [ "$BACKUP_ENABLED" = "true" ] && [ -n "${DATABASE_URL:-}" ]; then
             
             # Apply retention policy
             log_info "Applying backup retention policy..."
-            python manage.py shell -c "
-from properties.backup_utils import BackupManager
-manager = BackupManager()
-manager.apply_retention_policy()
-print('✓ Retention policy applied')
+            python -c "
+import os
+import sys
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+import django
+django.setup()
+try:
+    from properties.backup_utils import BackupManager
+    manager = BackupManager()
+    manager.apply_retention_policy()
+    print('✓ Retention policy applied')
+except Exception as e:
+    print(f'Warning: Retention policy failed: {e}')
+    sys.exit(0)  # Don't fail deployment
 " || log_warn "Retention policy application failed (continuing)"
             
         else

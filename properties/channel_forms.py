@@ -5,32 +5,8 @@ Advanced Channel Forms
 
 from django import forms
 from django.contrib.auth.models import User
-from .models import BrokerChannel, ChannelSubscription, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement
+from .models import BrokerChannel, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement
 from .constants import IRAQ_GOVERNORATES
-
-
-class ChannelSubscriptionForm(forms.ModelForm):
-    """نموذج اشتراك القناة"""
-    
-    class Meta:
-        model = ChannelSubscription
-        fields = [
-            'plan', 'billing_cycle', 'auto_renew'
-        ]
-        widgets = {
-            'plan': forms.Select(attrs={'class': 'form-control'}),
-            'billing_cycle': forms.Select(attrs={'class': 'form-control'}),
-            'auto_renew': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-        }
-    
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['plan'].choices = [
-            ('free', 'مجاني - 0 د.ع'),
-            ('basic', 'أساسي - 50,000 د.ع/شهر'),
-            ('pro', 'احترافي - 150,000 د.ع/شهر'),
-            ('enterprise', 'مؤسسي - 500,000 د.ع/شهر'),
-        ]
 
 
 class ChannelContentForm(forms.ModelForm):

@@ -10,7 +10,7 @@ class Command(BaseCommand):
         
         # Update Basic Plan
         try:
-            basic_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة الأساسية')
+#             basic_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة الأساسية')  # Subscription code - disabled
             basic_plan.max_properties = 20
             basic_plan.max_properties_regular = 18
             basic_plan.max_properties_premium = 2
@@ -29,7 +29,7 @@ class Command(BaseCommand):
         
         # Update Professional Plan
         try:
-            pro_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة الاحترافية')
+#             pro_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة الاحترافية')  # Subscription code - disabled
             pro_plan.max_properties = 100
             pro_plan.max_properties_regular = 70
             pro_plan.max_properties_premium = 30
@@ -48,7 +48,7 @@ class Command(BaseCommand):
         
         # Update Business Plan
         try:
-            business_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة التجارية')
+#             business_plan = AdvancedSubscriptionPlan.objects.get(name='الخطة التجارية')  # Subscription code - disabled
             business_plan.max_properties = 250
             business_plan.max_properties_regular = 150
             business_plan.max_properties_premium = 100
@@ -67,7 +67,7 @@ class Command(BaseCommand):
         
         # Update default plan if exists
         try:
-            default_plan = AdvancedSubscriptionPlan.objects.get(name='خطة افتراضية')
+#             default_plan = AdvancedSubscriptionPlan.objects.get(name='خطة افتراضية')  # Subscription code - disabled
             default_plan.max_properties = 50
             default_plan.max_properties_regular = 40
             default_plan.max_properties_premium = 10

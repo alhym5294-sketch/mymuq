@@ -163,9 +163,9 @@ def offer_participant_required(view_func):
             request.user.is_superuser):
             return view_func(request, offer=offer, *args, **kwargs)
         
-        logger.warning(f'Authorization denied for user {request.username} on offer {offer_id}')
+        logger.warning(f'Authorization denied for user {request.user.username} on offer {offer_id}')
         return HttpResponseForbidden('ليس لديك صلاحية للوصول إلى هذا العرض')
-    return decorator
+    return _wrapped_view
 
 
 def auction_participant_required(view_func):
@@ -185,9 +185,9 @@ def auction_participant_required(view_func):
             request.user.is_superuser):
             return view_func(request, auction=auction, *args, **kwargs)
         
-        logger.warning(f'Authorization denied for user {request.username} on auction {auction_id}')
+        logger.warning(f'Authorization denied for user {request.user.username} on auction {auction_id}')
         return HttpResponseForbidden('ليس لديك صلاحية للوصول إلى هذا المزاد')
-    return decorator
+    return _wrapped_view
 
 
 def booking_owner_required(view_func):

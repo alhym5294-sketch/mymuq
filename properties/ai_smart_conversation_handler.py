@@ -113,10 +113,14 @@ class SmartConversationManager:
     
     def __init__(self):
         self.cache_prefix = 'smart_conversation_'
-    
+
+    def _cache_key(self, conversation_id: str, user_id: Optional[int]) -> str:
+        # User-scoped: two users must never share a conversation state slot (IDOR)
+        return f"{self.cache_prefix}{conversation_id}_u{user_id if user_id is not None else 'anon'}"
+
     def get_or_create_state(self, conversation_id: str, user_id: Optional[int] = None) -> SmartConversationState:
         """Get existing conversation state or create new one"""
-        cache_key = f"{self.cache_prefix}{conversation_id}"
+        cache_key = self._cache_key(conversation_id, user_id)
         cached_data = cache.get(cache_key)
         
         if cached_data:
@@ -126,7 +130,7 @@ class SmartConversationManager:
     
     def save_state(self, state: SmartConversationState):
         """Save conversation state to cache"""
-        cache_key = f"{self.cache_prefix}{state.conversation_id}"
+        cache_key = self._cache_key(state.conversation_id, state.user_id)
         cache.set(cache_key, state.to_dict(), self.CACHE_TIMEOUT)
     
     def process_message(self, message: str, conversation_id: str, user_id: Optional[int] = None) -> Dict[str, Any]:

@@ -13,8 +13,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views import View
 
-from .models import BrokerChannel, ChannelFollow, ChannelSubscription, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement, ChannelAnalyticsAdvanced
-from .channel_forms import ChannelSubscriptionForm, ChannelContentForm, ChannelBroadcastForm, ChannelCollaborationForm, ChannelAdvertisementForm, ChannelSearchForm
+from .models import BrokerChannel, ChannelFollow, ChannelContent, ChannelBroadcast, ChannelCollaboration, ChannelAdvertisement, ChannelAnalyticsAdvanced
+from .channel_forms import ChannelContentForm, ChannelBroadcastForm, ChannelCollaborationForm, ChannelAdvertisementForm, ChannelSearchForm
 
 
 class ChannelListView(View):
@@ -169,9 +169,7 @@ def channel_dashboard(request, channel_id):
     """لوحة تحكم القناة"""
     channel = get_object_or_404(BrokerChannel, id=channel_id, broker__user=request.user)
     
-    # Get subscription
-    subscription, created = ChannelSubscription.objects.get_or_create(channel=channel)
-    
+            
     # Get analytics
     analytics, created = ChannelAnalyticsAdvanced.objects.get_or_create(channel=channel)
     
@@ -186,8 +184,7 @@ def channel_dashboard(request, channel_id):
     
     context = {
         'channel': channel,
-        'subscription': subscription,
-        'analytics': analytics,
+                'analytics': analytics,
         'recent_content': recent_content,
         'live_streams': live_streams,
         'collaborations': collaborations,
@@ -239,28 +236,6 @@ def create_channel_broadcast(request, channel_id):
     return render(request, 'properties/channel_broadcast_create.html', {
         'form': form,
         'channel': channel
-    })
-
-
-@login_required
-def manage_channel_subscription(request, channel_id):
-    """إدارة اشتراك القناة"""
-    channel = get_object_or_404(BrokerChannel, id=channel_id, broker__user=request.user)
-    subscription, created = ChannelSubscription.objects.get_or_create(channel=channel)
-    
-    if request.method == 'POST':
-        form = ChannelSubscriptionForm(request.POST, instance=subscription)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'تم تحديث الاشتراك بنجاح!')
-            return redirect('channel_dashboard', channel_id=channel.id)
-    else:
-        form = ChannelSubscriptionForm(instance=subscription)
-    
-    return render(request, 'properties/channel_subscription.html', {
-        'form': form,
-        'channel': channel,
-        'subscription': subscription
     })
 
 

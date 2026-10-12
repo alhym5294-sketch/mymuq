@@ -1,0 +1,235 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}تعديل مكتب - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">✏️ تعديل مكتب: {{ office.name }}</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- المعلومات الأساسية -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📋 المعلومات الأساسية
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="name" style="color: var(--text);">اسم المكتب *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ office.name }}" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="governorate" style="color: var(--text);">المحافظة *</label>
+                            <select class="form-control" id="governorate" name="governorate" required
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">اختر المحافظة</option>
+                                <option value="بغداد" {% if office.governorate == 'بغداد' %}selected{% endif %}>بغداد</option>
+                                <option value="البصرة" {% if office.governorate == 'البصرة' %}selected{% endif %}>البصرة</option>
+                                <option value="نينوى" {% if office.governorate == 'نينوى' %}selected{% endif %}>نينوى</option>
+                                <option value="أربيل" {% if office.governorate == 'أربيل' %}selected{% endif %}>أربيل</option>
+                                <option value="ذي قار" {% if office.governorate == 'ذي قار' %}selected{% endif %}>ذي قار</option>
+                                <option value="النجف" {% if office.governorate == 'النجف' %}selected{% endif %}>النجف</option>
+                                <option value="كربلاء" {% if office.governorate == 'كربلاء' %}selected{% endif %}>كربلاء</option>
+                                <option value="بابل" {% if office.governorate == 'بابل' %}selected{% endif %}>بابل</option>
+                                <option value="الأنبار" {% if office.governorate == 'الأنبار' %}selected{% endif %}>الأنبار</option>
+                                <option value="ديالى" {% if office.governorate == 'ديالى' %}selected{% endif %}>ديالى</option>
+                                <option value="صلاح الدين" {% if office.governorate == 'صلاح الدين' %}selected{% endif %}>صلاح الدين</option>
+                                <option value="القادسية" {% if office.governorate == 'القادسية' %}selected{% endif %}>القادسية</option>
+                                <option value="المثنى" {% if office.governorate == 'المثنى' %}selected{% endif %}>المثنى</option>
+                                <option value="واسط" {% if office.governorate == 'واسط' %}selected{% endif %}>واسط</option>
+                                <option value="ميسان" {% if office.governorate == 'ميسان' %}selected{% endif %}>ميسان</option>
+                                <option value="كركوك" {% if office.governorate == 'كركوك' %}selected{% endif %}>كركوك</option>
+                                <option value="دهوك" {% if office.governorate == 'دهوك' %}selected{% endif %}>دهوك</option>
+                                <option value="السليمانية" {% if office.governorate == 'السليمانية' %}selected{% endif %}>السليمانية</option>
+                                <option value="حلبجة" {% if office.governorate == 'حلبجة' %}selected{% endif %}>حلبجة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="phone" style="color: var(--text);">رقم الهاتف *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ office.phone }}" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="address" style="color: var(--text);">العنوان</label>
+                            <input type="text" class="form-control" id="address" name="address" value="{{ office.address }}"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="description" style="color: var(--text);">وصف المكتب</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"
+                              style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">{{ office.description }}</textarea>
+                </div>
+
+                <!-- معلومات التعريف -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🔖 معلومات التعريف
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="search_number" style="color: var(--text);">رقم البحث *</label>
+                            <input type="text" class="form-control" id="search_number" name="search_number" value="{{ office.search_number }}" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="short_link" style="color: var(--text);">الرابط المختصر *</label>
+                            <input type="text" class="form-control" id="short_link" name="short_link" value="{{ office.short_link }}" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المنصة -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🌐 المنصة
+                </h4>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="platform" style="color: var(--text);">المنصة المرتبطة</label>
+                            <select class="form-control" id="platform" name="platform"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">بدون منصة</option>
+                                {% for platform in platforms %}
+                                <option value="{{ platform.id }}" {% if office.platform and office.platform.id == platform.id %}selected{% endif %}>{{ platform.name }} ({{ platform.slug }})</option>
+                                {% endfor %}
+                            </select>
+                            <small style="color: var(--text-muted);">اختر المنصة المرتبطة بالمكتب (اختياري)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المالك -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    👤 المالك
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner" style="color: var(--text);">مالك المكتب</label>
+                            <select class="form-control" id="owner" name="owner"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">اختر المالك</option>
+                                {% for user in users %}
+                                <option value="{{ user.id }}" {% if office.owner and office.owner.id == user.id %}selected{% endif %}>{{ user.username }} ({{ user.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="is_active" style="color: var(--text);">الحالة</label>
+                            <div style="padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 4px;">
+                                <label style="color: var(--text); display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="is_active" name="is_active" {% if office.is_active %}checked{% endif %}>
+                                    مكتب نشط
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- صورة المكتب -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🖼️ صورة المكتب
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="image" style="color: var(--text);">صورة المكتب</label>
+                            <input type="file" class="form-control" id="image" name="image"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            {% if office.image %}
+                            <small style="color: var(--text-muted);">الصورة الحالية: <a href="{{ office.image.url }}" target="_blank" style="color: var(--primary);">عرض</a></small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- التقييم والملاحظات -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    ⭐ التقييم والملاحظات
+                </h4>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="rating" style="color: var(--text);">التقييم</label>
+                            <select class="form-control" id="rating" name="rating"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="0" {% if office.rating == 0 %}selected{% endif %}>بدون تقييم</option>
+                                <option value="1" {% if office.rating == 1 %}selected{% endif %}>⭐ نجمة واحدة</option>
+                                <option value="2" {% if office.rating == 2 %}selected{% endif %}>⭐⭐ نجمتان</option>
+                                <option value="3" {% if office.rating == 3 %}selected{% endif %}>⭐⭐⭐ 3 نجوم</option>
+                                <option value="4" {% if office.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ 4 نجوم</option>
+                                <option value="5" {% if office.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ 5 نجوم</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="review_status" style="color: var(--text);">حالة المراجعة</label>
+                            <select class="form-control" id="review_status" name="review_status"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="approved" {% if office.review_status == 'approved' %}selected{% endif %}>موافق عليه</option>
+                                <option value="pending" {% if office.review_status == 'pending' %}selected{% endif %}>قيد المراجعة</option>
+                                <option value="rejected" {% if office.review_status == 'rejected' %}selected{% endif %}>مرفوض</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="notes" style="color: var(--text);">ملاحظات</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3"
+                              style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">{{ office.notes }}</textarea>
+                    <small style="color: var(--text-muted);">ملاحظات خاصة بالمكتب</small>
+                </div>
+
+                <!-- الأزرار -->
+                <div style="display: flex; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                    <button type="submit" class="btn btn-primary">
+                        💾 حفظ التغييرات
+                    </button>
+                    <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline">
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

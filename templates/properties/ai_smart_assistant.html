@@ -1,107 +1,864 @@
-{% extends "base.html" %}
+{% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}المساعد الذكي - دلال{% endblock %}
+{% block title %}🤖 مساعد موقعنا الذكي - دلال{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/ai_smart_assistant.css' %}">
+<style>
+  /* ===== إخفاء كل عناصر الصفحة العادية ===== */
+  .navbar,
+  .footer,
+  .mobile-bottom-nav,
+  #ai-chatbot,
+  #ai-chatbot-btn,
+  #pwa-install-btn,
+  #push-permission-btn,
+  #toast-container {
+    display: none !important;
+  }
+
+  /* ===== تصفير الـ body ===== */
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #0B0B0B;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* ===== الحاوية الرئيسية ===== */
+  .ai-page-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0B0B0B;
+    z-index: 1000;
+  }
+
+  /* ===== رأس الصفحة ===== */
+  .ai-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 50%, #FF7A00 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+    box-shadow: 0 4px 20px rgba(255, 122, 0, 0.35);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .ai-page-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ai-robot-icon {
+    font-size: 30px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-4px); }
+  }
+
+  .ai-title-text h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    line-height: 1.2;
+  }
+
+  .ai-title-text span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    display: block;
+  }
+
+  .ai-status-dot {
+    width: 8px;
+    height: 8px;
+    background: #00ff88;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 5px;
+    animation: pulse-dot 1.5s infinite;
+    box-shadow: 0 0 6px #00ff88;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .ai-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ai-back-btn {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+
+  .ai-back-btn:hover {
+    background: rgba(255,255,255,0.35);
+    transform: scale(1.1);
+    color: white;
+  }
+
+  .ai-new-chat-btn {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s;
+  }
+
+  .ai-new-chat-btn:hover {
+    background: rgba(255,255,255,0.28);
+    transform: translateY(-1px);
+  }
+
+  /* ===== منطقة الرسائل ===== */
+  .ai-messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    background: #0B0B0B;
+    min-height: 0;
+    scroll-behavior: smooth;
+  }
+
+  .ai-messages-area::-webkit-scrollbar { width: 5px; }
+  .ai-messages-area::-webkit-scrollbar-track { background: #0B0B0B; }
+  .ai-messages-area::-webkit-scrollbar-thumb { background: #FF7A00; border-radius: 3px; }
+
+  /* ===== الرسائل ===== */
+  .ai-msg {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    animation: msgSlide 0.3s ease-out;
+    gap: 8px;
+  }
+
+  @keyframes msgSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-msg.bot { justify-content: flex-start; }
+  .ai-msg.user { justify-content: flex-end; }
+
+  .ai-msg-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #1E1E1E, #2A2A2A);
+    border: 1px solid rgba(255,122,0,0.3);
+  }
+
+  .ai-msg-bubble {
+    max-width: 78%;
+    padding: 13px 17px;
+    border-radius: 18px;
+    line-height: 1.6;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    word-break: break-word;
+  }
+
+  .ai-msg.bot .ai-msg-bubble {
+    background: linear-gradient(135deg, #1E1E1E 0%, #161616 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(255,122,0,0.25);
+    border-bottom-left-radius: 4px;
+  }
+
+  .ai-msg.user .ai-msg-bubble {
+    background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 15px rgba(255,122,0,0.3);
+  }
+
+  /* ===== الخيارات السريعة ===== */
+  .ai-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .ai-quick-btn {
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #161616 0%, #1E1E1E 100%);
+    border: 1px solid rgba(255,122,0,0.25);
+    border-radius: 12px;
+    color: #FFFFFF;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-quick-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,122,0,0.1), transparent);
+    transition: left 0.5s;
+  }
+
+  .ai-quick-btn:hover::before { left: 100%; }
+
+  .ai-quick-btn:hover {
+    border-color: #FF7A00;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(255,122,0,0.3);
+  }
+
+  .ai-quick-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* ===== مؤشر الكتابة ===== */
+  .ai-typing {
+    display: flex;
+    gap: 6px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #1E1E1E, #161616);
+    border: 1px solid rgba(255,122,0,0.25);
+    border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+
+  .ai-typing span {
+    width: 9px; height: 9px;
+    background: #FF7A00;
+    border-radius: 50%;
+    animation: typingDot 1.4s infinite ease-in-out;
+    box-shadow: 0 0 6px rgba(255,122,0,0.5);
+  }
+
+  .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingDot {
+    0%, 100% { opacity: 0.3; transform: scale(0.8) translateY(0); }
+    50%       { opacity: 1;   transform: scale(1) translateY(-4px); }
+  }
+
+  /* ===== منطقة الإدخال ===== */
+  .ai-input-section {
+    background: #111111;
+    border-top: 1px solid rgba(255,122,0,0.2);
+    padding: 14px 16px;
+    flex-shrink: 0;
+  }
+
+  .ai-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .ai-input-box {
+    flex: 1;
+    padding: 13px 18px;
+    background: #0B0B0B;
+    border: 2px solid rgba(255,122,0,0.2);
+    border-radius: 25px;
+    color: #FFFFFF;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+    font-family: inherit;
+    direction: rtl;
+  }
+
+  .ai-input-box:focus {
+    border-color: #FF7A00;
+    box-shadow: 0 0 0 3px rgba(255,122,0,0.15);
+  }
+
+  .ai-input-box::placeholder { color: #666; }
+
+  .ai-send-btn {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #FF7A00, #FF9F1C);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(255,122,0,0.4);
+    flex-shrink: 0;
+  }
+
+  .ai-send-btn:hover {
+    transform: scale(1.1) rotate(-5deg);
+    box-shadow: 0 6px 25px rgba(255,122,0,0.5);
+  }
+
+  .ai-send-btn:active { transform: scale(0.95); }
+
+  .ai-voice-btn, .ai-attach-btn {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #161616, #1E1E1E);
+    border: 2px solid rgba(255,122,0,0.25);
+    border-radius: 50%;
+    color: #FF7A00;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .ai-voice-btn:hover, .ai-attach-btn:hover {
+    border-color: #FF7A00;
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(255,122,0,0.3);
+  }
+
+  .ai-voice-btn.recording {
+    background: #dc3545;
+    border-color: #dc3545;
+    animation: recordPulse 0.8s infinite;
+    color: white;
+  }
+
+  @keyframes recordPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,53,69,0.5); }
+    50%       { box-shadow: 0 0 0 8px rgba(220,53,69,0); }
+  }
+
+  .ai-action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ai-action-chip {
+    padding: 7px 14px;
+    background: #161616;
+    border: 1px solid rgba(255,122,0,0.2);
+    border-radius: 20px;
+    color: #CCC;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ai-action-chip:hover {
+    border-color: #FF7A00;
+    color: white;
+    transform: translateY(-1px);
+  }
+
+  /* ===== بطاقات النتائج ===== */
+  .ai-result-card {
+    background: #1A1A1A;
+    border: 1px solid rgba(255,122,0,0.2);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 10px;
+    transition: all 0.3s;
+  }
+
+  .ai-result-card:hover {
+    border-color: #FF7A00;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255,122,0,0.15);
+  }
+
+  .ai-result-title {
+    font-weight: 700;
+    color: #FF7A00;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .ai-result-meta {
+    font-size: 12px;
+    color: #AAA;
+    line-height: 1.6;
+  }
+
+  .ai-result-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 7px 16px;
+    background: linear-gradient(135deg, #FF7A00, #FF9F1C);
+    color: white;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .ai-result-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(255,122,0,0.4);
+    color: white;
+  }
+
+  /* ===== استجابة الموبايل ===== */
+  @media (max-width: 480px) {
+    .ai-quick-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-msg-bubble {
+      max-width: 88%;
+      font-size: 13px;
+    }
+
+    .ai-page-title .ai-title-text h1 {
+      font-size: 15px;
+    }
+  }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="smart-assistant-container">
-    <div class="assistant-header">
-        <div class="assistant-avatar">
-            🤖
+<div class="ai-page-wrapper">
+
+  <!-- رأس الصفحة -->
+  <div class="ai-page-header">
+    <div class="ai-page-title">
+      <span class="ai-robot-icon">🤖</span>
+      <div class="ai-title-text">
+        <h1>مساعد موقعنا الذكي</h1>
+        <span><span class="ai-status-dot"></span> متصل الآن ويتساعدك</span>
+      </div>
+    </div>
+    <div class="ai-header-actions">
+      <button class="ai-new-chat-btn" id="aiNewChat">
+        ✨ محادثة جديدة
+      </button>
+      <a href="{% url 'home' %}" class="ai-back-btn" title="العودة للرئيسية">←</a>
+    </div>
+  </div>
+
+  <!-- منطقة الرسائل -->
+  <div class="ai-messages-area" id="aiMessages">
+
+    <!-- رسالة الترحيب -->
+    <div class="ai-msg bot">
+      <div class="ai-msg-avatar">🤖</div>
+      <div class="ai-msg-bubble">
+        <p style="margin:0 0 6px">السلام عليكم 👋</p>
+        <p style="margin:0 0 12px">أهلاً بك، شلون أقدر أساعدك اليوم؟</p>
+
+        <!-- الخيارات السريعة -->
+        <div class="ai-quick-grid">
+          <button class="ai-quick-btn" data-intent="buy_property">🏠 أريد شراء عقار</button>
+          <button class="ai-quick-btn" data-intent="sell_property">💰 أريد بيع عقار</button>
+          <button class="ai-quick-btn" data-intent="broker">👔 أنا دلال</button>
+          <button class="ai-quick-btn" data-intent="job">💼 أبحث عن وظيفة</button>
+          <button class="ai-quick-btn" data-intent="visit">📅 حجز زيارة</button>
+          <button class="ai-quick-btn" data-intent="compare">⚖️ مقارنة عقارات</button>
+          <button class="ai-quick-btn" data-intent="iraq_property">🏠 عقارات داخل العراق</button>
+          <button class="ai-quick-btn" data-intent="foreign_property">🌍 عقارات خارج العراق</button>
+          <button class="ai-quick-btn" data-intent="iraq_hotel">🏨🇮🇶 فنادق داخل العراق</button>
+          <button class="ai-quick-btn" data-intent="foreign_hotel">🏨🌍 فنادق خارج العراق</button>
+          <button class="ai-quick-btn" data-intent="iraq_resort">🏝️🇮🇶 منتجعات داخل العراق</button>
+          <button class="ai-quick-btn" data-intent="foreign_resort">🏝️🌍 منتجعات خارج العراق</button>
+          <button class="ai-quick-btn" data-intent="travel_company">✈️ نشر شركة سفر</button>
+          <button class="ai-quick-btn" data-intent="post_job">➕ نشر وظيفة</button>
+          <button class="ai-quick-btn" data-intent="post_building">🏗️ نشر طلب بناء</button>
+          <button class="ai-quick-btn" data-intent="post_service">🔧 نشر خدمة</button>
+          <button class="ai-quick-btn" data-intent="post_auction">🔨 نشر مزاد</button>
         </div>
-        <div class="assistant-info">
-            <h1>المساعد الذكي</h1>
-            <p>أساعدك في العثور على عقارات، فنادق، وظائف، والمزيد</p>
-        </div>
+      </div>
     </div>
 
-    <div class="chat-container" id="chatContainer">
-        <div class="chat-messages" id="chatMessages">
-            <!-- Welcome message -->
-            <div class="message assistant">
-                <div class="message-avatar">🤖</div>
-                <div class="message-content">
-                    <p>أهلاً بك! 👋 أنا مساعدك الذكي. يمكنني مساعدتك في:</p>
-                    <ul>
-                        <li>🏠 البحث عن عقارات للشراء أو الإيجار</li>
-                        <li>🏨 البحث عن فنادق ومنتجعات</li>
-                        <li>💼 البحث عن وظائف</li>
-                        <li>🔧 البحث عن خدمات</li>
-                        <li>🔨 البحث عن مزادات</li>
-                        <li>🤝 التواصل مع الدلالين</li>
-                    </ul>
-                    <p>فقط أخبرني بما تريد، وسأساعدك في العثور عليه!</p>
-                </div>
-            </div>
-        </div>
+  </div>
 
-        <div class="typing-indicator" id="typingIndicator" style="display: none;">
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-        </div>
+  <!-- منطقة الإدخال -->
+  <div class="ai-input-section">
+    <div class="ai-input-row">
+      <button class="ai-attach-btn" id="aiAttachBtn" title="إرفاق ملف">📎</button>
+      <input type="text" class="ai-input-box" id="aiInputBox" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+      <button class="ai-voice-btn" id="aiVoiceBtn" title="تسجيل صوتي">🎤</button>
+      <button class="ai-send-btn" id="aiSendBtn" title="إرسال">➤</button>
     </div>
+    <div class="ai-action-row">
+      <button class="ai-action-chip" id="aiHistoryBtn">📜 السجل</button>
+      <button class="ai-action-chip" id="aiVoiceModeBtn">🔇 الصوت</button>
+      <button class="ai-action-chip" id="aiSettingsBtn">⚙️ الإعدادات</button>
+    </div>
+    <input type="file" id="aiFileInput" accept="image/*,.pdf,.doc,.docx" style="display:none">
+  </div>
 
-    <div class="chat-input-container">
-        <div class="quick-actions">
-            <button class="quick-action" data-message="أريد بيت في الناصرية">
-                🏠 بيت في الناصرية
-            </button>
-            <button class="quick-action" data-message="أريد فندق في بغداد">
-                🏨 فندق في بغداد
-            </button>
-            <button class="quick-action" data-message="أبحث عن وظيفة">
-                💼 وظيفة
-            </button>
-            <button class="quick-action" data-message="أريد كهربائي">
-                🔧 كهربائي
-            </button>
-        </div>
-        
-        <div class="input-wrapper">
-            <textarea 
-                id="messageInput" 
-                placeholder="اكتب رسالتك هنا..." 
-                rows="1"
-                onkeydown="handleKeyDown(event)"
-            ></textarea>
-            <button id="sendButton" onclick="sendMessage()">
-                <span class="send-icon">➤</span>
-            </button>
-        </div>
-        
-        <div class="input-footer">
-            <button class="text-button" onclick="resetConversation()">
-                🔄 بدء محادثة جديدة
-            </button>
-        </div>
-    </div>
 </div>
-
-<!-- Result Card Template -->
-<template id="resultCardTemplate">
-    <div class="result-card">
-        <div class="card-header">
-            <span class="card-emoji"></span>
-            <span class="card-title"></span>
-            <span class="card-score"></span>
-        </div>
-        <div class="card-fields"></div>
-        <div class="card-actions"></div>
-    </div>
-</template>
-
-<!-- Action Button Template -->
-<template id="actionButtonTemplate">
-    <button class="action-button"></button>
-</template>
-
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/ai_smart_assistant.js' %}"></script>
+<script>
+(function() {
+  // ===== متغيرات عامة =====
+  const conversationId = 'page_conv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  let conversationHistory = [];
+  let isWaitingForResponse = false;
+  let speechRec = null;
+  let isRecording = false;
+  let voiceEnabled = false;
+
+  // العناصر
+  const messagesArea = document.getElementById('aiMessages');
+  const inputBox     = document.getElementById('aiInputBox');
+  const sendBtn      = document.getElementById('aiSendBtn');
+  const voiceBtn     = document.getElementById('aiVoiceBtn');
+  const attachBtn    = document.getElementById('aiAttachBtn');
+  const fileInput    = document.getElementById('aiFileInput');
+  const newChatBtn   = document.getElementById('aiNewChat');
+  const voiceModeBtn = document.getElementById('aiVoiceModeBtn');
+
+  // ===== أنماط الإجابات المحلية =====
+  const LOCAL_RESPONSES = {
+    buy_property:    { msg: '🏠 ممتاز! أنت تريد شراء عقار. من فضلك أخبرني:\n\n• 📍 أي محافظة أو منطقة؟\n• 💰 ما هي ميزانيتك التقريبية؟\n• 🏗️ نوع العقار؟ (بيت، شقة، أرض، محل)', links: [{ text: '🔍 تصفح العقارات', url: '/properties/iraq/' }] },
+    sell_property:   { msg: '💰 رائع! تريد بيع عقارك. سنساعدك على نشر إعلانك مجاناً.\n\n• 📋 لتنشر عقارك اضغط الزر أدناه\n• 📸 حضّر صور العقار والمستندات', links: [{ text: '➕ نشر عقار الآن', url: '/add-property/' }] },
+    broker:          { msg: '👔 أهلاً بك دلال! منصة دلال تدعمك بـ:\n\n• 📺 قناتك الخاصة للتواصل مع العملاء\n• 🏷️ نشر عقاراتك بسهولة\n• 📅 إدارة المواعيد والزيارات\n• 💬 التواصل المباشر مع المشترين', links: [{ text: '👤 انضم كدلال', url: '/broker-join/' }, { text: '📊 لوحة الدلال', url: '/dashboard/' }] },
+    job:             { msg: '💼 أبحث عن وظيفة! سأساعدك في العثور على أفضل الفرص.\n\n• أي تخصص أو مجال تبحث عنه؟', links: [{ text: '🔍 تصفح الوظائف', url: '/jobs/' }] },
+    visit:           { msg: '📅 تريد حجز زيارة لعقار؟ ممتاز!\n\n• اختر العقار الذي يعجبك\n• احجز موعداً مباشرة مع الدلال', links: [{ text: '📅 حجز موعد', url: '/appointments/' }] },
+    compare:         { msg: '⚖️ مقارنة العقارات خدمة رائعة!\n\n• تصفح العقارات وأضفها للمقارنة\n• ستجد المقارنة التفصيلية بالأسعار والمواصفات', links: [{ text: '🔍 تصفح للمقارنة', url: '/properties/iraq/' }] },
+    iraq_property:   { msg: '🏠🇮🇶 عقارات داخل العراق - لدينا آلاف العقارات في جميع المحافظات!\n\n• بغداد، البصرة، أربيل، النجف، كربلاء، الموصل، وأكثر...', links: [{ text: '🏠 عقارات داخل العراق', url: '/properties/iraq/' }] },
+    foreign_property:{ msg: '🌍 عقارات خارج العراق - استثمر في الخارج!\n\n• تركيا، الإمارات، الأردن، ماليزيا، وأوروبا...', links: [{ text: '🌍 عقارات خارج العراق', url: '/properties/outside-iraq/' }] },
+    iraq_hotel:      { msg: '🏨🇮🇶 فنادق داخل العراق - اختر أفضل إقامة!', links: [{ text: '🏨 فنادق العراق', url: '/hotels/iraq/' }] },
+    foreign_hotel:   { msg: '🏨🌍 فنادق خارج العراق - إقامة فاخرة في الخارج!', links: [{ text: '🌍 فنادق الخارج', url: '/hotels/outside-iraq/' }] },
+    iraq_resort:     { msg: '🏝️🇮🇶 منتجعات داخل العراق - استرح في أجمل المنتجعات!', links: [{ text: '🏝️ منتجعات العراق', url: '/resorts/iraq/' }] },
+    foreign_resort:  { msg: '🏝️🌍 منتجعات خارج العراق - وجهات سياحية رائعة!', links: [{ text: '🌍 منتجعات الخارج', url: '/resorts/outside-iraq/' }] },
+    travel_company:  { msg: '✈️ تريد نشر شركة سفر؟ سجّل شركتك وابدأ باستقطاب العملاء!', links: [{ text: '✈️ نشر شركة سفر', url: '/add-travel-company/' }] },
+    post_job:        { msg: '➕ نشر وظيفة - وصل شركتك للكفاءات!', links: [{ text: '➕ نشر وظيفة الآن', url: '/add-job/' }] },
+    post_building:   { msg: '🏗️ نشر طلب بناء - تواصل مع أفضل المقاولين!', links: [{ text: '🏗️ نشر طلب بناء', url: '/add-property/' }] },
+    post_service:    { msg: '🔧 نشر خدمة - أوصل خدمتك لآلاف العملاء!', links: [{ text: '🔧 نشر خدمة', url: '/services/' }] },
+    post_auction:    { msg: '🔨 نشر مزاد - أطلق مزادك الآن!', links: [{ text: '🔨 نشر مزاد', url: '/auctions/' }] },
+  };
+
+  // ===== إضافة رسالة =====
+  function addMessage(text, sender, links) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg ' + sender;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'ai-msg-avatar';
+    avatar.textContent = sender === 'bot' ? '🤖' : '👤';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-msg-bubble';
+    bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+    if (links && links.length) {
+      links.forEach(function(link) {
+        const a = document.createElement('a');
+        a.href = link.url;
+        a.className = 'ai-result-link';
+        a.style.marginTop = '10px';
+        a.style.display = 'inline-block';
+        a.style.marginLeft = '6px';
+        a.textContent = link.text;
+        bubble.appendChild(a);
+      });
+    }
+
+    if (sender === 'bot') {
+      wrap.appendChild(avatar);
+      wrap.appendChild(bubble);
+    } else {
+      wrap.appendChild(bubble);
+      wrap.appendChild(avatar);
+    }
+
+    messagesArea.appendChild(wrap);
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+
+    if (sender === 'bot') {
+      conversationHistory.push({ role: 'assistant', content: text });
+    } else {
+      conversationHistory.push({ role: 'user', content: text });
+    }
+  }
+
+  // ===== مؤشر الكتابة =====
+  function showTyping() {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg bot';
+    wrap.id = 'typingIndicator';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'ai-msg-avatar';
+    avatar.textContent = '🤖';
+
+    const typing = document.createElement('div');
+    typing.className = 'ai-typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+
+    wrap.appendChild(avatar);
+    wrap.appendChild(typing);
+    messagesArea.appendChild(wrap);
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  // ===== إرسال رسالة =====
+  function sendMessage(text) {
+    const msg = (text || inputBox.value).trim();
+    if (!msg || isWaitingForResponse) return;
+
+    inputBox.value = '';
+    addMessage(msg, 'user');
+    isWaitingForResponse = true;
+    sendBtn.disabled = true;
+    showTyping();
+
+    // أولاً: البحث في الـ API
+    fetch('/api/ai/chat/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrf()
+      },
+      body: JSON.stringify({
+        message: msg,
+        conversation_id: conversationId,
+        history: conversationHistory.slice(-10)
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      hideTyping();
+      if (data && data.response) {
+        addMessage(data.response, 'bot', data.links || []);
+      } else {
+        addMessage('عذراً، حدث خطأ. حاول مرة أخرى.', 'bot');
+      }
+    })
+    .catch(function() {
+      hideTyping();
+      // fallback محلي
+      const lower = msg.toLowerCase();
+      let matched = null;
+      if (lower.includes('شراء') || lower.includes('أريد بيت') || lower.includes('اريد بيت')) matched = LOCAL_RESPONSES.buy_property;
+      else if (lower.includes('بيع') || lower.includes('اريد بيع')) matched = LOCAL_RESPONSES.sell_property;
+      else if (lower.includes('دلال') || lower.includes('وسيط')) matched = LOCAL_RESPONSES.broker;
+      else if (lower.includes('وظيفة') || lower.includes('شغل') || lower.includes('عمل')) matched = LOCAL_RESPONSES.job;
+      else if (lower.includes('موعد') || lower.includes('زيارة')) matched = LOCAL_RESPONSES.visit;
+      else if (lower.includes('فندق')) matched = LOCAL_RESPONSES.iraq_hotel;
+      else if (lower.includes('منتجع')) matched = LOCAL_RESPONSES.iraq_resort;
+      else if (lower.includes('سفر') || lower.includes('رحلة')) matched = LOCAL_RESPONSES.travel_company;
+      else if (lower.includes('مزاد')) matched = LOCAL_RESPONSES.post_auction;
+      else if (lower.includes('خدمة')) matched = LOCAL_RESPONSES.post_service;
+
+      if (matched) {
+        addMessage(matched.msg, 'bot', matched.links);
+      } else {
+        addMessage(
+          'أهلاً! 😊 يمكنني مساعدتك في:\n\n🏠 شراء أو بيع العقارات\n🏨 حجز فنادق ومنتجعات\n💼 البحث عن وظائف\n✈️ شركات السفر والسياحة\n🔨 المزادات والخدمات\n\nأخبرني بما تريد وسأساعدك!',
+          'bot',
+          [{ text: '🔍 بحث متقدم', url: '/search/' }, { text: '🏠 تصفح العقارات', url: '/' }]
+        );
+      }
+    })
+    .finally(function() {
+      isWaitingForResponse = false;
+      sendBtn.disabled = false;
+      inputBox.focus();
+    });
+  }
+
+  // ===== زر الإرسال =====
+  sendBtn.addEventListener('click', function() { sendMessage(); });
+
+  inputBox.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // ===== الخيارات السريعة =====
+  document.querySelectorAll('.ai-quick-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const intent = this.getAttribute('data-intent');
+      const label  = this.textContent.trim();
+      const resp   = LOCAL_RESPONSES[intent];
+
+      // إرسال رسالة المستخدم
+      inputBox.value = label;
+      if (resp) {
+        inputBox.value = '';
+        addMessage(label, 'user');
+        conversationHistory.push({ role: 'user', content: label });
+        isWaitingForResponse = true;
+        sendBtn.disabled = true;
+        showTyping();
+        setTimeout(function() {
+          hideTyping();
+          addMessage(resp.msg, 'bot', resp.links || []);
+          isWaitingForResponse = false;
+          sendBtn.disabled = false;
+        }, 600);
+      } else {
+        sendMessage(label);
+      }
+    });
+  });
+
+  // ===== محادثة جديدة =====
+  newChatBtn.addEventListener('click', function() {
+    conversationHistory = [];
+    messagesArea.innerHTML = '';
+    // إعادة رسالة الترحيب
+    const html = `
+      <div class="ai-msg bot">
+        <div class="ai-msg-avatar">🤖</div>
+        <div class="ai-msg-bubble">
+          <p style="margin:0 0 6px">السلام عليكم 👋</p>
+          <p style="margin:0 0 12px">أهلاً بك مجدداً! شلون أقدر أساعدك؟</p>
+        </div>
+      </div>`;
+    messagesArea.innerHTML = html;
+    inputBox.focus();
+  });
+
+  // ===== الصوت =====
+  if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    speechRec = new SR();
+    speechRec.lang = 'ar-SA';
+    speechRec.continuous = false;
+    speechRec.interimResults = false;
+
+    speechRec.onresult = function(e) {
+      const transcript = e.results[0][0].transcript;
+      inputBox.value = transcript;
+    };
+
+    speechRec.onend = function() {
+      isRecording = false;
+      voiceBtn.classList.remove('recording');
+      voiceBtn.textContent = '🎤';
+    };
+
+    speechRec.onerror = function() {
+      isRecording = false;
+      voiceBtn.classList.remove('recording');
+      voiceBtn.textContent = '🎤';
+    };
+
+    voiceBtn.addEventListener('click', function() {
+      if (isRecording) {
+        speechRec.stop();
+      } else {
+        isRecording = true;
+        voiceBtn.classList.add('recording');
+        voiceBtn.textContent = '⏹️';
+        speechRec.start();
+      }
+    });
+  }
+
+  // ===== إرفاق ملف =====
+  attachBtn.addEventListener('click', function() { fileInput.click(); });
+
+  fileInput.addEventListener('change', function() {
+    if (fileInput.files.length > 0) {
+      const name = fileInput.files[0].name;
+      addMessage('📎 تم إرفاق: ' + name, 'user');
+      addMessage('شكراً! استلمت الملف "' + name + '". سأحلله وأساعدك. 📋', 'bot');
+      fileInput.value = '';
+    }
+  });
+
+  // ===== وضع الصوت =====
+  voiceModeBtn.addEventListener('click', function() {
+    voiceEnabled = !voiceEnabled;
+    this.textContent = voiceEnabled ? '🔊 الصوت مفعّل' : '🔇 الصوت';
+    this.style.borderColor = voiceEnabled ? '#FF7A00' : '';
+    this.style.color = voiceEnabled ? '#FF7A00' : '';
+  });
+
+  // ===== CSRF Token =====
+  function getCsrf() {
+    const cookies = document.cookie.split(';');
+    for (let c of cookies) {
+      const p = c.trim().split('=');
+      if (p[0] === 'csrftoken') return decodeURIComponent(p[1]);
+    }
+    const meta = document.querySelector('[name=csrfmiddlewaretoken]');
+    return meta ? meta.value : '';
+  }
+
+  // تركيز على الإدخال عند التحميل
+  inputBox.focus();
+})();
+</script>
 {% endblock %}

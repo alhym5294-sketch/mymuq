@@ -34,7 +34,8 @@ def is_super_admin(user):
             if user_role.expires_at and user_role.expires_at < timezone.now():
                 return False
             return True
-    except Exception:
+    except Exception as e:
+        print(f"Error checking super admin role: {e}")
         pass
     
     return False
@@ -68,12 +69,19 @@ def is_platform_admin(user):
 def super_admin_required(view_func):
     """
     Decorator to require super admin access.
-    Raises PermissionDenied if user is not a super admin.
+    Redirects to login if user is not authenticated, checks permissions if authenticated.
     """
     @wraps(view_func)
     def _wrapped_view(request, *args, **kwargs):
+        # If not authenticated, redirect to login
+        if not request.user.is_authenticated:
+            return redirect(f'/login/?next={request.path}')
+        
+        # Check if user has super admin permissions
         if not is_super_admin(request.user):
-            raise PermissionDenied("You don't have permission to access this page.")
+            messages.error(request, "ليس لديك صلاحية الوصول إلى لوحة SuperAdmin")
+            return redirect('login')
+            
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -213,24 +221,28 @@ def log_super_admin_action(request, action, target_type, target_id=None, target_
     if not is_super_admin(request.user):
         return None
     
+    # Provide default dashboard_type if not provided
+    if dashboard_type is None:
+        dashboard_type = 'super_admin'
+    
     try:
         # Get IP address and user agent
         ip_address = request.META.get('REMOTE_ADDR', None)
         user_agent = request.META.get('HTTP_USER_AGENT', '')
         session_id = request.session.session_key if hasattr(request, 'session') else ''
-        
+
         return SuperAdminAuditLog.log_action(
             super_admin=request.user,
             action=action,
             target_type=target_type,
             target_id=target_id,
             target_name=target_name,
-            dashboard_type=dashboard_type,
+            dashboard_type=dashboard_type or 'super_admin',
             dashboard_id=dashboard_id,
             description=description,
             changes=changes,
             success=success,
-            error_message=error_message,
+            error_message=error_message or '',
             ip_address=ip_address,
             user_agent=user_agent,
             session_id=session_id,
@@ -342,11 +354,28 @@ def calculate_system_health():
     Returns a dictionary with health metrics.
     """
     try:
-        from .models import DashboardStats
+        from .models import DashboardStats, Office, Platform, SuperAdminSession, SuperAdminNotification
         from django.db.models import Avg, Count, Sum
-        
+        from django.contrib.auth import get_user_model
+
+        User = get_user_model()
         stats = DashboardStats.objects.all()
-        
+
+        # Get offices and platforms counts
+        total_offices = Office.objects.count()
+        active_offices = Office.objects.filter(is_active=True).count()
+        total_platforms = Platform.objects.count()
+        active_platforms = Platform.objects.filter(status='active').count()
+
+        # Get sessions count
+        total_sessions = SuperAdminSession.objects.filter(is_active=True).count()
+
+        # Get notifications count
+        total_notifications = SuperAdminNotification.objects.filter(recipient__is_superuser=True, is_read=False).count()
+
+        # Get tasks count (placeholder for now)
+        total_tasks = 0
+
         if not stats.exists():
             return {
                 'overall_health': 100,
@@ -354,9 +383,16 @@ def calculate_system_health():
                 'active_dashboards': 0,
                 'average_health_score': 100,
                 'total_errors': 0,
-                'total_users': 0,
+                'total_users': User.objects.count(),
+                'total_offices': total_offices,
+                'active_offices': active_offices,
+                'total_platforms': total_platforms,
+                'active_platforms': active_platforms,
+                'total_sessions': total_sessions,
+                'total_notifications': total_notifications,
+                'total_tasks': total_tasks,
             }
-        
+
         return {
             'overall_health': stats.aggregate(Avg('health_score'))['health_score__avg'] or 100,
             'total_dashboards': stats.count(),
@@ -364,8 +400,15 @@ def calculate_system_health():
             'suspended_dashboards': stats.filter(status='suspended').count(),
             'average_health_score': stats.aggregate(Avg('health_score'))['health_score__avg'] or 100,
             'total_errors': stats.aggregate(Sum('error_count'))['error_count__sum'] or 0,
-            'total_users': stats.aggregate(Sum('total_users'))['total_users__sum'] or 0,
+            'total_users': User.objects.count(),
             'active_users': stats.aggregate(Sum('active_users'))['active_users__sum'] or 0,
+            'total_offices': total_offices,
+            'active_offices': active_offices,
+            'total_platforms': total_platforms,
+            'active_platforms': active_platforms,
+            'total_sessions': total_sessions,
+            'total_notifications': total_notifications,
+            'total_tasks': total_tasks,
         }
     except Exception:
         return {
@@ -374,5 +417,149 @@ def calculate_system_health():
             'active_dashboards': 0,
             'average_health_score': 100,
             'total_errors': 0,
+            'total_users': 0,
+            'total_offices': 0,
+            'active_offices': 0,
+            'total_platforms': 0,
+            'active_platforms': 0,
+            'total_sessions': 0,
+            'total_notifications': 0,
+            'total_tasks': 0,
+        }
+
+
+def get_platform_statistics():
+    """
+    Get platform statistics for SuperAdmin overview.
+    Returns a dictionary with platform metrics.
+    """
+    try:
+        from .models import Platform
+        from django.db.models import Count
+        
+        total_platforms = Platform.objects.count()
+        active_platforms = Platform.objects.filter(status='active').count()
+        
+        # Calculate total panels (using Platform count as placeholder)
+        total_panels = total_platforms
+        
+        # Calculate total users (placeholder)
+        total_users = 0
+        
+        return {
+            'total_platforms': total_platforms,
+            'active_platforms': active_platforms,
+            'total_panels': total_panels,
+            'total_users': total_users,
+        }
+    except Exception:
+        return {
+            'total_platforms': 0,
+            'active_platforms': 0,
+            'total_panels': 0,
+            'total_users': 0,
+        }
+
+
+def get_system_information():
+    """
+    Get system information for SuperAdmin overview.
+    Returns a dictionary with system metrics.
+    """
+    try:
+        import os
+        from django.db import connection
+        
+        # Get database size (placeholder)
+        db_size = '--'
+        
+        # Get disk usage (placeholder)
+        disk_usage = '--'
+        
+        # Get memory usage (placeholder)
+        memory_usage = '--'
+        
+        return {
+            'db_size': db_size,
+            'disk_usage': disk_usage,
+            'memory_usage': memory_usage,
+        }
+    except Exception:
+        return {
+            'db_size': '--',
+            'disk_usage': '--',
+            'memory_usage': '--',
+        }
+
+
+def get_recent_activity_data():
+    """
+    Get recent activity data for charts.
+    Returns a dictionary with activity metrics.
+    """
+    try:
+        from .models import SuperAdminAuditLog
+        from django.db.models import Count
+        from django.utils import timezone
+        from datetime import timedelta
+        import json
+        
+        # Get activity for the last 7 days
+        week_ago = timezone.now() - timedelta(days=7)
+        
+        # Get daily activity counts
+        daily_activity = []
+        for i in range(7):
+            day = timezone.now() - timedelta(days=i)
+            day_start = day.replace(hour=0, minute=0, second=0, microsecond=0)
+            day_end = day.replace(hour=23, minute=59, second=59, microsecond=999999)
+            
+            count = SuperAdminAuditLog.objects.filter(
+                timestamp__range=[day_start, day_end]
+            ).count()
+            
+            daily_activity.append({
+                'date': day.strftime('%Y-%m-%d'),
+                'count': count,
+            })
+        
+        daily_activity.reverse()
+        
+        return {
+            'daily_activity': daily_activity,
+        }
+    except Exception:
+        return {
+            'daily_activity': [],
+        }
+
+
+def get_super_admin_context():
+    """
+    Get common context data for all SuperAdmin views.
+    Returns a dictionary with common statistics and information.
+    """
+    try:
+        from .models import Office, Platform, User, SuperAdminNotification, SuperAdminTask
+        
+        total_offices = Office.objects.count()
+        active_offices = Office.objects.filter(is_active=True).count()
+        total_platforms = Platform.objects.count()
+        active_platforms = Platform.objects.filter(status='active').count()
+        total_users = User.objects.filter(is_active=True).count()
+        
+        return {
+            'total_offices': total_offices,
+            'active_offices': active_offices,
+            'total_platforms': total_platforms,
+            'active_platforms': active_platforms,
+            'total_users': total_users,
+        }
+    except Exception:
+        return {
+            'total_offices': 0,
+            'active_offices': 0,
+            'total_platforms': 0,
+            'active_platforms': 0,
             'total_users': 0,
         }

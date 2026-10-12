@@ -1,0 +1,340 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}تفاصيل المكتب - {{ office.name }}{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">📋 تفاصيل المكتب: {{ office.name }}</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                📋 المعلومات الأساسية
+            </h4>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">اسم المكتب</label>
+                    <div style="color: var(--text); font-weight: 700; font-size: 1.1rem;">{{ office.name }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">المحافظة</label>
+                    <div style="color: var(--text); font-weight: 700;">{{ office.governorate }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">رقم الهاتف</label>
+                    <div style="color: var(--text); font-weight: 700;">{{ office.phone }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">العنوان</label>
+                    <div style="color: var(--text);">{{ office.address|default:"غير محدد" }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">رقم البحث</label>
+                    <div style="color: var(--text); font-weight: 700;">{{ office.search_number }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">الرابط المختصر</label>
+                    <div style="color: var(--text); font-weight: 700;">{{ office.short_link }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">الحالة</label>
+                    <div>
+                        {% if office.is_active %}
+                        <span class="status-badge status-active">نشط</span>
+                        {% else %}
+                        <span class="status-badge status-inactive">غير نشط</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">تاريخ الإنشاء</label>
+                    <div style="color: var(--text);">{{ office.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">المنصة المرتبطة</label>
+                    <div>
+                        {% if office.platform %}
+                        <a href="{% url 'super_admin_platforms_list' %}" style="color: var(--primary); text-decoration: none; font-weight: 700;">
+                            {{ office.platform.name }}
+                        </a>
+                        {% else %}
+                        <span style="color: var(--text-muted);">غير مرتبط</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">التقييم</label>
+                    <div>
+                        {% if office.rating > 0 %}
+                        <span style="color: #ffc107; font-size: 1.2rem;">{% for i in "12345" %}{% if forloop.counter <= office.rating %}⭐{% endif %}{% endfor %}</span>
+                        {% else %}
+                        <span style="color: var(--text-muted);">غير مقيم</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">حالة المراجعة</label>
+                    <div>
+                        {% if office.review_status == 'approved' %}
+                        <span class="status-badge status-active">موافق عليه</span>
+                        {% elif office.review_status == 'pending' %}
+                        <span class="status-badge status-suspended">قيد المراجعة</span>
+                        {% else %}
+                        <span class="status-badge status-inactive">مرفوض</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if office.notes %}
+            <div style="margin-top: 20px;">
+                <label style="color: var(--text-muted); font-size: 0.9rem;">ملاحظات</label>
+                <div style="color: var(--text); margin-top: 5px; padding: 10px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                    {{ office.notes }}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if office.description %}
+            <div style="margin-top: 20px;">
+                <label style="color: var(--text-muted); font-size: 0.9rem;">وصف المكتب</label>
+                <div style="color: var(--text); margin-top: 5px;">{{ office.description }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                🖼️ صورة المكتب
+            </h4>
+            
+            {% if office.image %}
+            <div style="text-align: center;">
+                <img src="{{ office.image.url }}" alt="{{ office.name }}" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--border);">
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🏢</div>
+                <div style="color: var(--text-muted);">لا توجد صورة</div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="stat-card" style="margin-top: 20px;">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                👤 المالك
+            </h4>
+            
+            {% if office.owner %}
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                    👤
+                </div>
+                <div>
+                    <div style="color: var(--text); font-weight: 700;">{{ office.owner.username }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">{{ office.owner.email }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div style="color: var(--text-muted);">غير محدد</div>
+            {% endif %}
+        </div>
+        
+        <div class="stat-card" style="margin-top: 20px;">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                📊 الإحصائيات
+            </h4>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ office.broker_count }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">الدلالين</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ office.property_count }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">العقارات</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                👥 الدلالين في المكتب
+            </h4>
+
+            {% if office.brokers.all %}
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for broker in office.brokers.all %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                        👤
+                                    </div>
+                                    <div>
+                                        <strong style="color: var(--text);">{{ broker.user.username }}</strong>
+                                        {% if broker.user.email %}
+                                        <br><small style="color: var(--text-muted);">{{ broker.user.email }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color: var(--text);">{{ broker.phone|default:"غير محدد" }}</td>
+                            <td>
+                                {% if broker.is_active %}
+                                <span class="status-badge status-active">نشط</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">غير نشط</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" class="action-btn btn-view" title="عرض التفاصيل">👁️</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 40px;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">👥</div>
+                <div style="font-size: 1.2rem; margin-bottom: 10px;">لا يوجد دلالين في هذا المكتب</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                🏠 العقارات في المكتب
+            </h4>
+
+            {% if office.properties.all %}
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>السعر</th>
+                            <th>النوع</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for property in office.properties.all %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    {% if property.main_image %}
+                                    <div style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden;">
+                                        <img src="{{ property.main_image.url }}" alt="{{ property.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    {% else %}
+                                    <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                        🏠
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong style="color: var(--text);">{{ property.title }}</strong>
+                                        {% if property.address %}
+                                        <br><small style="color: var(--text-muted);">{{ property.address }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color: var(--text); font-weight: 700;">{{ property.price|default:"غير محدد" }}</td>
+                            <td style="color: var(--text);">{{ property.property_type|default:"غير محدد" }}</td>
+                            <td>
+                                {% if property.status == 'sale' %}
+                                <span class="status-badge status-active">بيع</span>
+                                {% elif property.status == 'rent' %}
+                                <span class="status-badge status-suspended">إيجار</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">{{ property.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" class="action-btn btn-view" title="عرض التفاصيل">👁️</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 40px;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🏠</div>
+                <div style="font-size: 1.2rem; margin-bottom: 10px;">لا توجد عقارات في هذا المكتب</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                ⚡ الإجراءات السريعة
+            </h4>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{% url 'super_admin_office_edit' office.id %}" class="btn btn-primary">
+                    ✏️ تعديل المكتب
+                </a>
+                <button type="button" class="btn btn-outline" disabled
+                        title="الصفحة العامة للمكاتب غير متاحة بعد">
+                    👁️ عرض المكتب العام
+                </button>
+                <button type="button" class="btn btn-outline" disabled
+                        title="منشورات المكتب العامة غير متاحة بعد">
+                    📋 عرض منشورات المكتب
+                </button>
+                {% if office.is_active %}
+                <a href="{% url 'super_admin_office_toggle' office.id %}" class="btn" style="background: #ffc107; color: #000;">
+                    ⏸️ تعطيل المكتب
+                </a>
+                {% else %}
+                <a href="{% url 'super_admin_office_toggle' office.id %}" class="btn" style="background: #28a745; color: white;">
+                    ✅ تفعيل المكتب
+                </a>
+                {% endif %}
+                <a href="{% url 'super_admin_office_delete' office.id %}" class="btn" style="background: #dc3545; color: white;">
+                    🗑️ حذف المكتب
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}المكاتب المؤرشفة - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">📦 المكاتب المؤرشفة</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للمكاتب
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h4 style="color: var(--text); margin: 0;">قائمة المكاتب المؤرشفة</h4>
+                <div style="color: var(--text-muted);">
+                    {{ archived_offices.count }} مكتب مؤرشف
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>اسم المكتب</th>
+                            <th>المحافظة</th>
+                            <th>تاريخ الأرشفة</th>
+                            <th>من قام بالأرشفة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for office in archived_offices %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 40px; height: 40px; background: var(--gradient-primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                        🏢
+                                    </div>
+                                    <div>
+                                        <strong style="color: var(--text);">{{ office.name }}</strong>
+                                        {% if office.description %}
+                                        <br><small style="color: var(--text-muted);">{{ office.description|truncatewords:8 }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color: var(--text);">{{ office.governorate|default:"-" }}</td>
+                            <td style="color: var(--text);">{{ office.archived_at|date:"Y-m-d H:i" }}</td>
+                            <td style="color: var(--text);">{{ office.archived_by.username|default:"-" }}</td>
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <a href="{% url 'super_admin_office_restore' office.id %}" class="action-btn" style="background: #28a745; color: white;" title="استعادة">
+                                        ↩️
+                                    </a>
+                                    <a href="{% url 'super_admin_office_permanent_delete' office.id %}" class="action-btn" style="background: #dc3545; color: white;" title="حذف نهائي">
+                                        🗑️
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                <div style="font-size: 3rem; margin-bottom: 10px;">📦</div>
+                                <div style="font-size: 1.2rem; margin-bottom: 10px;">لا توجد مكاتب مؤرشفة</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

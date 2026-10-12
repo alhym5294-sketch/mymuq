@@ -145,6 +145,8 @@
                                     </div>
                                 </div>
                             </div>
+
+                            {% include 'properties/_location_picker.html' with lat_id='id_latitude' lng_id='id_longitude' %}
                         </div>
                         
                         <!-- Contact -->
@@ -244,6 +246,7 @@
 {% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 .service-provider-form-container {
     padding: 40px 20px;
@@ -323,4 +326,8 @@
     color: var(--text-primary);
 }
 </style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 {% endblock %}

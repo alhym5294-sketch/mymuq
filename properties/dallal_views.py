@@ -32,7 +32,7 @@ from django.views.decorators.http import require_http_methods
 from .decorators import broker_required, manage_brokers_required
 from .models import (
     DallalGlobalSettings, BasicDallalSettings, PremiumDallalSettings,
-    DallalSubscription, PropertyDallalAssignment, TravelCompany,
+    TravelCompany,
     TravelCompanyRatingBreakdown, TravelCompanyReview, HotelPage, HotelPost
 )
 from .permissions import is_platform_admin, get_broker
@@ -92,15 +92,12 @@ def dallal_settings(request):
         
         return redirect('dallal_settings')
     
-    # الحصول على إحصائيات الاشتراكات
-    basic_subscriptions = DallalSubscription.objects.filter(subscription_type='basic')
-    premium_subscriptions = DallalSubscription.objects.filter(subscription_type='premium')
-    
+    # إحصائيات بسيطة
     stats = {
-        'basic_active': basic_subscriptions.filter(is_active=True).count(),
-        'basic_expired': basic_subscriptions.filter(is_active=False).count(),
-        'premium_active': premium_subscriptions.filter(is_active=True).count(),
-        'premium_expired': premium_subscriptions.filter(is_active=False).count(),
+        'basic_active': 0,
+        'basic_expired': 0,
+        'premium_active': 0,
+        'premium_expired': 0,
     }
     
     return render(request, 'properties/dallal_settings.html', {
@@ -113,74 +110,6 @@ def dallal_settings(request):
 
 @login_required
 @manage_brokers_required
-def dallal_subscriptions_list(request):
-    """قائمة اشتراكات الدلال"""
-    if not is_platform_admin(request.user):
-        messages.error(request, 'ليس لديك صلاحية')
-        return redirect('dashboard')
-    
-    subscriptions = DallalSubscription.objects.select_related('broker').all()
-    
-    return render(request, 'properties/dallal_subscriptions_list.html', {
-        'subscriptions': subscriptions,
-    })
-
-
-@login_required
-@manage_brokers_required
-@require_http_methods(['GET', 'POST'])
-def dallal_subscription_create(request):
-    """إنشاء اشتراك دلال جديد"""
-    if not is_platform_admin(request.user):
-        messages.error(request, 'ليس لديك صلاحية')
-        return redirect('dashboard')
-    
-    from .dallal_forms import DallalSubscriptionForm
-    
-    if request.method == 'POST':
-        form = DallalSubscriptionForm(request.POST)
-        if form.is_valid():
-            subscription = form.save()
-            messages.success(request, f'تم إنشاء اشتراك {subscription.get_subscription_type_display()}')
-            return redirect('dallal_subscriptions_list')
-    else:
-        form = DallalSubscriptionForm()
-    
-    return render(request, 'properties/dallal_subscription_form.html', {
-        'form': form,
-        'title': 'إنشاء اشتراك دلال',
-    })
-
-
-@login_required
-@manage_brokers_required
-@require_http_methods(['GET', 'POST'])
-def dallal_subscription_edit(request, subscription_id):
-    """تعديل اشتراك دلال"""
-    if not is_platform_admin(request.user):
-        messages.error(request, 'ليس لديك صلاحية')
-        return redirect('dashboard')
-    
-    subscription = DallalSubscription.objects.get(pk=subscription_id)
-    
-    from .dallal_forms import DallalSubscriptionForm
-    
-    if request.method == 'POST':
-        form = DallalSubscriptionForm(request.POST, instance=subscription)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'تم تحديث الاشتراك')
-            return redirect('dallal_subscriptions_list')
-    else:
-        form = DallalSubscriptionForm(instance=subscription)
-    
-    return render(request, 'properties/dallal_subscription_form.html', {
-        'form': form,
-        'title': 'تعديل اشتراك دلال',
-        'subscription': subscription,
-    })
-
-
 @login_required
 @broker_required
 @require_http_methods(['GET', 'POST'])
@@ -221,7 +150,19 @@ def dallal_travel_company_create(request):
             if form.is_valid():
                 company = form.save(commit=False)
                 company.user = request.user
-                # Note: TravelCompany model has 'user' field, not 'broker' or 'is_active'
+                
+                pub_days = request.POST.get('publication_days', 30)
+                try:
+                    pub_days = min(max(int(pub_days), 1), 30)
+                except (ValueError, TypeError):
+                    pub_days = 30
+                
+                from django.utils import timezone
+                from datetime import timedelta
+                bm = company.booking_methods or {}
+                bm['publication_days'] = pub_days
+                bm['expires_at'] = (timezone.now() + timedelta(days=pub_days)).isoformat()
+                company.booking_methods = bm
                 company.save()
 
                 # Create rating breakdown for the new company
@@ -349,18 +290,8 @@ def travel_company_post_create(request, company_id):
         return redirect('broker_travel_companies')
 
     # Check subscription status for creating posts
-    broker.check_subscription_status()
-    from .models import BrokerPlanSubscription
-    active_subscriptions = BrokerPlanSubscription.objects.filter(
-        broker=broker,
-        status='active'
-    )
-    has_active_subscription = active_subscriptions.exists()
-
-    if not has_active_subscription:
-        messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لنشر المنشورات داخل شركات السفر.')
-        return redirect('subscription_plans')
-
+    # Subscription check removed - posting is now open
+    
     if request.method == 'POST':
         # معالجة إنشاء المنشور
         from .models import TravelCompanyPost
@@ -1675,32 +1606,6 @@ def resort_outside_post_edit(request, post_id):
 
 @login_required
 @broker_required
-def resort_outside_post_delete(request, post_id):
-    """حذف منشور داخل صفحة منتجع خارج العراق"""
-    broker = get_broker(request.user)
-    if not broker:
-        messages.error(request, 'يجب أن تكون دلال للوصول إلى هذه الصفحة')
-        return redirect('dashboard')
-
-    post = HotelPost.objects.filter(id=post_id, page__user=request.user, page__is_outside_iraq=True).first()
-    if not post:
-        messages.error(request, 'المنشور غير موجود أو لا تملك صلاحية الوصول إليه')
-        return redirect('hotel_page_detail', post.page.slug)
-
-    if request.method == 'POST':
-        post_title = post.title
-        resort_slug = post.page.slug
-        post.delete()
-        messages.success(request, f'تم حذف المنشور {post_title} بنجاح')
-        return redirect('hotel_page_detail', resort_slug)
-
-    return render(request, 'properties/post_delete_confirm.html', {
-        'post': post,
-    })
-
-
-@login_required
-@broker_required
 def dallal_resort_outside_edit(request, resort_id):
     """تعديل صفحة منتجع خارج العراق"""
     broker = get_broker(request.user)
@@ -1776,12 +1681,6 @@ def dallal_hotel_outside_delete(request, hotel_id):
 
     return render(request, 'properties/hotel_delete_confirm.html', {
         'hotel': hotel,
-    })
-    
-    return render(request, 'properties/dallal_resort_outside_form.html', {
-        'broker': broker,
-        'resort': resort,
-        'title': 'تعديل صفحة المنتجع',
     })
 
 

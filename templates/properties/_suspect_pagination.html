@@ -1,0 +1,11 @@
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="btn btn-outline btn-sm" href="?{% for key, value in request.GET.items %}{% if key != param_name %}{{ key }}={{ value }}&{% endif %}{% endfor %}{{ param_name }}={{ page.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted-note">صفحة {{ page.number }} من {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="btn btn-outline btn-sm" href="?{% for key, value in request.GET.items %}{% if key != param_name %}{{ key }}={{ value }}&{% endif %}{% endfor %}{{ param_name }}={{ page.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}

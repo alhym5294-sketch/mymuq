@@ -1,0 +1,226 @@
+{% extends "properties/dashboard_base.html" %}
+
+{% block title %}{{ platform.name }} - لوحة التحكم{% endblock %}
+
+{% block dashboard_title %}{{ platform.name }}{% endblock %}
+{% block dashboard_subtitle %}لوحة التحكم المستقلة للمنصة{% endblock %}
+
+{% block dashboard_content %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="stat-icon" style="color: var(--primary);">
+                <i class="fas fa-th-large"></i>
+            </div>
+            <div class="stat-info">
+                <h3 style="color: var(--text);">{{ total_users }}</h3>
+                <p style="color: var(--text-muted);">المستخدمين</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="stat-icon" style="color: var(--primary);">
+                <i class="fas fa-home"></i>
+            </div>
+            <div class="stat-info">
+                <h3 style="color: var(--text);">{{ total_properties }}</h3>
+                <p style="color: var(--text-muted);">العقارات</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="stat-icon" style="color: var(--primary);">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="stat-info">
+                <h3 style="color: var(--text);">{{ total_brokers }}</h3>
+                <p style="color: var(--text-muted);">الدلالين</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="stat-icon" style="color: var(--primary);">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div class="stat-info">
+                <h3 style="color: var(--text); font-size: 1rem;">/platform/{{ platform.slug }}/</h3>
+                <p style="color: var(--text-muted);">رابط صفحة العرض</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="card-header" style="background: var(--elevated-bg); border-bottom: 1px solid var(--border);">
+                <h4 class="card-title mb-0" style="color: var(--text);">معلومات المنصة</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table" style="color: var(--text);">
+                            <tr>
+                                <td style="color: var(--text-muted);">اسم المنصة:</td>
+                                <td>{{ platform.name }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">الرابط المختصر:</td>
+                                <td>{{ platform.slug }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">رابط صفحة العرض:</td>
+                                <td>
+                                    <a href="/platform/{{ platform.slug }}/" target="_blank" style="color: var(--primary);">
+                                        /platform/{{ platform.slug }}/
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table" style="color: var(--text);">
+                            <tr>
+                                <td style="color: var(--text-muted);">الحالة:</td>
+                                <td>
+                                    <span class="badge" style="background: var(--primary); color: white;">
+                                        {{ platform.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">اسم المالك:</td>
+                                <td>{{ platform.owner_name|default:"غير محدد" }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">اسم الشركة:</td>
+                                <td>{{ platform.company_name|default:"غير محدد" }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">البريد الإلكتروني:</td>
+                                <td>{{ platform.contact_email|default:"غير محدد" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if office %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="card-header" style="background: var(--elevated-bg); border-bottom: 1px solid var(--border);">
+                <h4 class="card-title mb-0" style="color: var(--text);">🏢 معلومات المكتب</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table" style="color: var(--text);">
+                            <tr>
+                                <td style="color: var(--text-muted);">اسم المكتب:</td>
+                                <td>{{ office.name }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">الهاتف:</td>
+                                <td>{{ office.phone|default:"غير محدد" }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">العنوان:</td>
+                                <td>{{ office.address|default:"غير محدد" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table" style="color: var(--text);">
+                            <tr>
+                                <td style="color: var(--text-muted);">المالك:</td>
+                                <td>{{ office.owner.get_full_name|default:office.owner.username }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">الرابط المختصر:</td>
+                                <td>{{ office.short_link|default:"غير محدد" }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">الحالة:</td>
+                                <td>
+                                    {% if office.is_active %}
+                                    <span class="badge" style="background: #28a745; color: white;">نشط</span>
+                                    {% else %}
+                                    <span class="badge" style="background: #dc3545; color: white;">غير نشط</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" style="background: var(--card-bg); border: 1px solid var(--border);">
+            <div class="card-header" style="background: var(--elevated-bg); border-bottom: 1px solid var(--border);">
+                <h4 class="card-title mb-0" style="color: var(--text);">إجراءات سريعة</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-block" style="background: var(--primary); color: white; border: none;">
+                            <i class="fas fa-user-plus"></i> إضافة مستخدم
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-block" style="background: var(--primary); color: white; border: none;">
+                            <i class="fas fa-user-tie"></i> إضافة دلال
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-block" style="background: var(--primary); color: white; border: none;">
+                            <i class="fas fa-home"></i> إضافة عقار
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-block" style="background: var(--elevated-bg); color: var(--text); border: 1px solid var(--border);">
+                            <i class="fas fa-cog"></i> إعدادات المنصة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+.stat-card {
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    margin-right: 15px;
+}
+
+.stat-info h3 {
+    font-size: 2rem;
+    margin: 0;
+    font-weight: bold;
+}
+
+.stat-info p {
+    margin: 0;
+}
+</style>

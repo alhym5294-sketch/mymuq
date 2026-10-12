@@ -15,31 +15,7 @@
   </div>
 
   <div class="notifications-container">
-    {% if unread_count > 0 %}
-    <div class="unread-banner">
-      <span>🔔 لديك {{ unread_count }} إشعار غير مقروء</span>
-    </div>
-    {% endif %}
-
-    <div class="notifications-list">
-      {% for notification in notifications %}
-      <div class="notification-card {% if not notification.is_read %}unread{% endif %} type-{{ notification.notification_type }}">
-        <div class="notification-header">
-          <span class="notification-icon">
-            {% if notification.notification_type == 'broker_created' %}👥
-            {% elif notification.notification_type == 'broker_updated' %}✏️
-            {% elif notification.notification_type == 'broker_deleted' %}🗑️
-            {% elif notification.notification_type == 'broker_suspended' %>⏸️
-            {% elif notification.notification_type == 'broker_activated' %>▶️
-            {% elif notification.notification_type == 'subscription_expiring' %>⏰
-            {% elif notification.notification_type == 'subscription_expired' %>❌
-            {% elif notification.notification_type == 'property_limit_reached' %>🏠
-            {% elif notification.notification_type == 'message_received' %>💬
-            {% elif notification.notification_type == 'success' %}✅
-            {% elif notification.notification_type == 'warning' %>⚠️
-            {% elif notification.notification_type == 'error' %>❌
-            {% else %}ℹ️
-            {% endif %}
+    
           </span>
           <span class="notification-title">{{ notification.title }}</span>
           <span class="notification-date">{{ notification.created_at|date:"Y-m-d H:i" }}</span>

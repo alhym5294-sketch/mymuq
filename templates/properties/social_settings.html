@@ -35,6 +35,7 @@
         </div>
       </div>
       <div class="social-account-actions">
+        {% if google_oauth_configured %}
         {% if google_association %}
           <a href="{% url 'social:disconnect' 'google-oauth2' %}" class="btn btn-danger btn-sm">
             إلغاء الربط
@@ -43,6 +44,9 @@
           <a href="{% url 'social:begin' 'google-oauth2' %}?next={% url 'social_settings' %}" class="btn btn-primary btn-sm">
             ربط حساب
           </a>
+        {% endif %}
+        {% else %}
+          <span class="status-disconnected">تسجيل الدخول عبر Google غير مُفعّل حالياً</span>
         {% endif %}
       </div>
     </div>
@@ -67,6 +71,7 @@
         </div>
       </div>
       <div class="social-account-actions">
+        {% if facebook_oauth_configured %}
         {% if facebook_association %}
           <a href="{% url 'social:disconnect' 'facebook' %}" class="btn btn-danger btn-sm">
             إلغاء الربط
@@ -75,6 +80,9 @@
           <a href="{% url 'social:begin' 'facebook' %}?next={% url 'social_settings' %}" class="btn btn-primary btn-sm">
             ربط حساب
           </a>
+        {% endif %}
+        {% else %}
+          <span class="status-disconnected">تسجيل الدخول عبر Facebook غير مُفعّل حالياً</span>
         {% endif %}
       </div>
     </div>

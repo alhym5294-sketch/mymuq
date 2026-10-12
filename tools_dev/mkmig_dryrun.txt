@@ -1,0 +1,40 @@
+WARNING 2026-10-09 16:25:23,927 web_push_service VAPID_PRIVATE_KEY not configured - push notifications will not work
+WARNING 2026-10-09 16:25:23,929 web_push_service VAPID_PUBLIC_KEY not configured - push notifications will not work
+INFO 2026-10-09 16:25:23,972 ai_agent_tools Registered tool: search_properties
+INFO 2026-10-09 16:25:23,972 ai_agent_tools Registered tool: get_property
+INFO 2026-10-09 16:25:23,972 ai_agent_tools Registered tool: search_agents
+INFO 2026-10-09 16:25:23,973 ai_agent_tools Registered tool: search_jobs
+INFO 2026-10-09 16:25:23,973 ai_agent_tools Registered tool: save_property
+INFO 2026-10-09 16:25:23,974 ai_agent_tools Registered tool: contact_agent
+INFO 2026-10-09 16:25:23,974 ai_agent_tools Registered tool: create_property_listing
+INFO 2026-10-09 16:25:24,306 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 16:25:24,307 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 16:25:24,307 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 16:25:24,308 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+INFO 2026-10-09 16:25:24,375 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 16:25:24,376 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 16:25:24,377 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 16:25:24,378 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+Migrations for 'properties':
+  properties\migrations\0277_advancedsubscriptionplan_brokerplansubscription_and_more.py
+    - Create model AdvancedSubscriptionPlan
+    - Create model BrokerPlanSubscription
+    - Create model DallalSubscription
+    - Create model SubscriptionPlan
+    - Add field subscription_end_date to broker
+    - Add field subscription_start_date to broker
+    - Alter field assigned_to on admintask
+    - Alter field created_by on admintask
+    - Create model SubscriptionRequest
+    - Create model SubscriptionRenewalRequest
+    - Create model PropertyDallalAssignment
+    - Add field broker to dallalsubscription
+    - Create model ChannelSubscription
+    - Create model BuildingRequestSubscription
+    - Create model BrokerSubscriptionStats
+    - Add field broker to brokerplansubscription
+    - Add field plan to brokerplansubscription
+    - Create model AuctionSubscription
+    - Add field subscription_plan to broker
+    - Create model PushSubscription
+    - Create model BrokerSubscription

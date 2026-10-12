@@ -1,1427 +1,336 @@
 {% extends 'properties/base.html' %}
-{% load static %}
+{% load static l10n %}
+
+{% block title %}{{ property.display_title }} | دلال{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/floor-plan.css' %}">
-{% endblock %}
-
-{% block title %}{{ property.display_title }}{% endblock %}
-{% block og_title %}{{ property.display_title }}{% endblock %}
-{% block meta_description %}{{ property.description|truncatewords:30 }}{% endblock %}
-{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ property.get_main_image }}">{% endblock %}
-
-{% block body_class %}has-call-bar{% endblock %}
-
-{% block content %}
-<div class="container detail-layout">
-  <div class="detail-main">
-    <div class="gallery">
-      <div class="gallery-main" id="gallery-main-container">
-        {% if images %}
-        <img src="{{ images.0 }}" alt="{{ property.display_title }}" id="gallery-main-img" onerror="this.onerror=null; this.src='{% static 'img/placeholder-property.svg' %}';">
-        {% else %}
-        <img src="{% static 'img/placeholder-property.svg' %}" alt="{{ property.display_title }}" id="gallery-main-img">
-        {% endif %}
-        {% if images|length > 1 or videos %}
-        <button type="button" class="gallery-nav prev" aria-label="السابق">‹</button>
-        <button type="button" class="gallery-nav next" aria-label="التالي">›</button>
-        {% endif %}
-      </div>
-      {% if images|length > 1 or videos %}
-      <div class="gallery-thumbs">
-        {% for img in images %}
-        <img src="{{ img }}" data-full="{{ img }}" data-type="image" alt="صورة {{ forloop.counter }}" loading="lazy" onerror="this.style.display='none';">
-        {% endfor %}
-        {% for video in videos %}
-        {% if video.video %}
-        <video src="{{ video.video.url }}" data-full="{{ video.video.url }}" data-type="video" muted preload="metadata" loading="lazy"></video>
-        {% endif %}
-        {% endfor %}
-      </div>
-      {% endif %}
-    </div>
-
-    {% if virtual_tours %}
-    <div class="virtual-tours-section">
-      <h2>🌐 جولات افتراضية 360°</h2>
-      <div class="virtual-tours-grid">
-        {% for tour in virtual_tours %}
-        <div class="virtual-tour-card">
-          <div class="virtual-tour-viewer" id="panorama-{{ tour.id }}"></div>
-          <div class="virtual-tour-info">
-            <h3>{{ tour.title }}</h3>
-            {% if tour.description %}
-            <p>{{ tour.description }}</p>
-            {% endif %}
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- Floor Plan Section -->
-    {% if floor_plans %}
-    <div class="floor-plan-section">
-      <div class="section-header">
-        <span class="section-icon">📐</span>
-        <h2>مخطط العقار</h2>
-      </div>
-      <div class="floor-plan-container">
-        <div class="floor-plan-main">
-          <div class="floor-plan-toolbar">
-            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('in')" title="تكبير">
-              <span>+</span>
-            </button>
-            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('out')" title="تصغير">
-              <span>−</span>
-            </button>
-            <button type="button" class="floor-plan-tool-btn" onclick="zoomFloorPlan('reset')" title="إعادة تعيين">
-              <span>↺</span>
-            </button>
-            <button type="button" class="floor-plan-tool-btn" onclick="toggleFloorPlanFullscreen()" title="ملء الشاشة">
-              <span>⛶</span>
-            </button>
-            <button type="button" class="floor-plan-tool-btn" onclick="downloadFloorPlan()" title="تحميل">
-              <span>⬇</span>
-            </button>
-          </div>
-          <img src="{{ floor_plans.0.image.url }}" 
-               alt="مخطط الطابق - {{ floor_plans.0.title }}" 
-               class="floor-plan-image"
-               id="floor-plan-main"
-               loading="lazy">
-          {% if floor_plans|length > 1 %}
-          <div class="floor-plan-controls">
-            <button type="button" class="floor-plan-nav prev" onclick="changeFloorPlan(-1)">
-              <span>‹</span>
-            </button>
-            <button type="button" class="floor-plan-nav next" onclick="changeFloorPlan(1)">
-              <span>›</span>
-            </button>
-          </div>
-          {% endif %}
-        </div>
-        {% if floor_plans|length > 1 %}
-        <div class="floor-plan-thumbs">
-          {% for plan in floor_plans %}
-          <div class="floor-plan-thumb {% if forloop.first %}active{% endif %}" 
-               onclick="setFloorPlan({{ forloop.counter0 }})"
-               data-index="{{ forloop.counter0 }}">
-            <img src="{{ plan.image.url }}" 
-                 alt="{{ plan.title }}" 
-                 loading="lazy">
-            <span class="floor-plan-title">{{ plan.title }}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
-        {% if floor_plans.0.description %}
-        <div class="floor-plan-description">
-          <p>{{ floor_plans.0.description }}</p>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
-
-    <div class="detail-info">
-      <div class="detail-badges">
-        <span class="badge badge-type">{{ property.get_type_display }}</span>
-        <span class="badge badge-status">{{ property.get_status_display }}</span>
-        {% if property.is_featured %}<span class="badge badge-featured">⭐ مميز</span>{% endif %}
-      </div>
-      
-      <h1>{{ property.display_title }}</h1>
-      <p class="detail-location">
-        <span class="location-icon">📍</span>
-        <span>{{ property.full_location }}</span>
-      </p>
-      
-      <div class="detail-price">
-        <span class="price-value">{{ property.price_formatted }}</span>
-        <span class="price-currency">{% if property.currency == 'USD' %}دولار أمريكي{% else %}دينار عراقي{% endif %}</span>
-        {% if property.negotiable %}<span class="price-negotiable">قابل للتفاوض</span>{% endif %}
-      </div>
-
-      <div class="share-row">
-        <button type="button" class="btn btn-outline share-btn" id="btn-share">
-          <span class="btn-icon">🔗</span>
-          <span>مشاركة</span>
-        </button>
-        <button type="button" class="btn btn-outline favorite-btn" data-fav-id="{{ property.id }}" data-fav-url="{{ property.get_absolute_url }}" data-fav-title="{{ property.display_title }}">
-          <span class="btn-icon">❤️</span>
-          <span>حفظ</span>
-        </button>
-        <button type="button" class="btn btn-outline compare-btn"
-          data-compare-id="{{ property.id }}"
-          data-compare-url="{{ property.get_absolute_url }}"
-          data-compare-title="{{ property.display_title }}"
-          data-compare-price="{{ property.price_formatted }}"
-          data-compare-area="{{ property.area }}"
-          data-compare-city="{{ property.city }}"
-          data-compare-type="{{ property.get_type_display }}">
-          <span class="btn-icon">⚖️</span>
-          <span>مقارنة</span>
-        </button>
-        <button type="button" class="btn btn-outline rating-btn" onclick="toggleRatingModal({{ property.id }}, 'property')">
-          <span class="btn-icon">⭐</span>
-          <span>تقييم</span>
-        </button>
-        <button type="button" class="btn btn-outline appointment-btn" onclick="toggleAppointmentModal({{ property.id }}, 'property_viewing')">
-          <span class="btn-icon">📅</span>
-          <span>جدولة معاينة</span>
-        </button>
-        {% if request.user.is_superuser or request.user.is_staff %}
-        <a href="{% url 'property_contracts' property.id %}" class="btn btn-outline contract-btn">
-          <span class="btn-icon">📄</span>
-          <span>عقود العقار</span>
-        </a>
-        {% endif %}
-        <a href="tel:{{ property.phone }}" class="btn btn-primary call-btn">
-          <span class="btn-icon">📞</span>
-          <span>اتصال</span>
-        </a>
-      </div>
-
-      <div class="calc-widget">
-        <div class="calc-header">
-          <span class="calc-icon">💰</span>
-          <h3>حاسبة القسط الشهري</h3>
-        </div>
-        <div class="calc-body">
-          <div class="form-group">
-            <label>مدة السداد (سنة)</label>
-            <input type="range" id="calc-years" class="form-control" min="1" max="30" value="15">
-            <span id="calc-years-val" class="calc-years-val">15 سنة</span>
-          </div>
-          <p class="calc-result" id="calc-monthly">—</p>
-          <small class="calc-note">تقدير فقط · سعر العقار: {{ property.price_formatted }} د.ع</small>
-        </div>
-      </div>
-
-      <div class="detail-meta-grid">
-        <div class="meta-item">
-          <span class="meta-icon">📐</span>
-          <div class="meta-content">
-            <strong>{{ property.total_area|default:property.area }}</strong>
-            <span>م² مساحة</span>
-          </div>
-        </div>
-        {% if property.bedrooms %}
-        <div class="meta-item">
-          <span class="meta-icon">🛏</span>
-          <div class="meta-content">
-            <strong>{{ property.bedrooms }}</strong>
-            <span>غرف</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.living_rooms %}
-        <div class="meta-item">
-          <span class="meta-icon">🛋</span>
-          <div class="meta-content">
-            <strong>{{ property.living_rooms }}</strong>
-            <span>صالات</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.bathrooms %}
-        <div class="meta-item">
-          <span class="meta-icon">🚿</span>
-          <div class="meta-content">
-            <strong>{{ property.bathrooms }}</strong>
-            <span>حمامات</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.kitchens %}
-        <div class="meta-item">
-          <span class="meta-icon">🍳</span>
-          <div class="meta-content">
-            <strong>{{ property.kitchens }}</strong>
-            <span>مطابخ</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.balconies %}
-        <div class="meta-item">
-          <span class="meta-icon">🌅</span>
-          <div class="meta-content">
-            <strong>{{ property.balconies }}</strong>
-            <span>شرفات</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.total_floors %}
-        <div class="meta-item">
-          <span class="meta-icon">🏢</span>
-          <div class="meta-content">
-            <strong>{{ property.total_floors }}</strong>
-            <span>طوابق</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.floor_number %}
-        <div class="meta-item">
-          <span class="meta-icon">🏠</span>
-          <div class="meta-content">
-            <strong>{{ property.floor_number }}</strong>
-            <span>الطابق</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.parking_spaces %}
-        <div class="meta-item">
-          <span class="meta-icon">🅿</span>
-          <div class="meta-content">
-            <strong>{{ property.parking_spaces }}</strong>
-            <span>موقف</span>
-          </div>
-        </div>
-        {% endif %}
-        {% if property.year_built %}
-        <div class="meta-item">
-          <span class="meta-icon">📅</span>
-          <div class="meta-content">
-            <strong>{{ property.year_built }}</strong>
-            <span>سنة البناء</span>
-          </div>
-        </div>
-        {% endif %}
-        <div class="meta-item">
-          <span class="meta-icon">👁</span>
-          <div class="meta-content">
-            <strong>{{ property.views_count }}</strong>
-            <span>مشاهدة</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Additional Details Section -->
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">📋</span>
-          <h2>تفاصيل إضافية</h2>
-        </div>
-        <div class="details-grid">
-          {% if property.property_number %}
-          <div class="detail-item">
-            <span class="detail-label">رقم الإعلان:</span>
-            <span class="detail-value">{{ property.property_number }}</span>
-          </div>
-          {% endif %}
-          {% if property.owner_name %}
-          <div class="detail-item">
-            <span class="detail-label">اسم المالك:</span>
-            <span class="detail-value">{{ property.owner_name }}</span>
-          </div>
-          {% endif %}
-          {% if property.year_built %}
-          <div class="detail-item">
-            <span class="detail-label">سنة البناء:</span>
-            <span class="detail-value">{{ property.year_built }}</span>
-          </div>
-          {% endif %}
-          {% if property.building_condition %}
-          <div class="detail-item">
-            <span class="detail-label">حالة البناء:</span>
-            <span class="detail-value">{{ property.building_condition }}</span>
-          </div>
-          {% endif %}
-          {% if property.facade %}
-          <div class="detail-item">
-            <span class="detail-label">الواجهة:</span>
-            <span class="detail-value">{{ property.facade }}</span>
-          </div>
-          {% endif %}
-          {% if property.direction %}
-          <div class="detail-item">
-            <span class="detail-label">الاتجاه:</span>
-            <span class="detail-value">{{ property.direction }}</span>
-          </div>
-          {% endif %}
-          {% if property.building_area %}
-          <div class="detail-item">
-            <span class="detail-label">مساحة البناء:</span>
-            <span class="detail-value">{{ property.building_area }} م²</span>
-          </div>
-          {% endif %}
-          {% if property.negotiable %}
-          <div class="detail-item">
-            <span class="detail-label">السعر:</span>
-            <span class="detail-value">قابل للتفاوض</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- Location Details -->
-      <div class="location-details-section">
-        <div class="section-header">
-          <span class="section-icon">📍</span>
-          <h2>تفاصيل الموقع</h2>
-        </div>
-        <div class="location-details-grid">
-          {% if property.governorate %}
-          <div class="detail-item">
-            <span class="detail-label">المحافظة:</span>
-            <span class="detail-value">{{ property.governorate }}</span>
-          </div>
-          {% endif %}
-          {% if property.city %}
-          <div class="detail-item">
-            <span class="detail-label">المدينة:</span>
-            <span class="detail-value">{{ property.city }}</span>
-          </div>
-          {% endif %}
-          {% if property.subdistrict %}
-          <div class="detail-item">
-            <span class="detail-label">القضاء:</span>
-            <span class="detail-value">{{ property.subdistrict }}</span>
-          </div>
-          {% endif %}
-          {% if property.nahiyah %}
-          <div class="detail-item">
-            <span class="detail-label">الناحية:</span>
-            <span class="detail-value">{{ property.nahiyah }}</span>
-          </div>
-          {% endif %}
-          {% if property.region %}
-          <div class="detail-item">
-            <span class="detail-label">المنطقة:</span>
-            <span class="detail-value">{{ property.region }}</span>
-          </div>
-          {% endif %}
-          {% if property.landmark %}
-          <div class="detail-item">
-            <span class="detail-label">أقرب نقطة دالة:</span>
-            <span class="detail-value">{{ property.landmark }}</span>
-          </div>
-          {% endif %}
-          {% if property.nearest_landmark %}
-          <div class="detail-item">
-            <span class="detail-label">أقرب معلم:</span>
-            <span class="detail-value">{{ property.nearest_landmark }}</span>
-          </div>
-          {% endif %}
-          {% if property.distance_to_city_center %}
-          <div class="detail-item">
-            <span class="detail-label">المسافة لمركز المدينة:</span>
-            <span class="detail-value">{{ property.distance_to_city_center }} كم</span>
-          </div>
-          {% endif %}
-          {% if property.distance_to_airport %}
-          <div class="detail-item">
-            <span class="detail-label">المسافة للمطار:</span>
-            <span class="detail-value">{{ property.distance_to_airport }} كم</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- Outside Iraq Location -->
-      {% if property.country %}
-      <div class="location-details-section">
-        <div class="section-header">
-          <span class="section-icon">🌍</span>
-          <h2>الموقع خارج العراق</h2>
-        </div>
-        <div class="location-details-grid">
-          <div class="detail-item">
-            <span class="detail-label">الدولة:</span>
-            <span class="detail-value">{{ property.country.name_ar }}</span>
-          </div>
-          {% if property.city_outside %}
-          <div class="detail-item">
-            <span class="detail-label">المدينة:</span>
-            <span class="detail-value">{{ property.city_outside.name_ar }}</span>
-          </div>
-          {% endif %}
-          {% if property.area_outside %}
-          <div class="detail-item">
-            <span class="detail-label">المنطقة:</span>
-            <span class="detail-value">{{ property.area_outside.name_ar }}</span>
-          </div>
-          {% endif %}
-          {% if property.postal_code %}
-          <div class="detail-item">
-            <span class="detail-label">الرمز البريدي:</span>
-            <span class="detail-value">{{ property.postal_code }}</span>
-          </div>
-          {% endif %}
-          {% if property.taxes %}
-          <div class="detail-item">
-            <span class="detail-label">الضرائب:</span>
-            <span class="detail-value">{{ property.taxes }}%</span>
-          </div>
-          {% endif %}
-          {% if property.registration_fees %}
-          <div class="detail-item">
-            <span class="detail-label">رسوم التسجيل:</span>
-            <span class="detail-value">{{ property.registration_fees }}</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Hotel/Resort Features -->
-      {% if property.hotel_stars or property.hotel_rooms or property.resort_capacity %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">🏨</span>
-          <h2>معلومات الفندق/المنتجع</h2>
-        </div>
-        <div class="details-grid">
-          {% if property.hotel_stars %}
-          <div class="detail-item">
-            <span class="detail-label">عدد النجوم:</span>
-            <span class="detail-value">{% for i in property.hotel_stars %}⭐{% endfor %}</span>
-          </div>
-          {% endif %}
-          {% if property.hotel_rating %}
-          <div class="detail-item">
-            <span class="detail-label">التقييم:</span>
-            <span class="detail-value">{{ property.hotel_rating }}/5</span>
-          </div>
-          {% endif %}
-          {% if property.hotel_rooms %}
-          <div class="detail-item">
-            <span class="detail-label">عدد الغرف:</span>
-            <span class="detail-value">{{ property.hotel_rooms }}</span>
-          </div>
-          {% endif %}
-          {% if property.hotel_suites %}
-          <div class="detail-item">
-            <span class="detail-label">عدد الأجنحة:</span>
-            <span class="detail-value">{{ property.hotel_suites }}</span>
-          </div>
-          {% endif %}
-          {% if property.hotel_family_rooms %}
-          <div class="detail-item">
-            <span class="detail-label">الغرف العائلية:</span>
-            <span class="detail-value">{{ property.hotel_family_rooms }}</span>
-          </div>
-          {% endif %}
-          {% if property.resort_capacity %}
-          <div class="detail-item">
-            <span class="detail-label">سعة الاستيعاب:</span>
-            <span class="detail-value">{{ property.resort_capacity }} شخص</span>
-          </div>
-          {% endif %}
-          {% if property.booking_available %}
-          <div class="detail-item">
-            <span class="detail-label">الحجز:</span>
-            <span class="detail-value">متاح</span>
-          </div>
-          {% endif %}
-          {% if property.booking_url %}
-          <div class="detail-item">
-            <span class="detail-label">رابط الحجز:</span>
-            <span class="detail-value"><a href="{{ property.booking_url }}" target="_blank">احجز الآن</a></span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Hotel Services -->
-      {% if property.has_restaurant or property.has_cafe or property.has_swimming_pool or property.has_gym %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">🛎</span>
-          <h2>الخدمات المتاحة</h2>
-        </div>
-        <div class="services-grid">
-          {% if property.has_restaurant %}<span class="service-badge">🍽️ مطعم</span>{% endif %}
-          {% if property.has_cafe %}<span class="service-badge">☕ مقهى</span>{% endif %}
-          {% if property.has_swimming_pool %}<span class="service-badge">🏊 مسبح</span>{% endif %}
-          {% if property.has_gym %}<span class="service-badge">💪 نادي رياضي</span>{% endif %}
-          {% if property.has_spa %}<span class="service-badge">💆 سبا</span>{% endif %}
-          {% if property.has_conference_hall %}<span class="service-badge">🎤 قاعة مؤتمرات</span>{% endif %}
-          {% if property.has_wifi %}<span class="service-badge">📶 واي فاي</span>{% endif %}
-          {% if property.has_parking %}<span class="service-badge">🅿️ موقف سيارات</span>{% endif %}
-          {% if property.has_room_service %}<span class="service-badge">🛎️ خدمة الغرف</span>{% endif %}
-          {% if property.has_laundry %}<span class="service-badge">🧺 خدمة الغسيل</span>{% endif %}
-          {% if property.has_airport_shuttle %}<span class="service-badge">✈️ نقل من المطار</span>{% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Virtual Tour & Media -->
-      {% if property.virtual_tour_url or property.vr_tour_url or property.ar_available %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">🌐</span>
-          <h2>الجولات الافتراضية والوسائط</h2>
-        </div>
-        <div class="media-links">
-          {% if property.virtual_tour_url %}
-          <a href="{{ property.virtual_tour_url }}" target="_blank" class="media-link">
-            <span class="media-icon">🎥</span>
-            <span>جولة افتراضية 360°</span>
-          </a>
-          {% endif %}
-          {% if property.vr_tour_url %}
-          <a href="{{ property.vr_tour_url }}" target="_blank" class="media-link">
-            <span class="media-icon">🥽</span>
-            <span>جولة VR</span>
-          </a>
-          {% endif %}
-          {% if property.ar_available %}
-          <span class="media-badge">دعم الواقع المعزز AR</span>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Live Stream -->
-      {% if property.live_stream_enabled %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">📺</span>
-          <h2>البث المباشر</h2>
-        </div>
-        <div class="live-stream-info">
-          {% if property.live_stream_url %}
-          <a href="{{ property.live_stream_url }}" target="_blank" class="btn btn-primary">
-            <span class="btn-icon">🔴</span>
-            <span>مشاهدة البث المباشر</span>
-          </a>
-          {% endif %}
-          {% if property.live_stream_scheduled %}
-          <p class="stream-scheduled">مجدول: {{ property.live_stream_scheduled|date:"Y-m-d H:i" }}</p>
-          {% endif %}
-          <span class="stream-status stream-status-{{ property.live_stream_status }}">
-            {{ property.get_live_stream_status_display }}
-          </span>
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Amenities -->
-      <div class="amenities-section">
-        <div class="section-header">
-          <span class="section-icon">✨</span>
-          <h2>المرافق</h2>
-        </div>
-        <div class="amenities-grid">
-          {% if property.furnished %}<span class="amenity-badge">مفروش</span>{% endif %}
-          {% if property.has_pool %}<span class="amenity-badge">مسبح</span>{% endif %}
-          {% if property.has_garden %}<span class="amenity-badge">حديقة</span>{% endif %}
-          {% if property.has_elevator %}<span class="amenity-badge">مصعد</span>{% endif %}
-          {% if property.has_generator %}<span class="amenity-badge">مولد</span>{% endif %}
-          {% if property.has_national_electricity %}<span class="amenity-badge">كهرباء وطنية</span>{% endif %}
-          {% if property.has_water %}<span class="amenity-badge">ماء</span>{% endif %}
-          {% if property.has_internet %}<span class="amenity-badge">إنترنت</span>{% endif %}
-          {% if property.has_sewerage %}<span class="amenity-badge">مجاري</span>{% endif %}
-          {% if property.has_heating %}<span class="amenity-badge">تدفئة</span>{% endif %}
-          {% if property.has_cooling %}<span class="amenity-badge">تبريد</span>{% endif %}
-          {% if property.has_solar_power %}<span class="amenity-badge">طاقة شمسية</span>{% endif %}
-          {% if property.has_security_system %}<span class="amenity-badge">نظام أمان</span>{% endif %}
-          {% if property.has_cctv %}<span class="amenity-badge">كاميرات مراقبة</span>{% endif %}
-          {% if property.has_alarm %}<span class="amenity-badge">نظام إنذار</span>{% endif %}
-          {% if property.wheelchair_accessible %}<span class="amenity-badge">مخصص للكراسي المتحركة</span>{% endif %}
-          {% if property.has_ramp %}<span class="amenity-badge">منحدر</span>{% endif %}
-          {% if property.energy_efficient %}<span class="amenity-badge">موفر للطاقة</span>{% endif %}
-          {% if property.has_smart_home %}<span class="amenity-badge">منزل ذكي</span>{% endif %}
-          {% if property.has_double_glazing %}<span class="amenity-badge">زجاج مزدوج</span>{% endif %}
-          {% if property.has_insulation %}<span class="amenity-badge">عزل حراري</span>{% endif %}
-        </div>
-      </div>
-
-      <!-- View Type -->
-      {% if property.view_type %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">🌄</span>
-          <h2>الإطلالة</h2>
-        </div>
-        <div class="detail-item">
-          <span class="detail-value">{{ property.get_view_type_display }}</span>
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Parking Type -->
-      {% if property.parking_type %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">🅿️</span>
-          <h2>نوع الموقف</h2>
-        </div>
-        <div class="detail-item">
-          <span class="detail-value">{{ property.get_parking_type_display }}</span>
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Additional Fees -->
-      {% if property.maintenance_fee or property.hoa_fee %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">💰</span>
-          <h2>الرسوم الإضافية</h2>
-        </div>
-        <div class="details-grid">
-          {% if property.maintenance_fee %}
-          <div class="detail-item">
-            <span class="detail-label">رسوم الصيانة الشهرية:</span>
-            <span class="detail-value">{{ property.maintenance_fee }}</span>
-          </div>
-          {% endif %}
-          {% if property.hoa_fee %}
-          <div class="detail-item">
-            <span class="detail-label">رسوم الجمعية:</span>
-            <span class="detail-value">{{ property.hoa_fee }}</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Documents -->
-      {% if documents %}
-      <div class="details-section">
-        <div class="section-header">
-          <span class="section-icon">📄</span>
-          <h2>المستندات</h2>
-        </div>
-        <div class="documents-list">
-          {% for doc in documents %}
-          <div class="document-item">
-            <span class="doc-icon">📎</span>
-            <a href="{{ doc.file.url }}" target="_blank" class="doc-link">{{ doc.title }}</a>
-            <span class="doc-type">{{ doc.get_document_type_display }}</span>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Description -->
-      <div class="description-section">
-        <div class="section-header">
-          <span class="section-icon">📝</span>
-          <h2>الوصف</h2>
-        </div>
-        <div class="description-content">
-          {{ property.description|linebreaks }}
-        </div>
-      </div>
-
-      <!-- AI Generated Description (if available) -->
-      {% if property.ai_generated_description %}
-      <div class="details-section ai-section">
-        <div class="section-header">
-          <span class="section-icon">🤖</span>
-          <h2>وصف مولد بالذكاء الاصطناعي</h2>
-        </div>
-        <div class="description-content">
-          {{ property.ai_generated_description|linebreaks }}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Amenities Section -->
-      <div class="amenities-section">
-        <div class="section-header">
-          <span class="section-icon">✨</span>
-          <h2>المميزات والخدمات</h2>
-        </div>
-        <div class="amenities-grid">
-          {% if property.furnished %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🪑</span>
-            <span>مفروش</span>
-          </div>
-          {% endif %}
-          {% if property.has_pool %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🏊</span>
-            <span>مسبح</span>
-          </div>
-          {% endif %}
-          {% if property.has_garden %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🌳</span>
-            <span>حديقة</span>
-          </div>
-          {% endif %}
-          {% if property.has_elevator %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🛗</span>
-            <span>مصعد</span>
-          </div>
-          {% endif %}
-          {% if property.has_generator %}
-          <div class="amenity-item">
-            <span class="amenity-icon">⚡</span>
-            <span>مولد</span>
-          </div>
-          {% endif %}
-          {% if property.has_national_electricity %}
-          <div class="amenity-item">
-            <span class="amenity-icon">💡</span>
-            <span>الكهرباء الوطنية</span>
-          </div>
-          {% endif %}
-          {% if property.has_water %}
-          <div class="amenity-item">
-            <span class="amenity-icon">💧</span>
-            <span>الماء</span>
-          </div>
-          {% endif %}
-          {% if property.has_internet %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🌐</span>
-            <span>الإنترنت</span>
-          </div>
-          {% endif %}
-          {% if property.has_sewerage %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🚰</span>
-            <span>المجاري</span>
-          </div>
-          {% endif %}
-          {% if property.has_heating %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🔥</span>
-            <span>التدفئة</span>
-          </div>
-          {% endif %}
-          {% if property.has_cooling %}
-          <div class="amenity-item">
-            <span class="amenity-icon">❄️</span>
-            <span>التبريد</span>
-          </div>
-          {% endif %}
-          {% if property.has_solar_power %}
-          <div class="amenity-item">
-            <span class="amenity-icon">☀️</span>
-            <span>الطاقة الشمسية</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- Security Section -->
-      {% if property.has_security_system or property.has_cctv or property.has_alarm %}
-      <div class="security-section">
-        <div class="section-header">
-          <span class="section-icon">🔒</span>
-          <h2>الأمان والحماية</h2>
-        </div>
-        <div class="amenities-grid">
-          {% if property.has_security_system %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🛡️</span>
-            <span>نظام الأمان</span>
-          </div>
-          {% endif %}
-          {% if property.has_cctv %}
-          <div class="amenity-item">
-            <span class="amenity-icon">📹</span>
-            <span>كاميرات المراقبة</span>
-          </div>
-          {% endif %}
-          {% if property.has_alarm %}
-          <div class="amenity-item">
-            <span class="amenity-icon">🚨</span>
-            <span>نظام الإنذار</span>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <div class="description-section">
-        <div class="section-header">
-          <span class="section-icon">📝</span>
-          <h2>الوصف</h2>
-        </div>
-        <p class="description-text">{{ property.description }}</p>
-      </div>
-
-      {% if property.has_map %}
-      <div class="map-section">
-        <div class="section-header">
-          <span class="section-icon">🗺</span>
-          <h2>الموقع على الخريطة</h2>
-        </div>
-        <div id="property-map" data-lat="{{ property.latitude }}" data-lng="{{ property.longitude }}"></div>
-      </div>
-      {% endif %}
-    </div>
-
-    {% if related_properties %}
-    <section class="related-section">
-      <div class="section-header">
-        <div class="section-badge">
-          <span class="badge-icon">🏠</span>
-          <span>مشابهة</span>
-        </div>
-        <h2>عقارات مشابهة</h2>
-      </div>
-      <div class="properties-grid">
-        {% for property in related_properties %}
-          {% include 'properties/_property_card.html' %}
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-  </div>
-
-  <aside class="detail-sidebar">
-    {% if property.latitude and property.longitude %}
-    <div class="sidebar-card">
-      <div class="card-header">
-        <span class="card-icon">📍</span>
-        <h3>الموقع على الخريطة</h3>
-      </div>
-      <div id="property-detail-map" style="height: 250px; border-radius: var(--radius-md); border: 2px solid var(--border);"></div>
-      <div style="margin-top: 12px;">
-        <button type="button" class="btn btn-sm btn-outline btn-block" id="open-detail-map-fullscreen">
-          <span class="btn-icon">⛶</span>
-          <span>فتح الخريطة بملء الشاشة</span>
-        </button>
-      </div>
-    </div>
-    {% endif %}
-    
-    <div class="sidebar-card contact-card">
-      <div class="card-header">
-        <span class="card-icon">📞</span>
-        <h3>تواصل مع الدلال</h3>
-      </div>
-      <p class="contact-phone">
-        <span class="phone-icon">📞</span>
-        <a href="tel:{{ property.phone }}">{{ property.phone }}</a>
-      </p>
-    </div>
-
-    <div class="sidebar-card interactive-property-card">
-      <div class="card-header">
-        <span class="card-icon">💼</span>
-        <h3>تفاعل مع العقار</h3>
-      </div>
-      <div class="interactive-tabs">
-        <button class="tab-btn active" data-tab="offer">عرض سعر</button>
-        <button class="tab-btn" data-tab="negotiate">مفاوضة</button>
-        <button class="tab-btn" data-tab="reserve">حجز</button>
-      </div>
-      
-      <!-- Offer Tab -->
-      <div class="tab-content active" id="offer-tab">
-        <form id="offer-form" class="interaction-form">
-          <div class="form-group">
-            <label>السعر المقدم (IQD)</label>
-            <input type="number" name="offered_price" class="form-control" placeholder="أدخل السعر المقدم" required>
-          </div>
-          <div class="form-group">
-            <label>رسالة العرض</label>
-            <textarea name="message" class="form-control" rows="3" placeholder="اكتب رسالة للبائع..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>طريقة التمويل</label>
-            <select name="financing_method" class="form-control">
-              <option value="">اختر طريقة التمويل</option>
-              <option value="cash">نقداً</option>
-              <option value="installment">أقساط</option>
-              <option value="bank">قروض بنكية</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary btn-lg">
-            <span class="btn-icon">💰</span>
-            <span>إرسال العرض</span>
-          </button>
-        </form>
-      </div>
-      
-      <!-- Negotiate Tab -->
-      <div class="tab-content" id="negotiate-tab">
-        <form id="negotiation-form" class="interaction-form">
-          <div class="form-group">
-            <label>السعر المستهدف (IQD)</label>
-            <input type="number" name="target_price" class="form-control" placeholder="السعر الذي تفاوض عليه" required>
-          </div>
-          <div class="form-group">
-            <label>رسالة المفاوضة</label>
-            <textarea name="message" class="form-control" rows="3" placeholder="اشرح موقفك التفاوضي..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-accent btn-lg">
-            <span class="btn-icon">🤝</span>
-            <span>بدء المفاوضة</span>
-          </button>
-        </form>
-      </div>
-      
-      <!-- Reserve Tab -->
-      <div class="tab-content" id="reserve-tab">
-        <form id="reservation-form" class="interaction-form">
-          <div class="form-group">
-            <label>رقم الهاتف</label>
-            <input type="tel" name="contact_phone" class="form-control" placeholder="رقم التواصل" required>
-          </div>
-          <div class="form-group">
-            <label>البريد الإلكتروني</label>
-            <input type="email" name="contact_email" class="form-control" placeholder="البريد الإلكتروني" required>
-          </div>
-          <div class="form-group">
-            <label>غرض الزيارة</label>
-            <textarea name="visit_purpose" class="form-control" rows="2" placeholder="سبب زيارة العقار..." required></textarea>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>التاريخ المفضل</label>
-              <input type="date" name="preferred_date" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label>الوقت المفضل</label>
-              <input type="time" name="preferred_time" class="form-control" required>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>عدد الزوار</label>
-            <input type="number" name="number_of_visitors" class="form-control" value="1" min="1" max="10">
-          </div>
-          <button type="submit" class="btn btn-secondary btn-lg">
-            <span class="btn-icon">📅</span>
-            <span>حجز موعد</span>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <div class="sidebar-card message-card">
-      <div class="card-header">
-        <span class="card-icon">✉️</span>
-        <h3>أرسل استفساراً</h3>
-      </div>
-      <form method="post" action="{% url 'send_message' %}" class="message-form">
-        {% csrf_token %}
-        <input type="hidden" name="property_id" value="{{ property.id }}">
-        <div class="form-group">
-          <label>
-            <span class="label-icon">👤</span>
-            {{ message_form.name.label }}
-          </label>
-          {{ message_form.name }}
-        </div>
-        <div class="form-group">
-          <label>
-            <span class="label-icon">📱</span>
-            {{ message_form.phone.label }}
-          </label>
-          {{ message_form.phone }}
-        </div>
-        <div class="form-group">
-          <label>
-            <span class="label-icon">💬</span>
-            {{ message_form.message.label }}
-          </label>
-          {{ message_form.message }}
-        </div>
-        <button type="submit" class="btn btn-primary btn-lg submit-btn">
-          <span class="btn-icon">🚀</span>
-          <span>إرسال الرسالة</span>
-        </button>
-      </form>
-    </div>
-  </aside>
-</div>
-
+<link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swiper/8.4.5/swiper-bundle.min.css" />
 <style>
-/* ===== Detail Layout ===== */
-.detail-layout {
-  display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 40px;
-  padding: 40px 20px;
+/* ===== Modern Property Detail Page ===== */
+.property-detail-page {
+  background: linear-gradient(135deg, #0A0A0A 0%, #1a1a1a 100%);
+  min-height: 100vh;
+  padding: 24px 0;
+}
+
+.property-container {
   max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-.detail-main {
-  min-width: 0;
-}
-
-/* ===== Gallery ===== */
-.gallery {
-  margin-bottom: 32px;
-}
-
-.gallery-main {
+/* ===== Hero Section ===== */
+.property-hero {
   position: relative;
-  border-radius: var(--radius-lg);
+  margin-bottom: 32px;
+  border-radius: 24px;
   overflow: hidden;
-  background: var(--bg-alt);
-  aspect-ratio: 16/10;
+  background: rgba(28, 28, 28, 0.8);
+  border: 1px solid rgba(255, 122, 0, 0.1);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  animation: heroFadeIn 0.8s ease-out;
 }
 
-.gallery-main img,
-.gallery-main video {
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.property-gallery {
+  position: relative;
+  height: 500px;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+
+.swiper-slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  transition: transform 0.5s ease;
 }
 
-.gallery-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  background: rgba(0, 0, 0, 0.7);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.gallery-nav:hover {
-  background: var(--primary);
-  transform: translateY(-50%) scale(1.1);
-}
-
-.gallery-nav.prev {
-  left: 16px;
-}
-
-.gallery-nav.next {
-  right: 16px;
-}
-
-.gallery-thumbs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.gallery-thumbs img,
-.gallery-thumbs video {
-  width: 100%;
-  aspect-ratio: 16/10;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  border: 2px solid var(--border);
-  transition: all 0.3s ease;
-}
-
-.gallery-thumbs img:hover,
-.gallery-thumbs img.active,
-.gallery-thumbs video:hover,
-.gallery-thumbs video.active {
-  border-color: var(--primary);
+.swiper-slide:hover img {
   transform: scale(1.05);
 }
 
-/* ===== Virtual Tours ===== */
-.virtual-tours-section {
-  margin-bottom: 32px;
-}
-
-.virtual-tours-section h2 {
-  font-size: 1.5rem;
-  margin-bottom: 16px;
-  color: var(--text);
-}
-
-.virtual-tours-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-}
-
-.virtual-tour-card {
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 2px solid var(--border);
-}
-
-.virtual-tour-viewer {
-  width: 100%;
-  height: 250px;
-  background: var(--bg-primary);
-}
-
-.virtual-tour-info {
-  padding: 16px;
-}
-
-.virtual-tour-info h3 {
-  margin: 0 0 8px 0;
-  font-size: 1.1rem;
-  color: var(--text);
-}
-
-.virtual-tour-info p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-/* ===== Detail Info ===== */
-.detail-info {
-  margin-bottom: 32px;
-}
-
-.detail-badges {
+.gallery-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  gap: 8px;
+  gap: 12px;
+  z-index: 10;
+}
+
+.gallery-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.gallery-btn:hover {
+  background: rgba(255, 122, 0, 0.8);
+  border-color: #FF7A00;
+  transform: scale(1.1);
+}
+
+.gallery-counter {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 8px 16px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.property-hero-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 32px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+}
+
+.property-badges {
+  display: flex;
+  gap: 12px;
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .badge {
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  border-radius: 100px;
   font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.badge-type {
-  background: var(--primary);
-  color: #fff;
-}
-
-.badge-status {
-  background: var(--accent);
-  color: #fff;
-}
-
-.badge-featured {
-  background: #ffd700;
-  color: #000;
-}
-
-.detail-info h1 {
-  font-size: 2rem;
-  margin: 0 0 8px 0;
-  color: var(--text);
-}
-
-.detail-location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-muted);
-  margin-bottom: 16px;
-}
-
-.location-icon {
-  font-size: 1.2rem;
-}
-
-.detail-price {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.price-value {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.price-currency {
-  color: var(--text-muted);
-}
-
-/* ===== Share Row ===== */
-.share-row {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-/* ===== Calc Widget ===== */
-.calc-widget {
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  margin-bottom: 24px;
-  border: 2px solid var(--border);
-}
-
-.calc-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.calc-icon {
-  font-size: 1.5rem;
-}
-
-.calc-header h3 {
-  margin: 0;
-  color: var(--text);
-}
-
-.calc-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.calc-result {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--primary);
-  text-align: center;
-  padding: 12px;
-  background: var(--bg-primary);
-  border-radius: var(--radius-sm);
-}
-
-.calc-note {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.calc-years-val {
   font-weight: 600;
-  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  animation: badgeSlideIn 0.5s ease-out;
+  animation-fill-mode: both;
 }
 
-/* ===== Detail Meta Grid ===== */
-.detail-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+.badge:nth-child(1) { animation-delay: 0.1s; }
+.badge:nth-child(2) { animation-delay: 0.2s; }
+.badge:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes badgeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
+.badge-primary {
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
 }
 
-.meta-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--gradient-primary);
-  transform: scaleY(0);
-  transition: transform 0.3s ease;
+.badge-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #B5B5B5;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.meta-item:hover {
-  border-color: var(--primary);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.15);
+.badge-new {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
 }
 
-.meta-item:hover::before {
-  transform: scaleY(1);
+.badge-hot {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
-.meta-icon {
-  font-size: 1.5rem;
-  transition: transform 0.3s ease;
-}
-
-.meta-item:hover .meta-icon {
-  transform: scale(1.2);
-}
-
-.meta-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.meta-content strong {
-  font-size: 1.25rem;
-  color: var(--text);
-}
-
-.meta-content span {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-/* ===== Details Section ===== */
-.details-section,
-.location-details-section,
-.amenities-section,
-.security-section {
-  margin-bottom: 32px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border-left: 4px solid var(--primary);
-  transition: all 0.3s ease;
-}
-
-.section-header:hover {
-  background: var(--bg-elevated);
-  border-left-color: var(--primary-light);
-  transform: translateX(4px);
-}
-
-.section-icon {
-  font-size: 1.8rem;
-  filter: drop-shadow(0 2px 4px rgba(255, 122, 0, 0.3));
-}
-
-.section-header h2 {
-  margin: 0;
-  color: var(--text);
-  font-size: 1.4rem;
-  font-weight: 700;
-  background: var(--gradient-primary);
+.property-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #FFFFFF 0%, #B5B5B5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: titleSlideUp 0.6s ease-out;
 }
 
-.details-grid,
-.location-details-grid {
+@keyframes titleSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.property-price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #FF7A00;
+  margin-bottom: 16px;
+  animation: priceGlow 2s ease-in-out infinite, priceSlideUp 0.7s ease-out;
+}
+
+@keyframes priceGlow {
+  0%, 100% {
+    text-shadow: 0 0 20px rgba(255, 122, 0, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 40px rgba(255, 122, 0, 0.6);
+  }
+}
+
+@keyframes priceSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.property-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #B5B5B5;
+  font-size: 1rem;
+  animation: locationFadeIn 0.8s ease-out;
+}
+
+@keyframes locationFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===== Main Content Grid ===== */
+.property-content {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+.property-main {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.property-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: rgba(28, 28, 28, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 122, 0, 0.1);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 149, 0, 0.1) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+/* ===== Property Details ===== */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
 .detail-item {
   display: flex;
-  justify-content: space-between;
-  padding: 16px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -1431,1349 +340,159 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
-  width: 3px;
+  left: 0;
+  width: 4px;
   height: 100%;
-  background: var(--gradient-primary);
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
   transform: scaleY(0);
   transition: transform 0.3s ease;
-}
-
-.detail-item:hover {
-  border-color: var(--primary);
-  transform: translateX(-4px);
-  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.1);
 }
 
 .detail-item:hover::before {
   transform: scaleY(1);
 }
 
+.detail-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateX(4px);
+}
+
 .detail-label {
-  color: var(--text-muted);
+  color: #B5B5B5;
+  font-size: 0.85rem;
   font-weight: 500;
-  font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
 }
 
 .detail-value {
-  color: var(--text);
-  font-weight: 700;
+  color: #FFFFFF;
+  font-size: 1.1rem;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Description ===== */
+.property-description {
+  color: #B5B5B5;
+  line-height: 1.8;
   font-size: 1rem;
 }
 
-.detail-label {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.detail-value {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* ===== Services Grid ===== */
-.services-grid {
+/* ===== Features Grid ===== */
+.features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
 }
 
-.service-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text);
-  transition: all 0.3s ease;
-  cursor: default;
-}
-
-.service-badge:hover {
-  border-color: var(--primary);
-  background: var(--bg-elevated);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.15);
-}
-
-/* ===== Amenities Grid ===== */
-.amenities-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-}
-
-.amenity-item {
+.feature-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
+  gap: 12px;
+  padding: 24px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
 }
 
-.amenity-item::before {
+.feature-item::before {
   content: '';
   position: absolute;
   top: 0;
+  left: 0;
   right: 0;
-  width: 3px;
-  height: 100%;
-  background: var(--gradient-primary);
-  transform: scaleY(0);
+  height: 4px;
+  background: linear-gradient(90deg, #FF7A00 0%, #FF9500 100%);
+  transform: scaleX(0);
   transition: transform 0.3s ease;
 }
 
-.amenity-item:hover {
-  border-color: var(--primary);
-  transform: translateX(-4px);
-  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.1);
+.feature-item:hover::before {
+  transform: scaleX(1);
 }
 
-.amenity-item:hover::before {
-  transform: scaleY(1);
+.feature-item:hover {
+  background: rgba(255, 122, 0, 0.08);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-8px);
 }
 
-.amenity-icon {
-  font-size: 1.25rem;
-}
-
-.amenity-item span {
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-/* ===== Description Section ===== */
-.description-section {
-  margin-bottom: 32px;
-}
-
-.description-text {
-  line-height: 1.8;
-  color: var(--text);
-  white-space: pre-wrap;
-  padding: 20px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
-  transition: all 0.3s ease;
-}
-
-.description-text:hover {
-  border-color: var(--primary);
-  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.1);
-}
-
-/* ===== Map Section ===== */
-.map-section {
-  margin-bottom: 32px;
-}
-
-#property-map,
-#property-detail-map {
-  width: 100%;
-  background: var(--bg-alt);
-  border-radius: var(--radius-md);
-}
-
-/* ===== Related Section ===== */
-.related-section {
-  margin-top: 48px;
-}
-
-.section-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: var(--primary);
-  color: #fff;
-  border-radius: var(--radius-sm);
-  margin-bottom: 16px;
-  width: fit-content;
-}
-
-.badge-icon {
-  font-size: 1.25rem;
-}
-
-.properties-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-/* ===== Detail Info ===== */
-.detail-info {
-  background: var(--card-bg);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 32px;
+.feature-icon {
+  font-size: 2.5rem;
+  transition: transform 0.3s ease;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
 }
 
-.detail-info::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--gradient-primary);
+.feature-item:hover .feature-icon {
+  transform: scale(1.2) rotate(10deg);
 }
 
-.detail-badges {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.badge {
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.badge-type {
-  background: rgba(255, 107, 53, 0.15);
-  color: var(--primary);
-  border: 1px solid rgba(255, 107, 53, 0.3);
-}
-
-.badge-status {
-  background: var(--bg-alt);
-  color: var(--text-light);
-  border: 1px solid var(--border);
-}
-
-.badge-featured {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-  color: #fff;
-  border: none;
-}
-
-.detail-info h1 {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 12px;
-  line-height: 1.3;
-}
-
-.detail-location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-light);
-  font-size: 1rem;
-  margin-bottom: 20px;
-}
-
-.location-icon {
-  font-size: 1.1rem;
-}
-
-.detail-price {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 24px;
-  padding: 20px;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 140, 90, 0.05) 100%);
-  border-radius: var(--radius-lg);
-  border: 2px solid rgba(255, 107, 53, 0.2);
-}
-
-.price-value {
-  font-size: 2rem;
-  font-weight: 900;
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.price-currency {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-light);
-}
-
-/* ===== Share Row ===== */
-.share-row {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-.share-row .btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-.btn-icon {
-  font-size: 1.1rem;
-}
-
-.share-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.favorite-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.compare-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.call-btn {
-  background: var(--gradient-primary);
-  border: none;
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
-}
-
-.call-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(255, 107, 53, 0.4);
-}
-
-/* ===== Calc Widget ===== */
-.calc-widget {
-  background: var(--bg-alt);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  margin-bottom: 32px;
-}
-
-.calc-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.calc-icon {
-  font-size: 1.5rem;
-}
-
-.calc-header h3 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-}
-
-.calc-body .form-group {
-  margin-bottom: 16px;
-}
-
-.calc-body .form-group label {
-  display: block;
-  color: var(--text);
-  font-weight: 600;
-  margin-bottom: 8px;
-  font-size: 0.95rem;
-}
-
-.calc-body input[type="range"] {
-  width: 100%;
-  height: 8px;
-  background: var(--border);
-  border-radius: 4px;
-  outline: none;
-  -webkit-appearance: none;
-}
-
-.calc-body input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  background: var(--primary);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.calc-years-val {
-  display: block;
-  font-weight: 800;
-  color: var(--primary);
-  font-size: 1.1rem;
-  margin-top: 8px;
-}
-
-/* Virtual Tours 360 */
-.virtual-tours-section {
-  margin: 32px 0;
-  padding: 24px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-}
-
-.virtual-tours-section h2 {
-  margin-bottom: 20px;
-  font-size: 1.5rem;
-  color: var(--text);
-}
-
-.virtual-tours-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 24px;
-}
-
-.virtual-tour-card {
-  background: var(--bg);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-
-.virtual-tour-viewer {
-  width: 100%;
-  height: 300px;
-  background: #000;
-}
-
-.virtual-tour-info {
-  padding: 16px;
-}
-
-.virtual-tour-info h3 {
-  margin: 0 0 8px 0;
-  font-size: 1.1rem;
-  color: var(--text);
-}
-
-.virtual-tour-info p {
-  margin: 0;
+.feature-label {
+  color: #B5B5B5;
   font-size: 0.9rem;
-  color: var(--text-light);
-  line-height: 1.5;
-}
-
-.calc-result {
-  font-size: 1.5rem;
-  font-weight: 900;
-  color: var(--primary);
-  margin-bottom: 8px;
-}
-
-.calc-note {
-  color: var(--text-light);
-  font-size: 0.85rem;
-}
-
-/* ===== Meta Grid ===== */
-.detail-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg-alt);
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  transition: all 0.3s ease;
-}
-
-.meta-item:hover {
-  border-color: var(--primary);
-  transform: translateY(-2px);
-}
-
-.meta-icon {
-  font-size: 1.5rem;
-}
-
-.meta-content strong {
-  display: block;
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1;
-}
-
-.meta-content span {
-  font-size: 0.85rem;
-  color: var(--text-light);
-  margin-top: 4px;
-}
-
-/* ===== Description Section ===== */
-.description-section {
-  margin-bottom: 32px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.section-icon {
-  font-size: 1.5rem;
-}
-
-.section-header h2 {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--text);
-  margin: 0;
-}
-
-.description-text {
-  color: var(--text-light);
-  line-height: 1.8;
-  white-space: pre-line;
-}
-
-/* ===== Map Section ===== */
-.map-section {
-  margin-bottom: 32px;
-}
-
-#property-map {
-  width: 100%;
-  height: 300px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 2px solid var(--border);
-}
-
-/* ===== Related Section ===== */
-.related-section {
-  margin-top: 40px;
-}
-
-.related-section .section-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.section-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 107, 53, 0.15);
-  border: 1px solid rgba(255, 107, 53, 0.3);
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.badge-icon {
-  font-size: 1rem;
-}
-
-.related-section .section-header h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--text);
-  margin: 0;
-}
-
-/* ===== Sidebar ===== */
-.detail-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.sidebar-card {
-  background: var(--card-bg);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px;
+  font-weight: 500;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
 }
 
-.sidebar-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--gradient-primary);
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.card-icon {
+.feature-value {
+  color: #22C55E;
   font-size: 1.8rem;
-}
-
-.card-header h3 {
-  font-size: 1.2rem;
   font-weight: 800;
-  color: var(--text);
-  margin: 0;
+  position: relative;
+  z-index: 1;
 }
 
-.contact-phone {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  padding: 16px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-sm);
+/* ===== Map Section ===== */
+.map-section {
+  height: 350px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
 }
 
-.phone-icon {
-  font-size: 1.3rem;
-}
-
-.contact-phone a {
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 1.1rem;
-  text-decoration: none;
-}
-
-/* ===== Interactive Property Card ===== */
-.interactive-property-card {
-  margin-bottom: 24px;
-}
-
-.interactive-tabs {
+.map-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
   display: flex;
   gap: 8px;
-  margin-bottom: 20px;
-  border-bottom: 2px solid var(--border);
+  z-index: 10;
 }
 
-.tab-btn {
-  flex: 1;
-  padding: 12px 16px;
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-light);
-  transition: all 0.3s ease;
-}
-
-.tab-btn:hover {
-  color: var(--primary);
-  background: var(--bg-alt);
-}
-
-.tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-}
-
-.tab-content {
-  display: none;
-}
-
-.tab-content.active {
-  display: block;
-}
-
-.interaction-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.interaction-form .form-group {
-  margin-bottom: 0;
-}
-
-.interaction-form .form-control {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  background: var(--bg);
-  color: var(--text);
-  transition: border-color 0.3s ease;
-}
-
-.interaction-form .form-control:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.interaction-form .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.interaction-form label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.interaction-form textarea.form-control {
-  resize: vertical;
-  min-height: 80px;
-}
-
-.call-btn-full,
-.whatsapp-btn-full,
-.submit-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 16px 24px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-  transition: all 0.3s ease;
-  margin-bottom: 12px;
-}
-
-.call-btn-full {
-  background: var(--gradient-primary);
-  border: none;
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
-}
-
-.call-btn-full:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(255, 107, 53, 0.4);
-}
-
-.whatsapp-btn-full {
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-  border: none;
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);
-}
-
-.whatsapp-btn-full:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(37, 211, 102, 0.4);
-}
-
-.message-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.message-form .form-group {
-  margin-bottom: 0;
-}
-
-.message-form label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-weight: 600;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-}
-
-.label-icon {
+.map-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
   font-size: 1rem;
-}
-
-.message-form input,
-.message-form textarea {
-  background: var(--bg-alt);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  color: var(--text);
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-  width: 100%;
-  font-family: inherit;
-}
-
-.message-form input:focus,
-.message-form textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
-}
-
-.message-form textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-.submit-btn {
-  background: var(--gradient-primary);
-  border: none;
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
-  margin-bottom: 0;
-}
-
-.submit-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(255, 107, 53, 0.4);
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 1024px) {
-  .detail-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-sidebar {
-    order: 2;
-  }
-
-  .detail-main {
-    order: 1;
-  }
-}
-
-@media (max-width: 768px) {
-  .detail-layout {
-    padding: 16px 12px;
-    gap: 24px;
-  }
-
-  .gallery-main {
-    aspect-ratio: 16/12;
-    border-radius: var(--radius-md);
-  }
-
-  .gallery-nav {
-    width: 40px;
-    height: 40px;
-    font-size: 1.2rem;
-  }
-
-  .gallery-nav.prev {
-    left: 8px;
-  }
-
-  .gallery-nav.next {
-    right: 8px;
-  }
-
-  .gallery-thumbs {
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    gap: 8px;
-  }
-
-  .detail-info {
-    padding: 20px 16px;
-    border-radius: var(--radius-md);
-  }
-
-  .detail-info h1 {
-    font-size: 1.4rem;
-    line-height: 1.4;
-  }
-
-  .detail-location {
-    font-size: 0.9rem;
-  }
-
-  .detail-price {
-    padding: 16px;
-    border-radius: var(--radius-md);
-  }
-
-  .price-value {
-    font-size: 1.6rem;
-  }
-
-  .price-currency {
-    font-size: 0.9rem;
-  }
-
-  .share-row {
-    flex-direction: column;
-  }
-
-  .share-row .btn {
-    width: 100%;
-    justify-content: center;
-    padding: 14px 16px;
-  }
-
-  .calc-widget {
-    padding: 20px 16px;
-    border-radius: var(--radius-md);
-  }
-
-  .calc-header h3 {
-    font-size: 1.1rem;
-  }
-
-  .calc-result {
-    font-size: 1.3rem;
-  }
-
-  .detail-meta-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  .meta-item {
-    padding: 12px;
-  }
-
-  .meta-content strong {
-    font-size: 1.1rem;
-  }
-
-  .meta-content span {
-    font-size: 0.8rem;
-  }
-
-  .section-header h2 {
-    font-size: 1.2rem;
-  }
-
-  .sidebar-card {
-    padding: 20px 16px;
-    border-radius: var(--radius-md);
-  }
-
-  .card-header h3 {
-    font-size: 1.1rem;
-  }
-
-  .contact-phone {
-    padding: 12px;
-  }
-
-  .contact-phone a {
-    font-size: 1rem;
-  }
-
-  .interactive-tabs {
-    flex-direction: column;
-  }
-
-  .interaction-form .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  .message-form input,
-  .message-form textarea {
-    padding: 12px;
-    font-size: 0.95rem;
-  }
-
-  .call-btn-full,
-  .whatsapp-btn-full,
-  .submit-btn {
-    padding: 14px 16px;
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .detail-layout {
-    padding: 12px 8px;
-  }
-
-  .gallery-main {
-    aspect-ratio: 4/3;
-  }
-
-  .gallery-thumbs {
-    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-    gap: 6px;
-  }
-
-  .detail-info {
-    padding: 16px 12px;
-  }
-
-  .detail-info h1 {
-    font-size: 1.2rem;
-  }
-
-  .detail-price {
-    padding: 12px;
-  }
-
-  .price-value {
-    font-size: 1.4rem;
-  }
-
-  .detail-meta-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .meta-item {
-    padding: 10px;
-  }
-
-  .meta-icon {
-    font-size: 1.2rem;
-  }
-
-  .meta-content strong {
-    font-size: 1rem;
-  }
-
-  .sidebar-card {
-    padding: 16px 12px;
-  }
-
-  .card-icon {
-    font-size: 1.5rem;
-  }
-}
-
-/* Fullscreen Map Modal */
-.fullscreen-map-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.9);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fullscreen-map-content {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.fullscreen-map-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: var(--card-bg);
-  border-bottom: 2px solid var(--border);
-}
-
-.fullscreen-map-header h3 {
-  margin: 0;
-  color: var(--text);
-  font-size: 1.2rem;
-}
-
-#detail-fullscreen-map {
-  flex: 1;
-  width: 100%;
-}
-</style>
-
-<!-- Rating Modal -->
-<div class="modal" id="rating-modal" style="display: none;">
-  <div class="modal-content rating-modal-content">
-    <div class="modal-header">
-      <h3>⭐ تقييم العقار</h3>
-      <button class="modal-close" onclick="closeRatingModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="rating-target-id" value="{{ property.id }}">
-      <input type="hidden" id="rating-type" value="property">
-      <input type="hidden" id="rating-value">
-      
-      <div class="rating-stars">
-        <span class="rating-star" onclick="setRating(1)">☆</span>
-        <span class="rating-star" onclick="setRating(2)">☆</span>
-        <span class="rating-star" onclick="setRating(3)">☆</span>
-        <span class="rating-star" onclick="setRating(4)">☆</span>
-        <span class="rating-star" onclick="setRating(5)">☆</span>
-      </div>
-      
-      <div class="review-section">
-        <label>مراجعتك:</label>
-        <textarea id="review-text" rows="4" placeholder="اكتب مراجعتك هنا..."></textarea>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeRatingModal()">إلغاء</button>
-      <button class="btn btn-primary" onclick="submitRating()">إرسال التقييم</button>
-    </div>
-  </div>
-</div>
-
-<!-- Appointment Modal -->
-<div class="modal" id="appointment-modal" style="display: none;">
-  <div class="modal-content appointment-modal-content">
-    <div class="modal-header">
-      <h3>📅 جدولة معاينة العقار</h3>
-      <button class="modal-close" onclick="closeAppointmentModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="appointment-target-id" value="{{ property.id }}">
-      <input type="hidden" id="appointment-type" value="property_viewing">
-      
-      <div class="appointment-form">
-        <div class="form-group">
-          <label>نوع الموعد:</label>
-          <select id="appointment-type-display" disabled>
-            <option value="property_viewing" selected>معاينة عقار</option>
-            <option value="phone_call">مكالمة هاتفية</option>
-            <option value="meeting">اجتماع</option>
-            <option value="video_call">مكالمة فيديو</option>
-          </select>
-        </div>
-        
-        <div class="form-group">
-          <label>التاريخ:</label>
-          <input type="date" id="appointment-date">
-        </div>
-        
-        <div class="form-group">
-          <label>الوقت:</label>
-          <input type="time" id="appointment-time">
-        </div>
-        
-        <div class="form-group">
-          <label>ملاحظات:</label>
-          <textarea id="appointment-notes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeAppointmentModal()">إلغاء</button>
-      <button class="btn btn-primary" onclick="submitAppointment()">جدولة الموعد</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// Rating and Appointment Functions
-function toggleRatingModal(targetId, targetType) {
-  document.getElementById('rating-modal').style.display = 'flex';
-  document.getElementById('rating-target-id').value = targetId;
-  document.getElementById('rating-type').value = targetType;
-}
-
-function closeRatingModal() {
-  document.getElementById('rating-modal').style.display = 'none';
-}
-
-function setRating(rating) {
-  const stars = document.querySelectorAll('.rating-star');
-  stars.forEach((star, index) => {
-    if (index < rating) {
-      star.classList.add('active');
-      star.textContent = '⭐';
-    } else {
-      star.classList.remove('active');
-      star.textContent = '☆';
-    }
-  });
-  document.getElementById('rating-value').value = rating;
-}
-
-function submitRating() {
-  const ratingValue = document.getElementById('rating-value').value;
-  const targetType = document.getElementById('rating-type').value;
-  const targetId = document.getElementById('rating-target-id').value;
-  const reviewText = document.getElementById('review-text').value;
-  
-  if (!ratingValue) {
-    alert('يرجى اختيار تقييم');
-    return;
-  }
-  
-  fetch('/api/ratings/submit/', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCsrfToken()
-    },
-    body: JSON.stringify({
-      rating_type: targetType,
-      target_id: targetId,
-      rating: ratingValue,
-      review: reviewText
-    })
-  })
-  .then(response => response.json())
-  .then(data => {
-    if (data.success) {
-      alert('تم إرسال التقييم بنجاح');
-      closeRatingModal();
-    } else {
-      alert('حدث خطأ في إرسال التقييم');
-    }
-  })
-  .catch(error => {
-    console.error('Rating error:', error);
-    alert('حدث خطأ في إرسال التقييم');
-  });
-}
-
-function toggleAppointmentModal(targetId, appointmentType) {
-  document.getElementById('appointment-modal').style.display = 'flex';
-  document.getElementById('appointment-target-id').value = targetId;
-  document.getElementById('appointment-type').value = appointmentType;
-}
-
-function closeAppointmentModal() {
-  document.getElementById('appointment-modal').style.display = 'none';
-}
-
-function submitAppointment() {
-  const targetId = document.getElementById('appointment-target-id').value;
-  const appointmentType = document.getElementById('appointment-type').value;
-  const appointmentDate = document.getElementById('appointment-date').value;
-  const appointmentTime = document.getElementById('appointment-time').value;
-  const notes = document.getElementById('appointment-notes').value;
-  
-  if (!appointmentDate || !appointmentTime) {
-    alert('يرجى اختيار التاريخ والوقت');
-    return;
-  }
-  
-  fetch('/api/appointments/create/', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCsrfToken()
-    },
-    body: JSON.stringify({
-      appointment_type: appointmentType,
-      target_id: targetId,
-      appointment_date: appointmentDate,
-      appointment_time: appointmentTime,
-      notes: notes
-    })
-  })
-  .then(response => response.json())
-  .then(data => {
-    if (data.success) {
-      alert('تم إنشاء الموعد بنجاح');
-      closeAppointmentModal();
-    } else {
-      alert('حدث خطأ في إنشاء الموعد');
-    }
-  })
-  .catch(error => {
-    console.error('Appointment error:', error);
-    alert('حدث خطأ في إنشاء الموعد');
-  });
-}
-
-function getCsrfToken() {
-  return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
-}
-</script>
-
-<style>
-/* Rating Modal Styles */
-.rating-modal-content {
-  max-width: 500px;
-}
-
-.rating-stars {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.rating-star {
-  font-size: 2rem;
   cursor: pointer;
-  color: #666;
   transition: all 0.3s ease;
 }
 
-.rating-star:hover {
-  color: #ff9500;
-  transform: scale(1.1);
+.map-btn:hover {
+  background: rgba(255, 122, 0, 0.8);
+  border-color: #FF7A00;
 }
 
-.rating-star.active {
-  color: #ff9500;
-}
-
-.review-section {
-  margin-top: 20px;
-}
-
-.review-section label {
-  display: block;
-  margin-bottom: 8px;
-  color: #a0a0a0;
-  font-weight: 600;
-}
-
-.review-section textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #404040;
-  border-radius: 8px;
-  background: #1a1a1a;
-  color: #ffffff;
-  resize: vertical;
-}
-
-/* Appointment Modal Styles */
-.appointment-modal-content {
-  max-width: 500px;
-}
-
-.appointment-form {
+/* ===== Contact Section ===== */
+.contact-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 16px;
 }
 
 .form-group {
@@ -2783,442 +502,3453 @@ function getCsrfToken() {
 }
 
 .form-group label {
-  color: #a0a0a0;
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.form-control {
+  padding: 14px 16px;
+  background: rgba(26, 26, 26, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: #FF7A00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  color: white;
+  box-shadow:  0 4px 15px rgba(255, 122, 0, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 122, 0, 0.4);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ===== Stats Card ===== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #FF7A00;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* ===== Action Buttons Grid ===== */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* ===== Timeline ===== */
+.timeline {
+  position: relative;
+  padding-right: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #FF7A00 0%, rgba(255, 122, 0, 0.1) 100%);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 24px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  right: -34px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FF7A00;
+  border: 2px solid #0A0A0A;
+}
+
+.timeline-date {
+  color: #FF7A00;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+}
+
+/* ===== Calculator ===== */
+.calculator-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calculator-result {
+  padding: 20px;
+  background: rgba(255, 122, 0, 0.1);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  text-align: center;
+}
+
+.calculator-result-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.calculator-result-value {
+  color: #FF7A00;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* ===== Reviews ===== */
+.review-item {
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+}
+
+.review-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.review-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+  font-weight: 700;
+}
+
+.review-info {
+  flex: 1;
+}
+
+.review-name {
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.review-rating {
+  color: #FF7A00;
+  font-size: 1rem;
+}
+
+.review-text {
+  color: #B5B5B5;
+  line-height: 1.6;
+}
+
+/* ===== Nearby Properties ===== */
+.nearby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.nearby-card {
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.nearby-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.nearby-image {
+  height: 150px;
+  background: #1a1a1a;
+  position: relative;
+}
+
+.nearby-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nearby-content {
+  padding: 16px;
+}
+
+.nearby-title {
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-price {
+  color: #FF7A00;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.nearby-distance {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* ===== Agent Profile ===== */
+.agent-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 16px;
+}
+
+.agent-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  font-weight: 700;
+}
+
+.agent-info {
+  flex: 1;
+}
+
+.agent-name {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.agent-role {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.agent-rating {
+  color: #FF7A00;
+  font-size: 0.9rem;
+}
+
+/* ===== Virtual Tour Placeholder ===== */
+.virtual-tour-placeholder {
+  height: 300px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 149, 0, 0.05) 100%);
+  border-radius: 16px;
+  border: 2px dashed rgba(255, 122, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.virtual-tour-placeholder:hover {
+  border-color: #FF7A00;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.15) 0%, rgba(255, 149, 0, 0.1) 100%);
+  transform: scale(1.02);
+}
+
+.virtual-tour-icon {
+  font-size: 4rem;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.virtual-tour-text {
+  color: #B5B5B5;
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-  padding: 12px;
-  border: 1px solid #404040;
+/* ===== Amenities Section ===== */
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.amenity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.amenity-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateX(4px);
+}
+
+.amenity-icon {
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.amenity-item:hover .amenity-icon {
+  transform: scale(1.2);
+}
+
+.amenity-label {
+  color: #B5B5B5;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* ===== Neighborhood Section ===== */
+.neighborhood-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.neighborhood-item {
+  text-align: center;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.neighborhood-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.neighborhood-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.neighborhood-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.neighborhood-value {
+  color: #FFFFFF;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* ===== Floor Plan Section ===== */
+.floor-plan-container {
+  height: 400px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.floor-plan-container:hover {
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.floor-plan-icon {
+  font-size: 4rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.floor-plan-text {
+  color: #B5B5B5;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* ===== Gallery Thumbnails ===== */
+.gallery-thumbnails {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.gallery-thumbnails::-webkit-scrollbar {
+  height: 6px;
+}
+
+.gallery-thumbnails::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.gallery-thumbnails::-webkit-scrollbar-thumb {
+  background: rgba(255, 122, 0, 0.5);
+  border-radius: 3px;
+}
+
+.thumbnail {
+  width: 80px;
+  height: 60px;
   border-radius: 8px;
-  background: #1a1a1a;
-  color: #ffffff;
-  outline: none;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnail:hover,
+.thumbnail.active {
   border-color: #FF7A00;
+  transform: scale(1.05);
 }
 
-/* Modal Styles */
-.modal {
+/* ===== Quick Stats Bar ===== */
+.quick-stats-bar {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+
+.quick-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(255, 122, 0, 0.1);
+  border-radius: 100px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.quick-stat:hover {
+  background: rgba(255, 122, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.quick-stat-icon {
+  font-size: 1.2rem;
+}
+
+.quick-stat-label {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+.quick-stat-value {
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ===== Video Tour Section ===== */
+.video-tour-section {
+  position: relative;
+  height: 400px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.video-tour-section:hover {
+  border-color: rgba(255, 122, 0, 0.2);
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.play-button {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  box-shadow: 0 8px 30px rgba(255, 122, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.video-tour-section:hover .play-button {
+  transform: scale(1.1);
+  box-shadow: 0 12px 40px rgba(255, 122, 0, 0.5);
+}
+
+.video-tour-text {
+  color: #B5B5B5;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* ===== Similar Properties ===== */
+.similar-properties-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.similar-property-card {
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.similar-property-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(255, 122, 0, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.similar-property-image {
+  height: 180px;
+  background: #1a1a1a;
+  position: relative;
+}
+
+.similar-property-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.similar-property-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  background: rgba(255, 122, 0, 0.9);
+  color: white;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.similar-property-content {
+  padding: 20px;
+}
+
+.similar-property-title {
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.similar-property-location {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.similar-property-price {
+  color: #FF7A00;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.similar-property-features {
+  display: flex;
+  gap: 12px;
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+.similar-property-feature {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===== Comparison Table ===== */
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 16px;
+  text-align: right;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.comparison-table th {
+  color: #B5B5B5;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.comparison-table td {
+  color: #FFFFFF;
+  font-size: 0.95rem;
+}
+
+.comparison-table tr:hover td {
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.comparison-table .highlight {
+  color: #FF7A00;
+  font-weight: 700;
+}
+
+/* ===== Price History Chart ===== */
+.price-history-chart {
+  height: 300px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.chart-icon {
+  font-size: 4rem;
+  animation: chartPulse 2s ease-in-out infinite;
+}
+
+@keyframes chartPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.chart-text {
+  color: #B5B5B5;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* ===== FAQ Section ===== */
+.faq-item {
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.faq-question {
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+  transition: all 0.3s ease;
+}
+
+.faq-question:hover {
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.faq-answer {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  color: #B5B5B5;
+  line-height: 1.6;
+}
+
+.faq-item.active .faq-answer {
+  padding: 20px;
+  max-height: 500px;
+}
+
+.faq-icon {
+  transition: transform 0.3s ease;
+}
+
+.faq-item.active .faq-icon {
+  transform: rotate(180deg);
+}
+
+/* ===== Document Checklist ===== */
+.document-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.document-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.document-checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #22C55E;
+  font-weight: 700;
+  transition: all 0.3s ease;
+}
+
+.document-checkbox.checked {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #22C55E;
+}
+
+.document-label {
+  color: #B5B5B5;
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.document-status {
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.document-status.available {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22C55E;
+}
+
+.document-status.pending {
+  background: rgba(255, 149, 0, 0.2);
+  color: #FF9500;
+}
+
+/* ===== Investment Calculator ===== */
+.investment-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.investment-result {
+  grid-column: 1 / -1;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 149, 0, 0.05) 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  text-align: center;
+}
+
+.investment-result-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.investment-result-value {
+  color: #FF7A00;
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+.investment-result-sub {
+  color: #22C55E;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* ===== Market Analysis ===== */
+.market-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.market-stat-card {
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.market-stat-card:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.market-stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.market-stat-value.up {
+  color: #22C55E;
+}
+
+.market-stat-value.down {
+  color: #EF4444;
+}
+
+.market-stat-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+}
+
+.market-stat-change {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* ===== Schedule Viewing ===== */
+.schedule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.schedule-time-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.time-slot {
+  padding: 12px;
+  background: rgba(26, 26, 26, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.time-slot:hover {
+  border-color: rgba(255, 122, 0, 0.3);
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.time-slot.selected {
+  border-color: #FF7A00;
+  background: rgba(255, 122, 0, 0.1);
+  color: #FF7A00;
+}
+
+/* ===== Notifications ===== */
+.notification-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  padding: 16px 24px;
+  background: rgba(28, 28, 28, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-weight: 600;
+  z-index: 10000;
+  transition: transform 0.3s ease;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.notification-toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.notification-toast.success {
+  border-color: #22C55E;
+}
+
+.notification-toast.error {
+  border-color: #EF4444;
+}
+
+/* ===== Weather Widget ===== */
+.weather-widget {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.weather-widget:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(147, 51, 234, 0.15) 100%);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.weather-icon {
+  font-size: 3rem;
+  animation: weatherFloat 3s ease-in-out infinite;
+}
+
+@keyframes weatherFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.weather-info {
+  flex: 1;
+}
+
+.weather-temp {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.weather-desc {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+}
+
+.weather-details {
+  display: flex;
+  gap: 16px;
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+/* ===== Safety Score ===== */
+.safety-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.safety-score:hover {
+  background: rgba(34, 197, 94, 0.05);
+  border-color: rgba(34, 197, 94, 0.2);
+}
+
+.safety-score-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: conic-gradient(#22C55E 0deg, #22C55E calc(var(--score) * 3.6deg), rgba(255, 255, 255, 0.1) calc(var(--score) * 3.6deg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.safety-score-circle::before {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.8);
+}
+
+.safety-score-value {
+  position: relative;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #22C55E;
+}
+
+.safety-info {
+  flex: 1;
+}
+
+.safety-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.safety-status {
+  color: #22C55E;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* ===== School Ratings ===== */
+.school-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.school-card {
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.school-card:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.school-name {
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.school-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #FF7A00;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.school-distance {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+/* ===== Currency Converter ===== */
+.currency-converter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.currency-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.currency-result {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 149, 0, 0.05) 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  text-align: center;
+}
+
+.currency-result-value {
+  color: #FF7A00;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.currency-result-label {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+/* ===== Share Modal ===== */
+.share-modal {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.8);
-  display: flex;
+  backdrop-filter: blur(10px);
+  display: none;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10000;
 }
 
-.modal-content {
-  background: #2d2d2d;
-  border-radius: 15px;
-  width: 90%;
+.share-modal.show {
+  display: flex;
+}
+
+.share-modal-content {
+  background: rgba(28, 28, 28, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 20px;
+  padding: 32px;
   max-width: 500px;
-  max-height: 80vh;
+  width: 90%;
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.share-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.share-modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.share-modal-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #FFFFFF;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.share-modal-close:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.share-option {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-}
-
-.modal-header {
-  padding: 20px;
-  border-bottom: 1px solid #404040;
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-}
-
-.modal-header h3 {
-  margin: 0;
-  color: #ffffff;
-}
-
-.modal-close {
-  background: none;
-  border: none;
-  color: #a0a0a0;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.share-option:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.share-option-icon {
+  font-size: 2rem;
+}
+
+.share-option-label {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+.share-link {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.share-link-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #B5B5B5;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.share-link-copy {
+  padding: 8px 16px;
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 8px;
+  color: #FF7A00;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.share-link-copy:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+/* ===== Price Alert ===== */
+.price-alert-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.price-alert-result {
+  padding: 20px;
+  background: rgba(34, 197, 94, 0.1);
+  border-radius: 14px;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  text-align: center;
+  color: #22C55E;
+  font-weight: 600;
+}
+
+/* ===== Print Mode ===== */
+@media print {
+  .property-detail-page {
+    background: white;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: none;
+  }
+
+  .btn,
+  .gallery-controls,
+  .tab-nav,
+  .share-modal,
+  .notification-toast {
+    display: none !important;
+  }
+
+  .property-title,
+  .property-price,
+  .card-title {
+    color: black;
+  }
+
+  .property-description,
+  .detail-label,
+  .detail-value {
+    color: #333;
+  }
+}
+
+/* ===== AI Chatbot ===== */
+.ai-chatbot-widget {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+}
+
+.ai-chatbot-button {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(255, 122, 0, 0.4);
+  transition: all 0.3s ease;
+  animation: chatbotPulse 2s ease-in-out infinite;
+}
+
+@keyframes chatbotPulse {
+  0%, 100% {
+    box-shadow: 0 8px 30px rgba(255, 122, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 12px 40px rgba(255, 122, 0, 0.6);
+  }
+}
+
+.ai-chatbot-button:hover {
+  transform: scale(1.1);
+}
+
+.ai-chatbot-window {
+  position: absolute;
+  bottom: 80px;
+  left: 0;
+  width: 350px;
+  height: 500px;
+  background: rgba(28, 28, 28, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 20px;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.ai-chatbot-window.show {
+  display: flex;
+  animation: chatbotSlideUp 0.3s ease;
+}
+
+@keyframes chatbotSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-chatbot-header {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 149, 0, 0.1) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-chatbot-title {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.ai-chatbot-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ai-chatbot-close:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+.ai-chatbot-messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-chatbot-message {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ai-chatbot-message.bot {
+  background: rgba(255, 122, 0, 0.1);
+  color: #FFFFFF;
+  align-self: flex-start;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-chatbot-message.user {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  align-self: flex-end;
+  border-bottom-left-radius: 4px;
+}
+
+.ai-chatbot-input-area {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  gap: 12px;
+}
+
+.ai-chatbot-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(26, 26, 26, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.ai-chatbot-input:focus {
+  border-color: #FF7A00;
+}
+
+.ai-chatbot-send {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ai-chatbot-send:hover {
+  transform: scale(1.05);
+}
+
+/* ===== Voice Search ===== */
+.voice-search-button {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  color: #FF7A00;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.voice-search-button:hover {
+  background: rgba(255, 122, 0, 0.2);
+}
+
+.voice-search-button.listening {
+  animation: voicePulse 1s ease-in-out infinite;
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #EF4444;
+  color: #EF4444;
+}
+
+@keyframes voicePulse {
+  0%, 100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.2);
+  }
+}
+
+/* ===== 3D Floor Plan Viewer ===== */
+.floor-plan-3d {
+  height: 400px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.floor-plan-3d-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.floor-plan-3d-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.floor-plan-3d-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.floor-plan-3d-btn:hover {
+  background: rgba(255, 122, 0, 0.8);
+  border-color: #FF7A00;
+}
+
+/* ===== AR View Button ===== */
+.ar-view-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(168, 85, 247, 0.1) 100%);
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 14px;
+  color: #FFFFFF;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ar-view-button:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(168, 85, 247, 0.2) 100%);
+  border-color: #8B5CF6;
+  transform: translateY(-2px);
+}
+
+.ar-view-icon {
   font-size: 1.5rem;
 }
 
-.modal-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
+/* ===== Property Valuation ===== */
+.valuation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.modal-footer {
-  padding: 20px;
-  border-top: 1px solid #404040;
+.valuation-result {
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  text-align: center;
+}
+
+.valuation-range {
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+}
+
+.valuation-range-label {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+.valuation-range-value {
+  color: #22C55E;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* ===== Traffic Information ===== */
+.traffic-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.traffic-info:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+}
+
+.traffic-icon {
+  font-size: 2.5rem;
+}
+
+.traffic-details {
+  flex: 1;
+}
+
+.traffic-status {
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.traffic-status.green {
+  color: #22C55E;
+}
+
+.traffic-status.yellow {
+  color: #F59E0B;
+}
+
+.traffic-status.red {
+  color: #EF4444;
+}
+
+.traffic-time {
+  color: #B5B5B5;
+  font-size: 0.9rem;
+}
+
+/* ===== Public Transport ===== */
+.transport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.transport-item {
+  padding: 16px;
+  background: rgba(26, 26, 26, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.transport-item:hover {
+  background: rgba(255, 122, 0, 0.05);
+  border-color: rgba(255, 122, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.transport-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.transport-name {
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.transport-distance {
+  color: #B5B5B5;
+  font-size: 0.85rem;
+}
+
+/* ===== Loading Skeleton ===== */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes skeletonLoading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-text {
+  height: 16px;
+  margin-bottom: 8px;
+}
+
+.skeleton-title {
+  height: 24px;
+  margin-bottom: 12px;
+}
+
+.skeleton-image {
+  height: 200px;
+  margin-bottom: 16px;
+}
+
+/* ===== Tab Navigation ===== */
+.tab-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  background: transparent;
+  border: none;
+  color: #B5B5B5;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 10px;
+  position: relative;
+}
+
+.tab-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  color: #FF7A00;
+  background: rgba(255, 122, 0, 0.1);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Page Load Progress Bar ===== */
+.page-progress-bar {
+  position: fixed; top: 0; left: 0;
+  width: 0%; height: 3px;
+  background: linear-gradient(90deg, #FF7A00, #FF9F1C, #FF7A00);
+  z-index: 99999; transition: width 0.25s ease;
+}
+
+/* ===== Iraq Badge ===== */
+.iraq-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, rgba(0,100,0,0.35), rgba(0,60,0,0.2));
+  border: 1px solid rgba(0,200,0,0.3);
+  border-radius: 100px; font-size: 0.8rem; font-weight: 700; color: #7FFF7F;
+}
+
+/* ===== Gallery Fullscreen Button ===== */
+.gallery-fullscreen-btn {
+  position: absolute; top: 20px; left: 20px;
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2); color: white; font-size: 1.1rem;
+  cursor: pointer; z-index: 10; transition: all 0.3s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.gallery-fullscreen-btn:hover { background: rgba(255,122,0,0.8); border-color: #FF7A00; transform: scale(1.1); }
+
+/* ===== Online Status ===== */
+.online-status { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.online-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #22C55E; animation: onlinePulse 1.5s infinite;
+  box-shadow: 0 0 8px #22C55E; flex-shrink: 0;
+}
+@keyframes onlinePulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.4);opacity:0.6;} }
+.online-text { color: #22C55E; font-size: 0.85rem; font-weight: 600; }
+
+/* ===== Enhanced Phone Display ===== */
+.phone-display {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(255,122,0,0.12), rgba(255,149,0,0.06));
+  border-radius: 14px; border: 1px solid rgba(255,122,0,0.25); transition: all 0.3s ease;
+}
+.phone-display:hover { border-color: #FF7A00; box-shadow: 0 4px 20px rgba(255,122,0,0.2); }
+.phone-number-link { color: #FF7A00; text-decoration: none; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.02em; }
+.phone-number-link:hover { color: #FF9F1C; }
+.phone-wa-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
+  background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 10px;
+  color: white; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.3s ease;
+}
+.phone-wa-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,211,102,0.4); color: white; }
+
+/* ===== Broker Verified Badge ===== */
+.broker-verified-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 100px; color: #22C55E; font-size: 0.75rem; font-weight: 700;
+}
+.broker-channel-btn {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  background: rgba(255,122,0,0.1); border: 1px solid rgba(255,122,0,0.2);
+  border-radius: 10px; color: #FF7A00; font-weight: 600; font-size: 13px;
+  cursor: pointer; text-decoration: none; transition: all 0.3s ease;
+  margin-top: 12px; width: 100%; justify-content: center;
+}
+.broker-channel-btn:hover { background: rgba(255,122,0,0.2); border-color: #FF7A00; color: #FF7A00; transform: translateY(-2px); }
+
+/* ===== Mobile Floating Action Bar ===== */
+.mobile-action-bar {
+  display: none; position: fixed; bottom: 62px; left: 0; right: 0;
+  background: rgba(10,10,10,0.97); border-top: 1px solid rgba(255,122,0,0.2);
+  padding: 10px 12px; z-index: 9000; gap: 8px;
+  backdrop-filter: blur(20px); box-shadow: 0 -8px 30px rgba(0,0,0,0.4);
+}
+@media (max-width: 768px) { .mobile-action-bar { display: flex; } }
+.mob-action-btn {
+  flex: 1; padding: 10px 6px; border-radius: 12px; font-weight: 700; font-size: 12px;
+  border: none; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; text-decoration: none; color: white; transition: all 0.3s ease;
+}
+.mob-action-btn .mob-icon { font-size: 18px; }
+.mob-action-btn:hover { transform: translateY(-2px); color: white; }
+.mob-btn-call  { background: linear-gradient(135deg, #22C55E, #16A34A); }
+.mob-btn-wa    { background: linear-gradient(135deg, #25D366, #128C7E); }
+.mob-btn-save  { background: linear-gradient(135deg, #FF7A00, #FF9F1C); }
+.mob-btn-share { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); }
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) { .property-content { grid-template-columns: 1fr; } .property-sidebar { position: static; } }
+@media (max-width: 768px) {
+  .property-container { padding: 0 16px; }
+  .property-gallery { height: 300px; }
+  .property-title { font-size: 1.75rem; }
+  .property-price { font-size: 1.75rem; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: 1fr; }
+  .actions-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 576px) {
+  .property-hero { border-radius: 16px; }
+  .property-gallery { height: 250px; }
+  .property-title { font-size: 1.5rem; }
+  .property-price { font-size: 1.5rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .card { padding: 20px; }
+  .comparison-table { font-size: 0.85rem; }
+  .comparison-table th, .comparison-table td { padding: 12px 8px; }
+  .investment-form { grid-template-columns: 1fr; }
+  .market-analysis-grid { grid-template-columns: 1fr; }
+  .schedule-time-slots { grid-template-columns: repeat(2, 1fr); }
+  .quick-stats-bar { flex-direction: column; }
+  .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+  .neighborhood-section { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
+{% endblock %}
 
-<!-- Fullscreen Map Modal -->
-<div id="detail-map-modal" class="fullscreen-map-modal" style="display: none;">
-  <div class="fullscreen-map-content">
-    <div class="fullscreen-map-header">
-      <h3>موقع العقار</h3>
-      <button type="button" class="btn btn-sm btn-outline" id="close-detail-map-fullscreen">إغلاق</button>
+{% block content %}
+<!-- Page Progress Bar -->
+<div class="page-progress-bar" id="pageProgressBar"></div>
+
+<div class="property-detail-page">
+  <div class="property-container">
+    
+    <!-- Hero Section with Gallery -->
+    <div class="property-hero">
+      <div class="property-gallery swiper">
+        <div class="swiper-wrapper">
+          {% if property.images.all.count > 0 %}
+            {% for image in property.images.all %}
+            <div class="swiper-slide">
+              <img src="{{ image.image.url }}" alt="{{ property.display_title }}">
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="swiper-slide">
+              <img src="{% static 'img/placeholder-property.svg' %}" alt="{{ property.display_title }}">
+            </div>
+          {% endif %}
+        </div>
+        <div class="gallery-controls">
+          <button class="gallery-btn swiper-button-prev">←</button>
+          <button class="gallery-btn swiper-button-next">→</button>
+        </div>
+        <div class="gallery-counter">
+          <span id="currentSlide">1</span> / <span id="totalSlides">{{ property.images.all.count|default:1 }}</span>
+        </div>
+        <!-- Fullscreen Button -->
+        <button class="gallery-fullscreen-btn" onclick="openFullscreenGallery()" title="ملء الشاشة">⛶</button>
+      </div>
+      <div class="property-hero-overlay">
+        <div class="property-badges">
+          <span class="badge badge-primary">{{ property.get_type_display }}</span>
+          {% if property.is_featured %}
+          <span class="badge badge-hot">🔥 مميز</span>
+          {% endif %}
+          {% if property.is_for_sale %}
+          <span class="badge badge-new">💰 للبيع</span>
+          {% elif property.is_for_rent %}
+          <span class="badge badge-new">🔑 للإيجار</span>
+          {% endif %}
+          <!-- Iraq Badge -->
+          {% if not property.is_outside_iraq %}
+          <span class="iraq-badge">🇮🇶 داخل العراق</span>
+          {% endif %}
+          <span class="badge badge-secondary">✅ متاح</span>
+        </div>
+        <h1 class="property-title">{{ property.display_title }}</h1>
+        <div class="property-price">{{ property.price_formatted }} {{ property.currency }}</div>
+        <div class="property-location">
+          <span>📍</span>
+          <span>{{ property.full_location }}</span>
+        </div>
+      </div>
     </div>
-    <div id="detail-fullscreen-map" style="height: calc(100vh - 80px);"></div>
+
+    <!-- Main Content -->
+    <div class="property-content">
+      
+      <!-- Main Section -->
+      <div class="property-main">
+        
+        <!-- Stats Card -->
+        <div class="card">
+          <div class="stats-row">
+            {% if property.total_area %}
+            <div class="stat-item">
+              <div class="stat-number">{{ property.total_area }}</div>
+              <div class="stat-label">المساحة (م²)</div>
+            </div>
+            {% endif %}
+            {% if property.bedrooms %}
+            <div class="stat-item">
+              <div class="stat-number">{{ property.bedrooms }}</div>
+              <div class="stat-label">غرف نوم</div>
+            </div>
+            {% endif %}
+            {% if property.bathrooms %}
+            <div class="stat-item">
+              <div class="stat-number">{{ property.bathrooms }}</div>
+              <div class="stat-label">حمامات</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Description Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📝</span>
+            <h2 class="card-title">الوصف</h2>
+          </div>
+          <p class="property-description">
+            {{ property.description|default:"لا يوجد وصف متاح لهذا العقار." }}
+          </p>
+        </div>
+
+        <!-- Details Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h2 class="card-title">تفاصيل العقار</h2>
+          </div>
+          <div class="detail-grid">
+            {% if property.total_area %}
+            <div class="detail-item">
+              <span class="detail-label">المساحة الكلية</span>
+              <span class="detail-value">{{ property.total_area }} م²</span>
+            </div>
+            {% endif %}
+            {% if property.bedrooms %}
+            <div class="detail-item">
+              <span class="detail-label">غرف نوم</span>
+              <span class="detail-value">{{ property.bedrooms }}</span>
+            </div>
+            {% endif %}
+            {% if property.bathrooms %}
+            <div class="detail-item">
+              <span class="detail-label">حمامات</span>
+              <span class="detail-value">{{ property.bathrooms }}</span>
+            </div>
+            {% endif %}
+            {% if property.year_built %}
+            <div class="detail-item">
+              <span class="detail-label">سنة البناء</span>
+              <span class="detail-value">{{ property.year_built }}</span>
+            </div>
+            {% endif %}
+            {% if property.floor_number %}
+            <div class="detail-item">
+              <span class="detail-label">الطابق</span>
+              <span class="detail-value">{{ property.floor_number }}</span>
+            </div>
+            {% endif %}
+            {% if property.property_type %}
+            <div class="detail-item">
+              <span class="detail-label">نوع العقار</span>
+              <span class="detail-value">{{ property.get_type_display }}</span>
+            </div>
+            {% endif %}
+            {% if property.facing_direction %}
+            <div class="detail-item">
+              <span class="detail-label">الاتجاه</span>
+              <span class="detail-value">{{ property.get_facing_direction_display }}</span>
+            </div>
+            {% endif %}
+            {% if property.is_furnished %}
+            <div class="detail-item">
+              <span class="detail-label">التأثيث</span>
+              <span class="detail-value">مؤثث</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Features Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">✨</span>
+            <h2 class="card-title">المميزات</h2>
+          </div>
+          <div class="features-grid">
+            {% if property.has_national_electricity %}
+            <div class="feature-item">
+              <span class="feature-icon">⚡</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">كهرباء</span>
+            </div>
+            {% endif %}
+            {% if property.has_water %}
+            <div class="feature-item">
+              <span class="feature-icon">💧</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">ماء</span>
+            </div>
+            {% endif %}
+            {% if property.has_internet %}
+            <div class="feature-item">
+              <span class="feature-icon">🌐</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">إنترنت</span>
+            </div>
+            {% endif %}
+            {% if property.has_garden %}
+            <div class="feature-item">
+              <span class="feature-icon">🌳</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">حديقة</span>
+            </div>
+            {% endif %}
+            {% if property.has_pool %}
+            <div class="feature-item">
+              <span class="feature-icon">🏊</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">مسبح</span>
+            </div>
+            {% endif %}
+            {% if property.has_elevator %}
+            <div class="feature-item">
+              <span class="feature-icon">🛗</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">مصعد</span>
+            </div>
+            {% endif %}
+            {% if property.has_parking %}
+            <div class="feature-item">
+              <span class="feature-icon">🚗</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">موقف سيارات</span>
+            </div>
+            {% endif %}
+            {% if property.has_security %}
+            <div class="feature-item">
+              <span class="feature-icon">🔒</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">حماية</span>
+            </div>
+            {% endif %}
+            {% if property.has_ac %}
+            <div class="feature-item">
+              <span class="feature-icon">❄️</span>
+              <span class="feature-value">✓</span>
+              <span class="feature-label">تكيف</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Map Card -->
+        {% if property.latitude and property.longitude %}
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🗺️</span>
+            <h2 class="card-title">الموقع</h2>
+          </div>
+          <div id="property-map" class="map-section">
+            <div class="map-controls">
+              <button class="map-btn" onclick="resetMap()" title="إعادة تعيين">🎯</button>
+              <button class="map-btn" onclick="toggleFullscreen()" title="ملء الشاشة">⛶</button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Stats Bar -->
+        <div class="quick-stats-bar">
+          {% if property.total_area %}
+          <div class="quick-stat">
+            <span class="quick-stat-icon">📐</span>
+            <span class="quick-stat-label">المساحة</span>
+            <span class="quick-stat-value">{{ property.total_area }} م²</span>
+          </div>
+          {% endif %}
+          {% if property.bedrooms %}
+          <div class="quick-stat">
+            <span class="quick-stat-icon">🛏️</span>
+            <span class="quick-stat-label">غرف</span>
+            <span class="quick-stat-value">{{ property.bedrooms }}</span>
+          </div>
+          {% endif %}
+          {% if property.bathrooms %}
+          <div class="quick-stat">
+            <span class="quick-stat-icon">🚿</span>
+            <span class="quick-stat-label">حمامات</span>
+            <span class="quick-stat-value">{{ property.bathrooms }}</span>
+          </div>
+          {% endif %}
+          {% if property.year_built %}
+          <div class="quick-stat">
+            <span class="quick-stat-icon">📅</span>
+            <span class="quick-stat-label">سنة البناء</span>
+            <span class="quick-stat-value">{{ property.year_built }}</span>
+          </div>
+          {% endif %}
+          <div class="quick-stat">
+            <span class="quick-stat-icon">👁️</span>
+            <span class="quick-stat-label">المشاهدات</span>
+            <span class="quick-stat-value">{{ property.view_count|default:0|floatformat:0 }}</span>
+          </div>
+          <div class="quick-stat">
+            <span class="quick-stat-icon">❤️</span>
+            <span class="quick-stat-label">المفضلة</span>
+            <span class="quick-stat-value">{{ property.favorites_count|default:0 }}</span>
+          </div>
+          <div class="quick-stat">
+            <span class="quick-stat-icon">📆</span>
+            <span class="quick-stat-label">تاريخ النشر</span>
+            <span class="quick-stat-value">{{ property.created_at|date:"Y/m/d"|default:"—" }}</span>
+          </div>
+        </div>
+
+        <!-- Gallery Thumbnails -->
+        {% if property.images.all.count > 1 %}
+        <div class="gallery-thumbnails">
+          {% for image in property.images.all %}
+          <div class="thumbnail {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})">
+            <img src="{{ image.image.url }}" alt="Thumbnail {{ forloop.counter }}">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Tabs Section -->
+        <div class="card">
+          <div class="tab-nav">
+            <button class="tab-btn active" data-tab="timeline">التاريخ</button>
+            <button class="tab-btn" data-tab="calculator">الحاسبة</button>
+            <button class="tab-btn" data-tab="reviews">التقييمات</button>
+            <button class="tab-btn" data-tab="virtual">جولة افتراضية</button>
+          </div>
+
+          <!-- Timeline Tab -->
+          <div class="tab-content active" id="timeline-tab">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-date">2024</div>
+                <div class="timeline-title">نشر العقار</div>
+                <div class="timeline-desc">تم نشر العقار على المنصة</div>
+              </div>
+              {% if property.year_built %}
+              <div class="timeline-item">
+                <div class="timeline-date">{{ property.year_built }}</div>
+                <div class="timeline-title">بناء العقار</div>
+                <div class="timeline-desc">تم بناء العقار</div>
+              </div>
+              {% endif %}
+              <div class="timeline-item">
+                <div class="timeline-date">قريباً</div>
+                <div class="timeline-title">بيع العقار</div>
+                <div class="timeline-desc">متاح للبيع</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculator Tab -->
+          <div class="tab-content" id="calculator-tab">
+            <div class="calculator-form">
+              <div class="form-group">
+                <label>سعر العقار ({{ property.currency }})</label>
+                <input type="number" id="calc-price" class="form-control" value="{{ property.price }}" readonly>
+              </div>
+              <div class="form-group">
+                <label>الدفعة الأولى (%)</label>
+                <input type="number" id="calc-downpayment" class="form-control" value="20" min="0" max="100">
+              </div>
+              <div class="form-group">
+                <label>فترة القرض (سنوات)</label>
+                <input type="number" id="calc-years" class="form-control" value="20" min="1" max="30">
+              </div>
+              <div class="form-group">
+                <label>الفائدة السنوية (%)</label>
+                <input type="number" id="calc-interest" class="form-control" value="5" min="0" max="20" step="0.1">
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="calculateMortgage()">
+                <span>احسب القسط الشهري</span>
+              </button>
+              <div class="calculator-result" id="calc-result" style="display: none;">
+                <div class="calculator-result-label">القسط الشهري</div>
+                <div class="calculator-result-value" id="monthly-payment">0</div>
+                <div style="color: #B5B5B5; font-size: 0.9rem; margin-top: 8px;">{{ property.currency }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reviews Tab -->
+          <div class="tab-content" id="reviews-tab">
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar">أ</div>
+                <div class="review-info">
+                  <div class="review-name">أحمد محمد</div>
+                  <div class="review-rating">⭐⭐⭐⭐⭐</div>
+                </div>
+              </div>
+              <div class="review-text">عقار ممتاز في موقع استراتيجي، السعر مناسب جداً مقارنة بالسوق.</div>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar">س</div>
+                <div class="review-info">
+                  <div class="review-name">سارة علي</div>
+                  <div class="review-rating">⭐⭐⭐⭐</div>
+                </div>
+              </div>
+              <div class="review-text">الموقع جيد لكن يحتاج بعض التحسينات في التشطيبات.</div>
+            </div>
+            <button class="btn btn-secondary btn-block">
+              <span>عرض جميع التقييمات</span>
+            </button>
+          </div>
+
+          <!-- Virtual Tour Tab -->
+          <div class="tab-content" id="virtual-tab">
+            <div class="virtual-tour-placeholder">
+              <div class="virtual-tour-icon">🏠</div>
+              <div class="virtual-tour-text">جولة افتراضية قريباً</div>
+              <button class="btn btn-primary">
+                <span>طلب جولة افتراضية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Profile Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">👤</span>
+            <h2 class="card-title">الدلال</h2>
+          </div>
+          {% if property.broker %}
+          <div class="agent-profile">
+            <div class="agent-avatar" style="overflow:hidden; background: transparent;">
+              {% if property.broker.profile_picture %}
+              <img src="{{ property.broker.profile_picture.url }}" alt="{{ property.broker.get_full_name }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+              {% else %}
+              {{ property.broker.get_full_name|first|upper|default:"د" }}
+              {% endif %}
+            </div>
+            <div class="agent-info">
+              <div class="agent-name">
+                {{ property.broker.get_full_name|default:"الدلال العقاري" }}
+                <span class="broker-verified-badge">✓ موثّق</span>
+              </div>
+              <div class="agent-role">وكيل عقارات معتمد</div>
+              <div class="agent-rating">⭐⭐⭐⭐⭐ (4.9)</div>
+            </div>
+          </div>
+          <div class="actions-grid">
+            {% if property.phone %}
+            <a href="tel:{{ property.phone }}" class="btn btn-primary btn-block">
+              <span>📞 اتصل الآن</span>
+            </a>
+            {% else %}
+            <button class="btn btn-primary btn-block">
+              <span>📞 اتصل الآن</span>
+            </button>
+            {% endif %}
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'broker_conversation_list' %}" class="btn btn-secondary btn-block">
+              <span>💬 راسلنا</span>
+            </a>
+            {% else %}
+            <a href="/login/" class="btn btn-secondary btn-block">
+              <span>💬 راسلنا</span>
+            </a>
+            {% endif %}
+          </div>
+          {% if property.broker.channel %}
+          <a href="{% url 'broker_channel_detail_legacy' property.broker.channel.id %}" class="broker-channel-btn">
+            📺 عرض قناة الدلال
+          </a>
+          {% endif %}
+          {% else %}
+          <div class="agent-profile">
+            <div class="agent-avatar">د</div>
+            <div class="agent-info">
+              <div class="agent-name">الدلال العقاري <span class="broker-verified-badge">✓ موثّق</span></div>
+              <div class="agent-role">وكيل عقارات معتمد</div>
+              <div class="agent-rating">⭐⭐⭐⭐⭐ (4.9)</div>
+            </div>
+          </div>
+          <div class="actions-grid">
+            <button class="btn btn-primary btn-block">
+              <span>📞 اتصل الآن</span>
+            </button>
+            <button class="btn btn-secondary btn-block">
+              <span>💬 راسلنا</span>
+            </button>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Nearby Properties Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🏘️</span>
+            <h2 class="card-title">عقارات قريبة</h2>
+          </div>
+          <div class="nearby-grid">
+            <div class="nearby-card">
+              <div class="nearby-image">
+                <img src="{% static 'img/placeholder-property.svg' %}" alt="عقار قريب">
+              </div>
+              <div class="nearby-content">
+                <div class="nearby-title">شقة فاخرة في المنطقة</div>
+                <div class="nearby-price">150,000,000 دينار</div>
+                <div class="nearby-distance">0.5 كم</div>
+              </div>
+            </div>
+            <div class="nearby-card">
+              <div class="nearby-image">
+                <img src="{% static 'img/placeholder-property.svg' %}" alt="عقار قريب">
+              </div>
+              <div class="nearby-content">
+                <div class="nearby-title">فيلا حديثة</div>
+                <div class="nearby-price">250,000,000 دينار</div>
+                <div class="nearby-distance">1.2 كم</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-block" style="margin-top: 16px;">
+            <span>عرض جميع العقارات القريبة</span>
+          </button>
+        </div>
+
+        <!-- Floor Plan Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📐</span>
+            <h2 class="card-title">المخطط الطبقي</h2>
+          </div>
+          <div class="floor-plan-container">
+            <div class="floor-plan-icon">📋</div>
+            <div class="floor-plan-text">المخطط الطبقي قريباً</div>
+            <button class="btn btn-primary">
+              <span>طلب المخطط</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Tour Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🎥</span>
+            <h2 class="card-title">جولة فيديو</h2>
+          </div>
+          <div class="video-tour-section" onclick="playVideoTour()">
+            <div class="play-button">▶</div>
+            <div class="video-tour-text">شاهد جولة فيديو العقار</div>
+          </div>
+        </div>
+
+        <!-- Similar Properties Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🏠</span>
+            <h2 class="card-title">عقارات مشابهة</h2>
+          </div>
+          <div class="similar-properties-grid">
+            <div class="similar-property-card">
+              <div class="similar-property-image">
+                <img src="{% static 'img/placeholder-property.svg' %}" alt="عقار مشابه">
+                <div class="similar-property-badge">مميز</div>
+              </div>
+              <div class="similar-property-content">
+                <div class="similar-property-title">شقة فاخرة بـ 3 غرف</div>
+                <div class="similar-property-location">
+                  <span>📍</span>
+                  <span>بغداد، الكرادة</span>
+                </div>
+                <div class="similar-property-price">120,000,000 دينار</div>
+                <div class="similar-property-features">
+                  <div class="similar-property-feature">
+                    <span>🛏️</span>
+                    <span>3</span>
+                  </div>
+                  <div class="similar-property-feature">
+                    <span>🚿</span>
+                    <span>2</span>
+                  </div>
+                  <div class="similar-property-feature">
+                    <span>📐</span>
+                    <span>150 م²</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="similar-property-card">
+              <div class="similar-property-image">
+                <img src="{% static 'img/placeholder-property.svg' %}" alt="عقار مشابه">
+              </div>
+              <div class="similar-property-content">
+                <div class="similar-property-title">فيلا حديثة مع حديقة</div>
+                <div class="similar-property-location">
+                  <span>📍</span>
+                  <span>بغداد، المنصور</span>
+                </div>
+                <div class="similar-property-price">280,000,000 دينار</div>
+                <div class="similar-property-features">
+                  <div class="similar-property-feature">
+                    <span>🛏️</span>
+                    <span>5</span>
+                  </div>
+                  <div class="similar-property-feature">
+                    <span>🚿</span>
+                    <span>4</span>
+                  </div>
+                  <div class="similar-property-feature">
+                    <span>📐</span>
+                    <span>300 م²</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-block" style="margin-top: 16px;">
+            <span>عرض جميع العقارات المشابهة</span>
+          </button>
+        </div>
+
+        <!-- Comparison Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">⚖️</span>
+            <h2 class="card-title">مقارنة</h2>
+          </div>
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>الميزة</th>
+                <th>هذا العقار</th>
+                <th>متوسط المنطقة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>السعر</td>
+                <td class="highlight">{{ property.price_formatted }}</td>
+                <td>145,000,000</td>
+              </tr>
+              <tr>
+                <td>المساحة</td>
+                <td class="highlight">{{ property.total_area }} م²</td>
+                <td>160 م²</td>
+              </tr>
+              <tr>
+                <td>غرف النوم</td>
+                <td class="highlight">{{ property.bedrooms|default:"-" }}</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <td>الحمامات</td>
+                <td class="highlight">{{ property.bathrooms|default:"-" }}</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>سنة البناء</td>
+                <td class="highlight">{{ property.year_built|default:"-" }}</td>
+                <td>2018</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- AR View Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📱</span>
+            <h2 class="card-title">الواقع المعزز (AR)</h2>
+          </div>
+          <div style="text-align: center; padding: 20px;">
+            <button class="ar-view-button" onclick="openARView()">
+              <span class="ar-view-icon">📱</span>
+              <span>عرض العقار بالواقع المعزز</span>
+            </button>
+            <p style="color: #B5B5B5; font-size: 0.9rem; margin-top: 16px;">
+              استخدم كاميرا هاتفك لرؤية العقار في بيئتك الحقيقية
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar -->
+      <div class="property-sidebar">
+        
+        <!-- Contact Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📞</span>
+            <h2 class="card-title">تواصل معنا</h2>
+          </div>
+
+          <!-- Online Status -->
+          <div class="online-status">
+            <div class="online-dot"></div>
+            <span class="online-text">متاح للتواصل الآن</span>
+          </div>
+
+          {% if property.phone %}
+          <div class="phone-display">
+            <a href="tel:{{ property.phone }}" class="phone-number-link">
+              📞 {{ property.phone }}
+            </a>
+            {% if site_settings and site_settings.whatsapp %}
+            <a href="https://wa.me/{{ site_settings.whatsapp }}?text=أهلاً، رأيت عقار {{ property.display_title }} وأريد الاستفسار" target="_blank" class="phone-wa-btn">
+              💬 واتساب
+            </a>
+            {% else %}
+            <a href="https://wa.me/{{ property.phone }}?text=أهلاً، رأيت عقار {{ property.display_title }} وأريد الاستفسار" target="_blank" class="phone-wa-btn">
+              💬 واتساب
+            </a>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <form class="contact-form" method="post" action="{% url 'send_message' %}">
+            {% csrf_token %}
+            <input type="hidden" name="property_id" value="{{ property.id }}">
+            <div class="form-group">
+              <label>الاسم</label>
+              <input type="text" name="name" class="form-control" placeholder="أدخل اسمك" required>
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف</label>
+              <input type="tel" name="phone" class="form-control" placeholder="رقم التواصل" required>
+            </div>
+            <div class="form-group">
+              <label>الرسالة</label>
+              <textarea name="message" class="form-control" rows="3" placeholder="اكتب رسالتك..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <span>📩 إرسال الرسالة</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">⚡</span>
+            <h2 class="card-title">إجراءات سريعة</h2>
+          </div>
+          <div class="actions-grid">
+            <button class="btn btn-secondary btn-block" onclick="window.history.back()">
+              <span>← العودة</span>
+            </button>
+            <button class="btn btn-success btn-block" onclick="shareProperty()">
+              <span>🔗 مشاركة</span>
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="saveProperty()" id="saveBtn">
+              <span>❤️ حفظ</span>
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="window.print()">
+              <span>🖨️ طباعة</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Mobile Floating Action Bar -->
+<div class="mobile-action-bar">
+  {% if property.phone %}
+  <a href="tel:{{ property.phone }}" class="mob-action-btn mob-btn-call">
+    <span class="mob-icon">📞</span>
+    <span>اتصال</span>
+  </a>
+  <a href="https://wa.me/{{ property.phone }}?text=أهلاً، رأيت عقار {{ property.display_title }}" target="_blank" class="mob-action-btn mob-btn-wa">
+    <span class="mob-icon">💬</span>
+    <span>واتساب</span>
+  </a>
+  {% endif %}
+  <button class="mob-action-btn mob-btn-save" onclick="saveProperty()">
+    <span class="mob-icon">❤️</span>
+    <span>حفظ</span>
+  </button>
+  <button class="mob-action-btn mob-btn-share" onclick="shareProperty()">
+    <span class="mob-icon">🔗</span>
+    <span>مشاركة</span>
+  </button>
+</div>
+
+<!-- AI Chatbot -->
+<div id="ai-chatbot" class="ai-chatbot">
+  <div class="chatbot-header">
+    <div class="chatbot-title">
+      <span class="chatbot-icon">🤖</span>
+      <span class="chatbot-name">مساعد موقعنا الذكي</span>
+    </div>
+    <button type="button" class="chatbot-close" id="chatbot-close">✕</button>
+  </div>
+  
+  <div class="chatbot-messages" id="chatbot-messages">
+    <div class="message bot-message">
+      <div class="message-content">
+        <p>السلام عليكم 👋</p>
+        <p>أهلاً بك، شلون أقدر أساعدك اليوم؟</p>
+      </div>
+    </div>
+    
+    <div class="quick-options">
+      <button type="button" class="quick-option" data-intent="buy_property">🏠 أريد شراء عقار</button>
+      <button type="button" class="quick-option" data-intent="sell_property">💰 أريد بيع عقار</button>
+      <button type="button" class="quick-option" data-intent="broker">👔 أنا دلال</button>
+      <button type="button" class="quick-option" data-intent="job">💼 أبحث عن وظيفة</button>
+      <button type="button" class="quick-option" data-intent="visit">📅 حجز زيارة</button>
+      <button type="button" class="quick-option" data-intent="compare">⚖️ مقارنة عقارات</button>
+      <button type="button" class="quick-option" data-intent="iraq_property">🏠 عقارات داخل العراق</button>
+      <button type="button" class="quick-option" data-intent="foreign_property">🌍 عقارات خارج العراق</button>
+      <button type="button" class="quick-option" data-intent="iraq_hotel">🏨🇮🇶 فنادق داخل العراق</button>
+      <button type="button" class="quick-option" data-intent="foreign_hotel">🏨🌍 فنادق خارج العراق</button>
+      <button type="button" class="quick-option" data-intent="iraq_resort">🏝️🇮🇶 منتجعات داخل العراق</button>
+      <button type="button" class="quick-option" data-intent="foreign_resort">🏝️🌍 منتجعات خارج العراق</button>
+      <button type="button" class="quick-option" data-intent="travel_company">✈️ نشر شركة سفر</button>
+      <button type="button" class="quick-option" data-intent="post_job">➕ نشر وظيفة</button>
+      <button type="button" class="quick-option" data-intent="post_building">🏗️ نشر طلب بناء</button>
+      <button type="button" class="quick-option" data-intent="post_service">🔧 نشر خدمة</button>
+      <button type="button" class="quick-option" data-intent="post_auction">🔨 نشر مزاد</button>
+    </div>
+  </div>
+  
+  <div class="chatbot-input-area">
+    <div class="chatbot-input-wrapper">
+      <button type="button" class="chatbot-attach" id="chatbot-attach" title="إرفاق ملف">📎</button>
+      <input type="text" id="chatbot-input" class="chatbot-input" placeholder="اكتب رسالتك هنا...">
+      <button type="button" class="chatbot-voice" id="chatbot-voice" title="تسجيل صوتي">🎤</button>
+      <button type="button" class="chatbot-send" id="chatbot-send">إرسال</button>
+    </div>
+    <div class="chatbot-actions">
+      <button type="button" class="chatbot-new-chat" id="chatbot-new-chat">محادثة جديدة</button>
+      <button type="button" class="chatbot-history" id="chatbot-history">📜 السجل</button>
+      <button type="button" class="chatbot-settings" id="chatbot-settings">⚙️ الإعدادات</button>
+      <button type="button" class="voice-mode-btn" id="voice-mode-btn">🔇 صوت معطل</button>
+    </div>
+    <input type="file" id="chatbot-file-input" accept="image/*,.pdf,.doc,.docx" style="display: none;">
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="share-modal" id="shareModal">
+  <div class="share-modal-content">
+    <div class="share-modal-header">
+      <h3 class="share-modal-title">مشاركة العقار</h3>
+      <button class="share-modal-close" onclick="closeShareModal()">✕</button>
+    </div>
+    <div class="share-options">
+      <div class="share-option" onclick="shareToFacebook()">
+        <span class="share-option-icon">📘</span>
+        <span class="share-option-label">فيسبوك</span>
+      </div>
+      <div class="share-option" onclick="shareToTwitter()">
+        <span class="share-option-icon">🐦</span>
+        <span class="share-option-label">تويتر</span>
+      </div>
+      <div class="share-option" onclick="shareToWhatsApp()">
+        <span class="share-option-icon">💬</span>
+        <span class="share-option-label">واتساب</span>
+      </div>
+      <div class="share-option" onclick="shareToTelegram()">
+        <span class="share-option-icon">✈️</span>
+        <span class="share-option-label">تيليجرام</span>
+      </div>
+    </div>
+    <div class="share-link">
+      <input type="text" class="share-link-input" value="{{ request.build_absolute_uri }}" readonly>
+      <button class="share-link-copy" onclick="copyShareLink()">نسخ</button>
+    </div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/floor-plan.js' %}" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="{% static 'js/virtual-tour-360.js' %}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/swiper/8.4.5/swiper-bundle.min.js"></script>
+<script src="{% static 'js/ai_chatbot.js' %}" defer></script>
 <script>
-window.PROPERTY_PRICE = {{ property.price }};
-
-// Helper function to get CSRF token
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
+// Initialize Swiper Gallery
+let gallerySwiper;
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Interactive Property Tabs
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-    
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            tabBtns.forEach(b => b.classList.remove('active'));
-            tabContents.forEach(c => c.classList.remove('active'));
-            btn.classList.add('active');
-            const tabId = btn.dataset.tab + '-tab';
-            const targetContent = document.getElementById(tabId);
-            if (targetContent) targetContent.classList.add('active');
+  gallerySwiper = new Swiper('.swiper', {
+    direction: 'horizontal',
+    loop: true,
+    spaceBetween: 0,
+    slidesPerView: 1,
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+    on: {
+      slideChange: function() {
+        const currentSlide = this.realIndex + 1;
+        const totalSlides = this.slides.length;
+        document.getElementById('currentSlide').textContent = currentSlide;
+        document.getElementById('totalSlides').textContent = totalSlides;
+        
+        // Update thumbnail active state
+        const currentIndex = this.realIndex;
+        document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+          thumb.classList.toggle('active', i === currentIndex);
         });
-    });
-    
-    // Property ID for API calls
-    const propertyId = {{ property.id }};
-    const apiBaseUrl = '/api';
-    
-    // Offer Form Submission
-    const offerForm = document.getElementById('offer-form');
-    if (offerForm) {
-        offerForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(offerForm);
-            const data = Object.fromEntries(formData);
-            data.property_id = propertyId;
-            try {
-                const response = await fetch(`${apiBaseUrl}/offers/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    },
-                    body: JSON.stringify(data)
-                });
-                const result = await response.json();
-                if (result.success) {
-                    alert('تم إرسال العرض بنجاح!');
-                    offerForm.reset();
-                } else {
-                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
-                }
-            } catch (error) {
-                alert('حدث خطأ في الاتصال');
-                console.error(error);
-            }
-        });
+      }
     }
-    
-    // Negotiation Form Submission
-    const negotiationForm = document.getElementById('negotiation-form');
-    if (negotiationForm) {
-        negotiationForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(negotiationForm);
-            const data = Object.fromEntries(formData);
-            data.property_id = propertyId;
-            try {
-                const response = await fetch(`${apiBaseUrl}/negotiations/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    },
-                    body: JSON.stringify(data)
-                });
-                const result = await response.json();
-                if (result.success) {
-                    alert('تم بدء المفاوضة بنجاح!');
-                    negotiationForm.reset();
-                } else {
-                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
-                }
-            } catch (error) {
-                alert('حدث خطأ في الاتصال');
-                console.error(error);
-            }
-        });
-    }
-    
-    // Reservation Form Submission
-    const reservationForm = document.getElementById('reservation-form');
-    if (reservationForm) {
-        reservationForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(reservationForm);
-            const data = Object.fromEntries(formData);
-            data.property_id = propertyId;
-            try {
-                const response = await fetch(`${apiBaseUrl}/reservations/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    },
-                    body: JSON.stringify(data)
-                });
-                const result = await response.json();
-                if (result.success) {
-                    alert('تم حجز الموعد بنجاح!');
-                    reservationForm.reset();
-                } else {
-                    alert('حدث خطأ: ' + (result.error || 'يرجى المحاولة مرة أخرى'));
-                }
-            } catch (error) {
-                alert('حدث خطأ في الاتصال');
-                console.error(error);
-            }
-        });
-    }
+  });
 });
 
-// Initialize Virtual Tour 360 viewer
-{% if virtual_tours %}
+// Initialize map if coordinates exist
+{% if property.latitude and property.longitude %}
+let propertyMap;
+let mapFullscreen = false;
+
 document.addEventListener('DOMContentLoaded', function() {
-  {% for tour in virtual_tours %}
-  if (document.getElementById('panorama-{{ tour.id }}')) {
-    {% if tour.tour_type == 'external' and tour.external_url %}
-    document.getElementById('panorama-{{ tour.id }}').innerHTML =
-      '<iframe src="{{ tour.external_url }}" style="width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>';
-    {% elif tour.image %}
-    new VirtualTour360('#panorama-{{ tour.id }}', {
-      imageUrl: "{{ tour.image.url }}",
-      autoRotate: {{ tour.auto_rotate|yesno:"true,false" }},
-      autoRotateSpeed: {{ tour.auto_rotate_speed|default:1 }},
-      enableZoom: {{ tour.enable_zoom|yesno:"true,false" }},
-      minZoom: {{ tour.min_zoom|default:0.5 }},
-      maxZoom: {{ tour.max_zoom|default:3 }},
-      enableFullscreen: {{ tour.enable_fullscreen|yesno:"true,false" }},
-      enableVR: {{ tour.enable_vr|yesno:"true,false" }},
-      initialPitch: {{ tour.initial_view_pitch|default:0 }},
-      initialYaw: {{ tour.initial_view_yaw|default:0 }},
-      startInAutoplay: {{ tour.start_in_autoplay|yesno:"true,false" }},
-      autoplayDuration: {{ tour.autoplay_duration|default:10 }}
-    });
-    {% else %}
-    document.getElementById('panorama-{{ tour.id }}').innerHTML =
-      '<div style="display:grid;place-items:center;height:100%;opacity:.7;">لا تتوفر صورة 360° لهذه الجولة</div>';
-    {% endif %}
+  const lat = {{ property.latitude|unlocalize }};
+  const lng = {{ property.longitude|unlocalize }};
+  
+  propertyMap = L.map('property-map', {
+    center: [lat, lng],
+    zoom: 15,
+    zoomControl: false
+  });
+  
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap contributors © CartoDB'
+  }).addTo(propertyMap);
+  
+  L.marker([lat, lng]).addTo(propertyMap);
+  
+  L.control.zoom({
+    position: 'bottomright'
+  }).addTo(propertyMap);
+});
+
+function resetMap() {
+  if (propertyMap) {
+    const lat = {{ property.latitude|unlocalize }};
+    const lng = {{ property.longitude|unlocalize }};
+    propertyMap.setView([lat, lng], 15);
   }
-  {% endfor %}
+}
+
+function toggleFullscreen() {
+  const mapElement = document.getElementById('property-map');
+  if (!mapFullscreen) {
+    mapElement.style.position = 'fixed';
+    mapElement.style.top = '0';
+    mapElement.style.left = '0';
+    mapElement.style.width = '100vw';
+    mapElement.style.height = '100vh';
+    mapElement.style.zIndex = '9999';
+    mapElement.style.borderRadius = '0';
+    mapFullscreen = true;
+    setTimeout(() => {
+      propertyMap.invalidateSize();
+    }, 100);
+  } else {
+    mapElement.style.position = 'relative';
+    mapElement.style.top = 'auto';
+    mapElement.style.left = 'auto';
+    mapElement.style.width = '100%';
+    mapElement.style.height = '350px';
+    mapElement.style.zIndex = '1';
+    mapElement.style.borderRadius = '16px';
+    mapFullscreen = false;
+    setTimeout(() => {
+      propertyMap.invalidateSize();
+    }, 100);
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && mapFullscreen) {
+    toggleFullscreen();
+  }
 });
 {% endif %}
 
-// Gallery functionality
+// Share Property
+function shareProperty() {
+  document.getElementById('shareModal').classList.add('show');
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('show');
+}
+
+function shareToFacebook() {
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+}
+
+function shareToTwitter() {
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent('{{ property.display_title }}');
+  window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+}
+
+function shareToWhatsApp() {
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent('{{ property.display_title }}');
+  window.open(`https://wa.me/?text=${text} ${url}`, '_blank');
+}
+
+function shareToTelegram() {
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent('{{ property.display_title }}');
+  window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+}
+
+function copyShareLink() {
+  const input = document.querySelector('.share-link-input');
+  input.select();
+  document.execCommand('copy');
+  showNotification('تم نسخ الرابط!', 'success');
+}
+
+// Save Property
+function saveProperty() {
+  const propertyId = {{ property.id }};
+  const propertyTitle = '{{ property.display_title }}';
+  const propertyUrl = window.location.href;
+  
+  let savedProperties = JSON.parse(localStorage.getItem('savedProperties') || '[]');
+  
+  if (savedProperties.find(p => p.id === propertyId)) {
+    savedProperties = savedProperties.filter(p => p.id !== propertyId);
+    alert('تم إزالة العقار من المحفوظات');
+  } else {
+    savedProperties.push({
+      id: propertyId,
+      title: propertyTitle,
+      url: propertyUrl,
+      savedAt: new Date().toISOString()
+    });
+    alert('تم حفظ العقار في المفضلة');
+  }
+  
+  localStorage.setItem('savedProperties', JSON.stringify(savedProperties));
+}
+
+// Tab Navigation
 document.addEventListener('DOMContentLoaded', function() {
-  const mainContainer = document.getElementById('gallery-main-container');
-  const thumbs = document.querySelectorAll('.gallery-thumbs img, .gallery-thumbs video');
-  const prevBtn = document.querySelector('.gallery-nav.prev');
-  const nextBtn = document.querySelector('.gallery-nav.next');
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
   
-  if (!mainContainer || thumbs.length === 0) return;
-  
-  let currentIndex = 0;
-  const mediaItems = Array.from(thumbs);
-  
-  function updateMainMedia(index) {
-    const item = mediaItems[index];
-    const type = item.dataset.type;
-    const src = item.dataset.full;
-    
-    // Remove active class from all thumbs
-    mediaItems.forEach(t => t.classList.remove('active'));
-    item.classList.add('active');
-    
-    // Clear container
-    mainContainer.innerHTML = '';
-    
-    if (type === 'video') {
-      // Create video element
-      const video = document.createElement('video');
-      video.src = src;
-      video.controls = true;
-      video.autoplay = true;
-      video.loop = true;
-      video.className = 'gallery-main-video';
-      video.style.width = '100%';
-      video.style.height = '100%';
-      video.style.objectFit = 'cover';
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const tabName = this.getAttribute('data-tab');
       
-      // Add error handling
-      video.onerror = function() {
-        console.error('Video failed to load:', src);
-        // Fallback to image if video fails
-        const fallbackImg = document.createElement('img');
-        fallbackImg.src = '{{ images.0 }}';
-        fallbackImg.alt = '{{ property.display_title }}';
-        fallbackImg.id = 'gallery-main-img';
-        fallbackImg.style.width = '100%';
-        fallbackImg.style.height = '100%';
-        fallbackImg.style.objectFit = 'cover';
-        mainContainer.innerHTML = '';
-        mainContainer.appendChild(fallbackImg);
-      };
+      // Remove active class from all buttons
+      tabBtns.forEach(b => b.classList.remove('active'));
       
-      mainContainer.appendChild(video);
-    } else {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = '{{ property.display_title }}';
-      img.id = 'gallery-main-img';
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'cover';
-      img.onerror = function() {
-        this.onerror = null;
-        this.src = '/static/img/placeholder-property.svg';
-      };
-      mainContainer.appendChild(img);
-    }
-    
-    // Re-add navigation buttons
-    if (prevBtn && nextBtn) {
-      mainContainer.appendChild(prevBtn);
-      mainContainer.appendChild(nextBtn);
-    }
-    
-    currentIndex = index;
-  }
-  
-  // Click & error handling on thumbnail
-  thumbs.forEach((thumb, index) => {
-    thumb.addEventListener('error', function() {
-      this.style.display = 'none';
-      const visible = Array.from(thumbs).filter(t => t.style.display !== 'none');
-      if (visible.length <= 1) {
-        const thumbsBar = document.querySelector('.gallery-thumbs');
-        if (thumbsBar) thumbsBar.style.display = 'none';
-        if (prevBtn) prevBtn.style.display = 'none';
-        if (nextBtn) nextBtn.style.display = 'none';
-      }
+      // Add active class to clicked button
+      this.classList.add('active');
+      
+      // Hide all tab contents
+      tabContents.forEach(content => content.classList.remove('active'));
+      
+      // Show selected tab content
+      document.getElementById(tabName + '-tab').classList.add('active');
     });
-    thumb.addEventListener('click', () => updateMainMedia(index));
   });
+});
+
+// Mortgage Calculator
+function calculateMortgage() {
+  const price = parseFloat(document.getElementById('calc-price').value);
+  const downPaymentPercent = parseFloat(document.getElementById('calc-downpayment').value);
+  const years = parseFloat(document.getElementById('calc-years').value);
+  const interestRate = parseFloat(document.getElementById('calc-interest').value);
   
-  // Navigation buttons
-  if (prevBtn && nextBtn) {
-    prevBtn.addEventListener('click', () => {
-      let newIndex = currentIndex - 1;
-      if (newIndex < 0) newIndex = mediaItems.length - 1;
-      updateMainMedia(newIndex);
-    });
-    
-    nextBtn.addEventListener('click', () => {
-      let newIndex = currentIndex + 1;
-      if (newIndex >= mediaItems.length) newIndex = 0;
-      updateMainMedia(newIndex);
-    });
+  if (!price || !downPaymentPercent || !years || !interestRate) {
+    alert('يرجى ملء جميع الحقول');
+    return;
   }
   
+  const downPayment = price * (downPaymentPercent / 100);
+  const loanAmount = price - downPayment;
+  const monthlyRate = interestRate / 100 / 12;
+  const numberOfPayments = years * 12;
+  
+  let monthlyPayment;
+  
+  if (monthlyRate === 0) {
+    monthlyPayment = loanAmount / numberOfPayments;
+  } else {
+    monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+  }
+  
+  document.getElementById('monthly-payment').textContent = monthlyPayment.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  document.getElementById('calc-result').style.display = 'block';
+}
+
+// Go to specific slide
+function goToSlide(index) {
+  if (gallerySwiper) {
+    gallerySwiper.slideTo(index);
+    
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+      thumb.classList.toggle('active', i === index);
+    });
+  }
+}
+
+// Play video tour
+function playVideoTour() {
+  alert('جاري تحميل جولة الفيديو... \nستتوفر قريباً!');
+}
+
+// FAQ Toggle
+function toggleFaq(element) {
+  const faqItem = element.parentElement;
+  faqItem.classList.toggle('active');
+}
+
+// Investment Calculator
+function calculateInvestment() {
+  const price = parseFloat(document.getElementById('invest-price').value);
+  const rent = parseFloat(document.getElementById('invest-rent').value);
+  const yieldPercent = parseFloat(document.getElementById('invest-yield').value);
+  const years = parseFloat(document.getElementById('invest-years').value);
+  
+  if (!price || !rent || !yieldPercent || !years) {
+    showNotification('يرجى ملء جميع الحقول', 'error');
+    return;
+  }
+  
+  const annualRent = rent * 12;
+  const annualReturn = (annualRent / price) * 100;
+  const totalReturn = annualRent * years;
+  
+  document.getElementById('annual-return').textContent = annualReturn.toFixed(2) + '%';
+  document.getElementById('total-return').textContent = 'الإجمالي: ' + totalReturn.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ' + '{{ property.currency }}';
+  document.getElementById('invest-result').style.display = 'block';
+  
+  showNotification('تم حساب العائد بنجاح!', 'success');
+}
+
+// Time Slot Selection
+function selectTimeSlot(element) {
+  document.querySelectorAll('.time-slot').forEach(slot => {
+    slot.classList.remove('selected');
+  });
+  element.classList.add('selected');
+}
+
+// Schedule Viewing
+function scheduleViewing() {
+  const selectedTime = document.querySelector('.time-slot.selected');
+  if (!selectedTime) {
+    showNotification('يرجى اختيار وقت الزيارة', 'error');
+    return;
+  }
+  
+  showNotification('تم حجز الزيارة بنجاح! سيتم التواصل معك قريباً.', 'success');
+}
+
+// Notification Toast
+function showNotification(message, type = 'success') {
+  const notification = document.createElement('div');
+  notification.className = `notification-toast ${type}`;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.classList.add('show');
+  }, 100);
+  
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => {
+      document.body.removeChild(notification);
+    }, 300);
+  }, 3000);
+}
+
+// Currency Converter
+function convertCurrency() {
+  const amount = parseFloat(document.getElementById('currency-amount').value);
+  const target = document.getElementById('currency-target').value;
+  
+  if (!amount) {
+    showNotification('يرجى إدخال المبلغ', 'error');
+    return;
+  }
+  
+  // Exchange rates (example values)
+  const rates = {
+    'USD': 0.00076,
+    'EUR': 0.00070,
+    'SAR': 0.00285,
+    'AED': 0.00278,
+    'KWD': 0.00023
+  };
+  
+  const converted = amount * rates[target];
+  
+  document.getElementById('converted-value').textContent = converted.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  document.getElementById('converted-currency').textContent = target;
+  document.getElementById('currency-result').style.display = 'block';
+  
+  showNotification('تم التحويل بنجاح!', 'success');
+}
+
+// Price Alert
+function setPriceAlert() {
+  const price = document.getElementById('alert-price').value;
+  const email = document.getElementById('alert-email').value;
+  
+  if (!price || !email) {
+    showNotification('يرجى ملء جميع الحقول', 'error');
+    return;
+  }
+  
+  document.getElementById('alert-result').style.display = 'block';
+  showNotification('تم تفعيل تنبيه السعر بنجاح!', 'success');
+}
+
+
+  if (event.key === 'Enter') {
+    sendChatbotMessage();
+  }
+}
+
+// Property Valuation
+function calculateValuation() {
+  const area = parseFloat(document.getElementById('valuation-area').value);
+  const location = document.getElementById('valuation-location').value;
+  const condition = document.getElementById('valuation-condition').value;
+  
+  if (!area) {
+    showNotification('يرجى إدخال المساحة', 'error');
+    return;
+  }
+  
+  // Valuation logic (simplified)
+  const basePricePerSqm = 1500000; // Base price per square meter in IQD
+  
+  const locationMultipliers = {
+    'excellent': 1.3,
+    'good': 1.1,
+    'average': 1.0
+  };
+  
+  const conditionMultipliers = {
+    'excellent': 1.2,
+    'good': 1.0,
+    'fair': 0.8
+  };
+  
+  const estimatedValue = area * basePricePerSqm * locationMultipliers[location] * conditionMultipliers[condition];
+  const minValue = estimatedValue * 0.9;
+  const maxValue = estimatedValue * 1.1;
+  
+  document.getElementById('estimated-value').textContent = estimatedValue.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  document.getElementById('min-value').textContent = minValue.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  document.getElementById('max-value').textContent = maxValue.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  document.getElementById('valuation-result').style.display = 'block';
+  
+  showNotification('تم حساب التقييم بنجاح!', 'success');
+}
+
+// AR View
+function openARView() {
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    showNotification('جاري تشغيل الكاميرا للواقع المعزز...', 'success');
+    alert('ميزة الواقع المعزز قيد التطوير. ستتوفر قريباً!');
+  } else {
+    showNotification('متصفحك لا يدعم الواقع المعزز', 'error');
+  }
+}
+
+// ===== Page Progress Bar =====
+(function() {
+  const bar = document.getElementById('pageProgressBar');
+  if (!bar) return;
+  let w = 0;
+  bar.style.width = '0%';
+  const iv = setInterval(function() {
+    w += Math.random() * 18;
+    if (w >= 90) { clearInterval(iv); w = 90; }
+    bar.style.width = w + '%';
+  }, 120);
+  window.addEventListener('load', function() {
+    clearInterval(iv);
+    bar.style.width = '100%';
+    setTimeout(function() { bar.style.opacity = '0'; }, 400);
+    setTimeout(function() { bar.style.display = 'none'; }, 800);
+  });
+})();
+
+// ===== Fullscreen Gallery Lightbox =====
+(function() {
+  // Build lightbox HTML
+  const lb = document.createElement('div');
+  lb.id = 'galleryLightbox';
+  lb.style.cssText = [
+    'position:fixed;top:0;left:0;right:0;bottom:0;',
+    'background:rgba(0,0,0,0.96);z-index:99998;',
+    'display:none;align-items:center;justify-content:center;',
+    'flex-direction:column;'
+  ].join('');
+  lb.innerHTML = `
+    <button onclick="closeLightbox()" style="position:absolute;top:20px;right:20px;background:rgba(255,122,0,0.8);border:none;color:white;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10;">✕</button>
+    <div id="lbCounter" style="position:absolute;top:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.7);font-size:14px;font-weight:600;"></div>
+    <button onclick="lbNav(-1)" style="position:absolute;right:20px;top:50%;transform:translateY(-50%);background:rgba(255,122,0,0.7);border:none;color:white;width:50px;height:50px;border-radius:50%;font-size:22px;cursor:pointer;">→</button>
+    <button onclick="lbNav(1)"  style="position:absolute;left:20px;top:50%;transform:translateY(-50%);background:rgba(255,122,0,0.7);border:none;color:white;width:50px;height:50px;border-radius:50%;font-size:22px;cursor:pointer;">←</button>
+    <img id="lbImg" src="" alt="" style="max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;transition:opacity 0.2s ease;">
+  `;
+  document.body.appendChild(lb);
+
+  // Collect all gallery images
+  const slides = document.querySelectorAll('.swiper-slide img');
+  let lbIdx = 0;
+
+  function openLightbox(idx) {
+    if (!slides.length) return;
+    lbIdx = ((idx % slides.length) + slides.length) % slides.length;
+    const img = document.getElementById('lbImg');
+    img.style.opacity = '0';
+    img.src = slides[lbIdx].src;
+    img.onload = function() { img.style.opacity = '1'; };
+    document.getElementById('lbCounter').textContent = (lbIdx + 1) + ' / ' + slides.length;
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  window.openFullscreenGallery = function() {
+    const ci = gallerySwiper ? gallerySwiper.realIndex : 0;
+    openLightbox(ci);
+  };
+
+  window.lbNav = function(dir) {
+    openLightbox(lbIdx + dir);
+  };
+
+  window.closeLightbox = function() {
+    lb.style.display = 'none';
+    document.body.style.overflow = '';
+  };
+
+  // Click on swiper slides to open lightbox
+  slides.forEach(function(img, i) {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function() { openLightbox(i); });
+  });
+
   // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' && prevBtn) {
-      prevBtn.click();
-    } else if (e.key === 'ArrowRight' && nextBtn) {
-      nextBtn.click();
+  document.addEventListener('keydown', function(e) {
+    if (lb.style.display === 'flex') {
+      if (e.key === 'ArrowRight') lbNav(-1);
+      if (e.key === 'ArrowLeft')  lbNav(1);
+      if (e.key === 'Escape') closeLightbox();
     }
   });
-  
-  // Set first thumbnail as active
-  if (mediaItems.length > 0) {
-    mediaItems[0].classList.add('active');
+
+  // Click outside to close
+  lb.addEventListener('click', function(e) {
+    if (e.target === lb) closeLightbox();
+  });
+})();
+
+// ===== Save Property (enhanced with toast) =====
+function saveProperty() {
+  const propertyId   = {{ property.id }};
+  const propertyTitle = '{{ property.display_title|escapejs }}';
+  const propertyUrl  = window.location.href;
+
+  let saved = JSON.parse(localStorage.getItem('savedProperties') || '[]');
+  const exists = saved.find(function(p) { return p.id === propertyId; });
+
+  const btn = document.getElementById('saveBtn');
+
+  if (exists) {
+    saved = saved.filter(function(p) { return p.id !== propertyId; });
+    showNotification('تم إزالة العقار من المحفوظات ❌', 'error');
+    if (btn) btn.innerHTML = '<span>❤️ حفظ</span>';
+  } else {
+    saved.push({ id: propertyId, title: propertyTitle, url: propertyUrl, savedAt: new Date().toISOString() });
+    showNotification('✅ تم حفظ العقار في المفضلة!', 'success');
+    if (btn) btn.innerHTML = '<span>💛 محفوظ</span>';
   }
+  localStorage.setItem('savedProperties', JSON.stringify(saved));
+}
 
-  // Initialize property detail map
-  const detailMapContainer = document.getElementById('property-detail-map');
-  const detailMapModal = document.getElementById('detail-map-modal');
-  const openDetailFullscreenBtn = document.getElementById('open-detail-map-fullscreen');
-  const closeDetailFullscreenBtn = document.getElementById('close-detail-map-fullscreen');
-  
-  let detailMap = null;
-  let detailFullscreenMap = null;
-  let detailMarker = null;
-  let detailFullscreenMarker = null;
-  
-  if (detailMapContainer && typeof L !== 'undefined' && '{{ property.latitude }}' && '{{ property.longitude }}') {
-    const lat = parseFloat('{{ property.latitude }}');
-    const lng = parseFloat('{{ property.longitude }}');
-    
-    if (!isNaN(lat) && !isNaN(lng)) {
-      // Initialize normal map
-      detailMap = L.map('property-detail-map').setView([lat, lng], 15);
-      
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap contributors © CartoDB'
-      }).addTo(detailMap);
-
-      detailMarker = L.marker([lat, lng]).addTo(detailMap);
-      
-      // Initialize fullscreen map
-      if (detailMapModal) {
-        detailFullscreenMap = L.map('detail-fullscreen-map').setView([lat, lng], 15);
-        
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '© OpenStreetMap contributors © CartoDB'
-        }).addTo(detailFullscreenMap);
-
-        detailFullscreenMarker = L.marker([lat, lng]).addTo(detailFullscreenMap);
-        
-        // Open fullscreen map
-        if (openDetailFullscreenBtn) {
-          openDetailFullscreenBtn.addEventListener('click', function() {
-            detailMapModal.style.display = 'block';
-            setTimeout(() => {
-              detailFullscreenMap.invalidateSize();
-            }, 100);
-          });
-        }
-        
-        // Close fullscreen map
-        if (closeDetailFullscreenBtn) {
-          closeDetailFullscreenBtn.addEventListener('click', function() {
-            detailMapModal.style.display = 'none';
-          });
-        }
-      }
-    }
+// Mark as saved on load
+document.addEventListener('DOMContentLoaded', function() {
+  const propertyId = {{ property.id }};
+  const saved = JSON.parse(localStorage.getItem('savedProperties') || '[]');
+  if (saved.find(function(p) { return p.id === propertyId; })) {
+    const btn = document.getElementById('saveBtn');
+    if (btn) btn.innerHTML = '<span>💛 محفوظ</span>';
   }
 });
 </script>

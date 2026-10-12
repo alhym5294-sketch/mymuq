@@ -1,0 +1,850 @@
+{% extends 'properties/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}الجدولة والمواعيد - لوحة المكتب{% endblock %}
+
+{% block dashboard_title %}
+📅 الجدولة والمواعيد
+{% endblock %}
+
+{% block dashboard_subtitle %}
+إدارة شاملة للمواعيد والاجتماعات والتنبيهات
+{% endblock %}
+
+{% block dashboard_actions %}
+<button class="btn btn-primary btn-sm" onclick="openAppointmentModal()">
+  <i class="fas fa-plus"></i> إضافة موعد
+</button>
+<button class="btn btn-outline btn-sm" onclick="syncCalendar()">
+  <i class="fas fa-sync-alt"></i> مزامنة
+</button>
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+.schedule-dashboard {
+  padding: 0;
+}
+
+.schedule-header {
+  background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+  color: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+}
+
+.schedule-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.schedule-header h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.schedule-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 1rem;
+}
+
+.schedule-stats {
+  display: flex;
+  gap: 30px;
+}
+
+.schedule-stat {
+  text-align: center;
+}
+
+.schedule-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  display: block;
+}
+
+.schedule-stat-label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+/* Calendar View */
+.calendar-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.calendar-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.calendar-btn {
+  padding: 8px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.calendar-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.calendar-day-header {
+  text-align: center;
+  padding: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.calendar-day {
+  min-height: 100px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.calendar-day:hover {
+  border-color: var(--primary);
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.calendar-day.today {
+  border-color: var(--primary);
+  background: rgba(255, 122, 0, 0.1);
+}
+
+.calendar-day-number {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.calendar-day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.calendar-event {
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.calendar-event:hover {
+  transform: scale(1.05);
+}
+
+.calendar-event.meeting {
+  background: #3B82F6;
+}
+
+.calendar-event.viewing {
+  background: #22C55E;
+}
+
+.calendar-event.followup {
+  background: #F59E0B;
+}
+
+.calendar-event.deadline {
+  background: #EF4444;
+}
+
+/* Today's Schedule */
+.today-schedule {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.schedule-item:hover {
+  border-color: var(--primary);
+  transform: translateX(5px);
+}
+
+.schedule-time {
+  min-width: 80px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.schedule-content {
+  flex: 1;
+}
+
+.schedule-title {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.schedule-details {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.schedule-location {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.schedule-action-btn {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.schedule-action-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Upcoming Appointments */
+.upcoming-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.appointment-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.appointment-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.appointment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.appointment-type {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.appointment-type.meeting {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+}
+
+.appointment-type.viewing {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22C55E;
+}
+
+.appointment-type.followup {
+  background: rgba(245, 158, 11, 0.1);
+  color: #F59E0B;
+}
+
+.appointment-time {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.appointment-details {
+  margin-bottom: 15px;
+}
+
+.appointment-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.appointment-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.appointment-action-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.appointment-action-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Reminders Section */
+.reminders-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.reminders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.reminder-item:hover {
+  border-color: var(--primary);
+}
+
+.reminder-item.completed {
+  opacity: 0.5;
+}
+
+.reminder-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.reminder-icon.urgent {
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+}
+
+.reminder-icon.normal {
+  background: rgba(245, 158, 11, 0.1);
+  color: #F59E0B;
+}
+
+.reminder-icon.info {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+}
+
+.reminder-content {
+  flex: 1;
+}
+
+.reminder-title {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 3px;
+  font-size: 0.9rem;
+}
+
+.reminder-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.reminder-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.reminder-action-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.8rem;
+}
+
+.reminder-action-btn:hover {
+  background: var(--success);
+  color: white;
+  border-color: var(--success);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .schedule-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .schedule-stats {
+    width: 100%;
+    justify-content: space-around;
+  }
+  
+  .calendar-grid {
+    grid-template-columns: repeat(7, 1fr);
+    font-size: 0.8rem;
+  }
+  
+  .calendar-day {
+    min-height: 60px;
+    padding: 5px;
+  }
+  
+  .appointments-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="schedule-dashboard">
+  <!-- Schedule Header -->
+  <div class="schedule-header">
+    <div class="schedule-header-content">
+      <div>
+        <h2>📅 الجدولة والمواعيد</h2>
+        <p>إدارة شاملة للمواعيد والاجتماعات والتنبيهات</p>
+      </div>
+      <div class="schedule-stats">
+        <div class="schedule-stat">
+          <span class="schedule-stat-value">5</span>
+          <span class="schedule-stat-label">مواعيد اليوم</span>
+        </div>
+        <div class="schedule-stat">
+          <span class="schedule-stat-value">12</span>
+          <span class="schedule-stat-label">هذا الأسبوع</span>
+        </div>
+        <div class="schedule-stat">
+          <span class="schedule-stat-value">3</span>
+          <span class="schedule-stat-label">تنبيهات</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar View -->
+  <div class="calendar-section">
+    <div class="calendar-header">
+      <h3 class="section-title">📆 التقويم</h3>
+      <div class="calendar-controls">
+        <button class="calendar-btn" onclick="previousMonth()">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <span id="current-month" style="font-weight: 600; color: var(--text);">يناير 2024</span>
+        <button class="calendar-btn" onclick="nextMonth()">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="calendar-btn" onclick="goToToday()">اليوم</button>
+      </div>
+    </div>
+    <div class="calendar-grid">
+      <div class="calendar-day-header">الأحد</div>
+      <div class="calendar-day-header">الإثنين</div>
+      <div class="calendar-day-header">الثلاثاء</div>
+      <div class="calendar-day-header">الأربعاء</div>
+      <div class="calendar-day-header">الخميس</div>
+      <div class="calendar-day-header">الجمعة</div>
+      <div class="calendar-day-header">السبت</div>
+      
+      <!-- Calendar Days -->
+      <div class="calendar-day">
+        <span class="calendar-day-number">31</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">1</span>
+        <div class="calendar-day-events">
+          <div class="calendar-event meeting">اجتماع 10:00</div>
+        </div>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">2</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">3</span>
+        <div class="calendar-day-events">
+          <div class="calendar-event viewing">معاينة 14:00</div>
+        </div>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">4</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">5</span>
+        <div class="calendar-day-events">
+          <div class="calendar-event followup">متابعة 16:00</div>
+        </div>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">6</span>
+      </div>
+      
+      <div class="calendar-day">
+        <span class="calendar-day-number">7</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">8</span>
+        <div class="calendar-day-events">
+          <div class="calendar-event meeting">اجتماع 11:00</div>
+        </div>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">9</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">10</span>
+        <div class="calendar-day-events">
+          <div class="calendar-event viewing">معاينة 15:00</div>
+          <div class="calendar-event deadline">تسليم مستندات</div>
+        </div>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">11</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">12</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">13</span>
+      </div>
+      <div class="calendar-day">
+        <span class="calendar-day-number">14</span>
+      </div>
+      
+      <!-- More days... -->
+    </div>
+  </div>
+
+  <!-- Today's Schedule -->
+  <div class="today-schedule">
+    <div class="section-header">
+      <h3 class="section-title">📋 جدول اليوم</h3>
+      <div class="filter-actions">
+        <button class="btn btn-outline btn-sm">عرض الكل</button>
+      </div>
+    </div>
+    <div class="schedule-list">
+      <div class="schedule-item">
+        <div class="schedule-time">09:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">اجتماع مع عميل جديد</div>
+          <div class="schedule-details">أحمد محمد - استفسار عن فيلا في المنصور</div>
+          <div class="schedule-location">📍 المكتب الرئيسي</div>
+        </div>
+        <div class="schedule-actions">
+          <button class="schedule-action-btn">تعديل</button>
+          <button class="schedule-action-btn">إلغاء</button>
+        </div>
+      </div>
+      
+      <div class="schedule-item">
+        <div class="schedule-time">11:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">معاينة عقار</div>
+          <div class="schedule-details">شقة في الكرادة - طلب من سارة أحمد</div>
+          <div class="schedule-location">📍 الكرادة، شارع 14 رمضان</div>
+        </div>
+        <div class="schedule-actions">
+          <button class="schedule-action-btn">تعديل</button>
+          <button class="schedule-action-btn">إلغاء</button>
+        </div>
+      </div>
+      
+      <div class="schedule-item">
+        <div class="schedule-time">14:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">متابعة مع عميل</div>
+          <div class="schedule-details">محمد حسن - مفاوضات الأرض في الجادرية</div>
+          <div class="schedule-location">📍 هاتف</div>
+        </div>
+        <div class="schedule-actions">
+          <button class="schedule-action-btn">تعديل</button>
+          <button class="schedule-action-btn">إلغاء</button>
+        </div>
+      </div>
+      
+      <div class="schedule-item">
+        <div class="schedule-time">16:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">اجتماع فريق المكتب</div>
+          <div class="schedule-details">مراجعة الأداء الشهري</div>
+          <div class="schedule-location">📍 المكتب الرئيسي</div>
+        </div>
+        <div class="schedule-actions">
+          <button class="schedule-action-btn">تعديل</button>
+          <button class="schedule-action-btn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Appointments -->
+  <div class="upcoming-section">
+    <div class="section-header">
+      <h3 class="section-title">📅 المواعيد القادمة</h3>
+      <div class="filter-actions">
+        <button class="btn btn-outline btn-sm">عرض الكل</button>
+      </div>
+    </div>
+    <div class="appointments-grid">
+      <div class="appointment-card">
+        <div class="appointment-card-header">
+          <span class="appointment-type meeting">اجتماع</span>
+          <span class="badge" style="background: var(--bg); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">غداً</span>
+        </div>
+        <div class="appointment-time">10:00 صباحاً</div>
+        <div class="appointment-details">
+          <div class="appointment-detail">
+            <i class="fas fa-user"></i> فاطمة علي
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-home"></i> فيلا في اليرموك
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-map-marker-alt"></i> اليرموك، حي الزهوراء
+          </div>
+        </div>
+        <div class="appointment-actions">
+          <button class="appointment-action-btn">تفاصيل</button>
+          <button class="appointment-action-btn">تعديل</button>
+        </div>
+      </div>
+      
+      <div class="appointment-card">
+        <div class="appointment-card-header">
+          <span class="appointment-type viewing">معاينة</span>
+          <span class="badge" style="background: var(--bg); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">بعد يومين</span>
+        </div>
+        <div class="appointment-time">14:00 مساءً</div>
+        <div class="appointment-details">
+          <div class="appointment-detail">
+            <i class="fas fa-user"></i> كريم أحمد
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-home"></i> شقة في المسبط
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-map-marker-alt"></i> المسبط، حي النعيم
+          </div>
+        </div>
+        <div class="appointment-actions">
+          <button class="appointment-action-btn">تفاصيل</button>
+          <button class="appointment-action-btn">تعديل</button>
+        </div>
+      </div>
+      
+      <div class="appointment-card">
+        <div class="appointment-card-header">
+          <span class="appointment-type followup">متابعة</span>
+          <span class="badge" style="background: var(--bg); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">بعد 3 أيام</span>
+        </div>
+        <div class="appointment-time">11:00 صباحاً</div>
+        <div class="appointment-details">
+          <div class="appointment-detail">
+            <i class="fas fa-user"></i> خالد حسن
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-phone"></i> هاتف
+          </div>
+          <div class="appointment-detail">
+            <i class="fas fa-comment"></i> متابعة الاستفسار
+          </div>
+        </div>
+        <div class="appointment-actions">
+          <button class="appointment-action-btn">تفاصيل</button>
+          <button class="appointment-action-btn">تعديل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminders -->
+  <div class="reminders-section">
+    <div class="section-header">
+      <h3 class="section-title">🔔 التنبيهات</h3>
+      <button class="btn btn-outline btn-sm" onclick="addReminder()">
+        <i class="fas fa-plus"></i> إضافة
+      </button>
+    </div>
+    <div class="reminders-list">
+      <div class="reminder-item">
+        <div class="reminder-icon urgent">⚠️</div>
+        <div class="reminder-content">
+          <div class="reminder-title">تسليم المستندات</div>
+          <div class="reminder-time">اليوم الساعة 5:00 مساءً</div>
+        </div>
+        <div class="reminder-actions">
+          <button class="reminder-action-btn">✓</button>
+        </div>
+      </div>
+      
+      <div class="reminder-item">
+        <div class="reminder-icon normal">📞</div>
+        <div class="reminder-content">
+          <div class="reminder-title">متابعة مع محمد</div>
+          <div class="reminder-time">غداً الساعة 10:00 صباحاً</div>
+        </div>
+        <div class="reminder-actions">
+          <button class="reminder-action-btn">✓</button>
+        </div>
+      </div>
+      
+      <div class="reminder-item">
+        <div class="reminder-icon info">📄</div>
+        <div class="reminder-content">
+          <div class="reminder-title">مراجعة العقد</div>
+          <div class="reminder-time">بعد يومين</div>
+        </div>
+        <div class="reminder-actions">
+          <button class="reminder-action-btn">✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previousMonth() {
+    console.log('Previous month');
+    // Add calendar navigation logic
+}
+
+function nextMonth() {
+    console.log('Next month');
+    // Add calendar navigation logic
+}
+
+function goToToday() {
+    console.log('Go to today');
+    // Add calendar navigation logic
+}
+
+function openAppointmentModal() {
+    console.log('Open appointment modal');
+    // Add modal logic
+}
+
+function syncCalendar() {
+    console.log('Sync calendar');
+    // Add calendar sync logic
+}
+
+function addReminder() {
+    console.log('Add reminder');
+    // Add reminder logic
+}
+
+// Auto-refresh every 5 minutes
+setInterval(() => {
+    console.log('Refreshing schedule...');
+}, 300000);
+</script>
+{% endblock %}

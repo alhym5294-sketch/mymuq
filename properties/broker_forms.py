@@ -41,7 +41,8 @@ class BrokerCreateForm(forms.Form):
     first_name = forms.CharField(label='الاسم', widget=forms.TextInput(attrs=_fc('الاسم الكامل')))
     phone = forms.CharField(label='الهاتف', widget=forms.TextInput(attrs=_fc('07XXXXXXXXX')))
     governorate = forms.ChoiceField(label='المحافظة', required=False, choices=[('', 'اختر المحافظة')] + list(IRAQ_GOVERNORATES))
-    office_name = forms.CharField(label='المكتب', required=False, widget=forms.TextInput(attrs=_fc('المكتب العقاري')))
+    office = forms.ChoiceField(label='المكتب', required=False, choices=[('', 'اختر المكتب')], widget=forms.Select(attrs={'class': 'form-control'}))
+    office_name = forms.CharField(label='اسم المكتب (يدوياً)', required=False, widget=forms.TextInput(attrs=_fc('المكتب العقاري')))
     role = forms.ChoiceField(
         label='الدور',
         choices=[(Broker.ROLE_SUB, 'دلال فرعي')],
@@ -50,6 +51,24 @@ class BrokerCreateForm(forms.Form):
     def __init__(self, *args, creator=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.creator = creator
+        
+        # ملء قائمة المكاتب المتاحة
+        from .models import Office
+        office_choices = [('', 'اختر المكتب')]
+        
+        # إذا كان المالك لديه مكتب، أضفه كخيار افتراضي
+        if creator:
+            creator_office = Office.objects.filter(owner=creator).first()
+            if creator_office:
+                office_choices.append((creator_office.id, f'{creator_office.name} (مكتبك)'))
+        
+        # أضف جميع المكاتب النشطة
+        for office in Office.objects.filter(is_active=True).order_by('name'):
+            if office.id not in [c[0] for c in office_choices]:
+                office_choices.append((office.id, office.name))
+        
+        self.fields['office'].choices = office_choices
+        
         if creator and hasattr(creator, 'broker_profile'):
             bp = creator.broker_profile
             if bp.role == Broker.ROLE_ADMIN:
@@ -104,15 +123,11 @@ class BrokerEditForm(forms.ModelForm):
             choices=[('', 'اختر المحافظة')] + list(IRAQ_GOVERNORATES),
             widget=forms.Select(attrs={'class': 'form-control'})
         )
-        # Add subscription info display
-        if self.instance and self.instance.subscription_plan:
-            self.fields['subscription_plan'].help_text = f'الحد الأقصى: {self.instance.subscription_plan.ads_limit} إعلان'
         if editor and hasattr(editor, 'broker_profile'):
             bp = editor.broker_profile
             if bp.role == Broker.ROLE_MAIN:
                 self.fields.pop('role', None)
                 self.fields.pop('is_verified', None)
-                self.fields.pop('subscription_plan', None)
                 # Keep sub-broker fields for main broker to manage
             elif bp.role == Broker.ROLE_SUB:
                 # Sub-brokers can only edit limited fields

@@ -1,0 +1,114 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}قواعد الإشعارات - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">🔔 قواعد الإشعارات</h2>
+            <a href="{% url 'super_admin_create_notification_rule' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إنشاء قاعدة جديدة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            {% if rules %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الوصف</th>
+                            <th>نوع المحفز</th>
+                            <th>الأولوية</th>
+                            <th>الحد</th>
+                            <th>الحالة</th>
+                            <th>أنشأ بواسطة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rule in rules %}
+                        <tr>
+                            <td>
+                                <strong>{{ rule.name }}</strong>
+                            </td>
+                            <td>{{ rule.description|truncatewords:10|default:"-" }}</td>
+                            <td>{{ rule.get_trigger_type_display }}</td>
+                            <td>
+                                {% if rule.priority == 'critical' %}
+                                <span class="badge badge-danger">حرج</span>
+                                {% elif rule.priority == 'high' %}
+                                <span class="badge badge-warning">عالي</span>
+                                {% elif rule.priority == 'medium' %}
+                                <span class="badge badge-info">متوسط</span>
+                                {% else %}
+                                <span class="badge badge-secondary">منخفض</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if rule.threshold_value %}
+                                {{ rule.threshold_value }} {{ rule.operator }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if rule.is_active %}
+                                <span class="badge badge-success">نشط</span>
+                                {% else %}
+                                <span class="badge badge-secondary">معطل</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ rule.created_by.username if rule.created_by else '-' }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm {% if rule.is_active %}btn-warning{% else %}btn-success{% endif %}" 
+                                            onclick="toggleRule({{ rule.id }})">
+                                        {% if rule.is_active %}تعطيل{% else %}تفعيل{% endif %}
+                                    </button>
+                                    <a href="{% url 'super_admin_delete_notification_rule' rule.id %}" class="btn btn-sm btn-danger">حذف</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد قواعد إشعارات حالياً. ابدأ بإنشاء قاعدة جديدة.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleRule(ruleId) {
+    fetch(`{% url 'super_admin_toggle_notification_rule' 0 %}`.replace('0', ruleId), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('فشل: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ: ' + error);
+    });
+}
+</script>
+{% endblock %}

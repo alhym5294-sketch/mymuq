@@ -5,7 +5,7 @@ Automatically invalidate cache when models are modified
 
 from django.conf import settings
 from django.db.models.deletion import ProtectedError
-from django.db.models.signals import post_save, post_delete, pre_delete
+from django.db.models.signals import post_save, post_delete, pre_delete, pre_save
 from django.dispatch import receiver
 from django.core.cache import cache
 from django.contrib.sessions.models import Session
@@ -16,6 +16,45 @@ from .cache_utils import (
     invalidate_location_cache,
     CACHE_KEYS
 )
+
+PROPERTY_TRACKED_FIELDS = ('price', 'status')
+
+
+@receiver(pre_save, sender=Property)
+def snapshot_property_tracked_fields(sender, instance, **kwargs):
+    """Remember previous price/status so post_save can detect real changes."""
+    if instance.pk is None:
+        instance._tracked_before = None
+        return
+    try:
+        values = Property.objects.filter(pk=instance.pk).values(*PROPERTY_TRACKED_FIELDS).first()
+    except Exception:
+        values = None
+    instance._tracked_before = values
+
+
+@receiver(post_save, sender=Property)
+def notify_property_price_or_status_change(sender, instance, created, **kwargs):
+    """Dispatch notifications when price or availability status actually changed."""
+    if created:
+        return
+    before = getattr(instance, '_tracked_before', None)
+    if not before:
+        return
+    changes = {}
+    for field in PROPERTY_TRACKED_FIELDS:
+        old_value = before.get(field)
+        new_value = getattr(instance, field, None)
+        if old_value is not None and new_value is not None and str(old_value) != str(new_value):
+            changes[field] = {'old': old_value, 'new': new_value}
+    if not changes:
+        return
+    try:
+        from .messaging_notifications import dispatch_property_change
+        dispatch_property_change(instance, changes)
+    except Exception:
+        import logging
+        logging.getLogger(__name__).warning("Property change notification failed for %s", instance.pk, exc_info=True)
 
 
 @receiver(pre_delete)

@@ -331,16 +331,24 @@ class MigrationTestCase(TestCase):
     """Test migration integrity"""
     
     def test_no_pending_migrations(self):
-        """Test that there are no pending migrations"""
-        from django.core.management import call_command
-        from io import StringIO
+        """`makemigrations --check` must be clean against the real migration files.
+
+        This has to run in a subprocess with the default settings: settings_test
+        disables migrations, and the autodetector then compares ~300 models
+        against an empty plan, which burns 10+ minutes of CPU without finishing.
+        """
+        import os
+        import subprocess
+        import sys
         
-        out = StringIO()
-        call_command('makemigrations', '--check', '--dry-run', stdout=out)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        env = {**os.environ, 'DJANGO_SETTINGS_MODULE': 'dalal_project.settings'}
+        result = subprocess.run(
+            [sys.executable, 'manage.py', 'makemigrations', '--check', '--dry-run'],
+            cwd=root, env=env, capture_output=True, text=True, timeout=300,
+        )
         
-        # If there are pending migrations, the command will exit with error
-        # For this test, we just check that it doesn't crash
-        self.assertTrue(True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 class SQLSecurityTestCase(TestCase):

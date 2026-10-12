@@ -1,0 +1,151 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تحليلات الأداء - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">📈 تحليلات الأداء</h2>
+            <div>
+                <a href="{% url 'super_admin_performance_alerts' %}" class="btn btn-warning">تنبيهات الأداء</a>
+                <a href="{% url 'super_admin_create_analytics_dashboard' %}" class="btn btn-primary">إنشاء لوحة</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ملخص المقاييس -->
+<div class="row" style="margin-top: 20px;">
+    {% for metric_type, metric_data in metrics_summary.items %}
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value">{{ metric_data.latest|floatformat:2 }}</div>
+            <div class="stat-label">{{ metric_type }}</div>
+            <small class="text-muted">المتوسط: {{ metric_data.average|floatformat:2 }}</small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- لوحات التحليلات -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4>لوحات التحليلات</h4>
+            {% if dashboards %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الوصف</th>
+                            <th>أنشأ بواسطة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dashboard in dashboards %}
+                        <tr>
+                            <td>
+                                <strong>{{ dashboard.name }}</strong>
+                                {% if dashboard.is_public %}
+                                <span class="badge badge-success">عام</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ dashboard.description|truncatewords:10|default:"-" }}</td>
+                            <td>{{ dashboard.created_by.username }}</td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-info">عرض</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد لوحات تحليلات حالياً</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- تنبيهات الأداء النشطة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4>تنبيهات الأداء النشطة</h4>
+            {% if active_alerts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>الحد</th>
+                            <th>العامل</th>
+                            <th>الحالة</th>
+                            <th>آخر تفعيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in active_alerts %}
+                        <tr>
+                            <td>{{ alert.get_alert_type_display }}</td>
+                            <td>{{ alert.threshold }}</td>
+                            <td>{{ alert.operator }}</td>
+                            <td>
+                                {% if alert.is_active %}
+                                <span class="badge badge-success">نشط</span>
+                                {% else %}
+                                <span class="badge badge-secondary">معطل</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ alert.last_triggered|timesince|default:"-" }} ago</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد تنبيهات أداء نشطة</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- المقاييس الأخيرة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4>المقاييس الأخيرة (آخر 24 ساعة)</h4>
+            {% if recent_metrics %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>القيمة</th>
+                            <th>الوحدة</th>
+                            <th>تاريخ التسجيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for metric in recent_metrics %}
+                        <tr>
+                            <td>{{ metric.get_metric_type_display }}</td>
+                            <td>{{ metric.value }}</td>
+                            <td>{{ metric.unit }}</td>
+                            <td>{{ metric.recorded_at|timesince }} ago</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد مقاييس مسجلة</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

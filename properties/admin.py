@@ -8,17 +8,16 @@ from .models import (
     Property, PropertyImage, SiteSettings, Broker, BrokerJoinRequest, Office,
     PropertyRating, BrokerRating, TwoFactorAuth, SecurityLog,
     DallalGlobalSettings, BasicDallalSettings, PremiumDallalSettings,
-    DallalSubscription, PropertyDallalAssignment, SubscriptionPlan, BrokerChannel,
+    BrokerChannel,
     Conversation, ChatMessage, ChatMessageAttachment, ChatMessageReaction, MessageReport,
     Country, City, Area, LiveStream, LiveStreamComment, PropertyVideo, PropertyDocument,
     PropertyMediaStats, PropertyViewStats, PropertyEngagementStats, PropertyConversionStats,
-    AdvancedSubscriptionPlan, BrokerPlanSubscription, SubscriptionRenewalRequest,
-    AuctionSubscription, Role, UserRole, PermissionLog,
+    Role, UserRole, PermissionLog,
     JobCategory, Job, JobApplication,
     TravelCompany, TravelCompanyImage, TravelCompanyVideo, TravelCompanyReview, TravelCompanyRatingBreakdown,
     ServiceProviderCategory, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderSchedule,
     ServiceProviderAvailability, ServiceProviderReview, ServiceProviderRatingBreakdown, SupportMessage,
-    SuperAdminSession, DashboardStats, SuperAdminAuditLog
+    SuperAdminSession, DashboardStats, SuperAdminAuditLog,
 )
 
 
@@ -255,8 +254,8 @@ class PropertyImageAdmin(admin.ModelAdmin):
 
 @admin.register(Broker)
 class BrokerAdmin(admin.ModelAdmin):
-    list_display = ('display_name', 'role', 'phone', 'subscription_plan', 'is_verified', 'is_active', 'properties_count')
-    list_filter = ('role', 'subscription_plan', 'is_verified', 'is_active')
+    list_display = ('display_name', 'role', 'phone', 'is_verified', 'is_active', 'properties_count')
+    list_filter = ('role', 'is_verified', 'is_active')
     search_fields = ('user__username', 'user__first_name', 'phone', 'office_name')
     actions = ['verify_brokers', 'activate_brokers', 'deactivate_brokers']
 
@@ -278,88 +277,6 @@ class BrokerAdmin(admin.ModelAdmin):
     def deactivate_brokers(self, request, queryset):
         queryset.update(is_active=False)
         self.message_user(request, f'تم تعطيل {queryset.count()} وسيط')
-
-
-@admin.register(SubscriptionPlan)
-class SubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ('name', 'period', 'ads_limit', 'price', 'is_active')
-    list_filter = ('period', 'is_active')
-    search_fields = ('name',)
-    list_editable = ('is_active',)
-
-
-@admin.register(AdvancedSubscriptionPlan)
-class AdvancedSubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ('name', 'plan_type', 'tier', 'price_per_day', 'max_properties', 'is_active')
-    list_filter = ('plan_type', 'tier', 'is_active')
-    search_fields = ('name',)
-    list_editable = ('is_active',)
-    readonly_fields = ('created_at', 'updated_at')
-    
-    def has_add_permission(self, request):
-        return request.user.is_superuser
-    
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_superuser
-    
-    def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
-
-
-@admin.register(BrokerPlanSubscription)
-class BrokerPlanSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ('broker', 'plan', 'start_date', 'end_date', 'status', 'properties_used', 'get_seconds_remaining')
-    list_filter = ('status', 'plan__plan_type', 'plan__tier')
-    search_fields = ('broker__display_name', 'plan__name')
-    readonly_fields = ('get_seconds_remaining', 'created_at', 'updated_at', 'properties_used', 'auctions_used', 'building_requests_used')
-    
-    def get_seconds_remaining(self, obj):
-        return obj.get_seconds_remaining()
-    get_seconds_remaining.short_description = 'الثواني المتبقية'
-    
-    def has_add_permission(self, request):
-        return request.user.is_superuser
-    
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_superuser
-    
-    def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
-
-
-@admin.register(SubscriptionRenewalRequest)
-class SubscriptionRenewalRequestAdmin(admin.ModelAdmin):
-    list_display = ('broker', 'plan', 'days_requested', 'estimated_cost', 'status', 'created_at')
-    list_filter = ('status', 'plan__plan_type')
-    search_fields = ('broker__display_name', 'plan__name')
-    list_editable = ('status',)
-    readonly_fields = ('created_at', 'updated_at', 'ip_address', 'user_agent')
-    
-    def has_add_permission(self, request):
-        return request.user.is_superuser
-    
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_superuser
-    
-    def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
-
-
-@admin.register(AuctionSubscription)
-class AuctionSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ('broker', 'price_per_auction', 'status', 'auctions_used', 'auctions_paid', 'total_paid')
-    list_filter = ('status',)
-    search_fields = ('broker__display_name',)
-    readonly_fields = ('created_at', 'updated_at', 'auctions_used', 'auctions_paid', 'total_paid')
-    
-    def has_add_permission(self, request):
-        return request.user.is_superuser
-    
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_superuser
-    
-    def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
 
 
 @admin.register(Role)
@@ -504,36 +421,6 @@ class PremiumDallalSettingsAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-
-@admin.register(DallalSubscription)
-class DallalSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ('broker', 'subscription_type', 'start_date', 'end_date', 'properties_used', 'impressions_count', 'is_active', 'auto_renewal')
-    list_filter = ('subscription_type', 'is_active', 'auto_renewal', 'start_date', 'end_date')
-    search_fields = ('broker__display_name', 'broker__user__username')
-    readonly_fields = ('get_days_remaining', 'get_days_elapsed', 'get_properties_remaining', 'is_expired')
-    fieldsets = (
-        ('معلومات الاشتراك', {
-            'fields': ('broker', 'subscription_type', 'start_date', 'end_date')
-        }),
-        ('الاستخدام', {
-            'fields': ('properties_used', 'impressions_count')
-        }),
-        ('الحالة', {
-            'fields': ('is_active', 'auto_renewal')
-        }),
-        ('معلومات إضافية', {
-            'fields': ('get_days_remaining', 'get_days_elapsed', 'get_properties_remaining', 'is_expired')
-        }),
-    )
-
-
-@admin.register(PropertyDallalAssignment)
-class PropertyDallalAssignmentAdmin(admin.ModelAdmin):
-    list_display = ('property', 'dallal_subscription', 'assigned_at')
-    list_filter = ('assigned_at',)
-    search_fields = ('property__title', 'dallal_subscription__broker__display_name')
-    readonly_fields = ('assigned_at',)
 
 
 @admin.register(BrokerChannel)
@@ -1291,3 +1178,8 @@ class SuperAdminAuditLogAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         # Only super admins can delete logs (for data retention policies)
         return request.user.is_superuser
+
+
+# ============================================================================
+# End of Admin Configuration
+# ============================================================================

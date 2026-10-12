@@ -1468,7 +1468,9 @@ body.map-page .sidebar-toggle {
   var propertiesData = [];
   var comparisonList = [];
   var isDarkMode = true;
-  var sidebarCollapsed = false;
+  // Below 768px the CSS keeps the drawer off-screen unless .show is present,
+  // so phones start collapsed while larger screens start open.
+  var sidebarCollapsed = window.matchMedia('(max-width: 768px)').matches;
   
   // Governorate coordinates for Iraq
   var governorateCoords = {
@@ -1508,6 +1510,8 @@ body.map-page .sidebar-toggle {
   
   // Initialize map
   function initMap() {
+    // Both the DOMContentLoaded listener and the readyState fallback can fire.
+    if (map) return;
     try {
       console.log('Starting map initialization...');
       
@@ -2131,12 +2135,14 @@ body.map-page .sidebar-toggle {
   function toggleSidebar() {
     var sidebar = document.getElementById('sidebar');
     sidebarCollapsed = !sidebarCollapsed;
-    
-    if (sidebarCollapsed) {
-      sidebar.classList.add('collapsed');
-    } else {
-      sidebar.classList.remove('collapsed');
-    }
+    syncSidebarClasses(sidebar, sidebarCollapsed);
+  }
+
+  // Below 768px the drawer is translated off-screen unless it carries .show,
+  // while desktop hides it with .collapsed. Both classes must stay consistent.
+  function syncSidebarClasses(sidebar, collapsed) {
+    sidebar.classList.toggle('collapsed', collapsed);
+    sidebar.classList.toggle('show', !collapsed);
   }
   
   function applyFilters() {
@@ -2205,7 +2211,13 @@ body.map-page .sidebar-toggle {
   
   function loadFilteredProperties(filters) {
     var params = new URLSearchParams(filters);
-    params.set('bounds', JSON.stringify(map.getBounds().toBBoxString()));
+    var bounds = map.getBounds();
+    params.set('bounds', JSON.stringify({
+      south: bounds.getSouth(),
+      north: bounds.getNorth(),
+      west: bounds.getWest(),
+      east: bounds.getEast()
+    }));
     
     fetch('{% url "properties_map" %}?' + params.toString(), {
       headers: {
@@ -2886,6 +2898,11 @@ body.map-page .sidebar-toggle {
   // Initialize on load
   document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
+
+    var initialSidebar = document.getElementById('sidebar');
+    if (initialSidebar) {
+      syncSidebarClasses(initialSidebar, sidebarCollapsed);
+    }
     
     // Check if Leaflet is loaded
     if (typeof L === 'undefined') {
@@ -2932,6 +2949,27 @@ body.map-page .sidebar-toggle {
       initMap();
     }
   }
+
+  // The toolbar markup reaches these through inline onclick, which resolves in the
+  // global scope, so the IIFE-private definitions have to be published.
+  window.toggleSidebar = toggleSidebar;
+  window.togglePolygonMode = togglePolygonMode;
+  window.locateUser = locateUser;
+  window.toggleDraw = toggleDraw;
+  window.measureDistance = measureDistance;
+  window.calculateArea = calculateArea;
+  window.toggleHeatmap = toggleHeatmap;
+  window.toggleComparison = toggleComparison;
+  window.removeFromComparison = removeFromComparison;
+  window.shareLocation = shareLocation;
+  window.printMap = printMap;
+  window.exportResults = exportResults;
+  window.toggleTheme = toggleTheme;
+  window.toggleFullscreen = toggleFullscreen;
+  window.viewProperty = viewProperty;
+  window.contactBroker = contactBroker;
+  window.shareProperty = shareProperty;
+  window.saveProperty = saveProperty;
 })();
 </script>
 {% endblock %}

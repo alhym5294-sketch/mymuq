@@ -12,7 +12,8 @@ WebSocket → MessageService → Database
 import logging
 from typing import Optional, Dict, List, Any, Union
 from django.contrib.auth.models import User
-from django.db import transaction
+from django.db import transaction, IntegrityError
+from django.db.models import Q
 from django.utils import timezone
 from django.core.files.uploadedfile import UploadedFile
 from django.core.exceptions import ValidationError
@@ -25,6 +26,7 @@ from .models import (
     Conversation,
     ConversationParticipant,
     MessageReadStatus,
+    MessageDraft,
     BlockedUser,
     # Legacy message models (for compatibility)
     Message,
@@ -39,6 +41,166 @@ from .models import (
 logger = logging.getLogger('properties')
 
 
+def _announce(message: ChatMessage) -> None:
+    """Broadcast a stored message to its room and notify the other participants.
+
+    Runs after the message (and its attachments) is fully stored so every channel
+    carries the same payload, and only once the surrounding transaction commits -
+    broadcasting a row that later rolls back would show the receiver a message that
+    is not in the database. Notification failures are logged, never raised.
+    """
+    def _deliver():
+        try:
+            from . import realtime
+            realtime.broadcast_message_created(message)
+        except Exception as exc:
+            logger.warning(f"Realtime broadcast failed for message {message.message_id}: {exc}")
+        try:
+            from . import messaging_notifications
+            messaging_notifications.dispatch_new_message(message)
+        except Exception as exc:
+            logger.warning(f"Notification dispatch failed for message {message.message_id}: {exc}")
+
+    try:
+        if transaction.get_connection('default').in_atomic_block:
+            transaction.on_commit(_deliver)
+            return
+    except Exception:
+        logger.exception('Could not register post-commit notification hook')
+    _deliver()
+
+
+def reactions_payload(message: ChatMessage) -> List[Dict[str, Any]]:
+    """Reaction list for a message, reused by the API payload and WebSocket events."""
+    cached = getattr(message, '_prefetched_objects_cache', {})
+    reactions = cached.get('reactions')
+    if reactions is None:
+        reactions = list(message.reactions.select_related('user'))
+    return [
+        {
+            'reaction_type': r.reaction_type,
+            'emoji': r.get_emoji(),
+            'user_id': r.user_id,
+            'username': r.user.username if r.user else 'Unknown',
+        }
+        for r in reactions
+    ]
+
+
+def serialize_chat_message(message: ChatMessage, for_user: Optional[User] = None) -> Dict[str, Any]:
+    """Single payload shape used by the HTTP API and the WebSocket consumer.
+
+    Keeping one serializer is what makes message status, attachments and shared
+    cards render identically no matter how the message was sent.
+    """
+    data = {
+        'id': str(message.message_id),
+        'message_id': str(message.message_id),
+        'client_message_id': str(message.client_message_id) if message.client_message_id else None,
+        'conversation_id': str(message.conversation.conversation_id),
+        'sender_id': message.sender_id,
+        'sender_username': message.sender.username if message.sender else 'Unknown',
+        'sender_name': (message.sender.get_full_name() or message.sender.username) if message.sender else 'Unknown',
+        'message_type': message.message_type,
+        'content': message.content,
+        'created_at': message.created_at.isoformat(),
+        'updated_at': message.updated_at.isoformat(),
+        'time': message.created_at.strftime('%H:%M'),
+        'is_edited': message.is_edited,
+        'is_deleted': message.is_deleted,
+        'is_recalled': message.is_recalled,
+        'db_id': message.pk,
+        'is_pinned': bool(message.is_pinned and (
+            message.pinned_until is None or message.pinned_until > timezone.now())),
+        'pinned_until': message.pinned_until.isoformat() if message.pinned_until else None,
+        'pinned_at': message.pinned_at.isoformat() if getattr(message, 'pinned_at', None) else None,
+        'pinned_by': message.pinned_by_id,
+        'pinned_by_name': (message.pinned_by.username if message.pinned_by else None),
+        'reply_to': str(message.reply_to.message_id) if message.reply_to else None,
+        'property_id': message.property_id,
+        'hotel_id': message.hotel_id,
+        'resort_id': message.resort_id,
+        'status': message.STATUS_SENT,
+    }
+
+    if message.status == ChatMessage.STATUS_READ or (
+            for_user is not None and message.is_read_by_user(for_user)):
+        data['status'] = ChatMessage.STATUS_READ
+    elif message.delivered_at:
+        data['status'] = ChatMessage.STATUS_DELIVERED
+    else:
+        data['status'] = message.status or ChatMessage.STATUS_SENT
+
+    if for_user is not None:
+        data['is_from_me'] = message.sender_id == for_user.id
+        data['sent_by_me'] = data['is_from_me']
+
+    attachments = getattr(message, '_prefetched_objects_cache', {}).get('attachments')
+    if attachments is None:
+        attachments = message.attachments.all()
+    data['attachments'] = [
+        {
+            'id': a.id,
+            'type': a.attachment_type,
+            'name': a.file_name,
+            'size': a.file_size,
+            'url': a.file.url if a.file else None,
+        }
+        for a in attachments
+    ]
+    if data['attachments']:
+        data['attachment'] = data['attachments'][0]
+
+    data['reactions'] = reactions_payload(message)
+    counts: Dict[str, int] = {}
+    for reaction in data['reactions']:
+        counts[reaction['reaction_type']] = counts.get(reaction['reaction_type'], 0) + 1
+    data['reaction_counts'] = counts
+
+    if message.property_id:
+        data['property_data'] = _share_card(
+            message.property,
+            title=getattr(message.property, 'display_title', None) or message.property.title,
+            location='، '.join(x for x in (message.property.city, message.property.governorate) if x),
+            price=message.property.price,
+            image=message.property.main_image.url if message.property.main_image else '',
+            url=f'/property/{message.property.slug}/',
+        )
+    elif message.hotel_id:
+        data['hotel_data'] = _share_card(
+            message.hotel,
+            title=message.hotel.name,
+            location='، '.join(x for x in (message.hotel.city, message.hotel.governorate) if x),
+            price=message.hotel.price_range,
+            image=message.hotel.main_image.url if message.hotel.main_image else '',
+            url=f'/hotel/{message.hotel.slug}/',
+        )
+    elif message.resort_id:
+        data['resort_data'] = _share_card(
+            message.resort,
+            title=message.resort.name,
+            location='، '.join(x for x in (message.resort.city, message.resort.governorate) if x),
+            price=message.resort.price_range,
+            image=message.resort.main_image.url if message.resort.main_image else '',
+            url=f'/resort/{message.resort.slug}/',
+        )
+
+    return data
+
+
+def _share_card(instance, title, location, price, image, url) -> Dict[str, Any]:
+    return {
+        'id': instance.pk,
+        'display_title': title,
+        'name': title,
+        'location': location,
+        'city': location,
+        'price': price,
+        'image': image,
+        'url': url,
+    }
+
+
 class LegacyMessageAdapter:
     """
     Adapter for legacy Message model to provide compatibility
@@ -46,7 +208,6 @@ class LegacyMessageAdapter:
 
     This allows gradual migration from Message to ChatMessage.
     """
-
     @staticmethod
     def to_chat_message(legacy_message: Message) -> Optional[ChatMessage]:
         """
@@ -277,7 +438,8 @@ class MessageService:
         latitude: Optional[float] = None,
         longitude: Optional[float] = None,
         location_name: str = '',
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        client_message_id: Optional[str] = None
     ) -> ChatMessage:
         """
         Send a new message
@@ -318,17 +480,52 @@ class MessageService:
             if reply_to.is_deleted:
                 raise PermissionDeniedError("Cannot reply to deleted message")
 
-        # Create message
-        message = ChatMessage.objects.create(
-            conversation=conversation,
-            sender=sender,
-            message_type=message_type,
-            content=content,
-            reply_to=reply_to,
-            property=property_obj,
-            hotel=hotel,
-            resort=resort,
-        )
+        # Create message — idempotent on (conversation, sender, client_message_id)
+        import uuid as _uuid
+        parsed_client_id = None
+        if client_message_id:
+            try:
+                parsed_client_id = _uuid.UUID(str(client_message_id))
+            except (ValueError, AttributeError, TypeError):
+                parsed_client_id = None
+
+        if parsed_client_id is not None:
+            existing = ChatMessage.objects.filter(
+                conversation=conversation,
+                sender=sender,
+                client_message_id=parsed_client_id,
+            ).first()
+            if existing:
+                logger.info(
+                    f"Duplicate send suppressed: client_message_id={parsed_client_id} "
+                    f"already created message {existing.message_id}"
+                )
+                return existing
+
+        try:
+            with transaction.atomic():
+                message = ChatMessage.objects.create(
+                    conversation=conversation,
+                    sender=sender,
+                    message_type=message_type,
+                    content=content,
+                    reply_to=reply_to,
+                    property=property_obj,
+                    hotel=hotel,
+                    resort=resort,
+                    client_message_id=parsed_client_id,
+                )
+        except IntegrityError:
+            existing = ChatMessage.objects.filter(
+                conversation=conversation, sender=sender, client_message_id=parsed_client_id
+            ).first() if parsed_client_id is not None else None
+            if existing:
+                logger.info(
+                    f"Duplicate send suppressed (race): client_message_id={parsed_client_id} "
+                    f"already created message {existing.message_id}"
+                )
+                return existing
+            raise
 
         # Update conversation timestamp
         conversation.last_message_at = timezone.now()
@@ -338,6 +535,15 @@ class MessageService:
             f"Message sent: {message.message_id} by {sender.username} "
             f"in conversation {conversation.conversation_id}"
         )
+
+        # Clear the sender's draft now that the message is stored
+        try:
+            MessageDraft.objects.filter(user=sender, conversation=conversation).delete()
+        except Exception as exc:
+            logger.warning(f"Draft cleanup failed: {exc}")
+
+        # Real-time broadcast + notifications (failures never break messaging)
+        _announce(message)
 
         return message
 
@@ -369,6 +575,12 @@ class MessageService:
 
         # Update message
         message.edit(new_content)
+
+        try:
+            from . import realtime
+            realtime.broadcast_message_updated(message)
+        except Exception as exc:
+            logger.warning(f"Realtime broadcast failed for edit {message.message_id}: {exc}")
 
         logger.info(
             f"Message edited: {message.message_id} by {user.username}"
@@ -404,6 +616,12 @@ class MessageService:
 
         # Soft delete
         message.soft_delete()
+
+        try:
+            from . import realtime
+            realtime.broadcast_message_deleted(message)
+        except Exception as exc:
+            logger.warning(f"Realtime broadcast failed for delete {message.message_id}: {exc}")
 
         logger.info(
             f"Message deleted: {message.message_id} by {user.username} "
@@ -451,6 +669,12 @@ class MessageService:
             user=user,
             defaults={'read_at': timezone.now()}
         )
+
+        try:
+            from . import realtime
+            realtime.broadcast_read_receipt(message, user)
+        except Exception as exc:
+            logger.warning(f"Realtime broadcast failed for read receipt: {exc}")
 
         logger.info(
             f"Message marked as read: {message.message_id} by {user.username}"
@@ -568,6 +792,7 @@ class MessageService:
             )
 
             forwarded_messages.append(forwarded)
+            _announce(forwarded)
 
         logger.info(
             f"Message {message.message_id} forwarded by {sender.username} "
@@ -611,32 +836,45 @@ class MessageService:
         if reaction_type not in valid_reactions:
             raise ValidationError("Invalid reaction type")
 
-        # Check if user already has a reaction with this type
+        # One reaction per user per message (unique_together), so switching emoji is an
+        # update - creating a second row would raise IntegrityError and 500 the request.
         existing_reaction = ChatMessageReaction.objects.filter(
             message=message,
-            user=user,
-            reaction_type=reaction_type
+            user=user
         ).first()
 
-        if existing_reaction:
-            # Remove existing reaction (toggle behavior)
+        if existing_reaction and existing_reaction.reaction_type == reaction_type:
             existing_reaction.delete()
             action = "removed"
         else:
-            # Add new reaction
-            ChatMessageReaction.objects.create(
-                message=message,
-                user=user,
-                reaction_type=reaction_type
-            )
+            if existing_reaction:
+                existing_reaction.reaction_type = reaction_type
+                existing_reaction.save(update_fields=['reaction_type'])
+            else:
+                ChatMessageReaction.objects.create(
+                    message=message,
+                    user=user,
+                    reaction_type=reaction_type
+                )
             action = "added"
+            try:
+                from .messaging_notifications import dispatch_reaction
+                dispatch_reaction(message, user, reaction_type, 'added')
+            except Exception as exc:
+                logger.error(f"Reaction notification dispatch failed: {exc}")
+
+        try:
+            from . import realtime
+            realtime.broadcast_reaction(message, user, action, reactions_payload(message))
+        except Exception as exc:
+            logger.warning(f"Realtime broadcast failed for reaction: {exc}")
 
         logger.info(
             f"Reaction {action}: {reaction_type} by {user.username} "
             f"to message {message.message_id}"
         )
 
-        return True
+        return action
 
     @staticmethod
     @transaction.atomic
@@ -736,6 +974,63 @@ class MessageService:
             f"Attachment sent: {attachment_type} by {sender.username} "
             f"in conversation {conversation.conversation_id}"
         )
+
+        # Announce after the attachment row exists so the payload carries the file.
+        _announce(message)
+
+        return message
+
+    @staticmethod
+    @transaction.atomic
+    def send_files(
+        sender: User,
+        conversation: Conversation,
+        files: List[tuple]
+    ) -> ChatMessage:
+        """Store a single message carrying several attachments, announced once.
+
+        ``files`` is a list of ``(attachment_type, UploadedFile)`` pairs the caller has
+        already validated. One message keeps a multi-file paste as one bubble for the
+        receiver, and a single announcement avoids duplicate delivery in the room.
+        """
+        valid_types = [MessageService.TYPE_IMAGE, MessageService.TYPE_VIDEO,
+                       MessageService.TYPE_AUDIO, MessageService.TYPE_FILE]
+
+        if not files:
+            raise InvalidMessageTypeError("No files provided")
+        for attachment_type, _file in files:
+            if attachment_type not in valid_types:
+                raise InvalidMessageTypeError(f"Invalid attachment type: {attachment_type}")
+
+        if not MessageService.check_conversation_access(sender, conversation):
+            raise PermissionDeniedError("User does not have access to this conversation")
+
+        message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=sender,
+            message_type=MessageService.TYPE_FILE,
+            content=f'📎 {len(files)} ملف',
+        )
+
+        for attachment_type, file in files:
+            ChatMessageAttachment.objects.create(
+                message=message,
+                attachment_type=attachment_type,
+                file=file,
+                file_name=file.name,
+                file_size=file.size,
+                file_type=file.content_type,
+            )
+
+        conversation.last_message_at = timezone.now()
+        conversation.save()
+
+        logger.info(
+            f"{len(files)} attachment(s) sent by {sender.username} "
+            f"in conversation {conversation.conversation_id}"
+        )
+
+        _announce(message)
 
         return message
 

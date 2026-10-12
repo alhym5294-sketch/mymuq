@@ -1,0 +1,113 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء قاعدة إشعارات - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">🔔 إنشاء قاعدة إشعارات جديدة</h2>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>اسم القاعدة *</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>نوع المحفز *</label>
+                    <select name="trigger_type" class="form-control" required>
+                        {% for trigger_value, trigger_label in trigger_choices %}
+                        <option value="{{ trigger_value }}">{{ trigger_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>الأولوية</label>
+                    <select name="priority" class="form-control">
+                        <option value="low">منخفض</option>
+                        <option value="medium" selected>متوسط</option>
+                        <option value="high">عالي</option>
+                        <option value="critical">حرج</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>القيمة الحرجة</label>
+                    <input type="number" name="threshold_value" class="form-control" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label>عامل المقارنة</label>
+                    <select name="comparison_operator" class="form-control">
+                        <option value=">">أكبر من</option>
+                        <option value="<">أقل من</option>
+                        <option value="=">يساوي</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="notify_all_super_admins" checked>
+                        إشعار جميع مسؤولي النظام
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>مستلمين محددين</label>
+                    <select name="recipients" class="form-control" multiple>
+                        {% for admin in super_admins %}
+                        <option value="{{ admin.id }}">{{ admin.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">اضغط Ctrl لاختيار أكثر من مستلم</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" checked>
+                        نشط
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">إنشاء القاعدة</button>
+                <a href="{% url 'super_admin_notification_rules' %}" class="btn btn-secondary">إلغاء</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4>معلومات المساعدة</h4>
+            <p>قواعد الإشعارات تسمح لك بإنشاء تنبيهات تلقائية بناءً على أحداث محددة في النظام.</p>
+            
+            <h5>أنواع المحفزات:</h5>
+            <ul>
+                {% for trigger_value, trigger_label in trigger_choices %}
+                <li>{{ trigger_label }}</li>
+                {% endfor %}
+            </ul>
+            
+            <h5>مستويات الأولوية:</h5>
+            <ul>
+                <li><strong>منخفض:</strong> إشعارات عادية</li>
+                <li><strong>متوسط:</strong> إشعارات مهمة</li>
+                <li><strong>عالي:</strong> إشعارات عاجلة</li>
+                <li><strong>حرج:</strong> إشعارات حرجة تتطلب انتباه فوري</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

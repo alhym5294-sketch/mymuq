@@ -1,0 +1,357 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}{{ office.name }} - منشورات المكتب{% endblock %}
+
+{% block extra_css %}
+<style>
+.auctions-banner {
+  background: var(--gradient-primary);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin: 32px 0;
+  text-align: center;
+  color: white;
+  box-shadow: var(--shadow-lg);
+}
+
+.auctions-banner-content h2 {
+  font-size: 1.8rem;
+  margin: 0 0 12px 0;
+  font-weight: 800;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.auctions-banner-content p {
+  font-size: 1.1rem;
+  margin: 0 0 24px 0;
+  font-weight: 500;
+}
+
+.auctions-banner-content .btn {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 2px solid white;
+  font-weight: 700;
+  padding: 12px 32px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.auctions-banner-content .btn:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">🏢 منصة {{ office.name }}</div>
+    <h1><span class="text-gold">{{ office.name }}</span> — عقارات المكتب</h1>
+    <p>اكتشف جميع العقارات المتاحة في هذا المكتب — تجربة فاخرة، سريعة، وموثوقة</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">{{ properties.paginator.count }}</div>
+        <div class="stat-label">عقار متاح</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ office.broker_count }}</div>
+        <div class="stat-label">دلال</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ office.governorate|default:"غير محدد" }}</div>
+        <div class="stat-label">المحافظة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hero-quick-search">
+  <form class="quick-search-box container" method="get" action="">
+    <div class="search-header">
+      <div class="search-icon">🔍</div>
+      <h3>ابحث في عقارات المكتب</h3>
+      <p>اكتشف العقارات المميزة في {{ office.name }}</p>
+    </div>
+    <div class="search-inputs">
+      <div class="form-group">
+        <label>
+          <span class="label-icon">💰</span>
+          الحالة
+        </label>
+        <select name="status" class="form-control">
+          <option value="">كل الحالات</option>
+          <option value="sale" {% if request.GET.status == 'sale' %}selected{% endif %}>بيع</option>
+          <option value="rent" {% if request.GET.status == 'rent' %}selected{% endif %}>إيجار</option>
+          <option value="investment" {% if request.GET.status == 'investment' %}selected{% endif %}>استثمار</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span class="label-icon">🏠</span>
+          التصنيف
+        </label>
+        <select name="category" class="form-control">
+          <option value="">كل التصنيفات</option>
+          <option value="residential" {% if request.GET.category == 'residential' %}selected{% endif %}>سكني</option>
+          <option value="commercial" {% if request.GET.category == 'commercial' %}selected{% endif %}>تجاري</option>
+          <option value="investment" {% if request.GET.category == 'investment' %}selected{% endif %}>استثماري</option>
+          <option value="tourism" {% if request.GET.category == 'tourism' %}selected{% endif %}>سياحي</option>
+          <option value="land" {% if request.GET.category == 'land' %}selected{% endif %}>أراضي</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span class="label-icon">🏢</span>
+          نوع العقار
+        </label>
+        <select name="type" class="form-control">
+          <option value="">كل الأنواع</option>
+          <option value="apartment" {% if request.GET.type == 'apartment' %}selected{% endif %}>شقة</option>
+          <option value="house" {% if request.GET.type == 'house' %}selected{% endif %}>منزل</option>
+          <option value="villa" {% if request.GET.type == 'villa' %}selected{% endif %}>فيلا</option>
+          <option value="land" {% if request.GET.type == 'land' %}selected{% endif %}>أرض</option>
+          <option value="building" {% if request.GET.type == 'building' %}selected{% endif %}>بناية</option>
+          <option value="store" {% if request.GET.type == 'store' %}selected{% endif %}>محل تجاري</option>
+          <option value="office" {% if request.GET.type == 'office' %}selected{% endif %}>مكتب</option>
+          <option value="warehouse" {% if request.GET.type == 'warehouse' %}selected{% endif %}>مخزن</option>
+          <option value="farm" {% if request.GET.type == 'farm' %}selected{% endif %}>مزرعة</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span class="label-icon">💵</span>
+          السعر من
+        </label>
+        <input type="number" name="price_min" class="form-control" placeholder="السعر الأدنى" value="{{ request.GET.price_min|default:'' }}">
+      </div>
+      <div class="form-group">
+        <label>
+          <span class="label-icon">💰</span>
+          السعر إلى
+        </label>
+        <input type="number" name="price_max" class="form-control" placeholder="السعر الأعلى" value="{{ request.GET.price_max|default:'' }}">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg search-btn">
+      <span class="btn-icon">🔍</span>
+      <span>بحث</span>
+    </button>
+  </form>
+</div>
+
+<div class="container" style="margin-top: 40px;">
+  <div class="filter-section">
+    <div class="filter-header">
+      <div class="filter-badge">
+        <span class="badge-icon">🔍</span>
+        <span>تصفية</span>
+      </div>
+      <h3>تصفح حسب النوع</h3>
+    </div>
+    <div class="filter-buttons">
+      <a href="" class="filter-btn {% if not request.GET.type and not request.GET.status %}active{% endif %}">
+        <span class="filter-icon">🏠</span>
+        <span>الكل</span>
+      </a>
+      <a href="?status=sale" class="filter-btn {% if request.GET.status == 'sale' %}active{% endif %}">
+        <span class="filter-icon">💰</span>
+        <span>بيع</span>
+      </a>
+      <a href="?status=rent" class="filter-btn {% if request.GET.status == 'rent' %}active{% endif %}">
+        <span class="filter-icon">🔑</span>
+        <span>إيجار</span>
+      </a>
+      <a href="?status=investment" class="filter-btn {% if request.GET.status == 'investment' %}active{% endif %}">
+        <span class="filter-icon">📈</span>
+        <span>استثمار</span>
+      </a>
+      <a href="?type=apartment" class="filter-btn {% if request.GET.type == 'apartment' %}active{% endif %}">
+        <span class="filter-icon">🏢</span>
+        <span>شقق</span>
+      </a>
+      <a href="?type=house" class="filter-btn {% if request.GET.type == 'house' %}active{% endif %}">
+        <span class="filter-icon">🏡</span>
+        <span>بيوت</span>
+      </a>
+      <a href="?type=land" class="filter-btn {% if request.GET.type == 'land' %}active{% endif %}">
+        <span class="filter-icon">🌳</span>
+        <span>أراضي</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<section class="platforms-section">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:40px;">
+      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">منصات <span class="text-gold">دلال</span></h2>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة متكاملة تجمع العقارات والمزادات والسياحة والبناء في مكان واحد</p>
+    </div>
+    <div class="platforms-grid">
+      <a href="{% url 'home' %}#properties" class="platform-card card">
+        <div class="platform-icon">🏠</div>
+        <h3>العقارات</h3>
+        <p>بيع وإيجار الشقق والبيوت والأراضي والمحلات</p>
+      </a>
+      <a href="{% url 'category_inside_iraq' %}" class="platform-card card">
+        <div class="platform-icon">🏠</div>
+        <h3>عقارات داخل العراق</h3>
+        <p>بيع وإيجار العقارات داخل العراق</p>
+      </a>
+      <a href="{% url 'category_outside_iraq' %}" class="platform-card card">
+        <div class="platform-icon">🌍</div>
+        <h3>عقارات خارج العراق</h3>
+        <p>استكشف العقارات والفنادق والمنتجعات خارج العراق</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="auctions-banner">
+    <div class="auctions-banner-content">
+      <h2>🔨 المزادات العقارية</h2>
+      <p>شارك في المزادات واحصل على أفضل الأسعار</p>
+      <a href="{% url 'auctions_list' %}" class="btn btn-primary btn-lg">
+        <span>استكشف المزادات</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="container" style="margin-top: 40px;">
+    <div style="text-align:center; margin-bottom:30px;">
+      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">استكشف العقارات على الخريطة</h2>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">ابحث عن العقارات باستخدام الخريطة التفاعلية مع تحليل الأسعار والخدمات القريبة</p>
+    </div>
+    <div class="platforms-grid">
+      <a href="{% url 'interactive_map' %}" class="platform-card card" style="background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); border: 2px solid #FF7A00;">
+        <div class="platform-icon">🗺️</div>
+        <h3>الخريطة التفاعلية</h3>
+        <p>استكشف العقارات على الخريطة مع تحليل الأسعار والخدمات</p>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="container" style="margin-top: 40px;">
+    <div style="text-align:center; margin-bottom:30px;">
+      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">الخدمات والوظائف</h2>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">استكشف أفضل الخدمات المحترفية وفرص العمل المتاحة</p>
+    </div>
+    <div class="platforms-grid">
+      <a href="{% url 'public_service_advertisements' %}" class="platform-card card">
+        <div class="platform-icon">🔧</div>
+        <h3>الخدمات</h3>
+        <p>ابحث عن مقدمي الخدمات المحترفين</p>
+      </a>
+      <a href="{% url 'jobs_list' %}" class="platform-card card">
+        <div class="platform-icon">💼</div>
+        <h3>فرص العمل</h3>
+        <p>ابحث عن فرص العمل داخل وخارج العراق</p>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:40px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">السفر والسياحة</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">استكشف الفنادق والمنتجعات وشركات السفر للرحلات الداخلية والخارجية</p>
+  </div>
+  <div class="platforms-grid">
+    <a href="{% url 'category_hotels' %}" class="platform-card card">
+      <div class="platform-icon">🏨🇮🇶</div>
+      <h3>فنادق داخل العراق</h3>
+      <p>فنادق ومنتجعات داخل العراق</p>
+    </a>
+    <a href="{% url 'category_hotels_outside' %}" class="platform-card card">
+      <div class="platform-icon">🏨🌍</div>
+      <h3>فنادق خارج العراق</h3>
+      <p>فنادق ومنتجعات خارج العراق</p>
+    </a>
+    <a href="{% url 'resorts_inside_iraq' %}" class="platform-card card">
+      <div class="platform-icon">🏝️🇮🇶</div>
+      <h3>منتجعات داخل العراق</h3>
+      <p>منتجعات واستراحات داخل العراق</p>
+    </a>
+    <a href="{% url 'resorts_outside_iraq' %}" class="platform-card card">
+      <div class="platform-icon">🏝️🌍</div>
+      <h3>منتجعات خارج العراق</h3>
+      <p>منتجعات واستراحات خارج العراق</p>
+    </a>
+    <a href="{% url 'travel_companies' %}" class="platform-card card">
+      <div class="platform-icon">✈️</div>
+      <h3>شركات السفر</h3>
+      <p>شركات سفر وسياحة للرحلات الداخلية والخارجية</p>
+    </a>
+  </div>
+</div>
+
+<section class="section" id="recent-section" style="display:none">
+  <div class="container">
+    <div class="section-header"><h2 class="section-title">🕐 شاهدت مؤخراً</h2></div>
+    <div class="properties-grid" id="recent-grid"></div>
+  </div>
+</section>
+
+<section class="section" id="properties">
+  <div class="container">
+    <div class="view-toolbar">
+      <div>
+        <h2 class="section-title">عقارات المكتب</h2>
+        <p class="section-subtitle">{{ properties.paginator.count }} نتيجة</p>
+      </div>
+      <div class="view-toggle" role="group" aria-label="طريقة العرض">
+        <button type="button" class="active" data-view="grid" aria-label="شبكة">▦</button>
+        <button type="button" data-view="list" aria-label="قائمة">☰</button>
+      </div>
+    </div>
+
+    {% if properties %}
+    <div class="properties-grid" id="properties-grid">
+      {% for property in properties %}
+        {% include 'properties/_property_card.html' %}
+      {% endfor %}
+    </div>
+
+    {% if properties.has_other_pages %}
+    <nav class="pagination" aria-label="صفحات">
+      {% if properties.has_previous %}
+        <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ properties.previous_page_number }}">‹</a>
+      {% endif %}
+      
+      {% for num in properties.paginator.page_range %}
+        {% if properties.number == num %}
+          <span class="current">{{ num }}</span>
+        {% elif num > properties.number|add:'-3' and num < properties.number|add:'3' %}
+          <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+      
+      {% if properties.has_next %}
+        <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ properties.next_page_number }}">›</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="no-results">
+      <i class="fas fa-home"></i>
+      <h3>لا توجد نتائج</h3>
+      <p>جرّب تغيير معايير البحث</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

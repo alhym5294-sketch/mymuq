@@ -1143,6 +1143,11 @@ body {
       <div class="chat-scroll-area" id="chat-messages-area">
         {% for message in messages %}
         <div class="msg-row {% if message.sender == request.user %}sent{% else %}received{% endif %}" id="msg-{{ message.message_id }}">
+          {% if message.is_recalled %}
+          <div class="msg-bubble">
+            <div class="msg-text-content" style="font-style:italic; opacity:0.7;">↩ تم التراجع عن الإرسال</div>
+          </div>
+          {% else %}
           <div class="msg-bubble">
             {% if message.message_type == 'property' or message.link_url %}
               <div class="chat-property-card">
@@ -1176,6 +1181,7 @@ body {
               {% endif %}
             </div>
           </div>
+          {% endif %}
         </div>
         {% empty %}
         <div style="text-align: center; color: var(--msg-text-muted); margin: auto; padding: 40px;">
@@ -1215,6 +1221,7 @@ body {
             <button type="button" class="tool-icon-btn" onclick="openPropertyPickerModal()" title="مشاركة عقار">🏠</button>
             <button type="button" class="tool-icon-btn" onclick="triggerFileUpload()" title="إرفاق ملف أو صورة">📎</button>
             <button type="button" class="tool-icon-btn" onclick="toggleVoiceRecording()" title="تسجيل رسالة صوتية">🎙️</button>
+            <button type="button" class="tool-icon-btn" onclick="scheduleCurrentMessage()" title="إرسال في وقت محدد">⏰</button>
             <input type="file" id="chat-file-input" style="display: none;" onchange="handleDirectFileSend(this)">
           </div>
 
@@ -1431,6 +1438,34 @@ document.addEventListener('DOMContentLoaded', function() {
         sendLiveMessage();
       }
     });
+
+    // Draft auto-restore + debounced autosave
+    if (CURRENT_CONVERSATION_ID) {
+      fetch(`/api/messaging/draft/?conversation_id=${CURRENT_CONVERSATION_ID}`)
+        .then(r => r.json())
+        .then(d => { if (d.draft && d.draft.content && !inputEl.value) inputEl.value = d.draft.content; })
+        .catch(() => {});
+
+      let draftTimer = null;
+      inputEl.addEventListener('input', function() {
+        clearTimeout(draftTimer);
+        const value = this.value;
+        draftTimer = setTimeout(() => {
+          if (value.trim()) {
+            fetch('/api/messaging/draft/', {
+              method: 'POST',
+              headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ conversation_id: CURRENT_CONVERSATION_ID, content: value })
+            }).catch(() => {});
+          } else {
+            fetch(`/api/messaging/draft/?conversation_id=${CURRENT_CONVERSATION_ID}`, {
+              method: 'DELETE',
+              headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            }).catch(() => {});
+          }
+        }, 1200);
+      });
+    }
   }
 
   // Setup live sidebar search
@@ -1575,6 +1610,37 @@ function sendLiveMessage(overrideContent = null, propertyId = null, attachedFile
 }
 
 // =========================================================
+// SCHEDULE MESSAGE (send at a chosen future time)
+// =========================================================
+function scheduleCurrentMessage() {
+  if (!CURRENT_CONVERSATION_ID) { alert('يرجى اختيار محادثة أولاً'); return; }
+  const inputEl = document.getElementById('live-message-input');
+  const content = inputEl ? inputEl.value.trim() : '';
+  if (!content) { alert('اكتب الرسالة أولاً ثم حدد وقت الإرسال'); return; }
+  const when = prompt('أرسل هذه الرسالة في وقت (ISO 8601، مثال 2026-10-10T15:30):');
+  if (!when) return;
+  fetch('/api/messaging/scheduled/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      conversation_id: CURRENT_CONVERSATION_ID,
+      content: content,
+      scheduled_at: when
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      alert('تمت جدولة الرسالة ✅');
+      if (inputEl) inputEl.value = '';
+    } else {
+      alert((data.error && data.error.join ? data.error.join(' - ') : data.error) || 'تعذرت الجدولة');
+    }
+  })
+  .catch(() => alert('تعذرت جدولة الرسالة'));
+}
+
+// =========================================================
 // LIVE POLLING (Every 3 seconds)
 // =========================================================
 function startLivePolling() {
@@ -1616,6 +1682,12 @@ function appendMessageToChat(msg) {
   row.className = `msg-row ${isMe ? 'sent' : 'received'}`;
   row.id = `msg-${msg.id}`;
 
+  if (msg.is_recalled) {
+    row.innerHTML = `<div class="msg-bubble"><div class="msg-text-content" style="font-style:italic; opacity:0.7;">↩ تم التراجع عن الإرسال</div></div>`;
+    chatArea.appendChild(row);
+    return;
+  }
+
   let innerHTML = `<div class="msg-bubble">`;
 
   // Property Card
@@ -1650,16 +1722,40 @@ function appendMessageToChat(msg) {
   }
 
   // Metadata
+  const undoBtn = (isMe && msg.can_undo && msg.db_id)
+    ? `<button class="msg-undo-btn" onclick="undoSentMessage(${msg.db_id}, '${msg.id}')">تراجع</button>`
+    : '';
   innerHTML += `
       <div class="msg-meta-info">
         <span>${msg.time || 'الآن'}</span>
         ${isMe ? `<span>${msg.is_read ? '✓✓' : '✓'}</span>` : ''}
+        ${undoBtn}
       </div>
     </div>
   `;
 
   row.innerHTML = innerHTML;
   chatArea.appendChild(row);
+}
+
+// Undo-send (recall) a just-sent message
+function undoSentMessage(dbId, msgUuid) {
+  if (!dbId) return;
+  fetch(`/api/messages/${dbId}/unsend/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'recalled') {
+      const row = document.getElementById(`msg-${msgUuid}`);
+      if (row) row.querySelector('.msg-bubble').innerHTML =
+        '<div class="msg-text-content" style="font-style:italic;opacity:0.7;">↩ تم التراجع عن الإرسال</div>';
+    } else if (data.error) {
+      alert(data.error);
+    }
+  })
+  .catch(err => { console.error(err); alert('تعذر التراجع عن الإرسال'); });
 }
 
 // =========================================================

@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.db.models import Q, Count, Sum, Avg
 from django.contrib.auth.models import User
 
-from .models import BrokerChannel, ChannelSubscription, ChannelContent, ChannelAnalyticsAdvanced, ChannelCollaboration, ChannelAdvertisement
+from .models import BrokerChannel, ChannelContent, ChannelAnalyticsAdvanced, ChannelCollaboration, ChannelAdvertisement
 
 
 def update_channel_analytics(channel):
@@ -206,13 +206,7 @@ def validate_channel_content(channel, content_type, title, content):
     """التحقق من صحة محتوى القناة"""
     errors = []
     
-    # Check subscription limits
-    subscription, created = ChannelSubscription.objects.get_or_create(channel=channel)
-    
-    if not subscription.is_active():
-        errors.append('الاشتراك غير نشط. يرجى تجديد الاشتراك.')
-    elif not subscription.can_post():
-        errors.append('وصلت إلى الحد الأقصى للمنشورات الشهرية.')
+    # Subscription limits removed - posting is now open
     
     # Check content requirements
     if not title or len(title) < 5:

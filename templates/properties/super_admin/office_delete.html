@@ -1,0 +1,62 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}حذف مكتب - {{ office.name }}{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">🗑️ حذف مكتب</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card" style="text-align: center; padding: 40px;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">⚠️</div>
+            <h3 style="color: var(--text); margin-bottom: 20px;">هل أنت متأكد من حذف هذا المكتب؟</h3>
+            
+            <div style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 30px; text-align: right;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">اسم المكتب</label>
+                        <div style="color: var(--text); font-weight: 700;">{{ office.name }}</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">رقم البحث</label>
+                        <div style="color: var(--text); font-weight: 700;">{{ office.search_number }}</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">المحافظة</label>
+                        <div style="color: var(--text);">{{ office.governorate }}</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">الهاتف</label>
+                        <div style="color: var(--text);">{{ office.phone }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); margin-bottom: 30px;">
+                <div style="color: #dc3545; font-weight: 700; margin-bottom: 5px;">⚠️ تحذير هام</div>
+                <div style="color: var(--text-muted);">سيتم حذف المكتب وجميع البيانات المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.</div>
+            </div>
+            
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: #dc3545; color: white; margin-left: 10px;">
+                    🗑️ نعم، احذف المكتب
+                </button>
+            </form>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline">
+                إلغاء
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

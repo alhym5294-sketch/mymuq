@@ -1,0 +1,114 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}الإشعارات - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">🔔 مركز الإشعارات</h2>
+            <a href="{% url 'super_admin_overview' %}" class="btn btn-outline btn-sm">
+                ← العودة للرئيسية
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <!-- Filters -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);">
+                <div style="display: flex; gap: 10px;">
+                    <form method="GET" style="display: flex; gap: 10px;">
+                        <select name="type" class="form-control form-control-sm" style="width: 150px;">
+                            <option value="all" {% if notification_type == 'all' %}selected{% endif %}>كل الأنواع</option>
+                            <option value="info" {% if notification_type == 'info' %}selected{% endif %}>معلومات</option>
+                            <option value="success" {% if notification_type == 'success' %}selected{% endif %}>نجاح</option>
+                            <option value="warning" {% if notification_type == 'warning' %}selected{% endif %}>تحذير</option>
+                            <option value="error" {% if notification_type == 'error' %}selected{% endif %}>خطأ</option>
+                        </select>
+                        <select name="read" class="form-control form-control-sm" style="width: 150px;">
+                            <option value="all" {% if is_read_filter == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="unread" {% if is_read_filter == 'unread' %}selected{% endif %}>غير مقروء ({{ unread_count }})</option>
+                            <option value="read" {% if is_read_filter == 'read' %}selected{% endif %}>مقروء</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">تصفية</button>
+                    </form>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{% url 'super_admin_mark_all_read' %}" class="btn btn-outline btn-sm">
+                        ✅ تحديد الكل كمقروء
+                    </a>
+                </div>
+            </div>
+
+            <!-- Notifications List -->
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for notification in notifications %}
+                <div style="display: flex; align-items: flex-start; gap: 15px; padding: 15px; background: {% if not notification.is_read %}var(--bg-elevated); border: 2px solid var(--primary);{% else %}var(--bg-elevated); border: 1px solid var(--border);{% endif %} border-radius: 8px;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+                        {% if notification.notification_type == 'info' %}
+                        ℹ️
+                        {% elif notification.notification_type == 'success' %}
+                        ✅
+                        {% elif notification.notification_type == 'warning' %}
+                        ⚠️
+                        {% elif notification.notification_type == 'error' %}
+                        ❌
+                        {% else %}
+                        🔔
+                        {% endif %}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px;">
+                            <div style="color: var(--text); font-weight: 700;">{{ notification.title }}</div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">{{ notification.created_at|date:"Y-m-d H:i" }}</div>
+                        </div>
+                        <div style="color: var(--text); margin-bottom: 10px;">{{ notification.message }}</div>
+                        {% if notification.action_url %}
+                        <a href="{{ notification.action_url }}" class="btn btn-sm btn-outline" style="font-size: 0.85rem;">
+                            عرض التفاصيل
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; gap: 5px; flex-shrink: 0;">
+                        {% if not notification.is_read %}
+                        <a href="{% url 'super_admin_mark_notification_read' notification.id %}" class="action-btn" style="background: #28a745; color: white;" title="تحديد كمقروء">
+                            ✓
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'super_admin_delete_notification' notification.id %}" class="action-btn" style="background: #dc3545; color: white;" title="حذف">
+                            🗑️
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 40px;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🔔</div>
+                    <div style="font-size: 1.2rem; margin-bottom: 10px;">لا توجد إشعارات</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if notifications.has_other_pages %}
+            <div style="display: flex; justify-content: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <span style="color: var(--text-muted); margin-right: 15px;">
+                    {{ notifications.start_index }} - {{ notifications.end_index }} من {{ notifications.paginator.count }}
+                </span>
+                <div style="display: flex; gap: 5px;">
+                    {% if notifications.has_previous %}
+                    <a href="?page={{ notifications.previous_page_number }}" class="btn btn-secondary btn-sm">السابق</a>
+                    {% endif %}
+                    <span style="color: var(--text); padding: 5px 10px;">صفحة {{ notifications.number }}</span>
+                    {% if notifications.has_next %}
+                    <a href="?page={{ notifications.next_page_number }}" class="btn btn-secondary btn-sm">التالي</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

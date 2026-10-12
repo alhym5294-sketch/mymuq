@@ -22,6 +22,8 @@ from .message_service import MessageService, MessageServiceError
 
 class ChatConsumer(AsyncWebsocketConsumer):
     """WebSocket consumer for real-time chat"""
+
+    MAX_MESSAGE_LENGTH = 5000
     
     async def connect(self):
         """Handle WebSocket connection"""
@@ -112,42 +114,51 @@ class ChatConsumer(AsyncWebsocketConsumer):
             elif message_type == "ping":
                 await self.handle_ping()
         except json.JSONDecodeError:
-            await self.send_error("Invalid JSON format")
-        except Exception as e:
-            await self.send_error(str(e))
+            await self.send_error("Invalid JSON format", code="bad_json")
+        except Exception:
+            logger.exception("Unhandled error while processing a WebSocket frame")
+            await self.send_error("تعذّر تنفيذ الطلب", code="server_error")
     
     async def handle_chat_message(self, data):
         """Handle sending a chat message"""
-        content = data.get("content", "")
+        content = (data.get("content") or "").strip()
         reply_to_id = data.get("reply_to")
+        client_id = data.get("client_id")
+        client_message_id = data.get("client_message_id")
 
         if not content:
-            await self.send_error("Message content is required")
+            await self.send_error("Message content is required", code="empty_content")
+            return
+        if len(content) > self.MAX_MESSAGE_LENGTH:
+            await self.send_error(
+                f"الرسالة تتجاوز {self.MAX_MESSAGE_LENGTH} حرفًا", code="too_long"
+            )
             return
 
-        # Create message
-        message = await self.create_message(content, reply_to_id)
+        # Create message. MessageService broadcasts the chat_message event to the
+        # room group, so broadcasting it again here would deliver it twice.
+        message = await self.create_message(content, reply_to_id, client_message_id)
+
+        if message is None:
+            # Nothing was stored: tell the client so it can keep the draft visible
+            # instead of showing a message that never reached the database.
+            await self.send_error("تعذّر حفظ الرسالة", code="not_saved", client_id=client_id)
+            return
 
         # Mark as delivered for other participants
         await self.mark_message_as_delivered_for_others(message)
 
-        # Serialize message
+        # Direct ack to the sender (with client_id echo) for optimistic-UI reconciliation
         message_data = await self.serialize_message(message)
+        if client_id:
+            message_data["client_id"] = client_id
+        await self.send(text_data=json.dumps({
+            "type": "message_ack",
+            "message": message_data,
+            "sender_id": self.user.id,
+            "timestamp": timezone.now().isoformat(),
+        }))
 
-        # Send message to room group
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            {
-                "type": "chat_message",
-                "message": message_data,
-                "sender_id": self.user.id,
-                "timestamp": timezone.now().isoformat()
-            }
-        )
-
-        # Update conversation last_message_at
-        await self.update_conversation_timestamp()
-    
     async def handle_typing_indicator(self, data):
         """Handle typing indicator"""
         is_typing = data.get("is_typing", False)
@@ -234,8 +245,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
         try:
             from .models import ChatMessage, ChatMessageReaction
 
-            # Get the message
-            message = await sync_to_async(ChatMessage.objects.get)(message_id=message_id)
+            # Get the message (scoped to this conversation)
+            message = await sync_to_async(ChatMessage.objects.get)(
+                message_id=message_id,
+                conversation__conversation_id=self.conversation_id,
+            )
 
             # Validate reaction type
             valid_reactions = [choice[0] for choice in ChatMessageReaction.REACTION_CHOICES]
@@ -394,12 +408,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             "timestamp": event["timestamp"]
         }))
     
-    async def send_error(self, message):
-        """Send error message to WebSocket"""
-        await self.send(text_data=json.dumps({
+    async def send_error(self, message, code="error", client_id=None):
+        """Send an error to the client. `message` is user-safe; details stay in the log."""
+        payload = {
             "type": "error",
-            "message": message
-        }))
+            "code": code,
+            "message": message,
+        }
+        if client_id:
+            payload["client_id"] = client_id
+        await self.send(text_data=json.dumps(payload))
     
     # Database operations (sync to async)
     
@@ -426,16 +444,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return False
     
     @database_sync_to_async
-    def create_message(self, content, reply_to_id=None):
+    def create_message(self, content, reply_to_id=None, client_message_id=None):
         """Create a new message using MessageService"""
         try:
             conversation = Conversation.objects.get(conversation_id=self.conversation_id)
 
-            # Handle reply_to
+            # Handle reply_to (must belong to this conversation)
             reply_to = None
             if reply_to_id:
                 try:
-                    reply_to = ChatMessage.objects.get(message_id=reply_to_id)
+                    reply_to = ChatMessage.objects.get(
+                        message_id=reply_to_id,
+                        conversation__conversation_id=self.conversation_id,
+                    )
                 except ChatMessage.DoesNotExist:
                     pass
 
@@ -445,20 +466,29 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 conversation=conversation,
                 message_type=MessageService.TYPE_TEXT,
                 content=content,
-                reply_to=reply_to
+                reply_to=reply_to,
+                client_message_id=client_message_id
             )
 
             return message
         except Conversation.DoesNotExist:
+            logger.warning("Chat message dropped: conversation %s missing", self.conversation_id)
             return None
-        except MessageServiceError:
+        except MessageServiceError as exc:
+            logger.warning("Chat message rejected by service: %s", exc)
+            return None
+        except Exception:
+            logger.exception("Chat message could not be stored")
             return None
     
     @database_sync_to_async
     def mark_message_as_read(self, message_id):
         """Mark a message as read using MessageService"""
         try:
-            message = ChatMessage.objects.get(message_id=message_id)
+            message = ChatMessage.objects.get(
+                message_id=message_id,
+                conversation__conversation_id=self.conversation_id,
+            )
             MessageService.mark_as_read(self.user, message)
         except ChatMessage.DoesNotExist:
             pass
@@ -469,7 +499,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
     def edit_message(self, message_id, new_content):
         """Edit a message using MessageService"""
         try:
-            message = ChatMessage.objects.get(message_id=message_id)
+            message = ChatMessage.objects.get(
+                message_id=message_id,
+                conversation__conversation_id=self.conversation_id,
+            )
             return MessageService.edit_message(self.user, message, new_content)
         except ChatMessage.DoesNotExist:
             return None
@@ -480,7 +513,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
     def delete_message(self, message_id):
         """Delete a message (soft delete) using MessageService"""
         try:
-            message = ChatMessage.objects.get(message_id=message_id)
+            message = ChatMessage.objects.get(
+                message_id=message_id,
+                conversation__conversation_id=self.conversation_id,
+            )
             return MessageService.delete_message(self.user, message)
         except ChatMessage.DoesNotExist:
             return False
@@ -546,20 +582,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def serialize_message(self, message):
         """Serialize message for WebSocket transmission"""
-        return {
-            "message_id": str(message.message_id),
-            "conversation_id": str(message.conversation.conversation_id),
-            "sender_id": message.sender.id if message.sender else None,
-            "sender_username": message.sender.username if message.sender else "Unknown",
-            "message_type": message.message_type,
-            "content": message.content,
-            "reply_to": str(message.reply_to.message_id) if message.reply_to else None,
-            "is_edited": message.is_edited,
-            "edited_at": message.edited_at.isoformat() if message.edited_at else None,
-            "is_deleted": message.is_deleted,
-            "created_at": message.created_at.isoformat(),
-            "updated_at": message.updated_at.isoformat()
-        }
+        from .message_service import serialize_chat_message
+        return serialize_chat_message(message, for_user=self.user)
 
 
 class NotificationConsumer(AsyncWebsocketConsumer):

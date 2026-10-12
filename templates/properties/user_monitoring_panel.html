@@ -73,55 +73,7 @@ td {
                     <a href="{% url 'dashboard' %}" class="btn btn-light btn-sm">عودة للوحة التحكم</a>
                 </div>
                 <div class="card-body">
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-
-                    <div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-                        <table class="table table-striped" style="width: 100%; min-width: 1200px;">
-                            <thead>
-                                <tr>
-                                    <th style="min-width: 120px;">المستخدم</th>
-                                    <th style="min-width: 200px;">البريد الإلكتروني</th>
-                                    <th style="min-width: 150px;">الدلال</th>
-                                    <th style="min-width: 150px;">الاشتراك</th>
-                                    <th style="min-width: 100px;">الحالة</th>
-                                    <th style="min-width: 150px;">تاريخ التسجيل</th>
-                                    <th style="min-width: 150px;">آخر دخول</th>
-                                    <th style="min-width: 500px;">إجراءات</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for data in users_data %}
-                                <tr>
-                                    <td>
-                                        <strong>{{ data.user.username }}</strong>
-                                        {% if data.is_superuser %}
-                                            <span class="badge bg-danger">مسؤول</span>
-                                        {% elif data.is_staff %}
-                                            <span class="badge bg-warning">طاقم</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ data.user.email }}</td>
-                                    <td>
-                                        {% if data.broker %}
-                                            {{ data.broker.display_name }}
-                                        {% else %}
-                                            —
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if data.subscription %}
-                                            {% if data.subscription.plan %}
-                                                <span class="badge bg-success">{{ data.subscription.plan.name }}</span>
-                                            {% else %}
-                                                <span class="badge bg-warning">غير محدد</span>
-                                            {% endif %}
+                    
                                         {% else %}
                                             <span class="badge bg-secondary">لا يوجد</span>
                                         {% endif %}

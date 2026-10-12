@@ -1,0 +1,366 @@
+{% extends 'properties/super_admin/base.html' %}
+
+{% block title %}محرر التقارير{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">محرر التقارير</h1>
+        <p class="page-subtitle">إنشاء تقارير مخصصة باستخدام المحرر المتقدم</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-secondary" onclick="resetBuilder()">
+            <span class="material-icons-round">refresh</span>
+            إعادة تعيين
+        </button>
+        <button class="btn btn-primary" onclick="generateCustomReport()">
+            <span class="material-icons-round">play_arrow</span>
+            إنشاء التقرير
+        </button>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;">
+    <!-- Report Builder Sidebar -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">إعدادات التقرير</div>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Report Type -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">نوع التقرير</label>
+                    <select id="reportType" class="form-control" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        <option value="property">تقرير العقارات</option>
+                        <option value="user">تقرير المستخدمين</option>
+                        <option value="broker">تقرير الدلالين</option>
+                        <option value="office">تقرير المكاتب</option>
+                        <option value="audit">تقرير التدقيق</option>
+                    </select>
+                </div>
+                
+                <!-- Date Range -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">نطاق التاريخ</label>
+                    <select id="dateRange" class="form-control" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        <option value="all">كل الوقت</option>
+                        <option value="today">اليوم</option>
+                        <option value="week">هذا الأسبوع</option>
+                        <option value="month">هذا الشهر</option>
+                        <option value="quarter">هذا الربع</option>
+                        <option value="year">هذا العام</option>
+                        <option value="custom">مخصص</option>
+                    </select>
+                </div>
+                
+                <!-- Custom Date Range -->
+                <div id="customDateRange" style="display: none;">
+                    <div style="display: grid; gap: 0.5rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem;">من</label>
+                            <input type="date" id="dateFrom" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem;">إلى</label>
+                            <input type="date" id="dateTo" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">الفلاتر</label>
+                    <div id="filtersContainer" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <!-- Filters will be added dynamically -->
+                    </div>
+                    <button class="btn btn-secondary btn-sm" style="margin-top: 0.5rem; width: 100%;" onclick="addFilter()">
+                        <span class="material-icons-round" style="font-size: 16px;">add</span>
+                        إضافة فلتر
+                    </button>
+                </div>
+                
+                <!-- Grouping -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">التجميع</label>
+                    <select id="grouping" class="form-control" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        <option value="none">بدون تجميع</option>
+                        <option value="daily">يومي</option>
+                        <option value="weekly">أسبوعي</option>
+                        <option value="monthly">شهري</option>
+                        <option value="yearly">سنوي</option>
+                    </select>
+                </div>
+                
+                <!-- Metrics -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">المقاييس</label>
+                    <div id="metricsContainer" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="metricCount" checked>
+                            <span>العدد</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="metricAvg">
+                            <span>المتوسط</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="metricSum">
+                            <span>المجموع</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="metricMax">
+                            <span>الحد الأقصى</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="metricMin">
+                            <span>الحد الأدنى</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Visualization -->
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">طريقة العرض</label>
+                    <select id="visualization" class="form-control" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                        <option value="table">جدول</option>
+                        <option value="chart">رسم بياني</option>
+                        <option value="both">جدول + رسم بياني</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Report Preview -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">معاينة التقرير</div>
+            <div class="page-actions">
+                <button class="btn btn-secondary btn-sm" onclick="exportCustomReport('csv')">
+                    <span class="material-icons-round">download</span>
+                    CSV
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="exportCustomReport('json')">
+                    <span class="material-icons-round">code</span>
+                    JSON
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="saveReport()">
+                    <span class="material-icons-round">save</span>
+                    حفظ
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="reportPreview" style="min-height: 500px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">
+                <div style="text-align: center;">
+                    <span class="material-icons-round" style="font-size: 64px; margin-bottom: 1rem;">description</span>
+                    <div>حدد إعدادات التقرير وانقر على "إنشاء التقرير"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentCustomReportData = null;
+
+// Date range change handler
+document.getElementById('dateRange').addEventListener('change', function() {
+    const customRange = document.getElementById('customDateRange');
+    customRange.style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+// Add filter
+function addFilter() {
+    const container = document.getElementById('filtersContainer');
+    const filterCount = container.children.length + 1;
+    
+    const filterDiv = document.createElement('div');
+    filterDiv.className = 'filter-item';
+    filterDiv.style.display = 'flex';
+    filterDiv.style.gap = '0.5rem';
+    filterDiv.innerHTML = `
+        <select class="form-control filter-field" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            <option value="">اختر الحقل</option>
+            <option value="status">الحالة</option>
+            <option value="category">الفئة</option>
+            <option value="property_type">نوع العقار</option>
+            <option value="governorate">المحافظة</option>
+        </select>
+        <select class="form-control filter-operator" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            <option value="=">يساوي</option>
+            <option value="!=">لا يساوي</option>
+            <option value=">">أكبر من</option>
+            <option value="<">أقل من</option>
+            <option value="contains">يحتوي</option>
+        </select>
+        <input type="text" class="form-control filter-value" placeholder="القيمة" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+        <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
+            <span class="material-icons-round" style="font-size: 16px;">delete</span>
+        </button>
+    `;
+    
+    container.appendChild(filterDiv);
+}
+
+// Generate custom report
+function generateCustomReport() {
+    const reportType = document.getElementById('reportType').value;
+    const dateRange = document.getElementById('dateRange').value;
+    const grouping = document.getElementById('grouping').value;
+    const visualization = document.getElementById('visualization').value;
+    
+    // Build filters
+    const filters = {};
+    const filterItems = document.querySelectorAll('.filter-item');
+    filterItems.forEach(item => {
+        const field = item.querySelector('.filter-field').value;
+        const operator = item.querySelector('.filter-operator').value;
+        const value = item.querySelector('.filter-value').value;
+        
+        if (field && value) {
+            filters[field] = value;
+        }
+    });
+    
+    // Add date filters
+    if (dateRange === 'custom') {
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        if (dateFrom) filters.date_from = dateFrom;
+        if (dateTo) filters.date_to = dateTo;
+    } else if (dateRange !== 'all') {
+        const today = new Date();
+        if (dateRange === 'today') {
+            filters.date_from = today.toISOString().split('T')[0];
+            filters.date_to = today.toISOString().split('T')[0];
+        } else if (dateRange === 'week') {
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            filters.date_from = weekAgo.toISOString().split('T')[0];
+        } else if (dateRange === 'month') {
+            const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+            filters.date_from = monthAgo.toISOString().split('T')[0];
+        }
+    }
+    
+    // Show loading
+    const preview = document.getElementById('reportPreview');
+    preview.innerHTML = '<div class="spinner"></div>';
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    Object.keys(filters).forEach(key => {
+        params.append(key, filters[key]);
+    });
+    
+    // Fetch report
+    fetch(`/super-admin/api/reports/${reportType}/?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentCustomReportData = data.data;
+                displayCustomReport(data.data, visualization);
+            } else {
+                preview.innerHTML = `<div class="alert alert-error">خطأ: ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            preview.innerHTML = `<div class="alert alert-error">خطأ في الاتصال: ${error}</div>`;
+        });
+}
+
+function displayCustomReport(data, visualization) {
+    const preview = document.getElementById('reportPreview');
+    
+    let html = '';
+    
+    if (visualization === 'table' || visualization === 'both') {
+        html += '<div class="table-container"><table class="table">';
+        html += '<thead><tr><th>المفتاح</th><th>القيمة</th></tr></thead>';
+        html += '<tbody>';
+        
+        for (const [key, value] of Object.entries(data)) {
+            if (typeof value === 'object' && value !== null) {
+                for (const [subKey, subValue] of Object.entries(value)) {
+                    html += `<tr><td>${key}.${subKey}</td><td>${subValue}</td></tr>`;
+                }
+            } else {
+                html += `<tr><td>${key}</td><td>${value}</td></tr>`;
+            }
+        }
+        
+        html += '</tbody></table></div>';
+    }
+    
+    if (visualization === 'chart' || visualization === 'both') {
+        html += '<div style="margin-top: 2rem; height: 300px;" id="customChart"></div>';
+        // Add chart initialization here if using a chart library
+    }
+    
+    preview.innerHTML = html;
+}
+
+function exportCustomReport(format) {
+    if (!currentCustomReportData) {
+        alert('لا يوجد تقرير للتصدير');
+        return;
+    }
+    
+    const reportType = document.getElementById('reportType').value;
+    const url = `/super-admin/api/reports/export/?report_type=${reportType}&format=${format}`;
+    window.open(url, '_blank');
+}
+
+function saveReport() {
+    if (!currentCustomReportData) {
+        alert('لا يوجد تقرير للحفظ');
+        return;
+    }
+    
+    // Save report configuration to localStorage
+    const config = {
+        reportType: document.getElementById('reportType').value,
+        dateRange: document.getElementById('dateRange').value,
+        grouping: document.getElementById('grouping').value,
+        visualization: document.getElementById('visualization').value,
+        filters: []
+    };
+    
+    const filterItems = document.querySelectorAll('.filter-item');
+    filterItems.forEach(item => {
+        config.filters.push({
+            field: item.querySelector('.filter-field').value,
+            operator: item.querySelector('.filter-operator').value,
+            value: item.querySelector('.filter-value').value
+        });
+    });
+    
+    const savedReports = JSON.parse(localStorage.getItem('savedReports') || '[]');
+    savedReports.push({
+        name: `تقرير ${savedReports.length + 1}`,
+        config: config,
+        createdAt: new Date().toISOString()
+    });
+    
+    localStorage.setItem('savedReports', JSON.stringify(savedReports));
+    alert('تم حفظ التقرير بنجاح');
+}
+
+function resetBuilder() {
+    document.getElementById('reportType').value = 'property';
+    document.getElementById('dateRange').value = 'all';
+    document.getElementById('customDateRange').style.display = 'none';
+    document.getElementById('grouping').value = 'none';
+    document.getElementById('visualization').value = 'table';
+    document.getElementById('filtersContainer').innerHTML = '';
+    document.getElementById('reportPreview').innerHTML = `
+        <div style="text-align: center;">
+            <span class="material-icons-round" style="font-size: 64px; margin-bottom: 1rem;">description</span>
+            <div>حدد إعدادات التقرير وانقر على "إنشاء التقرير"</div>
+        </div>
+    `;
+    currentCustomReportData = null;
+}
+</script>
+{% endblock %}

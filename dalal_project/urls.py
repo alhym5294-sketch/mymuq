@@ -77,8 +77,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # API endpoints
     path('api/', include('properties.api_urls')),
-    # Social Authentication
-    path('social/', include('social_django.urls', namespace='social')),
+    # Social Authentication - disabled due to Django 4.2 compatibility
+    # path('social/', include('social_django.urls', namespace='social')),
     # API Documentation
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),

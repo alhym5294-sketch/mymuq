@@ -554,52 +554,24 @@
       <p>اختر أين تريد أن تظهر عقاراتك - في الصفحة الرئيسية، في صفحة خاصة، أو في الاثنين معاً</p>
     </div>
     
-    {% if messages %}
-    <div class="messages">
-      {% for message in messages %}
-      <div class="alert alert-{{ message.tags }}">
-        <span class="alert-icon">
-          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
-        </span>
-        <span>{{ message }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Subscription Status Section -->
-    <div class="subscription-status-section">
-      <div class="subscription-header">
-        <div class="subscription-icon">💎</div>
-        <div class="subscription-info">
-          <h3>حالة الاشتراك</h3>
-          <p class="subscription-status {% if broker.is_subscription_active %}active{% else %}expired{% endif %}">
-            {% if broker.is_subscription_active %}🟢 اشتراك نشط{% else %}🔴 الاشتراك منتهي{% endif %}
+    ">
+            
           </p>
         </div>
-        <a href="{% url 'subscription_renewal_request' %}" class="btn btn-primary btn-sm">
-          {% if broker.is_subscription_active %}تجديد الاشتراك{% else %}اشترك الآن{% endif %}
-        </a>
+        
       </div>
       <div class="subscription-details">
         <div class="subscription-detail">
           <span class="detail-label">المنشورات العادية:</span>
-          <span class="detail-value">{{ broker.remaining_regular_posts|default:0 }}</span>
-        </div>
-        <div class="subscription-detail">
-          <span class="detail-label">المنشورات المميزة:</span>
-          <span class="detail-value">{{ broker.remaining_premium_posts|default:0 }}</span>
+          <span class="detail-value"></span>
         </div>
         <div class="subscription-detail">
           <span class="detail-label">أيام النشر:</span>
-          <span class="detail-value">{{ broker.remaining_publication_days|default:0 }}</span>
-        </div>
-        <div class="subscription-detail">
-          <span class="detail-label">تاريخ الانتهاء:</span>
-          <span class="detail-value">{{ broker.subscription_end_date|date:"Y/m/d"|default:"غير محدد" }}</span>
+          <span class="detail-value"></span>
         </div>
       </div>
     </div>
+     #}
     
     <form method="POST" action="{% url 'broker_standalone_settings' %}" enctype="multipart/form-data">
       {% csrf_token %}

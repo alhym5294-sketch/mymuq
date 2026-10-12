@@ -35,7 +35,7 @@ class DuplicateDetection:
     def to_dict(self) -> Dict:
         """Convert to dictionary"""
         return {
-            'listing_id': listing_id,
+            'listing_id': self.listing_id,
             'duplicate_with': self.duplicate_with,
             'similarity_score': self.similarity_score,
             'detected_at': self.detected_at,
@@ -225,7 +225,7 @@ class DuplicateAnomalyDetector:
             AnomalyDetection if change is anomalous
         """
         try:
-            if old_price == 0 or new_price ==  DetectionResult:
+            if old_price == 0 or new_price is None:
                 return None
             
             change_percentage = abs(new_price - old_price) / old_price

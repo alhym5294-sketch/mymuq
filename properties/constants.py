@@ -122,6 +122,10 @@ STATUS_CHOICES = [
     ('investment', 'استثمار'),
 ]
 
+# Listing states that may be shown to visitors. Anything else (draft,
+# pending_approval, rejected, expired) stays visible to its owner only.
+PUBLIC_LISTING_STATUSES = ('published', 'paid', 'renewed')
+
 # Resort types
 RESORT_TYPES = [
     ('beach', 'شاطئي'),
@@ -167,119 +171,6 @@ TRAVEL_TYPES = [
     ('air', 'جوي'),
     ('sea', 'بحري'),
     ('mixed', 'مختلط'),
-]
-
-# Subscription plans
-SUBSCRIPTION_PERIODS = [
-    ('daily', 'يومي'),
-    ('monthly', 'شهري'),
-    ('yearly', 'سنوي'),
-    ('5_years', '5 سنوات'),
-]
-
-SUBSCRIPTION_PLANS = [
-    # Daily plans
-    {
-        'period': 'daily',
-        'ads_limit': 100,
-        'name': 'الاشتراك اليومي',
-        'color': 'green',
-        'price': 0,  # Will be set dynamically
-    },
-    # Monthly plans
-    {
-        'period': 'monthly',
-        'ads_limit': 100,
-        'name': 'الاشتراك الشهري - 100 إعلان',
-        'color': 'blue',
-        'price': 0,
-    },
-    {
-        'period': 'monthly',
-        'ads_limit': 500,
-        'name': 'الاشتراك الشهري - 500 إعلان',
-        'color': 'blue',
-        'price': 0,
-    },
-    {
-        'period': 'monthly',
-        'ads_limit': 1000,
-        'name': 'الاشتراك الشهري - 1000 إعلان',
-        'color': 'blue',
-        'price': 0,
-    },
-    # Yearly plans
-    {
-        'period': 'yearly',
-        'ads_limit': 100,
-        'name': 'الاشتراك السنوي - 100 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': 'yearly',
-        'ads_limit': 500,
-        'name': 'الاشتراك السنوي - 500 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': 'yearly',
-        'ads_limit': 1000,
-        'name': 'الاشتراك السنوي - 1000 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': 'yearly',
-        'ads_limit': 2500,
-        'name': 'الاشتراك السنوي - 2500 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': 'yearly',
-        'ads_limit': 5000,
-        'name': 'الاشتراك السنوي - 5000 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    # 5 years plans
-    {
-        'period': '5_years',
-        'ads_limit': 100,
-        'name': 'اشتراك 5 سنوات - 100 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': '5_years',
-        'ads_limit': 500,
-        'name': 'اشتراك 5 سنوات - 500 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': '5_years',
-        'ads_limit': 1000,
-        'name': 'اشتراك 5 سنوات - 1000 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': '5_years',
-        'ads_limit': 2500,
-        'name': 'اشتراك 5 سنوات - 2500 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
-    {
-        'period': '5_years',
-        'ads_limit': 5000,
-        'name': 'اشتراك 5 سنوات - 5000 إعلان',
-        'color': 'orange',
-        'price': 0,
-    },
 ]
 
 # Cities for each governorate
@@ -368,4 +259,23 @@ OUTSIDE_IRAQ_PROPERTY_TYPES = [
     ('residential_project', 'مشروع سكني'),
     ('chalet', 'شاليه'),
     ('house', 'بيت'),
+]
+
+# Subscription periods for broker plans
+SUBSCRIPTION_PERIODS = [
+    ('month', 'شهر'),
+    ('3_months', '3 أشهر'),
+    ('6_months', '6 أشهر'),
+    ('year', 'سنة'),
+    ('5_years', '5 سنوات'),
+    ('unlimited', 'غير محدود'),
+]
+
+
+# Subscription periods (for legacy subscription models)
+SUBSCRIPTION_PERIODS = [
+    ('monthly', 'شهري'),
+    ('quarterly', 'ربع سنوي'),
+    ('half_yearly', 'نصف سنوي'),
+    ('yearly', 'سنوي'),
 ]

@@ -3,6 +3,15 @@
 {% block title %}تواصل معنا{% endblock %}
 
 {% block content %}
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 <section class="contact-hero">
   <div class="contact-hero-bg"></div>
   <div class="container contact-hero-content">
@@ -75,7 +84,7 @@
         <h2>أرسل رسالة</h2>
         <p>املأ النموذج أدناه وسنتواصل معك قريباً</p>
       </div>
-      
+
       <form method="post" action="{% url 'send_message' %}" class="contact-form">
         {% csrf_token %}
         <div class="form-group">
@@ -85,7 +94,7 @@
           </label>
           {{ form.name }}
         </div>
-        
+
         <div class="form-group">
           <label>
             <span class="label-icon">📧</span>
@@ -93,7 +102,7 @@
           </label>
           {{ form.email }}
         </div>
-        
+
         <div class="form-group">
           <label>
             <span class="label-icon">📱</span>
@@ -101,7 +110,7 @@
           </label>
           {{ form.phone }}
         </div>
-        
+
         <div class="form-group">
           <label>
             <span class="label-icon">💬</span>
@@ -109,7 +118,7 @@
           </label>
           {{ form.message }}
         </div>
-        
+
         <button type="submit" class="btn btn-primary btn-lg submit-btn">
           <span class="btn-icon">🚀</span>
           <span>إرسال الرسالة</span>
@@ -117,6 +126,7 @@
       </form>
     </div>
   </div>
+
 </div>
 
 <style>
@@ -181,6 +191,146 @@
   gap: 48px;
   padding: 60px 20px;
   max-width: 1200px;
+}
+
+.contact-form-section {
+  animation: slideInLeft 0.6s ease-out;
+}
+
+.contact-form-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 40px;
+  backdrop-filter: blur(10px);
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.form-header .form-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+
+.form-header h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.form-header p {
+  color: var(--text-light);
+  font-size: 0.95rem;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.form-group .label-icon {
+  font-size: 1.2rem;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #ff6b35;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 32px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 16px;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+}
+
+.messages-container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 0 20px;
+}
+
+.alert {
+  padding: 16px 24px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  animation: fadeInDown 0.5s ease-out;
+}
+
+.alert-success {
+  background: rgba(76, 175, 80, 0.2);
+  border: 1px solid rgba(76, 175, 80, 0.4);
+  color: #4caf50;
+}
+
+.alert-error {
+  background: rgba(244, 67, 54, 0.2);
+  border: 1px solid rgba(244, 67, 54, 0.4);
+  color: #f44336;
+}
+
+.alert-warning {
+  background: rgba(255, 152, 0, 0.2);
+  border: 1px solid rgba(255, 152, 0, 0.4);
+  color: #ff9800;
+}
+
+.alert-info {
+  background: rgba(33, 150, 243, 0.2);
+  border: 1px solid rgba(33, 150, 243, 0.4);
+  color: #2196f3;
 }
 
 .contact-info-section {

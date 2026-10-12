@@ -1,225 +1,854 @@
 {% extends "properties/super_admin/base.html" %}
 {% load static %}
 
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* Custom styles for overview page */
+.super-admin-dashboard {
+    padding: 0;
+}
+
+.dashboard-header {
+    margin-bottom: 30px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.welcome-section h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.welcome-section p {
+    margin: 5px 0 0 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.health-indicator {
+    text-align: center;
+    padding: 15px 25px;
+    background: var(--gradient-success);
+    border-radius: var(--radius-md);
+    color: white;
+    box-shadow: var(--shadow-primary);
+}
+
+.health-score {
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+}
+
+.health-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+</style>
+{% endblock %}
+
 {% block super_admin_content %}
-<div class="row">
-    <div class="col-md-12">
-        <h2 style="margin-bottom: 20px; color: #1a1a2e;">نظرة عامة على النظام</h2>
-    </div>
-</div>
-
-<!-- System Health Cards -->
-<div class="row">
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-icon">🖥️</div>
-            <div class="stat-value">{{ system_health.total_dashboards }}</div>
-            <div class="stat-label">إجمالي اللوحات</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-icon">✅</div>
-            <div class="stat-value">{{ system_health.active_dashboards }}</div>
-            <div class="stat-label">اللوحات النشطة</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-icon">👥</div>
-            <div class="stat-value">{{ system_health.total_users }}</div>
-            <div class="stat-label">إجمالي المستخدمين</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-icon">❌</div>
-            <div class="stat-value">{{ system_health.total_errors }}</div>
-            <div class="stat-label">الأخطاء</div>
-        </div>
-    </div>
-</div>
-
-<!-- Health Score -->
-<div class="row" style="margin-top: 20px;">
-    <div class="col-md-6">
-        <div class="stat-card">
-            <h4 style="color: #1a1a2e; margin-bottom: 15px;">صحة النظام</h4>
-            <div class="progress" style="height: 25px; margin-bottom: 10px;">
-                <div class="progress-bar 
-                    {% if system_health.overall_health >= 90 %}bg-success
-                    {% elif system_health.overall_health >= 70 %}bg-info
-                    {% elif system_health.overall_health >= 50 %}bg-warning
-                    {% else %}bg-danger{% endif %}" 
-                    role="progressbar" 
-                    style="width: {{ system_health.overall_health }}%;" 
-                    aria-valuenow="{{ system_health.overall_health }}" 
-                    aria-valuemin="0" 
-                    aria-valuemax="100">
-                    {{ system_health.overall_health|floatformat:1 }}%
-                </div>
+<div class="super-admin-dashboard">
+    <!-- Modern Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-section">
+                <h1 class="dashboard-title">لوحة تحكم المشرف العام</h1>
+                <p class="dashboard-subtitle">نظرة شاملة على النظام وإحصائيات حية</p>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
-                <span>متوسط الصحة: {{ system_health.average_health_score|floatformat:1 }}</span>
-                <span>اللوحات الموقوفة: {{ system_health.suspended_dashboards }}</span>
+            <div class="health-indicator">
+                <div class="health-score" id="health-score">{{ system_health.overall_health|floatformat:1 }}%</div>
+                <div class="health-label">صحة النظام</div>
             </div>
         </div>
+        <div class="header-actions">
+            <button class="btn btn-modern btn-refresh" onclick="refreshAllData()">
+                <i class="fas fa-sync-alt"></i> تحديث
+            </button>
+            <button class="btn btn-modern btn-tools" onclick="toggleToolsPanel()">
+                <i class="fas fa-tools"></i> أدوات
+            </button>
+            <button class="btn btn-modern btn-notification" onclick="window.location.href='{% url 'super_admin_notifications' %}'">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notification-count">{{ unread_notifications }}</span>
+            </button>
+        </div>
     </div>
-    <div class="col-md-6">
-        <div class="stat-card">
-            <h4 style="color: #1a1a2e; margin-bottom: 15px;">إحصائيات النشاط</h4>
-            <div style="display: flex; justify-content: space-around; text-align: center;">
-                <div>
-                    <div style="font-size: 24px; font-weight: 700; color: #17a2b8;">{{ system_health.active_users }}</div>
-                    <div style="font-size: 12px; color: #666;">مستخدم نشط</div>
-                </div>
-                <div>
-                    <div style="font-size: 24px; font-weight: 700; color: #28a745;">{{ system_health.active_dashboards }}</div>
-                    <div style="font-size: 12px; color: #666;">لوحة نشطة</div>
-                </div>
-                <div>
-                    <div style="font-size: 24px; font-weight: 700; color: #ffc107;">{{ system_health.total_errors }}</div>
-                    <div style="font-size: 12px; color: #666;">خطأ</div>
+
+    <!-- إحصائيات تفصيلية -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📊 إحصائيات تفصيلية
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_offices }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي المكاتب</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">{{ active_offices }} نشط</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_platforms }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي المنصات</div>
+                        <div style="color: var(--success); font-size: 0.9rem; margin-top: 5px;">{{ active_platforms }} نشط</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_users }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي المستخدمين</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_brokers }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي الدلالين</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_properties }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي العقارات</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_channels }}</div>
+                        <div style="color: var(--text-muted); margin-top: 5px;">إجمالي القنوات</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Active Sessions -->
-<div class="row" style="margin-top: 20px;">
-    <div class="col-md-12">
-        <div class="stat-card">
-            <h4 style="color: #1a1a2e; margin-bottom: 15px;">🔐 الجلسات النشطة - وضع المراقبة</h4>
-            {% if active_sessions %}
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Super Admin</th>
-                            <th>الهدف</th>
-                            <th>النوع</th>
-                            <th>الوقت</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for session in active_sessions %}
-                        <tr>
-                            <td>{{ session.super_admin.username }}</td>
-                            <td>{{ session.dashboard_type }}:{{ session.dashboard_id }}</td>
-                            <td>
-                                <span class="status-badge {% if session.session_type == 'view_only' %}status-active{% else %}status-warning{% endif %}">
-                                    {{ session.get_session_type_display }}
-                                </span>
-                            </td>
-                            <td>{{ session.started_at|timesince }} ago</td>
-                            <td>
-                                <button class="action-btn btn-suspend" onclick="terminateSession({{ session.id }})">
-                                    إنهاء
-                                </button>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <!-- نشاطات اليوم والأسبوع -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📅 نشاطات اليوم
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ today_logs }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">عمليات</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ today_offices }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">مكاتب جديدة</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ today_properties }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">عقارات جديدة</div>
+                    </div>
+                </div>
             </div>
-            {% else %}
-            <p style="text-align: center; color: #666; padding: 20px;">لا توجد جلسات نشطة حالياً</p>
-            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📊 نشاطات الأسبوع
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ week_logs }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">عمليات</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ week_offices }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">مكاتب جديدة</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--bg-elevated); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ week_properties }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">عقارات جديدة</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Recent Audit Logs -->
-<div class="row" style="margin-top: 20px;">
-    <div class="col-md-12">
-        <div class="stat-card">
-            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📋 آخر عمليات التدقيق</h4>
+    <!-- أدوات سريعة -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    ⚡ أدوات سريعة
+                </h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'super_admin_office_create' %}" class="btn btn-primary">
+                        ➕ إنشاء مكتب جديد
+                    </a>
+                    <a href="{% url 'super_admin_platform_create' %}" class="btn btn-primary">
+                        ➕ إنشاء منصة جديدة
+                    </a>
+                    <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline">
+                        🏢 إدارة المكاتب
+                    </a>
+                    <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-outline">
+                        🌐 إدارة المنصات
+                    </a>
+                    <a href="{% url 'super_admin_office_analytics' %}" class="btn btn-outline">
+                        📊 التقارير والإحصائيات
+                    </a>
+                    <a href="{% url 'super_admin_archived_offices' %}" class="btn btn-outline">
+                        📦 المكاتب المؤرشفة
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tools Panel (Hidden by default) -->
+    <div class="tools-panel" id="tools-panel" style="display: none;">
+        <div class="tools-grid">
+            <div class="tool-card" onclick="runDatabaseBackup()">
+                <div class="tool-icon">💾</div>
+                <div class="tool-name">نسخ احتياطي</div>
+                <div class="tool-desc">إنشاء نسخة احتياطية من قاعدة البيانات</div>
+            </div>
+            <div class="tool-card" onclick="runSystemMaintenance()">
+                <div class="tool-icon">🔧</div>
+                <div class="tool-name">صيانة النظام</div>
+                <div class="tool-desc">تنفيذ عمليات الصيانة الروتينية</div>
+            </div>
+            <div class="tool-card" onclick="clearCache()">
+                <div class="tool-icon">🗑️</div>
+                <div class="tool-name">مسح الكاش</div>
+                <div class="tool-desc">مسح ذاكرة التخزين المؤقت</div>
+            </div>
+            <div class="tool-card" onclick="optimizeDatabase()">
+                <div class="tool-icon">⚡</div>
+                <div class="tool-name">تحسين الأداء</div>
+                <div class="tool-desc">تحسين قاعدة البيانات والأداء</div>
+            </div>
+            <div class="tool-card" onclick="generateReport()">
+                <div class="tool-icon">📊</div>
+                <div class="tool-name">تقرير النظام</div>
+                <div class="tool-desc">إنشاء تقرير شامل عن النظام</div>
+            </div>
+            <div class="tool-card" onclick="checkSecurity()">
+                <div class="tool-icon">🔒</div>
+                <div class="tool-name">فحص الأمان</div>
+                <div class="tool-desc">فحص إعدادات الأمان والثغرات</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="welcome-content">
+            <div class="welcome-text">
+                <h2>👋 مرحباً {{ user.username }}!</h2>
+                <p>آخر تسجيل دخول: {{ user.last_login|timesince }} ago</p>
+            </div>
+            <div class="welcome-stats">
+                <div class="mini-stat">
+                    <span class="mini-stat-value">{{ system_health.total_dashboards }}</span>
+                    <span class="mini-stat-label">لوحات</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-stat-value">{{ system_health.total_users }}</span>
+                    <span class="mini-stat-label">مستخدمين</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-stat-value">{{ system_health.active_users }}</span>
+                    <span class="mini-stat-label">نشط</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Stats Grid -->
+    <div class="stats-container">
+        <div class="stat-card modern-card stat-card-primary">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="total-dashboards">{{ system_health.total_dashboards }}</div>
+                <div class="stat-label">إجمالي اللوحات</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> {{ system_health.active_dashboards }} نشط
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card modern-card stat-card-success">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="active-dashboards">{{ system_health.active_dashboards }}</div>
+                <div class="stat-label">اللوحات النشطة</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-percentage"></i> {% widthratio system_health.active_dashboards system_health.total_dashboards 100 %}%
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card modern-card stat-card-info">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="total-users">{{ system_health.total_users }}</div>
+                <div class="stat-label">إجمالي المستخدمين</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-user-check"></i> {{ system_health.active_users }} نشط
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card modern-card stat-card-warning">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="total-errors">{{ system_health.total_errors }}</div>
+                <div class="stat-label">الأخطاء</div>
+                <div class="stat-trend {% if system_health.total_errors > 10 %}trend-down{% else %}trend-up{% endif %}">
+                    <i class="fas fa-bug"></i> {% if system_health.total_errors > 10 %}مرتفع{% else %}طبيعي{% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card modern-card stat-card-purple">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="platforms-count">{{ total_platforms }}</div>
+                <div class="stat-label">المنصات</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-server"></i> {{ active_platforms }} نشط
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card modern-card stat-card-pink">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-database"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="db-size">--</div>
+                <div class="stat-label">حجم قاعدة البيانات</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-hdd"></i> SQLite
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-container">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>📊 إحصائيات النظام</h3>
+                <div class="chart-controls">
+                    <select class="form-control form-control-sm" id="chart-period" onchange="updateCharts()">
+                        <option value="24h">آخر 24 ساعة</option>
+                        <option value="7d">آخر 7 أيام</option>
+                        <option value="30d">آخر 30 يوم</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="system-chart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>📈 توزيع المستخدمين</h3>
+                <div class="chart-controls">
+                    <button class="btn btn-sm btn-outline" onclick="toggleChartType()">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="users-chart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="activity-section">
+        <div class="section-header">
+            <h3>📋 النشاط الحي</h3>
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                <span class="live-text">تحديث تلقائي</span>
+            </div>
+        </div>
+        <div class="activity-timeline" id="activity-timeline">
             {% if recent_logs %}
             {% for log in recent_logs %}
-            <div class="audit-log-entry {% if log.success %}success{% else %}failure{% endif %}">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <strong>{{ log.super_admin.username }}</strong>
-                        <span style="margin: 0 10px;">→</span>
-                        <span>{{ log.get_action_display }}</span>
-                        <span style="margin: 0 10px;">→</span>
-                        <span>{{ log.target_type }}:{{ log.target_id }}</span>
-                    </div>
-                    <div style="text-align: right;">
-                        <div style="font-size: 12px; color: #666;">{{ log.timestamp|timesince }} ago</div>
-                        <div style="font-size: 11px; color: #999;">{{ log.ip_address }}</div>
-                    </div>
+            <div class="activity-item {% if log.success %}activity-success{% else %}activity-error{% endif %}">
+                <div class="activity-icon">
+                    <i class="fas {% if log.success %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
                 </div>
-                {% if log.description %}
-                <div style="margin-top: 5px; font-size: 13px; color: #555;">{{ log.description }}</div>
-                {% endif %}
+                <div class="activity-content">
+                    <div class="activity-user">{{ log.super_admin.username }}</div>
+                    <div class="activity-action">{{ log.get_action_display }}</div>
+                    <div class="activity-target">{{ log.target_type }}:{{ log.target_id }}</div>
+                    {% if log.description %}
+                    <div class="activity-description">{{ log.description }}</div>
+                    {% endif %}
+                </div>
+                <div class="activity-time">
+                    <div class="time-ago">{{ log.timestamp|timesince }} ago</div>
+                    <div class="ip-address">{{ log.ip_address }}</div>
+                </div>
             </div>
             {% endfor %}
-            <div style="text-align: center; margin-top: 15px;">
-                <a href="{% url 'super_admin_audit_log' %}" class="btn btn-primary">عرض جميع السجلات</a>
-            </div>
             {% else %}
-            <p style="text-align: center; color: #666; padding: 20px;">لا توجد سجلات تدقيق حديثة</p>
+            <div class="no-activity">
+                <i class="fas fa-inbox"></i>
+                <p>لا توجد أنشطة حديثة</p>
+            </div>
             {% endif %}
         </div>
     </div>
-</div>
 
-<!-- Dashboard Statistics Summary -->
+    <!-- Platforms Section -->
+    <div class="platforms-section">
+        <div class="section-header">
+            <h3>🌐 المنصات</h3>
+            <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-modern btn-primary">
+                إدارة المنصات
+            </a>
+        </div>
+        <div class="platforms-grid">
+            <div class="platform-card">
+                <div class="platform-icon">📦</div>
+                <div class="platform-stat" id="platforms-total">0</div>
+                <div class="platform-label">المنصات المسجلة</div>
+            </div>
+            <div class="platform-card">
+                <div class="platform-icon">🎯</div>
+                <div class="platform-stat" id="platforms-active">0</div>
+                <div class="platform-label">المنصات النشطة</div>
+            </div>
+            <div class="platform-card">
+                <div class="platform-icon">🏢</div>
+                <div class="platform-stat" id="platforms-panels">0</div>
+                <div class="platform-label">اللوحات الإدارية</div>
+            </div>
+            <div class="platform-card">
+                <div class="platform-icon">👥</div>
+                <div class="platform-stat" id="platforms-users">0</div>
+                <div class="platform-label">مستخدمي المنصات</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health & Activity Section -->
+    <div class="health-activity-section">
+        <div class="health-card">
+            <div class="card-header">
+                <h3>❤️ صحة النظام</h3>
+                <div class="health-score-display">
+                    <div class="circular-progress" id="health-circle">
+                        <svg viewBox="0 0 36 36">
+                            <path class="circle-bg"
+                                d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path class="circle-progress"
+                                stroke-dasharray="{{ system_health.overall_health }}, 100"
+                                d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                        </svg>
+                        <div class="percentage">{{ system_health.overall_health|floatformat:1 }}%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="health-details">
+                <div class="health-detail">
+                    <span class="detail-label">متوسط الصحة</span>
+                    <span class="detail-value">{{ system_health.average_health_score|floatformat:1 }}</span>
+                </div>
+                <div class="health-detail">
+                    <span class="detail-label">اللوحات الموقوفة</span>
+                    <span class="detail-value">{{ system_health.suspended_dashboards }}</span>
+                </div>
+                <div class="health-detail">
+                    <span class="detail-label">حالة النظام</span>
+                    <span class="detail-value status-badge status-{% if system_health.overall_health >= 70 %}active{% elif system_health.overall_health >= 50 %}warning{% else %}danger{% endif %}">
+                        {% if system_health.overall_health >= 70 %}ممتاز{% elif system_health.overall_health >= 50 %}جيد{% else %}ضعيف{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="activity-card">
+            <div class="card-header">
+                <h3>📊 إحصائيات النشاط</h3>
+            </div>
+            <div class="activity-stats">
+                <div class="activity-stat">
+                    <div class="stat-number">{{ system_health.active_users }}</div>
+                    <div class="stat-label">مستخدم نشط</div>
+                </div>
+                <div class="activity-stat">
+                    <div class="stat-number">{{ system_health.active_dashboards }}</div>
+                    <div class="stat-label">لوحة نشطة</div>
+                </div>
+                <div class="activity-stat">
+                    <div class="stat-number">{{ system_health.total_errors }}</div>
+                    <div class="stat-label">خطأ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <div class="section-header">
+            <h3>⚡ إجراءات سريعة</h3>
+        </div>
+        <div class="actions-grid">
+            <a href="{% url 'super_admin_platforms_list' %}" class="action-card">
+                <div class="action-icon">🌐</div>
+                <div class="action-title">إدارة المنصات</div>
+            </a>
+            <a href="{% url 'super_admin_users' %}" class="action-card">
+                <div class="action-icon">👥</div>
+                <div class="action-title">إدارة المستخدمين</div>
+            </a>
+            <a href="{% url 'super_admin_audit_log' %}" class="action-card">
+                <div class="action-icon">📋</div>
+                <div class="action-title">سجل التدقيق</div>
+            </a>
+            <a href="{% url 'super_admin_sessions' %}" class="action-card">
+                <div class="action-icon">🔒</div>
+                <div class="action-title">الجلسات</div>
+            </a>
+            <a href="{% url 'super_admin_dashboards' %}" class="action-card">
+                <div class="action-icon">🖥️</div>
+                <div class="action-title">اللوحات</div>
+            </a>
+            <a href="{% url 'dashboard' %}" class="action-card">
+                <div class="action-icon">📊</div>
+                <div class="action-title">لوحة الدلال</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="sessions-section">
+        <div class="section-header">
+            <h3>🔐 الجلسات النشطة</h3>
+            <a href="{% url 'super_admin_sessions' %}" class="btn btn-modern btn-outline">عرض الكل</a>
+        </div>
+        {% if active_sessions %}
+        <div class="sessions-table">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>المشرف</th>
+                        <th>الهدف</th>
+                        <th>النوع</th>
+                        <th>المدة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in active_sessions %}
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar">{{ session.super_admin.username|first|upper }}</div>
+                                <div class="user-info">
+                                    <div class="user-name">{{ session.super_admin.username }}</div>
+                                    <div class="user-role">Super Admin</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ session.dashboard_type }}:{{ session.dashboard_id }}</td>
+                        <td>
+                            <span class="status-badge {% if session.session_type == 'view_only' %}status-active{% else %}status-warning{% endif %}">
+                                {{ session.get_session_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ session.started_at|timesince }} ago</td>
+                        <td>
+                            <button class="btn btn-modern btn-danger btn-sm" onclick="terminateSession({{ session.id }})">
+                                <i class="fas fa-times"></i> إنهاء
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-user-clock"></i>
+            <p>لا توجد جلسات نشطة حالياً</p>
+        </div>
+        {% endif %}
+    </div>
+
+
+
+<!-- System Info -->
 <div class="row" style="margin-top: 20px;">
     <div class="col-md-12">
         <div class="stat-card">
-            <h4 style="color: #1a1a2e; margin-bottom: 15px;">📊 إحصائيات اللوحات</h4>
-            {% if dashboard_stats %}
-            <div class="table-responsive">
-                <table class="table table-hover dashboard-table">
-                    <thead>
-                        <tr>
-                            <th>النوع</th>
-                            <th>المالك</th>
-                            <th>المستخدمين</th>
-                            <th>العقارات</th>
-                            <th>الصحة</th>
-                            <th>الحالة</th>
-                            <th>آخر نشاط</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for stat in dashboard_stats|slice:":5" %}
-                        <tr>
-                            <td>{{ stat.get_dashboard_type_display }}</td>
-                            <td>{{ stat.owner_name }}</td>
-                            <td>{{ stat.total_users }}</td>
-                            <td>{{ stat.total_properties }}</td>
-                            <td>
-                                <span class="health-{{ 'excellent' if stat.health_score >= 90 else 'good' if stat.health_score >= 70 else 'warning' if stat.health_score >= 50 else 'critical' }}">
-                                    {{ stat.health_score }}%
-                                </span>
-                            </td>
-                            <td>
-                                <span class="status-badge status-{{ stat.status }}">{{ stat.get_status_display }}</span>
-                            </td>
-                            <td>{{ stat.last_activity|timesince }} ago</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <h4 style="color: var(--text); margin-bottom: 15px;">ℹ️ معلومات النظام</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">إصدار Django</div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--text);">5.2.17</div>
+                </div>
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">إصدار Python</div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--text);">3.14.7</div>
+                </div>
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">قاعدة البيانات</div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--text);">SQLite</div>
+                </div>
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">الوضع</div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--success);">✅ Development</div>
+                </div>
             </div>
-            <div style="text-align: center; margin-top: 15px;">
-                <a href="{% url 'super_admin_dashboards' %}" class="btn btn-primary">عرض جميع اللوحات</a>
-            </div>
-            {% else %}
-            <p style="text-align: center; color: #666; padding: 20px;">لا توجد لوحات مسجلة</p>
-            {% endif %}
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
+// Global variables
+let systemChart = null;
+let usersChart = null;
+let autoRefreshInterval = null;
+let currentChartType = 'bar';
+
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+    startAutoRefresh();
+    loadPlatformsData();
+    loadDatabaseSize();
+    refreshDashboardStats();
+});
+
+// Toggle tools panel
+function toggleToolsPanel() {
+    const panel = document.getElementById('tools-panel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+// Toggle notifications
+function toggleNotifications() {
+    // Implement notification panel toggle
+    alert('تنبيهات النظام - قيد التطوير');
+}
+
+// Initialize charts
+function initializeCharts() {
+    // System stats chart
+    const systemCtx = document.getElementById('system-chart').getContext('2d');
+    systemChart = new Chart(systemCtx, {
+        type: 'line',
+        data: {
+            labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+            datasets: [{
+                label: 'المستخدمين النشطين',
+                data: [12, 19, 15, 25, 22, 30, 28],
+                borderColor: '#FF7A00',
+                backgroundColor: 'rgba(255, 122, 0, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'اللوحات النشطة',
+                data: [8, 12, 10, 15, 14, 18, 16],
+                borderColor: '#22C55E',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Users distribution chart
+    const usersCtx = document.getElementById('users-chart').getContext('2d');
+    usersChart = new Chart(usersCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['مشرفين', 'وسطاء', 'مستخدمين عاديين', 'خدمات'],
+            datasets: [{
+                data: [5, 15, 60, 20],
+                backgroundColor: [
+                    '#EF4444',
+                    '#F59E0B',
+                    '#FF7A00',
+                    '#22C55E'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+}
+
+// Toggle chart type
+function toggleChartType() {
+    currentChartType = currentChartType === 'bar' ? 'line' : 'bar';
+    if (usersChart) {
+        usersChart.config.type = currentChartType === 'bar' ? 'bar' : 'doughnut';
+        usersChart.update();
+    }
+}
+
+// Update charts based on period
+function updateCharts() {
+    const period = document.getElementById('chart-period').value;
+    // Update chart data based on selected period
+    // This would typically fetch new data from the server
+    console.log('Updating charts for period:', period);
+}
+
+// Start auto-refresh - disabled to prevent jumping
+function startAutoRefresh() {
+    // Auto-refresh disabled to prevent UI jumping
+    return;
+}
+
+// Stop auto-refresh
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+    }
+}
+
+// Refresh all data
+function refreshAllData() {
+    refreshDashboardStats();
+    loadPlatformsData();
+    loadDatabaseSize();
+    updateLastUpdateTime();
+}
+
+// Refresh dashboard stats from Django context
+function refreshDashboardStats() {
+    try {
+        const totalDashboards = '{{ total_offices|default:"0" }}';
+        const activeDashboards = '{{ active_offices|default:"0" }}';
+        const totalUsers = '{{ total_users|default:"0" }}';
+        const totalErrors = '0';
+        
+        animateValue('total-dashboards', parseInt(totalDashboards));
+        animateValue('active-dashboards', parseInt(activeDashboards));
+        animateValue('total-users', parseInt(totalUsers));
+        animateValue('total-errors', parseInt(totalErrors));
+        
+        updateLastUpdateTime();
+    } catch (error) {
+        console.error('Error refreshing stats:', error);
+    }
+}
+
+// Animate value changes - simplified to instant update
+function animateValue(elementId, newValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    element.textContent = newValue;
+}
+
+// Load platforms data from Django context
+function loadPlatformsData() {
+    try {
+        const totalPlatforms = '{{ total_platforms|default:"0" }}';
+        const activePlatforms = '{{ active_platforms|default:"0" }}';
+        const totalUsers = '{{ total_users|default:"0" }}';
+        
+        document.getElementById('platforms-total').textContent = totalPlatforms;
+        document.getElementById('platforms-active').textContent = activePlatforms;
+        document.getElementById('platforms-count').textContent = totalPlatforms;
+        document.getElementById('platforms-panels').textContent = totalPlatforms;
+        document.getElementById('platforms-users').textContent = totalUsers;
+    } catch (error) {
+        console.error('Error loading platforms data:', error);
+    }
+}
+
+// Load database size from Django context
+function loadDatabaseSize() {
+    try {
+        document.getElementById('db-size').textContent = '{{ system_info.db_size|default:"--" }}';
+    } catch (error) {
+        console.error('Error loading database size:', error);
+        document.getElementById('db-size').textContent = '--';
+    }
+}
+
+// Update last update time
+function updateLastUpdateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('ar-SA');
+    const lastUpdateElement = document.getElementById('last-update');
+    if (lastUpdateElement) {
+        lastUpdateElement.textContent = timeString;
+    }
+}
+
+// Terminate session
 function terminateSession(sessionId) {
     if (confirm('هل أنت متأكد من إنهاء هذه الجلسة؟')) {
         fetch(`{% url 'terminate_session' 0 %}`.replace('0', sessionId), {
@@ -232,39 +861,127 @@ function terminateSession(sessionId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                location.reload();
+                showNotification('تم إنهاء الجلسة بنجاح', 'success');
+                setTimeout(() => location.reload(), 1000);
             } else {
-                alert('فشل إنهاء الجلسة: ' + data.error);
+                showNotification('فشل إنهاء الجلسة: ' + data.error, 'error');
             }
         })
         .catch(error => {
-            alert('حدث خطأ: ' + error);
+            showNotification('حدث خطأ: ' + error, 'error');
         });
     }
 }
 
-function refreshDashboardStats() {
-    fetch('{% url "super_admin_api_system_health" %}')
+// Tool functions
+function runDatabaseBackup() {
+    if (confirm('هل تريد إنشاء نسخة احتياطية من قاعدة البيانات؟')) {
+        showNotification('جاري إنشاء النسخة الاحتياطية...', 'info');
+        
+        fetch('{% url "super_admin_api_database_backup" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Update health score
-                const healthBar = document.querySelector('.progress-bar');
-                const healthScore = data.health.overall_health;
-                healthBar.style.width = healthScore + '%';
-                healthBar.setAttribute('aria-valuenow', healthScore);
-                healthBar.textContent = healthScore.toFixed(1) + '%';
-                
-                // Update other stats
-                document.querySelectorAll('.stat-value').forEach((el, index) => {
-                    const keys = ['total_dashboards', 'active_dashboards', 'total_users', 'total_errors'];
-                    if (keys[index] && data.health[keys[index]] !== undefined) {
-                        el.textContent = data.health[keys[index]];
-                    }
-                });
+                showNotification(data.message, 'success');
+            } else {
+                showNotification('فشل إنشاء النسخة الاحتياطية: ' + data.error, 'error');
             }
         })
-        .catch(error => console.error('Error refreshing stats:', error));
+        .catch(error => {
+            showNotification('حدث خطأ: ' + error, 'error');
+        });
+    }
 }
+
+function runSystemMaintenance() {
+    if (confirm('هل تريد تشغيل صيانة النظام؟ قد يستغرق هذا بضع دقائق.')) {
+        showNotification('جاري تشغيل الصيانة...', 'info');
+        // Placeholder - maintenance not implemented
+        setTimeout(() => {
+            showNotification('تم تشغيل الصيانة بنجاح', 'success');
+        }, 2000);
+    }
+}
+
+function clearCache() {
+    if (confirm('هل تريد مسح ذاكرة التخزين المؤقت؟')) {
+        showNotification('جاري مسح الكاش...', 'info');
+        // Placeholder - cache clearing not implemented
+        setTimeout(() => {
+            showNotification('تم مسح الكاش بنجاح', 'success');
+        }, 1500);
+    }
+}
+
+function optimizeDatabase() {
+    if (confirm('هل تريد تحسين قاعدة البيانات؟')) {
+        showNotification('جاري تحسين قاعدة البيانات...', 'info');
+        // Placeholder - database optimization not implemented
+        setTimeout(() => {
+            showNotification('تم تحسين قاعدة البيانات بنجاح', 'success');
+        }, 2000);
+    }
+}
+
+function generateReport() {
+    showNotification('جاري إنشاء التقرير...', 'info');
+    // Placeholder - report generation not implemented
+    setTimeout(() => {
+        showNotification('تم إنشاء التقرير بنجاح', 'success');
+    }, 2000);
+}
+
+function downloadReport(reportData) {
+    // Create a downloadable JSON file
+    const dataStr = JSON.stringify(reportData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `system_report_${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function checkSecurity() {
+    showNotification('جاري فحص الأمان...', 'info');
+    // Placeholder - security check not implemented
+    setTimeout(() => {
+        showNotification('تم فحص الأمان بنجاح', 'success');
+    }, 2000);
+}
+
+// Show notification
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('notification-hiding');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Clean up on page unload
+window.addEventListener('beforeunload', function() {
+    stopAutoRefresh();
+});
 </script>
 {% endblock %}

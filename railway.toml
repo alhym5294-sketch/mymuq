@@ -2,8 +2,6 @@
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
-# Trigger redeploy to pick up configuration fixes - 2026-09-24
-
 [deploy]
 healthcheckPath = "/health/"
 healthcheckTimeout = 300
@@ -24,3 +22,8 @@ DATABASE_BACKUP_REQUIRED = "false"
 GUNICORN_WORKERS = "2"
 GUNICORN_THREADS = "4"
 GUNICORN_TIMEOUT = "300"
+
+# Production security defaults
+SECURE_SSL_REDIRECT = "True"
+SESSION_COOKIE_SECURE = "True"
+CSRF_COOKIE_SECURE = "True"

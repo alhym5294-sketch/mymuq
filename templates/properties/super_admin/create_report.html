@@ -1,0 +1,83 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء تقرير - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">📊 إنشاء تقرير جديد</h2>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>عنوان التقرير *</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>نوع التقرير *</label>
+                    <select name="report_type" class="form-control" required>
+                        {% for type_value, type_label in report_types %}
+                        <option value="{{ type_value }}">{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>التكرار</label>
+                    <select name="frequency" class="form-control">
+                        {% for freq_value, freq_label in frequency_choices %}
+                        <option value="{{ freq_value }}">{{ freq_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>من تاريخ</label>
+                    <input type="datetime-local" name="date_from" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label>إلى تاريخ</label>
+                    <input type="datetime-local" name="date_to" class="form-control">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">إنشاء التقرير</button>
+                <a href="{% url 'super_admin_reports' %}" class="btn btn-secondary">إلغاء</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4>معلومات المساعدة</h4>
+            <p>التقارير المتقدمة توفر رؤى تفصيلية عن مختلف جوانب النظام.</p>
+            
+            <h5>أنواع التقارير:</h5>
+            <ul>
+                {% for type_value, type_label in report_types %}
+                <li>{{ type_label }}</li>
+                {% endfor %}
+            </ul>
+            
+            <h5>خيارات التكرار:</h5>
+            <ul>
+                {% for freq_value, freq_label in frequency_choices %}
+                <li>{{ freq_label }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -165,6 +165,7 @@
       </button>
     </form>
 
+    {% if google_oauth_configured %}
     <!-- Social Login Divider -->
     <div class="social-divider">
       <span>أو</span>
@@ -185,6 +186,7 @@
         </button>
       </form>
     </div>
+    {% endif %}
     
     <div class="auth-footer">
       <div class="auth-links">

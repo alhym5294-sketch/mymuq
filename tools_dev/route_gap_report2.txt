@@ -1,0 +1,127 @@
+WARNING 2026-10-09 15:11:37,561 web_push_service VAPID_PRIVATE_KEY not configured - push notifications will not work
+WARNING 2026-10-09 15:11:37,562 web_push_service VAPID_PUBLIC_KEY not configured - push notifications will not work
+INFO 2026-10-09 15:11:37,590 ai_agent_tools Registered tool: search_properties
+INFO 2026-10-09 15:11:37,590 ai_agent_tools Registered tool: get_property
+INFO 2026-10-09 15:11:37,591 ai_agent_tools Registered tool: search_agents
+INFO 2026-10-09 15:11:37,591 ai_agent_tools Registered tool: search_jobs
+INFO 2026-10-09 15:11:37,591 ai_agent_tools Registered tool: save_property
+INFO 2026-10-09 15:11:37,592 ai_agent_tools Registered tool: contact_agent
+INFO 2026-10-09 15:11:37,592 ai_agent_tools Registered tool: create_property_listing
+INFO 2026-10-09 15:11:37,726 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 15:11:37,727 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 15:11:37,727 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 15:11:37,730 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+INFO 2026-10-09 15:11:37,847 ai_asset_storage Initialized storage for image: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\images
+INFO 2026-10-09 15:11:37,848 ai_asset_storage Initialized storage for document: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\documents
+INFO 2026-10-09 15:11:37,848 ai_asset_storage Initialized storage for audio: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\audio
+INFO 2026-10-09 15:11:37,849 ai_asset_storage Initialized storage for video: C:\Users\moktata\Desktop\vv)\moq-main (3)\moq-main\assets\video
+unregistered names referenced by templates: 27
+
+### admin_broker_subscriptions
+    templates: ['templates/properties/brokers_management_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### admin_chat
+    templates: ['templates/properties/admin_chat.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### channels
+    templates: ['templates/properties/broker_channel_detail.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### crm_contact_create
+    templates: ['templates/properties/crm_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### discover
+    templates: ['templates/properties/user_dashboard_enhanced.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### hotel_detail
+    templates: ['templates/properties/channel_public.html', 'templates/properties/unified_marketplace.html'] (2 refs)
+    args passed: [('hotel.id',), ('result.item.id',)]
+    view: NOT FOUND
+### message_create
+    templates: ['templates/properties/channel_public.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### office_detail
+    templates: ['templates/properties/super_admin/office_detail.html'] (1 refs)
+    args passed: [('office.short_link',)]
+    view: NOT FOUND
+### office_posts
+    templates: ['templates/properties/office_detail.html', 'templates/properties/office_search.html', 'templates/properties/super_admin/office_detail.html'] (3 refs)
+    args passed: [('office.id',), ('office.short_link',)]
+    view: NOT FOUND
+### office_search
+    templates: ['templates/properties/base.html', 'templates/properties/office_detail.html', 'templates/properties/office_search.html'] (3 refs)
+    args passed: [()]
+    view: NOT FOUND
+### paper_document_upload
+    templates: ['templates/properties/paper_documents_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### payment_create
+    templates: ['templates/properties/contract_payments.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### property_booking
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_create
+    templates: ['templates/properties/channel_public.html'] (2 refs)
+    args passed: [()]
+    view: NOT FOUND
+### property_negotiation
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_offer
+    templates: ['templates/properties/property_detail_premium.html'] (1 refs)
+    args passed: [('property.id',)]
+    view: NOT FOUND
+### property_outside_create
+    templates: ['templates/properties/settings_hub_enhanced.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### renewal_request
+    templates: ['templates/properties/contract_renewals_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### service_detail
+    templates: ['templates/properties/unified_marketplace.html'] (1 refs)
+    args passed: [('result.item.id',)]
+    view: NOT FOUND
+### settings
+    templates: ['templates/properties/base.html', 'templates/properties/password_change.html', 'templates/properties/password_change_done.html'] (4 refs)
+    args passed: [()]
+    view: NOT FOUND
+### social:begin
+    templates: ['templates/properties/login.html', 'templates/properties/register.html', 'templates/properties/social_settings.html'] (4 refs)
+    args passed: [("'facebook'",), ("'google-oauth2'",)]
+    view: NOT FOUND
+### social:disconnect
+    templates: ['templates/properties/social_settings.html'] (2 refs)
+    args passed: [("'facebook'",), ("'google-oauth2'",)]
+    view: NOT FOUND
+### super_admin_alert_detail
+    templates: ['templates/properties/super_admin/system_alerts.html'] (1 refs)
+    args passed: [('alert.id',)]
+    view: NOT FOUND
+### super_admin_moderate_content
+    templates: ['templates/properties/super_admin/content_moderation.html'] (1 refs)
+    args passed: [('moderation.id',)]
+    view: NOT FOUND
+### task_create
+    templates: ['templates/properties/tasks_dashboard.html'] (1 refs)
+    args passed: [()]
+    view: NOT FOUND
+### toggle_advertisement_status
+    templates: ['templates/properties/service_provider_dashboard.html'] (2 refs)
+    args passed: [('ad.id',)]
+    view: NOT FOUND
+### track_tour_interaction
+    templates: ['templates/properties/view_virtual_tour.html'] (1 refs)
+    args passed: [('tour.id',)]
+    view: NOT FOUND

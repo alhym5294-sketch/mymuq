@@ -1,0 +1,310 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إنشاء مكتب جديد - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--text); margin: 0;">🏢 إنشاء مكتب دلال جديد</h2>
+            <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline btn-sm">
+                ← العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- المعلومات الأساسية -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    📋 المعلومات الأساسية
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="name" style="color: var(--text);">اسم المكتب *</label>
+                            <input type="text" class="form-control" id="name" name="name" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">اسم مكتب الدلال</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="governorate" style="color: var(--text);">المحافظة *</label>
+                            <select class="form-control" id="governorate" name="governorate" required
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">اختر المحافظة</option>
+                                <option value="بغداد">بغداد</option>
+                                <option value="البصرة">البصرة</option>
+                                <option value="نينوى">نينوى</option>
+                                <option value="أربيل">أربيل</option>
+                                <option value="ذي قار">ذي قار</option>
+                                <option value="النجف">النجف</option>
+                                <option value="كربلاء">كربلاء</option>
+                                <option value="بابل">بابل</option>
+                                <option value="الأنبار">الأنبار</option>
+                                <option value="ديالى">ديالى</option>
+                                <option value="صلاح الدين">صلاح الدين</option>
+                                <option value="القادسية">القادسية</option>
+                                <option value="المثنى">المثنى</option>
+                                <option value="واسط">واسط</option>
+                                <option value="ميسان">ميسان</option>
+                                <option value="كركوك">كركوك</option>
+                                <option value="دهوك">دهوك</option>
+                                <option value="السليمانية">السليمانية</option>
+                                <option value="حلبجة">حلبجة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="phone" style="color: var(--text);">رقم الهاتف *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">رقم الهاتف للمكتب</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="address" style="color: var(--text);">العنوان</label>
+                            <input type="text" class="form-control" id="address" name="address"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">عنوان المكتب الكامل</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="description" style="color: var(--text);">وصف المكتب</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"
+                              style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);"></textarea>
+                    <small style="color: var(--text-muted);">وصف简短 عن المكتب وخدماته</small>
+                </div>
+
+                <!-- معلومات التعريف -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🔖 معلومات التعريف
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="search_number" style="color: var(--text);">رقم البحث *</label>
+                            <input type="text" class="form-control" id="search_number" name="search_number" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">رقم خاص للمكتب للبحث (يجب أن يكون فريداً)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="short_link" style="color: var(--text);">الرابط المختصر *</label>
+                            <input type="text" class="form-control" id="short_link" name="short_link" required
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">رابط مختصر للمكتب (باللغة الإنجليزية وبدون مسافات)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المنصة -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🌐 المنصة
+                </h4>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="platform" style="color: var(--text);">المنصة المرتبطة</label>
+                            <select class="form-control" id="platform" name="platform"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">بدون منصة</option>
+                                {% for platform in platforms %}
+                                <option value="{{ platform.id }}">{{ platform.name }} ({{ platform.slug }})</option>
+                                {% endfor %}
+                            </select>
+                            <small style="color: var(--text-muted);">اختر المنصة المرتبطة بالمكتب (اختياري)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المالك -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    👤 المالك
+                </h4>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner_type" style="color: var(--text);">طريقة اختيار المالك</label>
+                            <select class="form-control" id="owner_type" name="owner_type" onchange="toggleOwnerFields()"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="existing">اختر مستخدم موجود</option>
+                                <option value="new">إنشاء مستخدم جديد</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="user_role" style="color: var(--text);">نوع المستخدم</label>
+                            <select class="form-control" id="user_role" name="user_role"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="broker">دلال (يدير المكتب)</option>
+                                <option value="regular_user">مستخدم عادي (يستخدم فقط)</option>
+                            </select>
+                            <small style="color: var(--text-muted);">اختر نوع المستخدم: دلال يمكنه إدارة المكتب، مستخدم عادي يتصفح فقط</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="is_active" style="color: var(--text);">الحالة</label>
+                            <div style="padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 4px;">
+                                <label style="color: var(--text); display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="is_active" name="is_active" checked>
+                                    مكتب نشط
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- اختيار مستخدم موجود -->
+                <div id="existing-owner-field" class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="owner" style="color: var(--text);">مالك المكتب</label>
+                            <select class="form-control" id="owner" name="owner"
+                                    style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <option value="">اختر المالك</option>
+                                {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+                                {% endfor %}
+                            </select>
+                            <small style="color: var(--text-muted);">اختر المستخدم الذي سيكون مالك المكتب</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إنشاء مستخدم جديد -->
+                <div id="new-owner-fields" style="display: none;">
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new_username" style="color: var(--text);">اسم المستخدم *</label>
+                                <input type="text" class="form-control" id="new_username" name="new_username"
+                                       style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <small style="color: var(--text-muted);">اسم المستخدم للدخول إلى النظام</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new_email" style="color: var(--text);">البريد الإلكتروني *</label>
+                                <input type="email" class="form-control" id="new_email" name="new_email"
+                                       style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <small style="color: var(--text-muted);">البريد الإلكتروني للمستخدم</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new_password" style="color: var(--text);">كلمة المرور *</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password"
+                                       style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <small style="color: var(--text-muted);">كلمة المرور للدخول (حد أدنى 8 أحرف)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new_full_name" style="color: var(--text);">الاسم الكامل</label>
+                                <input type="text" class="form-control" id="new_full_name" name="new_full_name"
+                                       style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                                <small style="color: var(--text-muted);">الاسم الكامل للمستخدم</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- صورة المكتب -->
+                <h4 style="color: var(--text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                    🖼️ صورة المكتب
+                </h4>
+                
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="image" style="color: var(--text);">صورة المكتب</label>
+                            <input type="file" class="form-control" id="image" name="image"
+                                   style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);">
+                            <small style="color: var(--text-muted);">PNG, JPG (حد أقصى 2MB)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الأزرار -->
+                <div style="display: flex; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                    <button type="submit" class="btn btn-primary">
+                        ➕ إنشاء المكتب
+                    </button>
+                    <a href="{% url 'super_admin_offices_list' %}" class="btn btn-outline">
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- مساعدة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h4 style="color: var(--text); margin-bottom: 15px;">💡 نصائح مهمة</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="font-size: 1.2rem; margin-bottom: 5px;">🔖</div>
+                    <div style="font-weight: 700; color: var(--text);">رقم البحث</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">اختر رقماً فريداً وسهل التذكر للمكتب لسهولة البحث</div>
+                </div>
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="font-size: 1.2rem; margin-bottom: 5px;">🔗</div>
+                    <div style="font-weight: 700; color: var(--text);">الرابط المختصر</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">استخدم اسم قصير بالإنجليزية للرابط المختصر</div>
+                </div>
+                <div style="background: var(--bg-elevated); padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="font-size: 1.2rem; margin-bottom: 5px;">👤</div>
+                    <div style="font-weight: 700; color: var(--text);">المالك</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">تعيين مالك للمكتب يساعد في إدارة الصلاحيات</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleOwnerFields() {
+    const ownerType = document.getElementById('owner_type').value;
+    const existingOwnerField = document.getElementById('existing-owner-field');
+    const newOwnerFields = document.getElementById('new-owner-fields');
+
+    if (ownerType === 'existing') {
+        existingOwnerField.style.display = 'block';
+        newOwnerFields.style.display = 'none';
+    } else {
+        existingOwnerField.style.display = 'none';
+        newOwnerFields.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

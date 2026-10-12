@@ -1,0 +1,833 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Properties" %} - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #4F46E5;
+        --secondary-color: #10B981;
+        --accent-color: #F59E0B;
+        --dark-bg: #1F2937;
+        --light-bg: #F9FAFB;
+        --border-color: #E5E7EB;
+        --text-primary: #111827;
+        --text-secondary: #6B7280;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--light-bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #7C3AED 100%);
+        color: white;
+        padding: 4rem 0 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .header-content {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .header-content h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .header-content p {
+        font-size: 1.125rem;
+        opacity: 0.9;
+    }
+
+    /* Search Bar */
+    .search-container {
+        max-width: 1280px;
+        margin: -3rem auto 2rem;
+        padding: 0 1rem;
+    }
+
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .search-form {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+    }
+
+    .search-input-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .search-btn {
+        padding: 0.875rem 2rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        white-space: nowrap;
+    }
+
+    .search-btn:hover {
+        background: #4338CA;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Filters */
+    .filters-section {
+        max-width: 1280px;
+        margin: 0 auto 2rem;
+        padding: 0 1rem;
+    }
+
+    .filters-toggle {
+        background: white;
+        border: 2px solid var(--border-color);
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .filters-toggle:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .filters-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        box-shadow: var(--shadow-md);
+        display: none;
+    }
+
+    .filters-panel.active {
+        display: block;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .filter-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .filter-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .filter-option {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+        font-size: 0.875rem;
+    }
+
+    .filter-option:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .filter-option.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+
+    /* Properties Grid */
+    .properties-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1rem 4rem;
+    }
+
+    .properties-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .results-count {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .sort-select {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        background: white;
+    }
+
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+
+    /* Property Card */
+    .property-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+    .property-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .property-image {
+        position: relative;
+        width: 100%;
+        height: 240px;
+        overflow: hidden;
+    }
+
+    .property-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .property-card:hover .property-image img {
+        transform: scale(1.1);
+    }
+
+    .property-badges {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+
+    .badge-featured {
+        background: rgba(245, 158, 11, 0.9);
+        color: white;
+    }
+
+    .badge-verified {
+        background: rgba(16, 185, 129, 0.9);
+        color: white;
+    }
+
+    .badge-urgent {
+        background: rgba(239, 68, 68, 0.9);
+        color: white;
+    }
+
+    .property-actions {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+        background: white;
+        transform: scale(1.1);
+    }
+
+    .action-btn.active {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .property-content {
+        padding: 1.5rem;
+    }
+
+    .property-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .property-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .property-location {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .property-features {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .property-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        margin-top: 1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 3rem;
+    }
+
+    .page-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+
+    .page-btn:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .page-btn.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+
+    /* Loading State */
+    .loading {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 48px;
+        height: 48px;
+        border: 4px solid var(--border-color);
+        border-top-color: var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .empty-state-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-text {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content h1 {
+            font-size: 2rem;
+        }
+
+        .search-form {
+            grid-template-columns: 1fr;
+        }
+
+        .search-input-group {
+            flex-direction: column;
+        }
+
+        .search-input {
+            min-width: 100%;
+        }
+
+        .properties-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .properties-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+    }
+
+    /* RTL Support */
+    [dir="rtl"] .property-badges {
+        left: auto;
+        right: 1rem;
+    }
+
+    [dir="rtl"] .property-actions {
+        right: auto;
+        left: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>🏡 {% trans "Discover Your Dream Property" %}</h1>
+        <p>{% trans "Browse thousands of properties across Iraq" %}</p>
+    </div>
+</div>
+
+<div class="search-container">
+    <div class="search-card">
+        <form class="search-form" id="search-form">
+            <div class="search-input-group">
+                <input type="text" class="search-input" placeholder="{% trans 'Search by location, property type...' %}" name="q" id="search-query">
+                <select class="search-input" name="governorate" id="governorate-select">
+                    <option value="">{% trans "All Governorates" %}</option>
+                    {% for code, name in governorates %}
+                    <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <select class="search-input" name="property_type" id="type-select">
+                    <option value="">{% trans "All Types" %}</option>
+                    {% for code, name in property_types %}
+                    <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="search-btn">
+                🔍 {% trans "Search" %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="filters-section">
+    <button class="filters-toggle" id="filters-toggle">
+        ⚙️ {% trans "Advanced Filters" %}
+    </button>
+    <div class="filters-panel" id="filters-panel">
+        <div class="filter-group">
+            <label class="filter-label">{% trans "Price Range" %}</label>
+            <div class="filter-options">
+                <input type="number" class="search-input" style="max-width: 150px;" placeholder="{% trans 'Min Price' %}" name="min_price">
+                <input type="number" class="search-input" style="max-width: 150px;" placeholder="{% trans 'Max Price' %}" name="max_price">
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">{% trans "Rooms" %}</label>
+            <div class="filter-options">
+                <button type="button" class="filter-option" data-filter="rooms" data-value="1">1</button>
+                <button type="button" class="filter-option" data-filter="rooms" data-value="2">2</button>
+                <button type="button" class="filter-option" data-filter="rooms" data-value="3">3</button>
+                <button type="button" class="filter-option" data-filter="rooms" data-value="4">4+</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">{% trans "Features" %}</label>
+            <div class="filter-options">
+                <button type="button" class="filter-option" data-filter="has_garden" data-value="true">🌳 {% trans "Garden" %}</button>
+                <button type="button" class="filter-option" data-filter="has_parking" data-value="true">🚗 {% trans "Parking" %}</button>
+                <button type="button" class="filter-option" data-filter="has_elevator" data-value="true">🛗 {% trans "Elevator" %}</button>
+                <button type="button" class="filter-option" data-filter="has_swimming_pool" data-value="true">🏊 {% trans "Pool" %}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="properties-container">
+    <div class="properties-header">
+        <div class="results-count" id="results-count">
+            {% trans "Loading properties..." %}
+        </div>
+        <select class="sort-select" id="sort-select">
+            <option value="relevance">{% trans "Most Relevant" %}</option>
+            <option value="newest">{% trans "Newest First" %}</option>
+            <option value="price_asc">{% trans "Price: Low to High" %}</option>
+            <option value="price_desc">{% trans "Price: High to Low" %}</option>
+            <option value="popular">{% trans "Most Popular" %}</option>
+        </select>
+    </div>
+
+    <div class="properties-grid" id="properties-grid">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentPage = 1;
+    let currentFilters = {};
+
+    // Load properties
+    function loadProperties() {
+        const grid = document.getElementById('properties-grid');
+        grid.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        const params = new URLSearchParams({
+            page: currentPage,
+            per_page: 12,
+            ...currentFilters
+        });
+
+        fetch(`/api/v1/properties/?${params}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderProperties(data.data);
+                    renderPagination(data.pagination);
+                    updateResultsCount(data.pagination.total_count);
+                } else {
+                    showEmptyState();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showEmptyState();
+            });
+    }
+
+    // Render properties
+    function renderProperties(properties) {
+        const grid = document.getElementById('properties-grid');
+        
+        if (properties.length === 0) {
+            showEmptyState();
+            return;
+        }
+
+        grid.innerHTML = properties.map(property => `
+            <div class="property-card" onclick="window.location.href='${property.url}'">
+                <div class="property-image">
+                    <img src="${property.main_image || '/static/img/placeholder-property.jpg'}" alt="${property.title}">
+                    <div class="property-badges">
+                        ${property.is_featured ? '<span class="badge badge-featured">⭐ مميز</span>' : ''}
+                        ${property.is_verified ? '<span class="badge badge-verified">✓ موثق</span>' : ''}
+                    </div>
+                    <div class="property-actions">
+                        <button class="action-btn ${property.user_interaction?.liked ? 'active' : ''}" onclick="event.stopPropagation(); toggleLike(${property.id})">
+                            ❤️
+                        </button>
+                        <button class="action-btn ${property.user_interaction?.saved ? 'active' : ''}" onclick="event.stopPropagation(); toggleSave(${property.id})">
+                            🔖
+                        </button>
+                    </div>
+                </div>
+                <div class="property-content">
+                    <div class="property-price">
+                        ${property.price ? property.price.toLocaleString() + ' IQD' : 'السعر عند الاستفسار'}
+                    </div>
+                    <h3 class="property-title">${property.title}</h3>
+                    <div class="property-location">
+                        📍 ${property.location.district || property.location.city}, ${property.location.governorate}
+                    </div>
+                    <div class="property-features">
+                        ${property.area ? `<div class="feature-item">📏 ${property.area} م²</div>` : ''}
+                        ${property.rooms ? `<div class="feature-item">🛏️ ${property.rooms}</div>` : ''}
+                        ${property.bathrooms ? `<div class="feature-item">🚿 ${property.bathrooms}</div>` : ''}
+                    </div>
+                    <div class="property-stats">
+                        <div class="stat-item">👁️ ${property.views_count || 0}</div>
+                        <div class="stat-item">❤️ ${property.likes_count || 0}</div>
+                        <div class="stat-item">🔖 ${property.saves_count || 0}</div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Show empty state
+    function showEmptyState() {
+        const grid = document.getElementById('properties-grid');
+        grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-state-icon">🏠</div>
+                <h3 class="empty-state-title">لم يتم العثور على عقارات</h3>
+                <p class="empty-state-text">جرب تغيير معايير البحث أو الفلاتر</p>
+            </div>
+        `;
+    }
+
+    // Render pagination
+    function renderPagination(pagination) {
+        const container = document.getElementById('pagination');
+        
+        if (!pagination || pagination.total_pages <= 1) {
+            container.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+        
+        if (pagination.has_previous) {
+            html += `<button class="page-btn" onclick="goToPage(${pagination.page - 1})">السابق</button>`;
+        }
+
+        for (let i = 1; i <= Math.min(pagination.total_pages, 5); i++) {
+            html += `<button class="page-btn ${i === pagination.page ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        }
+
+        if (pagination.has_next) {
+            html += `<button class="page-btn" onclick="goToPage(${pagination.page + 1})">التالي</button>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+    // Update results count
+    function updateResultsCount(count) {
+        document.getElementById('results-count').textContent = `${count} عقار متاح`;
+    }
+
+    // Go to page
+    window.goToPage = function(page) {
+        currentPage = page;
+        loadProperties();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Toggle filters
+    document.getElementById('filters-toggle').addEventListener('click', function() {
+        document.getElementById('filters-panel').classList.toggle('active');
+    });
+
+    // Handle filter options
+    document.querySelectorAll('.filter-option').forEach(option => {
+        option.addEventListener('click', function() {
+            this.classList.toggle('active');
+            const filter = this.dataset.filter;
+            const value = this.dataset.value;
+            
+            if (this.classList.contains('active')) {
+                currentFilters[filter] = value;
+            } else {
+                delete currentFilters[filter];
+            }
+            
+            currentPage = 1;
+            loadProperties();
+        });
+    });
+
+    // Handle search form
+    document.getElementById('search-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        currentFilters.q = document.getElementById('search-query').value;
+        currentFilters.governorate = document.getElementById('governorate-select').value;
+        currentFilters.property_type = document.getElementById('type-select').value;
+        currentPage = 1;
+        loadProperties();
+    });
+
+    // Handle sort change
+    document.getElementById('sort-select').addEventListener('change', function() {
+        currentFilters.sort_by = this.value;
+        currentPage = 1;
+        loadProperties();
+    });
+
+    // Like/Save functions
+    window.toggleLike = function(propertyId) {
+        fetch(`/api/v1/properties/${propertyId}/like/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadProperties();
+            }
+        });
+    };
+
+    window.toggleSave = function(propertyId) {
+        fetch(`/api/v1/properties/${propertyId}/save/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadProperties();
+            }
+        });
+    };
+
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Initial load
+    loadProperties();
+});
+</script>
+{% endblock %}

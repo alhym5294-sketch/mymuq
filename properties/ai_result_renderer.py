@@ -5,9 +5,21 @@ Supports multiple content types with appropriate formatting
 """
 
 from typing import Dict, List, Optional, Any
+from decimal import Decimal
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _format_amount(value) -> str:
+    """Format a monetary/numeric value with thousands separators.
+
+    Non-numeric values fall back to str() so a missing attribute never
+    crashes card rendering (e.g. prices stored as strings).
+    """
+    if isinstance(value, (int, float, Decimal)):
+        return f"{value:,}"
+    return str(value)
 
 
 class ResultRenderer:

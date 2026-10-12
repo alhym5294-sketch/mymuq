@@ -9,46 +9,10 @@
     <div class="header-badge"><span class="badge-icon">👤</span><span>لوحة الدلال</span></div>
     <h1>{{ broker.display_name }}</h1>
     <p>
-      {{ broker.get_role_display }} — {% if broker.subscription_plan %}{{ broker.subscription_plan.name }}{% else %}غير مشترك{% endif %}
-      {% if broker.is_verified %}<span class="verified-badge">✅ دلال موثق</span>{% endif %}
-    </p>
-    <div class="dashboard-quick-links">
-      <a href="{% url 'add_property' %}" class="btn btn-sm btn-primary">
-        <span>➕</span> إضافة عقار
-      </a>
-      <a href="{% url 'broker_messages' %}" class="btn btn-sm btn-outline">
-        <span>💬</span> الرسائل {% if unread_messages > 0 %}<span class="badge">{{ unread_messages }}</span>{% endif %}
-      </a>
-      <a href="{% url 'broker_bulk_messaging' %}" class="btn btn-sm btn-success">
-        <span>📤</span> مراسلة جماعية
-      </a>
-      <a href="{% url 'properties_map' %}" class="btn btn-sm btn-outline">
-        <span>🗺️</span> الخريطة
-      </a>
-      {% if broker_channel %}
-      <a href="{% url 'broker_channel_settings' %}" class="btn btn-sm btn-outline">
-        <span>📺</span> قناتي
-      </a>
-      {% endif %}
-    </div>
-  </div>
-
-  <!-- Subscription Info Card -->
-  <div class="form-card" style="margin-top:1.5rem; background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 140, 90, 0.05) 50%, rgba(255, 107, 53, 0.1) 100%);">
-    <h3>📊 معلومات الاشتراك</h3>
-    <div class="dashboard-stats" style="margin-top:1rem">
-      <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-content"><div class="stat-number">{% if property_limit == 'inf' %}غير محدود{% else %}{{ property_limit }}{% endif %}</div><div class="stat-label">الحد الأقصى للعقارات</div></div></div>
+      {{ broker.get_role_display }} — 
+      </div><div class="stat-label">الحد الأقصى للعقارات</div></div></div>
       <div class="stat-card"><div class="stat-icon">🏠</div><div class="stat-content"><div class="stat-number">{{ stats.total_properties }}</div><div class="stat-label">العقارات المنشورة</div></div></div>
-      <div class="stat-card"><div class="stat-icon">➕</div><div class="stat-content"><div class="stat-number">{% if remaining_properties == 'inf' %}غير محدود{% else %}{{ remaining_properties }}{% endif %}</div><div class="stat-label">المتبقي</div></div></div>
-      <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-content"><div class="stat-number">{% if days_elapsed is None %}—{% else %}{{ days_elapsed }}{% endif %}</div><div class="stat-label">الأيام المنقضية</div></div></div>
-      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-content"><div class="stat-number">{% if days_remaining is None %}—{% elif days_remaining == 0 %}منتهي{% else %}{{ days_remaining }}{% endif %}</div><div class="stat-label">الأيام المتبقية</div></div></div>
-      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-content"><div class="stat-number">{{ subscription_status }}</div><div class="stat-label">حالة الاشتراك</div></div></div>
-    </div>
-    {% if not can_add_property %}
-    <div class="alert alert-warning" style="margin-top:1rem; padding:1rem; background:rgba(255, 193, 7, 0.1); border:1px solid rgba(255, 193, 7, 0.3); border-radius:8px;">
-      ⚠️ انتهت صلاحية اشتراكك أو وصلت إلى الحد الأقصى للعقارات. يرجى التجديد للاستمرار.
-    </div>
-    {% endif %}
+      <div class="stat-card"><div class="stat-icon">➕</div><div class="stat-content"><div class="stat-number">
   </div>
 
   <!-- Standalone Page Settings -->
@@ -107,10 +71,7 @@
         <div class="action-icon">👥</div>
         <div class="action-text">إدارة الدلالين</div>
       </a>
-      <a href="{% url 'subscription_plans_list' %}" class="quick-action-card">
-        <div class="action-icon">⭐</div>
-        <div class="action-text">تجديد الاشتراك</div>
-      </a>
+      
       <a href="{% url 'broker_channel_settings' %}" class="quick-action-card">
         <div class="action-icon">📺</div>
         <div class="action-text">إعدادات القناة</div>

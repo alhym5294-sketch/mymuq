@@ -1,0 +1,174 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}المهام الإدارية - Super Admin{% endblock %}
+
+{% block super_admin_content %}
+<div class="super-admin-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-section">
+                <h1 class="dashboard-title">📋 المهام الإدارية</h1>
+                <p class="dashboard-subtitle">إدارة ومتابعة المهام الإدارية والصيانة</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'super_admin_create_task' %}" class="btn btn-modern btn-primary">
+                    <i class="fas fa-plus"></i> إنشاء مهمة جديدة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">نوع المهمة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?type='+this.value">
+                            <option value="all" {% if task_type == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="user_management" {% if task_type == 'user_management' %}selected{% endif %}>إدارة المستخدمين</option>
+                            <option value="content_moderation" {% if task_type == 'content_moderation' %}selected{% endif %}>مراجعة المحتوى</option>
+                            <option value="system_maintenance" {% if task_type == 'system_maintenance' %}selected{% endif %}>صيانة النظام</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الأولوية:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?priority='+this.value+'&type={{ task_type }}'">
+                            <option value="all" {% if priority == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="low" {% if priority == 'low' %}selected{% endif %}>منخفض</option>
+                            <option value="medium" {% if priority == 'medium' %}selected{% endif %}>متوسط</option>
+                            <option value="high" {% if priority == 'high' %}selected{% endif %}>عالي</option>
+                            <option value="urgent" {% if priority == 'urgent' %}selected{% endif %}>طارئ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); margin-right: 10px;">الحالة:</label>
+                        <select class="form-control" style="display: inline-block; width: auto;" onchange="window.location.href='?status='+this.value+'&type={{ task_type }}&priority={{ priority }}'">
+                            <option value="all" {% if status == 'all' %}selected{% endif %}>الكل</option>
+                            <option value="pending" {% if status == 'pending' %}selected{% endif %}>قيد الانتظار</option>
+                            <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>قيد التنفيذ</option>
+                            <option value="completed" {% if status == 'completed' %}selected{% endif %}>مكتمل</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row" style="margin-bottom: 20px;">
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ type_counts.all }}</div>
+                <div style="color: var(--text-muted);">إجمالي المهام</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">{{ status_counts.pending }}</div>
+                <div style="color: var(--text-muted);">قيد الانتظار</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--info);">{{ status_counts.in_progress }}</div>
+                <div style="color: var(--text-muted);">قيد التنفيذ</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ status_counts.completed }}</div>
+                <div style="color: var(--text-muted);">مكتمل</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="stat-card">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>الأولوية</th>
+                            <th>الحالة</th>
+                            <th>التقدم</th>
+                            <th>المعين إلى</th>
+                            <th>الوقت</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in page_obj %}
+                        <tr>
+                            <td>
+                                <strong>{{ task.title }}</strong>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">{{ task.description|truncatewords:10 }}</div>
+                            </td>
+                            <td>{{ task.get_task_type_display }}</td>
+                            <td>
+                                <span class="badge" style="background: var(--bg-elevated); padding: 5px 10px; border-radius: 5px;">
+                                    {{ task.get_priority_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ task.status }}">
+                                    {{ task.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="background: var(--bg-alt); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: var(--primary); height: 100%; width: {{ task.progress }}%;"></div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ task.progress }}%</div>
+                            </td>
+                            <td>
+                                {% if task.assigned_to %}
+                                {{ task.assigned_to.username }}
+                                {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ task.created_at|timesince }} ago</td>
+                            <td>
+                                <a href="{% url 'super_admin_task_detail' task.id %}" class="btn btn-modern btn-sm btn-outline">
+                                    عرض التفاصيل
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-tasks" style="font-size: 48px; color: var(--text-muted); margin-bottom: 15px;"></i>
+                                <p style="color: var(--text-muted);">لا توجد مهام</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div style="text-align: center; margin-top: 20px;">
+                    <nav>
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                            <li><a href="?page={{ page_obj.previous_page_number }}&type={{ task_type }}&priority={{ priority }}&status={{ status }}">السابق</a></li>
+                            {% endif %}
+                            <li><span class="current">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span></li>
+                            {% if page_obj.has_next %}
+                            <li><a href="?page={{ page_obj.next_page_number }}&type={{ task_type }}&priority={{ priority }}&status={{ status }}">التالي</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

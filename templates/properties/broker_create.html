@@ -16,6 +16,11 @@
         <label>{{ field.label }}{% if field.field.required %} *{% endif %}</label>
         {{ field }}
         {% if field.errors %}<div class="alert alert-error">{{ field.errors.0 }}</div>{% endif %}
+        {% if field.name == 'office' %}
+        <small style="color:var(--text-muted);font-size:0.85rem;margin-top:5px;display:block;">
+          إذا كان لديك مكتب، سيتم ربط الدلال به تلقائياً
+        </small>
+        {% endif %}
       </div>
       {% endfor %}
       <button type="submit" class="btn btn-primary">إنشاء الحساب</button>

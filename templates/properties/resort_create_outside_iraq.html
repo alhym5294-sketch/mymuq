@@ -8,14 +8,8 @@
 <div class="resort-outside-actions" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding: 15px; background: rgba(76, 175, 80, 0.1); border: 2px solid rgba(76, 175, 80, 0.3); border-radius: 12px;">
   <h4 style="margin: 0 0 10px 0; color: #4CAF50; font-size: 1rem;">🌍🏝️ صفحات المنتجعات خارج العراق</h4>
   <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-    <a href="{% url 'dallal_resort_outside_create' %}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%); border: none;">
-      🟩 إنشاء صفحة منتجع خارج العراق
-    </a>
-    <a href="{% url 'broker_resorts_outside' %}" class="btn btn-secondary btn-sm" style="background: #388E3C; border: 1px solid #43A047;">
-      🟦 إنشاء منشور داخل منتجع
-    </a>
-    <a href="{% url 'broker_manage_resorts_outside' %}" class="btn btn-secondary btn-sm" style="background: #388E3C; border: 1px solid #43A047;">
-      🟪 إدارة صفحات المنتجعات
+    <a href="{% url 'resorts_outside_iraq' %}" class="btn btn-secondary btn-sm" style="background: #388E3C; border: 1px solid #43A047;">
+      🟦 عرض المنتجعات خارج العراق
     </a>
   </div>
 </div>
@@ -122,7 +116,7 @@
     background-color: #111111 !important;
     border-color: #FF7A00 !important;
     color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
     outline: none;
 }
 
@@ -395,6 +389,19 @@ select.form-control option {
                             <div class="form-group">
                                 <label for="{{ resort_form.check_out_time.id_for_label }}" class="form-label">وقت تسجيل الخروج</label>
                                 {{ resort_form.check_out_time }}
+                            </div>
+                        </div>
+                        
+                        <!-- Publication Duration -->
+                        <h3 class="section-title">
+                            <i class="fas fa-clock section-icon"></i>
+                            مدة النشر
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label class="form-label">مدة النشر (أيام) <span class="required">*</span></label>
+                                <input type="number" name="publication_days" class="form-control" value="30" placeholder="30" min="1" max="30" required>
+                                <small style="color: rgba(255,255,255,0.6); display: block; margin-top: 5px;">مدة ظهور الإعلان (من 1 إلى 30 يوماً كحد أقصى ويُحذف الإعلان بعدها تلقائياً)</small>
                             </div>
                         </div>
                         

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dalal-pwa-v1';
+const CACHE_NAME = 'dalal-pwa-v2';
 const OFFLINE_URL = '/offline/';
 const PRECACHE_URLS = [
   '/',
@@ -28,60 +28,65 @@ self.addEventListener('activate', (event) => {
 });
 
 // Push Notification Handler
+// Payload structure (set by properties/web_push_service.py build_payload):
+// { title, body, icon, badge, link, notification_id, type, data, actions, timestamp }
 self.addEventListener('push', (event) => {
   if (!event.data) {
     return;
   }
 
-  const data = event.data.json();
+  let payload = {};
+  try {
+    payload = event.data.json();
+  } catch (e) {
+    payload = { title: 'إشعار جديد', body: event.data.text() || '' };
+  }
+
   const options = {
-    body: data.message || '',
-    icon: '/static/images/favicon.svg',
-    badge: '/static/images/favicon.svg',
+    body: payload.body || payload.message || '',
+    icon: payload.icon || '/static/images/favicon.svg',
+    badge: payload.badge || '/static/images/favicon.svg',
     vibrate: [200, 100, 200],
     data: {
-      link: data.link || '/',
-      notificationId: data.notificationId
+      link: payload.link || payload.data?.link || '/',
+      notification_id: payload.notification_id || null,
+      type: payload.type || ''
     },
-    actions: [
-      {
-        action: 'view',
-        title: 'عرض',
-        icon: '/static/images/favicon.svg'
-      },
-      {
-        action: 'close',
-        title: 'إغلاق',
-        icon: '/static/images/favicon.svg'
-      }
-    ],
-    requireInteraction: true,
-    tag: data.notificationId || 'default'
+    tag: payload.notification_id ? ('n' + payload.notification_id) : 'dalal-default'
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'إشعار جديد', options)
+    self.registration.showNotification(payload.title || 'إشعار جديد', options)
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((clients) => {
+        clients.forEach((client) => {
+          client.postMessage({ type: 'push_received', payload: payload });
+        });
+      })
   );
 });
 
-// Notification Click Handler
+// Notification Click Handler - open/focus the correct internal page
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const link = (event.notification.data && event.notification.data.link) || '/';
 
-  if (event.action === 'view') {
-    const link = event.notification.data.link || '/';
-    event.waitUntil(
-      clients.openWindow(link)
-    );
-  } else if (event.action === 'close') {
-    // Just close the notification
-  } else {
-    // Default click behavior
-    const link = event.notification.data.link || '/';
-    event.waitUntil(
-      clients.openWindow(link)
-    );
-  }
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        try {
+          const samePath = new URL(client.url).pathname === new URL(link, self.location.origin).pathname;
+          if (samePath) {
+            return client.focus();
+          }
+        } catch (e) { /* ignore malformed URLs */ }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(link);
+      }
+      return undefined;
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {

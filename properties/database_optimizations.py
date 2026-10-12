@@ -2,6 +2,8 @@
 Database optimization utilities and indexes for improved performance.
 """
 
+import logging
+
 from django.db import connection, models
 from django.db.models import Index, Func
 from django.db.models.functions import Lower, Upper
@@ -10,6 +12,8 @@ try:
     from .sql_security import SQLValidator
 except ImportError:
     SQLValidator = None
+
+logger = logging.getLogger(__name__)
 
 
 class TrigramSimilarity(Func):
@@ -234,7 +238,7 @@ class QueryOptimizer:
         
         return queryset.select_related('user').prefetch_related('properties').only(
             'id', 'office_name', 'phone', 'governorate', 'is_verified',
-            'is_active', 'subscription_plan', 'subscription_expires_at',
+            'is_active', 'is_verified', 'is_active',
             'user__username', 'user__email'
         )
     

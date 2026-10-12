@@ -1,0 +1,87 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}إنشاء تنبيه أداء - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #1a1a2e;">📈 إنشاء تنبيه أداء جديد</h2>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>نوع التنبيه *</label>
+                    <select name="alert_type" class="form-control" required>
+                        {% for type_value, type_label in metric_types %}
+                        <option value="{{ type_value }}">{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>الحد *</label>
+                    <input type="number" name="threshold" class="form-control" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>عامل المقارنة</label>
+                    <select name="operator" class="form-control">
+                        <option value=">">أكبر من</option>
+                        <option value="<">أقل من</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" checked>
+                        نشط
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="send_notification" checked>
+                        إرسال إشعار
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>إشعار المستخدمين</label>
+                    <select name="notify_users" class="form-control" multiple>
+                        {% for admin in super_admins %}
+                        <option value="{{ admin.id }}">{{ admin.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">اضغط Ctrl لاختيار أكثر من مستخدم</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">إنشاء التنبيه</button>
+                <a href="{% url 'super_admin_performance_alerts' %}" class="btn btn-secondary">إلغاء</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h4>معلومات المساعدة</h4>
+            <p>تنبيهات الأداء تساعدك في مراقبة مقاييس النظام المختلفة وإشعارك عند تجاوز الحدود المحددة.</p>
+            
+            <h5>أنواع المقاييس:</h5>
+            <ul>
+                {% for type_value, type_label in metric_types %}
+                <li>{{ type_label }}</li>
+                {% endfor %}
+            </ul>
+            
+            <h5>مثال:</h5>
+            <p>إذا قمت بإنشاء تنبيه لوقت الاستجابة أكبر من 1000ms، سيتم إشعارك عندما يتجاوز وقت الاستجابة هذا الحد.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

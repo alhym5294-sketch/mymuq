@@ -1,7 +1,7 @@
 """نماذج إدارة نظام الدلال"""
 
 from django import forms
-from .models import DallalGlobalSettings, BasicDallalSettings, PremiumDallalSettings, DallalSubscription, TravelCompany, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderReview
+from .models import DallalGlobalSettings, BasicDallalSettings, PremiumDallalSettings, TravelCompany, ServiceProviderPage, ServiceProviderService, ServiceBooking, ServiceProviderReview
 
 
 class DallalGlobalSettingsForm(forms.ModelForm):
@@ -48,19 +48,6 @@ class PremiumDallalSettingsForm(forms.ModelForm):
         }
 
 
-class DallalSubscriptionForm(forms.ModelForm):
-    class Meta:
-        model = DallalSubscription
-        fields = ['broker', 'subscription_type', 'start_date', 'end_date', 'auto_renewal']
-        widgets = {
-            'broker': forms.Select(attrs={'class': 'form-control'}),
-            'subscription_type': forms.Select(attrs={'class': 'form-control'}),
-            'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'end_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'auto_renewal': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-        }
-
-
 class TravelCompanyForm(forms.ModelForm):
     """نموذج إنشاء شركة سفر للدلالين"""
     class Meta:
@@ -70,6 +57,7 @@ class TravelCompanyForm(forms.ModelForm):
             'phone', 'whatsapp', 'email', 'website',
             'facebook', 'instagram', 'twitter', 'telegram',
             'governorate', 'city', 'address',
+            'latitude', 'longitude',
             'cover_image', 'logo',
         ]
         widgets = {
@@ -87,6 +75,8 @@ class TravelCompanyForm(forms.ModelForm):
             'governorate': forms.Select(attrs={'class': 'form-control', 'placeholder': 'اختر المحافظة'}),
             'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'اسم المدينة'}),
             'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'العنوان التفصيلي'}),
+            'latitude': forms.NumberInput(attrs={'class': 'form-control', 'step': 'any', 'placeholder': 'خط العرض'}),
+            'longitude': forms.NumberInput(attrs={'class': 'form-control', 'step': 'any', 'placeholder': 'خط الطول'}),
             'cover_image': forms.FileInput(attrs={'class': 'form-control'}),
             'logo': forms.FileInput(attrs={'class': 'form-control'}),
         }
@@ -112,6 +102,8 @@ class TravelCompanyForm(forms.ModelForm):
         self.fields['twitter'].required = False
         self.fields['telegram'].required = False
         self.fields['whatsapp'].required = False
+        self.fields['latitude'].required = False
+        self.fields['longitude'].required = False
         
         # Add empty label for select fields
         self.fields['company_type'].empty_label = 'اختر نوع الشركة'

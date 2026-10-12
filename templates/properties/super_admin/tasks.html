@@ -1,0 +1,241 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}المهام - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">✅ إدارة المهام</h2>
+            <a href="{% url 'super_admin_create_task' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إنشاء مهمة جديدة
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات سريعة -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">{{ status_counts.all }}</div>
+            <div class="stat-label">إجمالي المهام</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ status_counts.pending }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-value">{{ status_counts.in_progress }}</div>
+            <div class="stat-label">قيد التنفيذ</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ status_counts.completed }}</div>
+            <div class="stat-label">مكتمل</div>
+        </div>
+    </div>
+</div>
+
+<!-- تنبيه المهام المتأخرة -->
+{% if overdue_tasks > 0 %}
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> 
+            لديك {{ overdue_tasks }} مهمة متأخرة تحتاج انتباهك!
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- أدوات الفلترة -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3">
+                    <label>الحالة:</label>
+                    <select name="status" class="form-control" onchange="window.location.href='{% url 'super_admin_tasks' %}?status='+this.value">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>الكل</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>قيد الانتظار</option>
+                        <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>قيد التنفيذ</option>
+                        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>مكتمل</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>الأولوية:</label>
+                    <select name="priority" class="form-control" onchange="window.location.href='{% url 'super_admin_tasks' %}?priority='+this.value">
+                        <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>الكل</option>
+                        <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>عاجل</option>
+                        <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>عالي</option>
+                        <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>متوسط</option>
+                        <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>منخفض</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>النوع:</label>
+                    <select name="type" class="form-control" onchange="window.location.href='{% url 'super_admin_tasks' %}?type='+this.value">
+                        <option value="all" {% if type_filter == 'all' %}selected{% endif %}>الكل</option>
+                        {% for type_value, type_label in task_types %}
+                        <option value="{{ type_value }}" {% if type_filter == type_value %}selected{% endif %}>{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>التعيين:</label>
+                    <select name="assigned" class="form-control" onchange="window.location.href='{% url 'super_admin_tasks' %}?assigned='+this.value">
+                        <option value="all" {% if assigned_filter == 'all' %}selected{% endif %}>الكل</option>
+                        <option value="me" {% if assigned_filter == 'me' %}selected{% endif %}>المسندة إلي</option>
+                        <option value="unassigned" {% if assigned_filter == 'unassigned' %}selected{% endif %}>غير مسندة</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- قائمة المهام -->
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>الحالة</th>
+                            <th>الأولوية</th>
+                            <th>مسند إلى</th>
+                            <th>تاريخ الاستحقاق</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in page_obj %}
+                        <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+                            <td>
+                                <strong>{{ task.title }}</strong>
+                                <br><small class="text-muted">{{ task.description|truncatewords:10 }}</small>
+                            </td>
+                            <td>{{ task.get_task_type_display }}</td>
+                            <td>
+                                {% if task.status == 'pending' %}
+                                <span class="badge badge-secondary">قيد الانتظار</span>
+                                {% elif task.status == 'in_progress' %}
+                                <span class="badge badge-warning">قيد التنفيذ</span>
+                                {% elif task.status == 'completed' %}
+                                <span class="badge badge-success">مكتمل</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ task.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if task.priority == 'urgent' %}
+                                <span class="badge badge-danger">عاجل</span>
+                                {% elif task.priority == 'high' %}
+                                <span class="badge badge-warning">عالي</span>
+                                {% elif task.priority == 'medium' %}
+                                <span class="badge badge-info">متوسط</span>
+                                {% else %}
+                                <span class="badge badge-secondary">منخفض</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ task.assigned_to.username if task.assigned_to else 'غير مسند' }}</td>
+                            <td>
+                                {% if task.due_date %}
+                                {{ task.due_date|date:"Y-m-d" }}
+                                {% if task.is_overdue %}
+                                <span class="badge badge-danger">متأخرة</span>
+                                {% endif %}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'super_admin_task_detail' task.id %}" class="btn btn-sm btn-info" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if task.status == 'pending' %}
+                                    <button class="btn btn-sm btn-warning" onclick="updateTaskStatus({{ task.id }}, 'in_progress')" title="بدء التنفيذ">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% if task.status == 'in_progress' %}
+                                    <button class="btn btn-sm btn-success" onclick="updateTaskStatus({{ task.id }}, 'completed')" title="إكمال">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                    <a href="{% url 'super_admin_delete_task' task.id %}" class="btn btn-sm btn-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="page-link">السابق</a>
+                {% endif %}
+                
+                <span class="page-item active">
+                    <span class="page-link">{{ page_obj.number }}</span>
+                </span>
+                
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="page-link">التالي</a>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد مهام حالياً. ابدأ بإنشاء مهمة جديدة.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateTaskStatus(taskId, newStatus) {
+    fetch(`{% url 'super_admin_update_task_status' 0 %}`.replace('0', taskId), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('فشل: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ: ' + error);
+    });
+}
+</script>
+{% endblock %}

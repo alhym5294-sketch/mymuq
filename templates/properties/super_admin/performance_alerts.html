@@ -1,0 +1,72 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تنبيهات الأداء - لوحة SuperAdmin{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #1a1a2e;">📈 تنبيهات الأداء</h2>
+            <a href="{% url 'super_admin_create_performance_alert' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إنشاء تنبيه جديد
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+        <div class="stat-card">
+            {% if alerts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>الحد</th>
+                            <th>العامل</th>
+                            <th>إرسال إشعار</th>
+                            <th>الحالة</th>
+                            <th>آخر تفعيل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>{{ alert.get_alert_type_display }}</td>
+                            <td>{{ alert.threshold }}</td>
+                            <td>{{ alert.operator }}</td>
+                            <td>
+                                {% if alert.send_notification %}
+                                <span class="badge badge-success">نعم</span>
+                                {% else %}
+                                <span class="badge badge-secondary">لا</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if alert.is_active %}
+                                <span class="badge badge-success">نشط</span>
+                                {% else %}
+                                <span class="badge badge-secondary">معطل</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ alert.last_triggered|timesince|default:"-" }} ago</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-warning">تعديل</button>
+                                    <button class="btn btn-sm btn-danger">حذف</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">لا توجد تنبيهات أداء حالياً. ابدأ بإنشاء تنبيه جديد.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

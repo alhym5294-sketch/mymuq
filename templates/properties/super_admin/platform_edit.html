@@ -1,0 +1,148 @@
+{% extends "properties/super_admin/base.html" %}
+
+{% block title %}تعديل المنصة - {{ platform.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">تعديل المنصة: {{ platform.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name">اسم المنصة *</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ platform.name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="slug">الرابط المختصر *</label>
+                                    <input type="text" class="form-control" id="slug" name="slug" value="{{ platform.slug }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">وصف المنصة</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ platform.description }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="domain">النطاق الرئيسي</label>
+                                    <input type="text" class="form-control" id="domain" name="domain" value="{{ platform.domain }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="subdomain">النطاق الفرعي</label>
+                                    <input type="text" class="form-control" id="subdomain" name="subdomain" value="{{ platform.subdomain }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="status">الحالة</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="active" {% if platform.status == 'active' %}selected{% endif %}>نشط</option>
+                                        <option value="inactive" {% if platform.status == 'inactive' %}selected{% endif %}>غير نشط</option>
+                                        <option value="suspended" {% if platform.status == 'suspended' %}selected{% endif %}>معلق</option>
+                                        <option value="maintenance" {% if platform.status == 'maintenance' %}selected{% endif %}>صيانة</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="theme">السمة</label>
+                                    <select class="form-control" id="theme" name="theme">
+                                        <option value="default" {% if platform.theme == 'default' %}selected{% endif %}>الافتراضي</option>
+                                        <option value="dark" {% if platform.theme == 'dark' %}selected{% endif %}>داكن</option>
+                                        <option value="light" {% if platform.theme == 'light' %}selected{% endif %}>فاتح</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="primary_color">اللون الأساسي</label>
+                                    <input type="color" class="form-control" id="primary_color" name="primary_color" value="{{ platform.primary_color }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="contact_email">البريد الإلكتروني للتواصل</label>
+                                    <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ platform.contact_email }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="contact_phone">رقم الهاتف</label>
+                                    <input type="text" class="form-control" id="contact_phone" name="contact_phone" value="{{ platform.contact_phone }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">الحدود والقيود</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="max_users">الحد الأقصى للمستخدمين</label>
+                                    <input type="number" class="form-control" id="max_users" name="max_users" value="{{ platform.max_users }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="max_properties">الحد الأقصى للعقارات</label>
+                                    <input type="number" class="form-control" id="max_properties" name="max_properties" value="{{ platform.max_properties }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="max_storage_mb">الحد الأقصى للتخزين (ميجابايت)</label>
+                                    <input type="number" class="form-control" id="max_storage_mb" name="max_storage_mb" value="{{ platform.max_storage_mb }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="tax_rate">نسبة الضريبة (%)</label>
+                                    <input type="number" step="0.01" class="form-control" id="tax_rate" name="tax_rate" value="{{ platform.tax_rate }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="commission_rate">نسبة العمولة (%)</label>
+                                    <input type="number" step="0.01" class="form-control" id="commission_rate" name="commission_rate" value="{{ platform.commission_rate }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> حفظ التغييرات
+                            </button>
+                            <a href="{% url 'super_admin_platform_detail' platform.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

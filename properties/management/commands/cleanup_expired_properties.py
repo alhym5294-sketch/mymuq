@@ -50,11 +50,11 @@ class Command(BaseCommand):
         for property in expired_properties:
             try:
                 broker = Broker.objects.filter(user=property.owner).first()
-                if broker and broker.is_subscription_expired():
-                    if not dry_run:
-                        property.freeze('انتهاء الاشتراك')
-                    frozen_count += 1
-                    self.stdout.write(f'  - Frozen: {property.display_title or property.title}')
+                # Subscription check removed - no longer freezing based on subscription
+                if not dry_run:
+                    property.freeze('انتهى وقت النشر')
+                frozen_count += 1
+                self.stdout.write(f'  - Frozen: {property.display_title or property.title}')
             except Exception as e:
                 self.stdout.write(f'  - Error freezing {property.id}: {str(e)}')
 

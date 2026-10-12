@@ -1,440 +1,590 @@
-# دلال (Dalal) Platform - Deployment Guide
+# 🚀 دليل النشر والتشغيل - Deployment Guide
 
-This guide provides comprehensive instructions for deploying the Dalal real estate platform to Railway and GitHub Pages.
-
-## Table of Contents
-
-1. [Railway Deployment](#railway-deployment)
-2. [GitHub Pages Deployment](#github-pages-deployment)
-3. [Docker Deployment](#docker-deployment)
-4. [Environment Configuration](#environment-configuration)
-5. [Troubleshooting](#troubleshooting)
+## نظام العقارات المتطور v2.0
 
 ---
 
-## Railway Deployment
+## 📋 المتطلبات | Requirements
 
-Railway is recommended for the main application deployment with PostgreSQL and Redis support.
+### متطلبات النظام
 
-### Prerequisites
+```
+- Python >= 3.9
+- Django >= 4.2
+- PostgreSQL >= 13 (أو MySQL >= 8.0)
+- Redis >= 6.0 (للـ Cache)
+- Nginx (للإنتاج)
+- Gunicorn/uWSGI (للإنتاج)
+```
 
-- Railway account (free tier available)
-- GitHub repository with the project code
-- Railway CLI or GitHub integration
-
-### Step 1: Create Railway Project
-
-1. Go to [railway.app](https://railway.app)
-2. Click "New Project" → "Deploy from GitHub repo"
-3. Select your repository
-4. Railway will automatically detect the Python application
-
-### Step 2: Configure Services
-
-#### Database Service
-1. Add a PostgreSQL service
-2. Set environment variables:
-   - `POSTGRES_USER`: your_username
-   - `POSTGRES_PASSWORD`: your_password
-   - `POSTGRES_DB`: dalal_db
-
-#### Redis Service (for WebSocket support)
-1. Add a Redis service
-2. Note the Redis connection URL
-
-#### Main Application Service
-1. Configure the Python service with these environment variables:
+### مكتبات Python
 
 ```bash
+pip install -r requirements.txt
+```
+
+**ملف requirements.txt يجب أن يحتوي على:**
+```
+Django>=4.2.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+django-redis>=5.2.0
+psycopg2-binary>=2.9.0
+Pillow>=10.0.0
+python-decouple>=3.8
+gunicorn>=20.1.0
+whitenoise>=6.4.0
+```
+
+---
+
+## 🔧 الإعداد الأولي | Initial Setup
+
+### 1. استنساخ المشروع
+
+```bash
+git clone <repository-url>
+cd moq-main
+```
+
+### 2. إنشاء البيئة الافتراضية
+
+```bash
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# Linux/Mac
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. تثبيت المتطلبات
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. إعداد قاعدة البيانات
+
+#### PostgreSQL (موصى به للإنتاج)
+
+```sql
+CREATE DATABASE moq_db;
+CREATE USER moq_user WITH PASSWORD 'secure_password';
+GRANT ALL PRIVILEGES ON DATABASE moq_db TO moq_user;
+```
+
+#### في settings.py
+
+```python
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'moq_db',
+        'USER': 'moq_user',
+        'PASSWORD': 'secure_password',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+```
+
+### 5. إعداد Redis
+
+```bash
+# Windows: تحميل وتثبيت من https://github.com/microsoftarchive/redis/releases
+# Linux: 
+sudo apt-get install redis-server
+sudo systemctl start redis
+
+# في settings.py:
+```
+
+```python
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        }
+    }
+}
+```
+
+### 6. إعداد المتغيرات البيئية
+
+إنشاء ملف `.env` في المجلد الجذري:
+
+```env
 # Django Settings
-DEBUG=False
-SECRET_KEY=your-secure-secret-key-here
-DJANGO_SETTINGS_MODULE=dalal_project.settings
-ALLOWED_HOSTS=your-railway-domain.railway.app
+SECRET_KEY=your-secret-key-here-change-in-production
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 
 # Database
-DATABASE_URL=postgresql://username:password@host:port/database_name
+DB_NAME=moq_db
+DB_USER=moq_user
+DB_PASSWORD=secure_password
+DB_HOST=localhost
+DB_PORT=5432
 
-# Redis (for WebSocket)
-REDIS_URL=redis://your-redis-url
-USE_WEBSOCKETS=True
+# Redis
+REDIS_URL=redis://127.0.0.1:6379/1
 
-# AI Configuration (optional)
-AI_ENABLED=False
-AI_PROVIDER=openai
-OPENAI_API_KEY=your-openai-api-key
-
-# Email (optional)
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+# Email Settings
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
 EMAIL_USE_TLS=True
 EMAIL_HOST_USER=your-email@gmail.com
 EMAIL_HOST_PASSWORD=your-app-password
 
-# File Storage (optional)
-CDN_ENABLED=False
-CLOUDINARY_CLOUD_NAME=your-cloud-name
-CLOUDINARY_API_KEY=your-api-key
-CLOUDINARY_API_SECRET=your-api-secret
+# AWS S3 (اختياري للملفات)
+AWS_ACCESS_KEY_ID=your-key
+AWS_SECRET_ACCESS_KEY=your-secret
+AWS_STORAGE_BUCKET_NAME=your-bucket
+AWS_S3_REGION_NAME=us-east-1
+
+# Security
+CSRF_COOKIE_SECURE=True
+SESSION_COOKIE_SECURE=True
+SECURE_SSL_REDIRECT=True
 ```
 
-### Step 3: Deploy
-
-1. Click "Deploy" on your main service
-2. Railway will automatically:
-   - Install dependencies from requirements.txt
-   - Run migrations
-   - Collect static files
-   - Start the Gunicorn server
-
-### Step 4: Verify Deployment
-
-1. Check the deployment logs for any errors
-2. Visit your Railway domain URL
-3. Test the application functionality
-
-### Step 5: Custom Domain (Optional)
-
-1. Go to your service settings
-2. Click "Domains"
-3. Add your custom domain
-4. Update DNS records as instructed
-
----
-
-## GitHub Pages Deployment
-
-GitHub Pages is used for serving static assets (CSS, JS, images) separately from the main application.
-
-### Prerequisites
-
-- GitHub repository
-- GitHub Pages enabled
-
-### Step 1: Enable GitHub Pages
-
-1. Go to your repository on GitHub
-2. Navigate to Settings → Pages
-3. Source: Deploy from a branch
-4. Branch: `main`
-5. Folder: `/staticfiles`
-
-### Step 2: Configure Workflow
-
-The GitHub Actions workflow (`.github/workflows/github-pages.yml`) will automatically:
-- Build static files
-- Deploy them to GitHub Pages
-
-### Step 3: Trigger Deployment
-
-1. Push to the `main` branch
-2. The workflow will automatically run
-3. Static files will be available at `https://yourusername.github.io/your-repo/`
-
-### Step 4: Update Settings
-
-Update `dalal_project/settings.py` to use GitHub Pages CDN:
-
-```python
-# In production, use GitHub Pages for static files
-if not DEBUG:
-    STATIC_URL = 'https://yourusername.github.io/your-repo/static/'
-```
-
----
-
-## Docker Deployment
-
-For local development or self-hosted deployment.
-
-### Step 1: Build Docker Image
+### 7. تطبيق الترحيلات
 
 ```bash
-docker build -t dalal-platform:latest .
+python manage.py makemigrations
+python manage.py migrate
 ```
 
-### Step 2: Run with Docker Compose
+### 8. إنشاء المستخدم الأساسي
 
 ```bash
-# Copy environment template
-cp .env.example .env
-
-# Edit .env with your configuration
-nano .env
-
-# Start services
-docker-compose up -d
-
-# Run migrations
-docker-compose exec web python manage.py migrate
-
-# Create superuser
-docker-compose exec web python manage.py createsuperuser
-
-# Collect static files
-docker-compose exec web python manage.py collectstatic
+python manage.py createsuperuser
 ```
 
-### Step 3: Access Application
-
-- Main application: http://localhost:8000
-- Nginx proxy: http://localhost
-
-### Step 4: Stop Services
+### 9. جمع الملفات الثابتة
 
 ```bash
-docker-compose down
+python manage.py collectstatic --no-input
 ```
 
 ---
 
-## Environment Configuration
+## 🏃 التشغيل | Running
 
-### Required Environment Variables
+### Development Mode
 
 ```bash
-# Core Django
-DEBUG=False
-SECRET_KEY=your-secure-secret-key
-DJANGO_SETTINGS_MODULE=dalal_project.settings
-ALLOWED_HOSTS=your-domain.com,www.your-domain.com
-
-# Database (Required for Production)
-DATABASE_URL=postgresql://user:password@host:port/database
-
-# Redis (Required for WebSocket)
-REDIS_URL=redis://your-redis-url
-USE_WEBSOCKETS=True
+python manage.py runserver
 ```
 
-### Optional Environment Variables
+الوصول إلى: http://localhost:8000
+
+### Production Mode
+
+#### باستخدام Gunicorn
 
 ```bash
-# AI Features
-AI_ENABLED=False
-AI_PROVIDER=openai
-OPENAI_API_KEY=your-api-key
-
-# Email
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USE_TLS=True
-EMAIL_HOST_USER=your-email
-EMAIL_HOST_PASSWORD=your-password
-
-# File Storage
-CDN_ENABLED=False
-CLOUDINARY_CLOUD_NAME=your-cloud-name
-CLOUDINARY_API_KEY=your-api-key
-CLOUDINARY_API_SECRET=your-api-secret
-
-# Social Auth
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY=your-google-client-id
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET=your-google-client-secret
-SOCIAL_AUTH_FACEBOOK_KEY=your-facebook-app-id
-SOCIAL_AUTH_FACEBOOK_SECRET=your-facebook-app-secret
-
-# Push Notifications
-VAPID_PUBLIC_KEY=your-vapid-public-key
-VAPID_PRIVATE_KEY=your-vapid-private-key
-VAPID_CLAIM_EMAIL=your-email
+gunicorn moq.wsgi:application --bind 0.0.0.0:8000 --workers 4
 ```
 
----
+#### مع Nginx
 
-## Railway CI/CD Setup
+**ملف nginx.conf:**
 
-### GitHub Actions Integration
+```nginx
+upstream moq_app {
+    server 127.0.0.1:8000;
+}
 
-1. Go to repository Settings → Secrets and variables → Actions
-2. Add these secrets:
-   - `RAILWAY_TOKEN`: Your Railway API token
-   - `STAGING_URL`: Your Railway staging URL (optional)
-   - `PRODUCTION_URL`: Your Railway production URL (optional)
-   - `SLACK_WEBHOOK`: Slack webhook for notifications (optional)
+server {
+    listen 80;
+    server_name yourdomain.com;
 
-3. The workflow `.github/workflows/railway-deploy.yml` will automatically deploy on push to main/develop branches.
+    location = /favicon.ico { access_log off; log_not_found off; }
+    
+    location /static/ {
+        alias /path/to/moq-main/staticfiles/;
+    }
 
----
+    location /media/ {
+        alias /path/to/moq-main/media/;
+    }
 
-## Troubleshooting
-
-### Common Issues
-
-#### 1. Database Connection Error
-**Problem:** Application can't connect to PostgreSQL
-
-**Solution:**
-- Verify DATABASE_URL is correct
-- Check PostgreSQL service is running
-- Ensure firewall allows connection
-
-#### 2. Static Files Not Loading
-**Problem:** CSS/JS files not served
-
-**Solution:**
-- Run `python manage.py collectstatic`
-- Check STATIC_URL configuration
-- Verify file permissions
-
-#### 3. WebSocket Connection Failed
-**Problem:** WebSocket connections not working
-
-**Solution:**
-- Ensure REDIS_URL is set
-- Check USE_WEBSOCKETS=True
-- Verify Redis service is running
-
-#### 4. Migration Errors
-**Problem:** Migrations fail to apply
-
-**Solution:**
-- Check database connection
-- Run `python manage.py showmigrations`
-- For Railway, check if DATABASE_URL is set before deployment
-
-#### 5. Memory Issues
-**Problem:** Application runs out of memory
-
-**Solution:**
-- Reduce Gunicorn workers: `--workers 2`
-- Increase Railway service memory
-- Enable database connection pooling
-
----
-
-## Performance Optimization
-
-### Railway-Specific
-
-1. **Enable PostgreSQL Connection Pooling**
-   ```python
-   # In settings.py
-   DATABASES['default']['CONN_MAX_AGE'] = 600
-   ```
-
-2. **Configure Redis Caching**
-   ```python
-   CACHES = {
-       'default': {
-           'BACKEND': 'django_redis.cache.RedisCache',
-           'LOCATION': REDIS_URL,
-           'OPTIONS': {
-               'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-           }
-       }
-   }
-   ```
-
-3. **Enable CDN for Static Files**
-   - Configure Cloudinary or AWS S3
-   - Update STATIC_URL to point to CDN
-
----
-
-## Security Checklist
-
-Before deploying to production:
-
-- [ ] Set strong SECRET_KEY
-- [ ] Set DEBUG=False
-- [ ] Configure ALLOWED_HOSTS
-- [ ] Set up PostgreSQL (not SQLite)
-- [ ] Configure Redis for WebSocket
-- [ ] Enable SSL/HTTPS
-- [ ] Set up CORS properly
-- [ ] Configure email backend
-- [ ] Enable CSRF protection
-- [ ] Set up monitoring
-- [ ] Configure backups
-- [ ] Remove sensitive data from code
-- [ ] Update .env.example with real values
-
----
-
-## Monitoring and Logging
-
-### Railway Monitoring
-
-1. Go to your service in Railway
-2. View metrics in the "Metrics" tab
-3. Check logs in the "Logs" tab
-4. Set up alerts for CPU/memory usage
-
-### Application Logging
-
-```python
-# In settings.py
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': '/app/logs/django.log',
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-    },
+    location / {
+        proxy_pass http://moq_app;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 }
 ```
 
----
+#### Systemd Service
 
-## Backup Strategy
+**ملف /etc/systemd/system/moq.service:**
 
-### Railway Backup
+```ini
+[Unit]
+Description=Moq Platform Django Application
+After=network.target
 
-Railway automatically backs up PostgreSQL databases. To restore:
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/moq-main
+ExecStart=/path/to/venv/bin/gunicorn moq.wsgi:application \
+    --bind 127.0.0.1:8000 \
+    --workers 4 \
+    --timeout 120 \
+    --access-logfile /var/log/moq/access.log \
+    --error-logfile /var/log/moq/error.log
 
-1. Go to your PostgreSQL service
-2. Click "Backups"
-3. Select a backup to restore
-
-### Manual Backup
+[Install]
+WantedBy=multi-user.target
+```
 
 ```bash
-# Backup database
-docker-compose exec db pg_dump -U dalal_user dalal_db > backup.sql
-
-# Restore database
-docker-compose exec -T db psql -U dalal_user dalal_db < backup.sql
+sudo systemctl daemon-reload
+sudo systemctl start moq
+sudo systemctl enable moq
 ```
 
 ---
 
-## Cost Estimation
+## 📊 إعداد المهام الدورية | Scheduled Tasks
 
-### Railway Free Tier
+### Celery (للمهام الخلفية)
 
-- PostgreSQL: Free (1GB storage)
-- Redis: Free (256MB memory)
-- Application: $5/month (512MB RAM, 0.5 vCPU)
+**تثبيت:**
+```bash
+pip install celery redis
+```
 
-### Estimated Monthly Costs
+**إعداد Celery في settings.py:**
+```python
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+```
 
-- Development: $5-10/month
-- Production: $20-50/month (depending on scale)
+**إنشاء ملف celery.py:**
+```python
+from celery import Celery
+import os
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'moq.settings')
+
+app = Celery('moq')
+app.config_from_object('django.conf:settings', namespace='CELERY')
+app.autodiscover_tasks()
+```
+
+**تشغيل Celery:**
+```bash
+celery -A moq worker -l info
+```
+
+### Django-Cron (بديل بسيط)
+
+**مهام دورية في cron.py:**
+```python
+from django_cron import CronJobBase, Schedule
+from properties.property_analytics import PropertyAnalytics
+
+class UpdatePropertyAnalytics(CronJobBase):
+    RUN_EVERY_MINS = 60  # كل ساعة
+    
+    schedule = Schedule(run_every_mins=RUN_EVERY_MINS)
+    code = 'properties.update_analytics'
+    
+    def do(self):
+        # تحديث التحليلات
+        from properties.models import Property
+        properties = Property.objects.filter(status='published')
+        
+        for prop in properties:
+            analytics = PropertyAnalytics(prop)
+            # حفظ النتائج في Cache
+            pass
+```
 
 ---
 
-## Support
+## 🔐 الأمان | Security
 
-For issues or questions:
+### إعدادات Django للإنتاج
 
-1. Check Railway documentation: https://docs.railway.app
-2. Check GitHub Pages documentation: https://docs.github.com/pages
-3. Review Django deployment guide: https://docs.djangoproject.com/en/stable/howto/deployment/
+```python
+# settings.py
+
+# Security
+DEBUG = False
+ALLOWED_HOSTS = ['yourdomain.com', 'www.yourdomain.com']
+
+# HTTPS
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+
+# HSTS
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
+# Password Validation
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 8}
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
+
+# CORS
+CORS_ALLOWED_ORIGINS = [
+    "https://yourdomain.com",
+    "https://www.yourdomain.com",
+]
+
+# Rate Limiting
+RATELIMIT_ENABLE = True
+RATELIMIT_USE_CACHE = 'default'
+```
+
+### Firewall
+
+```bash
+# UFW (Ubuntu)
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 22/tcp
+sudo ufw enable
+```
 
 ---
 
-**Last Updated:** 2026-09-05  
-**Version:** 1.0
+## 📈 المراقبة | Monitoring
+
+### Django Debug Toolbar (Development)
+
+```bash
+pip install django-debug-toolbar
+```
+
+### Sentry (Production Error Tracking)
+
+```bash
+pip install sentry-sdk
+```
+
+```python
+# settings.py
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
+
+sentry_sdk.init(
+    dsn="your-sentry-dsn",
+    integrations=[DjangoIntegration()],
+    traces_sample_rate=1.0,
+    send_default_pii=True
+)
+```
+
+### Prometheus + Grafana
+
+```bash
+pip install django-prometheus
+```
+
+---
+
+## 🔄 التحديثات | Updates
+
+### سحب التحديثات
+
+```bash
+git pull origin main
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --no-input
+sudo systemctl restart moq
+```
+
+### النسخ الاحتياطي
+
+```bash
+# Database Backup
+pg_dump moq_db > backup_$(date +%Y%m%d_%H%M%S).sql
+
+# Files Backup
+tar -czf media_backup_$(date +%Y%m%d_%H%M%S).tar.gz media/
+```
+
+---
+
+## 🧪 الاختبار | Testing
+
+### تشغيل الاختبارات
+
+```bash
+# All tests
+python manage.py test
+
+# Specific app
+python manage.py test properties
+
+# With coverage
+pip install coverage
+coverage run --source='.' manage.py test
+coverage report
+coverage html
+```
+
+### تشغيل الاختبارات الجديدة
+
+```bash
+python manage.py test properties.test_modern_features
+```
+
+---
+
+## 📱 الأداء | Performance
+
+### تحسينات قاعدة البيانات
+
+```sql
+-- إنشاء Indexes
+CREATE INDEX idx_property_status ON properties_property(status);
+CREATE INDEX idx_property_governorate ON properties_property(governorate);
+CREATE INDEX idx_property_type ON properties_property(property_type);
+CREATE INDEX idx_property_price ON properties_property(price);
+CREATE INDEX idx_property_created ON properties_property(created_at);
+
+-- تحليل الجداول
+ANALYZE properties_property;
+```
+
+### تحسينات Django
+
+```python
+# settings.py
+
+# Database Connection Pooling
+DATABASES = {
+    'default': {
+        # ...
+        'CONN_MAX_AGE': 600,  # 10 minutes
+    }
+}
+
+# Template Caching
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'OPTIONS': {
+            'loaders': [
+                ('django.template.loaders.cached.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ],
+        },
+    },
+]
+
+# Session Backend
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "default"
+```
+
+---
+
+## 🌐 CDN (اختياري)
+
+### Cloudflare
+
+1. أضف موقعك إلى Cloudflare
+2. غيّر الـ DNS
+3. فعّل SSL/TLS
+4. فعّل Page Rules للتحكم في الـ Cache
+
+### AWS CloudFront
+
+```python
+# settings.py
+AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
+STATIC_URL = f'https://{AWS_CLOUDFRONT_DOMAIN}/static/'
+MEDIA_URL = f'https://{AWS_CLOUDFRONT_DOMAIN}/media/'
+```
+
+---
+
+## ✅ قائمة التحقق قبل النشر | Pre-Deployment Checklist
+
+- [ ] تم تغيير SECRET_KEY
+- [ ] DEBUG = False
+- [ ] تم إعداد ALLOWED_HOSTS
+- [ ] تم إعداد قاعدة البيانات للإنتاج
+- [ ] تم إعداد Redis
+- [ ] تم جمع الملفات الثابتة
+- [ ] تم تطبيق جميع الترحيلات
+- [ ] تم اختبار جميع الميزات
+- [ ] تم إعداد النسخ الاحتياطي التلقائي
+- [ ] تم إعداد SSL/HTTPS
+- [ ] تم إعداد المراقبة والسجلات
+- [ ] تم إعداد Firewall
+- [ ] تم اختبار الأداء
+
+---
+
+## 📞 المساعدة | Support
+
+عند مواجهة مشاكل:
+
+1. تحقق من السجلات (Logs)
+```bash
+tail -f /var/log/moq/error.log
+```
+
+2. تشخيص Django
+```bash
+python manage.py check --deploy
+```
+
+3. اتصل بالدعم الفني
+
+---
+
+## 📚 موارد إضافية | Additional Resources
+
+- [Django Documentation](https://docs.djangoproject.com/)
+- [Django REST Framework](https://www.django-rest-framework.org/)
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
+- [Redis Documentation](https://redis.io/documentation)
+- [Nginx Documentation](https://nginx.org/en/docs/)
+
+---
+
+<div align="center">
+
+**✨ نتمنى لك تجربة نشر ناجحة! ✨**
+
+</div>

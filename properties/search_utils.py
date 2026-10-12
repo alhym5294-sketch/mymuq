@@ -3,7 +3,7 @@ Advanced search and filtering utilities for properties
 """
 from django.db.models import Q, Count, Avg, F
 from django.db.models.functions import Coalesce
-from .models import Property, PropertyRating, BrokerRating
+from .models import Property, PropertyRating, BrokerRating, Broker
 from .cache_utils import cache_result
 
 

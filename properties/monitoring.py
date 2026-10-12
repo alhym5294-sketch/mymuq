@@ -158,6 +158,7 @@ class SystemHealthChecker:
             from .ai_conversation_manager import conversation_manager
             from .ai_agent_loop import ai_agent
             from .ai_agent_tools import tool_registry
+            from .ai_smart_intent_detection import intent_detector
             
             # Test intent detection
             start_time = time.time()

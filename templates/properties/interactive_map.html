@@ -3,6 +3,9 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
 <link rel="stylesheet" href="{% static 'css/interactive-map.css' %}" />
 {% endblock %}
 
@@ -125,6 +128,55 @@
           <input type="checkbox" id="markers-toggle" checked>
           <span>علامات العقارات</span>
         </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="price-labels-toggle">
+          <span>عرض الأسعار على العلامات</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Map Style -->
+    <div class="sidebar-section">
+      <h3>🎨 نمط الخريطة</h3>
+      <div class="map-style-selector">
+        <select id="map-style-select" class="form-control">
+          <option value="dark">ليلية (موصى به)</option>
+          <option value="light">عادية</option>
+          <option value="satellite">قمرية</option>
+          <option value="terrain">تضاريس</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Drawing Tools -->
+    <div class="sidebar-section">
+      <h3>✏️ أدوات الرسم</h3>
+      <div class="drawing-tools">
+        <button type="button" class="btn btn-outline" id="draw-polygon-btn" style="width: 100%; margin-bottom: 8px;">
+          <span>⬡</span> رسم منطقة
+        </button>
+        <button type="button" class="btn btn-outline" id="draw-circle-btn" style="width: 100%; margin-bottom: 8px;">
+          <span>⭕</span> رسم دائرة
+        </button>
+        <button type="button" class="btn btn-outline" id="draw-rectangle-btn" style="width: 100%; margin-bottom: 8px;">
+          <span>⬜</span> رسم مستطيل
+        </button>
+        <button type="button" class="btn btn-outline" id="clear-drawings-btn" style="width: 100%;">
+          <span>🗑️</span> مسح الرسومات
+        </button>
+        <button type="button" class="btn btn-primary" id="search-in-area-btn" style="width: 100%; margin-top: 8px;">
+          <span>🔍</span> بحث في المنطقة المرسومة
+        </button>
+      </div>
+      <div id="area-measurement" class="area-measurement hidden">
+        <div class="stat-item">
+          <span class="stat-label">المساحة:</span>
+          <span class="stat-value" id="measured-area">-</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">المحيط:</span>
+          <span class="stat-value" id="measured-perimeter">-</span>
+        </div>
       </div>
     </div>
 
@@ -176,6 +228,19 @@
       </div>
     </div>
 
+    <!-- Favorite Areas -->
+    <div class="sidebar-section">
+      <h3>⭐ المناطق المفضلة</h3>
+      <div class="favorite-areas">
+        <button type="button" class="btn btn-primary" id="save-current-area-btn" style="width: 100%; margin-bottom: 8px;">
+          <span>💾</span> حفظ المنطقة الحالية
+        </button>
+        <div id="favorite-areas-list" class="favorite-areas-list">
+          <!-- Saved areas will be loaded here -->
+        </div>
+      </div>
+    </div>
+
     <!-- Statistics -->
     <div class="sidebar-section">
       <h3>📈 إحصائيات المنطقة</h3>
@@ -202,15 +267,33 @@
     
     <!-- Map Controls -->
     <div class="map-controls">
-      <button type="button" class="map-control-btn" id="toggle-sidebar" title="إظهار/إخفاء الشريط الجانبي">
-        <span>☰</span>
-      </button>
-      <button type="button" class="map-control-btn" id="clear-filters" title="مسح الفلاتر">
-        <span>🗑️</span>
-      </button>
-      <button type="button" class="map-control-btn" id="refresh-map" title="تحديث الخريطة">
-        <span>🔄</span>
-      </button>
+      <div class="settings-dropdown" id="settings-dropdown">
+        <button type="button" class="map-control-btn settings-btn" id="settings-toggle" title="الإعدادات">
+          <span>⚙️</span>
+        </button>
+        <div class="settings-menu" id="settings-menu">
+          <button type="button" class="settings-menu-item" id="toggle-sidebar" title="إظهار/إخفاء الشريط الجانبي">
+            <span>☰</span>
+            <span>الشريط الجانبي</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="clear-filters" title="مسح الفلاتر">
+            <span>🗑️</span>
+            <span>مسح الفلاتر</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="refresh-map" title="تحديث الخريطة">
+            <span>🔄</span>
+            <span>تحديث الخريطة</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="clear-routes" title="مسح المسارات">
+            <span>🛣️</span>
+            <span>مسح المسارات</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="export-map" title="تصدير الخريطة">
+            <span>📥</span>
+            <span>تصدير الخريطة</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Property Info Popup -->
@@ -254,6 +337,7 @@
         <div class="popup-footer">
           <a href="#" class="btn btn-primary" id="popup-view-btn">عرض التفاصيل</a>
           <button type="button" class="btn btn-outline" id="popup-favorite-btn">❤️ حفظ</button>
+          <button type="button" class="btn btn-outline" id="popup-directions-btn">🗺️ المسار</button>
         </div>
       </div>
     </div>
@@ -270,5 +354,7 @@
 
 {% block extra_js %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="{% static 'js/interactive-map.js' %}"></script>
 {% endblock %}

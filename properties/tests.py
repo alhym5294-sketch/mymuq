@@ -114,35 +114,26 @@ class MessageModelTest(TestCase):
             password='senderpass123'
         )
         
-        self.property = Property.objects.create(
-            title='Test Property',
-            type='apartment',
-            status='ready',
-            location='Baghdad',
-            area=100,
-            price=100000000,
-            description='Test',
-            phone='07712345678',
-            governorate='BAG',
-            owner=self.user
+        self.recipient = User.objects.create_user(
+            username='recipient',
+            email='recipient@example.com',
+            password='recipientpass123'
         )
         
         self.message = Message.objects.create(
-            name='Test Sender',
-            email='test@example.com',
-            phone='07712345678',
-            message='I am interested in this property',
-            property=self.property
+            sender=self.user,
+            recipient=self.recipient,
+            content='I am interested in this property'
         )
     
     def test_message_creation(self):
         """Test message creation"""
-        self.assertEqual(self.message.name, 'Test Sender')
+        self.assertEqual(self.message.sender, self.user)
         self.assertFalse(self.message.is_read)
     
     def test_message_str(self):
         """Test message string representation"""
-        expected = f"{self.message.name} - {self.message.property.title}"
+        expected = f'رسالة {self.message.id} من {self.user.username}'
         self.assertEqual(str(self.message), expected)
 
 

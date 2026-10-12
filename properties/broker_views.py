@@ -6,8 +6,9 @@ import string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db import models
 from django.db.models import Sum, Count, Q
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -15,8 +16,9 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .broker_forms import BrokerCreateForm, BrokerEditForm, BrokerJoinForm, MessageReplyForm, OfficeForm
 from .decorators import broker_required, manage_brokers_required
 from .forms import OfficePresenceForm, QuickStatusForm, PresenceNotificationForm, BrokerNotificationSettingsForm, HotelPageForm, HotelPostForm, HotelRoomForm, HotelOfferForm, HotelBookingForm, ServiceProviderPageForm, ServiceProviderWorkForm, ServiceProviderServiceForm, ServiceProviderGalleryForm, ServiceProviderVideoForm, ServiceProvider360Form, ServiceProviderRatingForm, ServiceProviderContactForm, ServiceProviderQuoteForm
-from .models import Broker, BrokerJoinRequest, Message, Office, Property, ActivityLog, Notification, OfficePresence, PresenceNotification, BrokerSubscription, BrokerNotificationSettings, BrokerSubscriptionStats, SubscriptionPlan, BrokerChannel, ChannelRating, ChannelReview, ChannelReviewReply, ChannelShare, ChannelFollow, ChannelSave, HotelPage, HotelPost, HotelRoom, HotelOffer, HotelFollower, HotelRating, ServiceProviderCategory, ServiceProviderPage, ServiceProviderWork, ServiceProviderService, ServiceProviderGallery, ServiceProviderVideo, ServiceProvider360, ServiceProviderFollower, ServiceProviderRating, ServiceProviderContact, ServiceProviderQuote
+from .models import Broker, BrokerJoinRequest, Message, Office, Property, ActivityLog, Notification, OfficePresence, PresenceNotification, BrokerNotificationSettings, BrokerChannel, ChannelRating, ChannelReview, ChannelReviewReply, ChannelShare, ChannelFollow, ChannelSave, HotelBooking, HotelPage, HotelPost, HotelRoom, HotelOffer, HotelFollower, HotelRating, ServiceProviderCategory, ServiceProviderPage, ServiceProviderWork, ServiceProviderService, ServiceProviderGallery, ServiceProviderVideo, ServiceProvider360, ServiceProviderFollower, ServiceProviderRating, ServiceProviderContact, ServiceProviderQuote
 from .permissions import (
+    can_manage_brokers,
     can_manage_join_requests,
     get_accessible_messages,
     get_accessible_properties,
@@ -166,10 +168,35 @@ def broker_join(request):
     if request.method == 'POST':
         form = BrokerJoinForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            join_request = form.save()
+            
+            # إرسال إشعار إلى SuperAdmin
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            from .super_admin_helpers import is_super_admin
+            from .models import Notification
+            
+            super_admins = [u for u in User.objects.all() if is_super_admin(u)]
+            
+            if super_admins:
+                for admin in super_admins:
+                    Notification.create(
+                        user=admin,
+                        notification_type='broker_join_request',
+                        title='طلب انضمام دلال جديد',
+                        message=f'طلب انضمام جديد من {join_request.name} - {join_request.phone}',
+                        link=f'/dashboard/broker-join-requests/{join_request.id}/',
+                        metadata={
+                            'request_id': join_request.id,
+                            'name': join_request.name,
+                            'phone': join_request.phone,
+                            'governorate': join_request.governorate
+                        }
+                    )
+            
             messages.success(
                 request,
-                'تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة والتواصل معك قريباً.'
+                'تم إرسال طلبك بنجاح! سيتم مراجعته من قبل SuperAdmin والتواصل معك قريباً.'
             )
             return redirect('broker_join')
         messages.error(request, 'يرجى تصحيح الأخطاء في النموذج')
@@ -202,11 +229,6 @@ def broker_panel(request):
     expired_properties = Property.objects.filter(broker=broker, status=Property.STATUS_EXPIRED).count()
     pending_approval_properties = Property.objects.filter(broker=broker, status=Property.STATUS_PENDING_APPROVAL).count()
     
-    # Enforce subscription expiry side-effects on every panel visit
-    try:
-        broker.check_subscription_status()
-    except Exception:
-        pass
     from .models import PropertyPayment
     total_payments = PropertyPayment.objects.filter(broker=broker).count()
     pending_payments = PropertyPayment.objects.filter(broker=broker, status=PropertyPayment.STATUS_PENDING).count()
@@ -332,7 +354,6 @@ def public_broker_search(request):
                 'is_verified': broker.is_verified,
                 'channel': channel_info,
                 'governorate': broker.governorate,
-                'subscription_plan': broker.subscription_plan.name if broker.subscription_plan else 'غير مشترك',
                 'services_offered': broker.services_offered if hasattr(broker, 'services_offered') and broker.services_offered else [],
                 'specialties': broker.specialties if hasattr(broker, 'specialties') and broker.specialties else [],
                 'company_name': broker.company_name if hasattr(broker, 'company_name') else broker.office_name,
@@ -382,17 +403,24 @@ def public_broker_search(request):
     return render(request, 'properties/public_broker_search.html', context)
 
 
+@login_required
 def broker_list(request):
     from django.db.models import Q
     from django.core.paginator import Paginator
     from django.utils import timezone
-
+    from .super_admin_helpers import is_super_admin
+    from .permissions import is_platform_admin
+    
+    # التحقق من أن المستخدم SuperAdmin أو Platform Admin
+    if not is_super_admin(request.user) and not is_platform_admin(request.user):
+        messages.error(request, 'ليس لديك صلاحية للوصول إلى هذه الصفحة')
+        return redirect('dashboard')
+    
     filter_type = request.GET.get('filter', 'all')
     search_query = request.GET.get('search', '')
     status_filter = request.GET.get('status', '')
     verified_filter = request.GET.get('verified', '')
     role_filter = request.GET.get('role', '')
-    subscription_filter = request.GET.get('subscription', '')
     governorate_filter = request.GET.get('governorate', '')
     sort_by = request.GET.get('sort', 'newest')
 
@@ -422,7 +450,8 @@ def broker_list(request):
     elif status_filter == 'inactive':
         brokers = brokers.filter(is_active=False)
     elif status_filter == 'expired':
-        brokers = brokers.filter(subscription_end_date__lt=timezone.now().date())
+        # Expired filter removed - no longer using subscriptions
+        pass
 
     logger.info(f"After status filter: {brokers.count()} brokers")
 
@@ -440,13 +469,7 @@ def broker_list(request):
     elif role_filter == 'sub':
         brokers = brokers.filter(role=Broker.ROLE_SUB)
 
-    # Subscription filter
-    if subscription_filter == 'no_subscription':
-        brokers = brokers.filter(subscription_plan__isnull=True)
-        logger.info(f"Filtering for no subscription: {brokers.count()} brokers")
-    elif subscription_filter:
-        brokers = brokers.filter(subscription_plan__name__icontains=subscription_filter)
-        logger.info(f"Filtering for subscription '{subscription_filter}': {brokers.count()} brokers")
+        # النشر الآن مفتوح داخل كل مكتب بدون قيود اشتراك
 
     # Governorate filter
     if governorate_filter:
@@ -514,14 +537,11 @@ def broker_list(request):
             'broker': b,
             'property_count': prop_count,
             'views': views,
-            'unread': b.unread_messages_count,
+            'unread': getattr(b, 'unread_messages_count', 0),
             'property_limit': b.get_property_limit(),
             'remaining_properties': b.get_remaining_properties(),
             'days_remaining': b.get_days_remaining(),
             'days_elapsed': b.get_days_elapsed(),
-            'subscription_status': b.get_subscription_status_display(),
-            'subscription_plan': b.subscription_plan.name if b.subscription_plan else 'غير مشترك',
-            'subscription_end_date': b.subscription_end_date,
             'properties_added': individual_stats.properties_added,
             'properties_deleted': individual_stats.properties_deleted,
             'total_views': individual_stats.total_views,
@@ -567,12 +587,7 @@ def broker_list(request):
     verified_percentage = (verified_brokers / total_brokers * 100) if total_brokers > 0 else 0
     active_percentage = (active_brokers / total_brokers * 100) if total_brokers > 0 else 0
     
-    # Calculate expired subscriptions
-    expired_subscriptions = brokers.filter(
-        subscription_end_date__lt=timezone.now().date(),
-        is_active=True
-    ).count()
-    
+            
     # Calculate total revenue from completed payments
     from .models import PropertyPayment
     total_revenue = PropertyPayment.objects.filter(
@@ -621,8 +636,7 @@ def broker_list(request):
         'status_filter': status_filter,
         'verified_filter': verified_filter,
         'role_filter': role_filter,
-        'subscription_filter': subscription_filter,
-        'governorate_filter': governorate_filter,
+                'governorate_filter': governorate_filter,
         'sort_by': sort_by,
         'total_brokers': total_brokers,
         'verified_brokers': verified_brokers,
@@ -632,9 +646,7 @@ def broker_list(request):
         'monthly_properties': monthly_properties,
         'verified_percentage': round(verified_percentage, 1),
         'active_percentage': round(active_percentage, 1),
-        'expired_subscriptions': expired_subscriptions,
-        'total_revenue': total_revenue,
-        'plans': SubscriptionPlan.objects.filter(is_active=True),
+                'total_revenue': total_revenue,
         'brokers': brokers_page,  # Pass paginated brokers object
         'broker_growth_data': broker_growth_data,
         'property_status_data': property_status_data,
@@ -673,9 +685,6 @@ def export_brokers(request):
             broker.phone,
             broker.governorate or '',
             broker.get_role_display(),
-            broker.subscription_plan.name if broker.subscription_plan else 'غير مشترك',
-            broker.get_subscription_status_display(),
-            broker.subscription_end_date.strftime('%Y-%m-%d') if broker.subscription_end_date else '',
             broker.get_property_limit() or '∞',
             broker.get_published_properties_count(),
             broker.get_remaining_properties(),
@@ -753,10 +762,7 @@ def broker_statistics(request):
         count=Count('id')
     ).order_by('role')
     
-    # إحصائيات الاشتراكات
-    subscription_stats = brokers.values('subscription_plan__name').annotate(
-        count=Count('id')
-    ).order_by('-count')
+    # إحصائيات أخرى (تم إزالة إحصائيات الاشتراكات)
     
     # إحصائيات العقارات
     total_properties = Property.objects.filter(
@@ -793,8 +799,7 @@ def broker_statistics(request):
         'verified_brokers': verified_brokers,
         'suspended_brokers': suspended_brokers,
         'role_stats': role_stats,
-        'subscription_stats': subscription_stats,
-        'total_properties': total_properties,
+                'total_properties': total_properties,
         'monthly_activities': monthly_activities,
         'top_brokers': top_brokers,
         'activity_stats': activity_stats,
@@ -902,8 +907,22 @@ def broker_create(request):
 
             creator_broker = get_broker(request.user)
             office = creator_broker.office if creator_broker else None
+            
+            # احصل على المكتب المختار من النموذج
+            selected_office_id = form.cleaned_data.get('office')
+            if selected_office_id:
+                office = Office.objects.get(id=selected_office_id)
+            
+            # إذا لم يتم اختيار مكتب، فحص إذا كان مالك مكتب (من SuperAdmin)
+            if not office:
+                office = Office.objects.filter(owner=request.user).first()
+            
             role = form.cleaned_data['role']
             office_name = form.cleaned_data.get('office_name', '')
+            
+            # إذا كان هناك مكتب، استخدم اسمه
+            if office:
+                office_name = office.name
 
             parent = None
             if role == Broker.ROLE_SUB and creator_broker and creator_broker.role == Broker.ROLE_MAIN:
@@ -1088,64 +1107,6 @@ def broker_delete(request, broker_id):
 
 @login_required
 @manage_brokers_required
-def broker_renew_subscription(request, broker_id):
-    broker = get_object_or_404(Broker, pk=broker_id)
-    managed = get_managed_brokers(request.user)
-    if not managed.filter(pk=broker_id).exists():
-        messages.error(request, 'ليس لديك صلاحية')
-        return redirect('broker_list')
-    
-    renew_type = request.POST.get('renew_type', 'time')
-    duration = request.POST.get('duration')
-    additional_properties = request.POST.get('additional_properties', 0)
-    plan_id = request.POST.get('plan_id')
-    
-    # Change subscription plan if specified
-    if plan_id:
-        try:
-            new_plan = SubscriptionPlan.objects.get(pk=plan_id)
-            broker.subscription_plan = new_plan
-            broker.save(update_fields=['subscription_plan'])
-        except SubscriptionPlan.DoesNotExist:
-            pass
-    
-    # Renew subscription based on type
-    if renew_type in ['time', 'both']:
-        if duration:
-            broker.renew_subscription(duration)
-    
-    # Add additional properties if specified
-    if renew_type in ['properties', 'both']:
-        if additional_properties and int(additional_properties) > 0:
-            current_limit = broker.custom_ads_limit or 0
-            broker.custom_ads_limit = current_limit + int(additional_properties)
-            broker.save(update_fields=['custom_ads_limit'])
-    
-    # Log activity
-    safe_log_activity(
-        user=request.user,
-        action='renew',
-        model_type='broker',
-        object_id=broker.id,
-        object_repr=broker.display_name,
-        description=f'تجديد اشتراك الدلال: {broker.display_name}',
-        ip_address=get_client_ip(request),
-        user_agent=request.META.get('HTTP_USER_AGENT', ''),
-        metadata={'renew_type': renew_type, 'duration': duration, 'additional_properties': additional_properties, 'plan_id': plan_id}
-    )
-    
-    # Create notification
-    Notification.create(
-        user=request.user,
-        notification_type='success',
-        title='تجديد اشتراك',
-        message=f'تم تجديد اشتراك الدلال {broker.display_name} بنجاح',
-        link=f'/dashboard/brokers/{broker.id}/edit/',
-        metadata={'broker_id': broker.id, 'broker_name': broker.display_name}
-    )
-    
-    messages.success(request, f'تم تجديد اشتراك الدلال {broker.display_name}')
-    return redirect('broker_list')
 
 
 @login_required
@@ -1278,6 +1239,16 @@ def broker_message_archive(request, message_id):
     return redirect('broker_messages')
 
 
+def _num(raw, cast):
+    """Parse a numeric GET parameter, returning None on garbage instead of a 500."""
+    if raw in (None, ''):
+        return None
+    try:
+        return cast(raw)
+    except (TypeError, ValueError):
+        return None
+
+
 def properties_map(request):
     """Enhanced properties map with AJAX support"""
     from django.core.paginator import Paginator
@@ -1308,11 +1279,15 @@ def properties_map(request):
     
     # Base queryset - get all public properties for map
     from django.db.models import Q
+    from .constants import PUBLIC_LISTING_STATUSES
+
     props = Property.objects.filter(
-        latitude__isnull=False, 
+        latitude__isnull=False,
         longitude__isnull=False,
-        status='active'
-    ).select_related('broker', 'owner').prefetch_related('gallery_images')
+        status__in=PUBLIC_LISTING_STATUSES,
+    ).exclude(
+        is_frozen=True
+    ).select_related('broker', 'owner', 'office').prefetch_related('gallery_images')
     
     # Apply country filter
     if country == 'خارج العراق':
@@ -1333,32 +1308,41 @@ def properties_map(request):
         props = props.filter(district=district)
     if category:
         props = props.filter(category=category)
-    if status:
+    # A visitor may narrow to one live state, but never to a non-public one.
+    if status and status in PUBLIC_LISTING_STATUSES:
         props = props.filter(status=status)
-    if price_min:
-        props = props.filter(price__gte=float(price_min))
-    if price_max:
-        props = props.filter(price__lte=float(price_max))
-    if area_min:
-        props = props.filter(area__gte=float(area_min))
-    if area_max:
-        props = props.filter(area__lte=float(area_max))
-    if bedrooms:
-        props = props.filter(bedrooms__gte=int(bedrooms))
-    if bathrooms:
-        props = props.filter(bathrooms__gte=int(bathrooms))
+    for field, value, cast in (
+        ('price_min', price_min, float), ('price_max', price_max, float),
+        ('area_min', area_min, float), ('area_max', area_max, float),
+        ('bedrooms', bedrooms, int), ('bathrooms', bathrooms, int),
+    ):
+        parsed = _num(value, cast)
+        if parsed is None:
+            continue
+        if field == 'price_min':
+            props = props.filter(price__gte=parsed)
+        elif field == 'price_max':
+            props = props.filter(price__lte=parsed)
+        elif field == 'area_min':
+            props = props.filter(area__gte=parsed)
+        elif field == 'area_max':
+            props = props.filter(area__lte=parsed)
+        elif field == 'bedrooms':
+            props = props.filter(bedrooms__gte=parsed)
+        elif field == 'bathrooms':
+            props = props.filter(bathrooms__gte=parsed)
     if furnished:
         props = props.filter(furnished=True)
     if pool:
-        props = props.filter(pool=True)
+        props = props.filter(has_pool=True)
     if garden:
-        props = props.filter(garden=True)
+        props = props.filter(has_garden=True)
     if elevator:
-        props = props.filter(elevator=True)
+        props = props.filter(has_elevator=True)
     if garage:
-        props = props.filter(garage=True)
+        props = props.filter(has_garage=True)
     if has_360:
-        props = props.filter(has_360_tour=True)
+        props = props.filter(has_360_images=True)
     if has_video:
         props = props.filter(video_url__isnull=False)
     if featured:
@@ -1406,7 +1390,7 @@ def properties_map(request):
                     longitude__gte=west,
                     longitude__lte=east
                 )
-            except (json.JSONDecodeError, ValueError, TypeError):
+            except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
                 pass
         
         # Limit results for performance
@@ -1518,7 +1502,7 @@ def map_api_properties(request):
     furnished = request.GET.get('furnished')
     is_featured = request.GET.get('featured')
     bounds = request.GET.get('bounds')
-    page = int(request.GET.get('page', 1))
+    page = _num(request.GET.get('page'), int) or 1
     
     # Base queryset
     props = get_accessible_properties(request.user).filter(
@@ -1533,16 +1517,21 @@ def map_api_properties(request):
         props = props.filter(type=property_type)
     if status:
         props = props.filter(status=status)
-    if price_min:
-        props = props.filter(price__gte=float(price_min))
-    if price_max:
-        props = props.filter(price__lte=float(price_max))
-    if area_min:
-        props = props.filter(area__gte=float(area_min))
-    if area_max:
-        props = props.filter(area__lte=float(area_max))
-    if bedrooms:
-        props = props.filter(bedrooms__gte=int(bedrooms))
+    price_min = _num(price_min, float)
+    price_max = _num(price_max, float)
+    area_min = _num(area_min, float)
+    area_max = _num(area_max, float)
+    bedrooms = _num(bedrooms, int)
+    if price_min is not None:
+        props = props.filter(price__gte=price_min)
+    if price_max is not None:
+        props = props.filter(price__lte=price_max)
+    if area_min is not None:
+        props = props.filter(area__gte=area_min)
+    if area_max is not None:
+        props = props.filter(area__lte=area_max)
+    if bedrooms is not None:
+        props = props.filter(bedrooms__gte=bedrooms)
     if furnished:
         props = props.filter(furnished=True)
     if is_featured:
@@ -1989,12 +1978,18 @@ def map_api_update_property_location(request):
     try:
         data = json.loads(request.body)
         property_id = data.get('property_id')
-        lat = float(data.get('lat'))
-        lng = float(data.get('lng'))
-        
-        if not all([property_id, lat, lng]):
+        lat = data.get('lat')
+        lng = data.get('lng')
+
+        if not property_id:
             return JsonResponse({'error': 'Missing required fields'}, status=400)
-        
+
+        from .gps_utils import LocationValidator
+        is_valid, coord_error, in_iraq = LocationValidator.validate_storable(lat, lng)
+        if not is_valid:
+            return JsonResponse({'error': coord_error}, status=400)
+        lat, lng = float(lat), float(lng)
+
         property_obj = get_object_or_404(Property, pk=property_id)
         
         # Check if user has permission to edit this property
@@ -2020,10 +2015,16 @@ def map_api_update_property_location(request):
         
         return JsonResponse({
             'success': True,
-            'message': 'تم تحديث موقع العقار بنجاح'
+            'message': 'تم تحديث موقع العقار بنجاح',
+            'in_iraq': in_iraq,
         })
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+    except Http404:
+        return JsonResponse({'error': 'العقار غير موجود'}, status=404)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Body must be valid JSON'}, status=400)
+    except Exception:
+        logger.exception('Property location update failed')
+        return JsonResponse({'error': 'فشل تحديث موقع العقار'}, status=500)
 
 
 @login_required
@@ -2039,21 +2040,43 @@ def map_api_bulk_update_coordinates(request):
     try:
         data = json.loads(request.body)
         updates = data.get('updates', [])
-        
+
+        if not isinstance(updates, list):
+            return JsonResponse({'error': 'updates must be a list'}, status=400)
+        # Each row is a SELECT plus an UPDATE, so the batch needs a ceiling.
+        if len(updates) > 500:
+            return JsonResponse(
+                {'error': 'لا يمكن تحديث أكثر من 500 موقع في الطلب الواحد'}, status=400
+            )
+
+        from .gps_utils import LocationValidator
         updated_count = 0
-        for update in updates:
+        rejected = []
+        for index, update in enumerate(updates):
+            if not isinstance(update, dict):
+                rejected.append({'index': index, 'reason': 'malformed entry'})
+                continue
             property_id = update.get('property_id')
-            lat = float(update.get('lat'))
-            lng = float(update.get('lng'))
-            
-            if all([property_id, lat, lng]):
-                property_obj = Property.objects.filter(pk=property_id).first()
-                if property_obj:
-                    property_obj.latitude = lat
-                    property_obj.longitude = lng
-                    property_obj.save(update_fields=['latitude', 'longitude'])
-                    updated_count += 1
-        
+            lat = update.get('lat')
+            lng = update.get('lng')
+
+            is_valid, coord_error, _ = LocationValidator.validate_storable(lat, lng)
+            if not is_valid:
+                rejected.append({'index': index, 'property_id': property_id,
+                                 'reason': coord_error})
+                continue
+
+            property_obj = Property.objects.filter(pk=property_id).first()
+            if not property_obj:
+                rejected.append({'index': index, 'property_id': property_id,
+                                 'reason': 'property not found'})
+                continue
+
+            property_obj.latitude = float(lat)
+            property_obj.longitude = float(lng)
+            property_obj.save(update_fields=['latitude', 'longitude'])
+            updated_count += 1
+
         # Log activity
         safe_log_activity(
             user=request.user,
@@ -2068,10 +2091,12 @@ def map_api_bulk_update_coordinates(request):
         return JsonResponse({
             'success': True,
             'message': f'تم تحديث {updated_count} عقار بنجاح',
-            'updated_count': updated_count
+            'updated_count': updated_count,
+            'rejected': rejected,
         })
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+    except Exception:
+        logger.exception('Bulk coordinate update failed')
+        return JsonResponse({'error': 'فشل التحديث الدفعي للإحداثيات'}, status=500)
 
 
 @login_required
@@ -2081,50 +2106,48 @@ def map_api_validate_coordinates(request):
     if not can_manage_brokers(request.user):
         return JsonResponse({'error': 'Permission denied'}, status=403)
     
-    # Find properties with missing or invalid coordinates
-    properties_missing = Property.objects.filter(
+    from .gps_utils import LocationValidator
+
+    bounds = LocationValidator.IRAQ_BOUNDS
+    has_coords = Property.objects.exclude(
         latitude__isnull=True
-    ) | Property.objects.filter(
-        longitude__isnull=True
+    ).exclude(longitude__isnull=True)
+
+    properties_missing = Property.objects.filter(
+        Q(latitude__isnull=True) | Q(longitude__isnull=True) | Q(latitude=0, longitude=0)
     )
-    
-    # Find properties with invalid coordinates (outside Iraq bounds)
-    # Iraq bounds approximately: lat 29-38, lng 38-48
-    properties_invalid = Property.objects.filter(
-        latitude__isnull=False,
-        longitude__isnull=False
-    ).exclude(
-        latitude__gte=29,
-        latitude__lte=38,
-        longitude__gte=38,
-        longitude__lte=48
+
+    # Anything outside the Iraq box is an outside-Iraq listing, not a broken one;
+    # it is reported separately so an admin can confirm the country was intended.
+    properties_outside_bounds = has_coords.exclude(
+        latitude__gte=bounds['min_lat'],
+        latitude__lte=bounds['max_lat'],
+        longitude__gte=bounds['min_lon'],
+        longitude__lte=bounds['max_lon'],
     )
-    
-    missing_data = []
-    for prop in properties_missing[:100]:
-        missing_data.append({
-            'id': prop.id,
-            'title': prop.display_title,
-            'district': prop.district,
-            'governorate': prop.governorate,
-        })
-    
-    invalid_data = []
-    for prop in properties_invalid[:100]:
-        invalid_data.append({
-            'id': prop.id,
-            'title': prop.display_title,
-            'district': prop.district,
-            'governorate': prop.governorate,
-            'lat': prop.latitude,
-            'lng': prop.longitude,
-        })
-    
+    properties_sentinel = Property.objects.filter(latitude=0, longitude=0)
+
+    def _rows(queryset):
+        return [
+            {
+                'id': prop.id,
+                'title': prop.display_title,
+                'district': prop.district,
+                'governorate': prop.governorate,
+                'lat': prop.latitude,
+                'lng': prop.longitude,
+            }
+            for prop in queryset[:100]
+        ]
+
     return JsonResponse({
-        'missing': missing_data,
+        'missing': _rows(properties_missing),
         'missing_total': properties_missing.count(),
-        'invalid': invalid_data,
-        'invalid_total': properties_invalid.count(),
+        'iraq_bounds': bounds,
+        'outside_iraq_bounds': _rows(properties_outside_bounds),
+        'outside_iraq_bounds_total': properties_outside_bounds.count(),
+        'invalid': _rows(properties_sentinel),
+        'invalid_total': properties_sentinel.count(),
     })
 
 
@@ -2425,12 +2448,14 @@ def notify_presence_subscribers(presence):
     )
     
     for subscriber in subscribers:
-        Notification.objects.create(
-            user=subscriber.user,
-            title=f'{presence.office.name} متواجد الآن',
-            message=f'المكتب {presence.office.name} أصبح متواجداً',
-            notification_type='presence',
-            link=f'/office/{presence.office.id}/'
+        from .notification_system import notify_user
+        notify_user(
+            subscriber.user, 'system',
+            f'{presence.office.name} متواجد الآن',
+            f'المكتب {presence.office.name} أصبح متواجداً',
+            link=f'/office/{presence.office.id}/',
+            metadata={'office_id': presence.office_id},
+            dedupe_key=f'presence:{presence.office_id}:{subscriber.user_id}',
         )
         
         subscriber.notified = True
@@ -2438,59 +2463,12 @@ def notify_presence_subscribers(presence):
         subscriber.save()
 
 
-# Broker Subscription Views
-
-@login_required
-def toggle_broker_subscription(request, broker_id):
-    """Toggle subscription to broker channel"""
-    broker = get_object_or_404(Broker, pk=broker_id)
-    
-    subscription, created = BrokerSubscription.objects.get_or_create(
-        user=request.user,
-        broker=broker
-    )
-    
-    if not created:
-        # Toggle subscription
-        subscription.is_active = not subscription.is_active
-        if not subscription.is_active:
-            subscription.unsubscribed_at = timezone.now()
-        else:
-            subscription.unsubscribed_at = None
-        subscription.save()
-        
-        # Update stats
-        stats, _ = BrokerSubscriptionStats.objects.get_or_create(broker=broker)
-        stats.update_subscriber_count()
-        
-        message = 'تم الاشتراك' if subscription.is_active else 'تم إلغاء الاشتراك'
-    else:
-        # New subscription
-        message = 'تم الاشتراك بنجاح'
-        
-        # Update stats
-        stats, _ = BrokerSubscriptionStats.objects.get_or_create(broker=broker)
-        stats.new_subscribers_today += 1
-        stats.update_subscriber_count()
-        stats.save()
-    
-    return JsonResponse({
-        'success': True,
-        'is_subscribed': subscription.is_active,
-        'message': message,
-        'subscriber_count': broker.subscribers.filter(is_active=True).count()
-    })
-
-
-@login_required
 def update_broker_notification_settings(request, broker_id):
     """Update notification settings for broker"""
     broker = get_object_or_404(Broker, pk=broker_id)
     
     # Check if subscribed
-    if not BrokerSubscription.objects.filter(user=request.user, broker=broker, is_active=True).exists():
-        return JsonResponse({'error': 'يجب الاشتراك أولاً'}, status=400)
-    
+    # Subscription check removed
     settings_obj, created = BrokerNotificationSettings.objects.get_or_create(
         user=request.user,
         broker=broker
@@ -2514,104 +2492,6 @@ def update_broker_notification_settings(request, broker_id):
 
 
 @login_required
-def user_subscriptions(request):
-    """View user's broker subscriptions"""
-    subscriptions = BrokerSubscription.objects.filter(
-        user=request.user,
-        is_active=True
-    ).select_related('broker')
-    
-    return render(request, 'properties/user_subscriptions.html', {
-        'subscriptions': subscriptions,
-    })
-
-
-@login_required
-@broker_required
-def broker_subscription_stats(request):
-    """Broker's subscription statistics"""
-    broker = get_broker(request.user)
-    if not broker:
-        messages.error(request, 'يجب أن تكون دلال')
-        return redirect('dashboard')
-    
-    stats, created = BrokerSubscriptionStats.objects.get_or_create(broker=broker)
-    
-    # Get recent subscribers
-    recent_subscribers = BrokerSubscription.objects.filter(
-        broker=broker,
-        is_active=True
-    ).select_related('user').order_by('-subscribed_at')[:10]
-    
-    return render(request, 'properties/broker_subscription_stats.html', {
-        'stats': stats,
-        'recent_subscribers': recent_subscribers,
-    })
-
-
-@login_required
-@manage_brokers_required
-def admin_broker_subscriptions(request):
-    """Admin dashboard for all broker subscriptions"""
-    subscriptions = BrokerSubscription.objects.select_related('user', 'broker').all()
-    
-    # Calculate statistics
-    total_subscriptions = subscriptions.filter(is_active=True).count()
-    total_brokers = Broker.objects.count()
-    avg_subscribers = Broker.objects.annotate(
-        sub_count=models.Count('subscribers', filter=models.Q(subscribers__is_active=True))
-    ).aggregate(avg=models.Avg('sub_count'))['avg'] or 0
-    
-    return render(request, 'properties/admin_broker_subscriptions.html', {
-        'subscriptions': subscriptions,
-        'total_subscriptions': total_subscriptions,
-        'total_brokers': total_brokers,
-        'avg_subscribers': avg_subscribers,
-    })
-
-
-def notify_broker_subscribers(broker, notification_type, title, message, link=None):
-    """Notify broker subscribers about new content"""
-    subscribers = BrokerSubscription.objects.filter(
-        broker=broker,
-        is_active=True
-    ).select_related('user')
-    
-    for subscriber in subscribers:
-        # Check notification settings
-        settings_obj = BrokerNotificationSettings.objects.filter(
-            user=subscriber.user,
-            broker=broker
-        ).first()
-        
-        if settings_obj:
-            # Check if user wants this type of notification
-            if settings_obj.notification_type == 'none':
-                continue
-            elif settings_obj.notification_type == 'new_properties' and notification_type != 'new_property':
-                continue
-            elif settings_obj.notification_type == 'featured' and notification_type != 'featured':
-                continue
-            elif settings_obj.notification_type == 'offers' and notification_type != 'offer':
-                continue
-        
-        # Create notification
-        Notification.objects.create(
-            user=subscriber.user,
-            title=title,
-            message=message,
-            notification_type='broker_update',
-            link=link or f'/broker/{broker.user.username}/'
-        )
-        
-        # Update stats
-        subscriber.notifications_sent += 1
-        subscriber.last_notification_at = timezone.now()
-        subscriber.save()
-
-
-@login_required
-@broker_required
 def broker_channel_settings(request):
     """إدارة إعدادات قناة الدلال"""
     broker = get_broker(request.user)

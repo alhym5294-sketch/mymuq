@@ -17,6 +17,6 @@ project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if project_root not in sys.path:
 	sys.path.insert(0, project_root)
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+os.environ['DJANGO_SETTINGS_MODULE'] = 'dalal_project.settings'
 
 application = get_wsgi_application()

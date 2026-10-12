@@ -1,0 +1,554 @@
+{% extends "properties/super_admin/base.html" %}
+{% load static %}
+
+{% block title %}إدارة المكاتب - لوحة SuperAdmin{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+.office-details-row {
+    display: none;
+    background: var(--bg-elevated);
+}
+.office-details-row.show {
+    display: table-row;
+}
+.office-details-content {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+}
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+.detail-item {
+    background: var(--bg-elevated);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+.detail-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+.detail-value {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Enhanced Table Styles */
+.dashboard-table {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+}
+
+.dashboard-table td {
+    vertical-align: middle !important;
+    padding: 15px 10px !important;
+}
+
+.dashboard-table tbody tr {
+    height: 80px !important;
+}
+
+/* Table container with scrollbar - always visible */
+.table-responsive {
+    overflow-x: scroll !important;
+    overflow-y: scroll !important;
+    max-height: 600px !important;
+    scrollbar-width: scroll !important;
+    scrollbar-color: var(--primary) var(--bg-elevated) !important;
+}
+
+.table-responsive::-webkit-scrollbar {
+    width: 12px !important;
+    height: 12px !important;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: var(--bg-elevated) !important;
+    border-radius: 6px !important;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: var(--primary) !important;
+    border-radius: 6px !important;
+    border: 2px solid var(--bg-elevated) !important;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-light) !important;
+}
+
+/* Dropdown using CSS hover */
+.dropdown:hover .dropdown-menu {
+    display: block !important;
+}
+
+.dropdown-menu {
+    display: none !important;
+}
+
+.dropdown-menu a {
+    display: block !important;
+    padding: 8px 16px !important;
+    color: var(--text) !important;
+    text-decoration: none !important;
+    transition: var(--transition) !important;
+}
+
+.dropdown-menu a:hover {
+    background: rgba(255, 122, 0, 0.1) !important;
+    color: var(--primary) !important;
+}
+
+/* Responsive Table */
+@media (max-width: 768px) {
+    .dashboard-table thead {
+        display: none;
+    }
+    
+    .dashboard-table tbody tr {
+        display: block;
+        margin-bottom: 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 15px;
+        background: var(--card-bg);
+    }
+    
+    .dashboard-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border: none;
+    }
+    
+    .dashboard-table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    /* Dropdown Menu Styles */
+    .dropdown-menu a:hover {
+        background: rgba(255, 122, 0, 0.1);
+        color: var(--primary);
+    }
+}
+</style>
+{% endblock %}
+
+{% block super_admin_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <h2 style="color: var(--text); margin: 0;">🏢 إدارة مكاتب الدلال</h2>
+                <p style="color: var(--text-muted); margin: 5px 0 0 0;">نظام إدارة شامل للمكاتب والموظفين والعقارات</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{% url 'super_admin_archived_offices' %}" class="btn btn-outline btn-sm">
+                    📦 المكاتب المؤرشفة
+                </a>
+                <a href="{% url 'super_admin_office_analytics' %}" class="btn btn-outline btn-sm">
+                    📊 التقارير والإحصائيات
+                </a>
+                <a href="{% url 'super_admin_office_create' %}" class="btn btn-primary btn-sm">
+                    ➕ إنشاء مكتب جديد
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Statistics Cards -->
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">{{ total_offices }}</div>
+            <div class="stat-label">إجمالي المكاتب</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ active_offices }}</div>
+            <div class="stat-label">مكاتب نشطة</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon">⏸️</div>
+            <div class="stat-value">{{ suspended_offices|default:0 }}</div>
+            <div class="stat-label">مكاتب موقوفة</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon">🔒</div>
+            <div class="stat-value">{{ restricted_offices|default:0 }}</div>
+            <div class="stat-label">مكاتب مقيدة</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Actions -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="bulk-actions" id="bulkActions">
+            <input type="checkbox" id="selectAllOffices" onchange="toggleSelectAll()">
+            <label for="selectAllOffices" style="margin-right: 10px; cursor: pointer;">تحديد الكل</label>
+            <span id="selectedCount" style="color: var(--text-muted);">0 محدد</span>
+            <div style="margin-right: auto; display: flex; gap: 10px;">
+                <button onclick="bulkAction('activate')" class="btn btn-secondary btn-sm">✅ تفعيل</button>
+                <button onclick="bulkAction('suspend')" class="btn btn-suspend btn-sm">⏸️ إيقاف</button>
+                <button onclick="bulkAction('restrict')" class="btn btn-suspend btn-sm">🔒 تقييد</button>
+                <button onclick="bulkAction('archive')" class="btn btn-outline btn-sm">📦 أرشفة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Offices Table -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+                <h4 style="color: var(--text); margin: 0;">قائمة المكاتب</h4>
+                <a href="{% url 'super_admin_office_create' %}" class="btn btn-primary btn-sm">
+                    ➕ إنشاء مكتب جديد
+                </a>
+            </div>
+
+            <!-- Enhanced Filters -->
+            <form method="GET" style="margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; align-items: end;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">بحث بالاسم</label>
+                        <input type="text" name="search" value="{{ search_query }}" placeholder="اسم المكتب، رقم البحث..." class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">الهاتف</label>
+                        <input type="text" name="phone" value="{{ phone_filter }}" placeholder="رقم الهاتف" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">البريد</label>
+                        <input type="email" name="email" value="{{ email_filter }}" placeholder="البريد الإلكتروني" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">المحافظة</label>
+                        <select name="governorate" class="form-control form-control-sm">
+                            <option value="">كل المحافظات</option>
+                            {% for gov in governorates %}
+                            <option value="{{ gov }}" {% if governorate_filter == gov %}selected{% endif %}>{{ gov }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">المدينة</label>
+                        <input type="text" name="city" value="{{ city_filter }}" placeholder="المدينة" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">الحالة</label>
+                        <select name="status" class="form-control form-control-sm">
+                            <option value="">كل الحالات</option>
+                            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>نشط</option>
+                            <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>غير نشط</option>
+                            <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>موقوف</option>
+                            <option value="restricted" {% if status_filter == 'restricted' %}selected{% endif %}>مقيد</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>بانتظار التفعيل</option>
+                            <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>مؤرشف</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">الترتيب</label>
+                        <select name="sort" class="form-control form-control-sm">
+                            <option value="">الافتراضي</option>
+                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>الاسم</option>
+                            <option value="created" {% if sort_by == 'created' %}selected{% endif %}>تاريخ الإنشاء</option>
+                            <option value="brokers" {% if sort_by == 'brokers' %}selected{% endif %}>عدد الدلالين</option>
+                            <option value="properties" {% if sort_by == 'properties' %}selected{% endif %}>عدد العقارات</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            🔍 بحث
+                        </button>
+                        <a href="{% url 'super_admin_offices_list' %}" class="btn btn-secondary btn-sm">
+                            🔄
+                        </a>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="table-responsive">
+                <table class="table table-hover dashboard-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"><input type="checkbox" id="bulkSelect"></th>
+                            <th>اسم المكتب</th>
+                            <th>الشعار</th>
+                            <th>المالك/المدير</th>
+                            <th>الهاتف</th>
+                            <th>البريد</th>
+                            <th>المحافظة</th>
+                            <th>المدينة</th>
+                            <th>الموظفين</th>
+                            <th>العقارات</th>
+                            <th>الإعلانات</th>
+                            <th>الحالة</th>
+                            <th>آخر نشاط</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for office in offices %}
+                        <tr data-office-id="{{ office.id }}" data-broker-count="{{ office.broker_count }}" data-property-count="{{ office.property_count }}">
+                            <td data-label="تحديد"><input type="checkbox" class="office-checkbox" value="{{ office.id }}"></td>
+                            <td data-label="اسم المكتب">
+                                <div style="min-width: 0;">
+                                    <div style="color: var(--text); font-weight: 700; font-size: 1rem;">{{ office.name }}</div>
+                                    {% if office.commercial_name %}
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ office.commercial_name }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td data-label="الشعار">
+                                {% if office.image %}
+                                <div style="width: 70px; height: 70px; border-radius: 12px; overflow: hidden;">
+                                    <img src="{{ office.image.url }}" alt="{{ office.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                {% else %}
+                                <div style="width: 70px; height: 70px; background: var(--gradient-primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                    🏢
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td data-label="المالك/المدير">
+                                <div style="min-width: 0;">
+                                    {% if office.owner %}
+                                    <div style="color: var(--text);">{{ office.owner.username }}</div>
+                                    {% endif %}
+                                    {% if office.manager_name %}
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ office.manager_name }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td data-label="الهاتف">
+                                <div style="color: var(--text);">{{ office.phone|default:"-" }}</div>
+                                {% if office.whatsapp %}
+                                <div style="color: var(--primary); font-size: 0.8rem;">📱 {{ office.whatsapp }}</div>
+                                {% endif %}
+                            </td>
+                            <td data-label="البريد">
+                                <div style="color: var(--text); font-size: 0.85rem;">{{ office.email|default:"-" }}</div>
+                            </td>
+                            <td data-label="المحافظate">{{ office.governorate|default:"-" }}</td>
+                            <td data-label="المدينة">{{ office.city|default:"-" }}</td>
+                            <td data-label="الموظفين">
+                                <span style="color: var(--text); font-weight: 700;">{{ office.employee_count|default:0 }}</span>
+                            </td>
+                            <td data-label="العقارات">
+                                <span style="color: var(--text); font-weight: 700;">{{ office.property_count }}</span>
+                            </td>
+                            <td data-label="الإعلانات">
+                                <span style="color: var(--text); font-weight: 700;">{{ office.ad_count }}</span>
+                            </td>
+                            <td data-label="الحالة">
+                                {% if office.status == 'active' %}
+                                <span class="status-badge status-active">نشط</span>
+                                {% elif office.status == 'inactive' %}
+                                <span class="status-badge status-inactive">غير نشط</span>
+                                {% elif office.status == 'suspended' %}
+                                <span class="status-badge status-suspended">موقوف</span>
+                                {% elif office.status == 'restricted' %}
+                                <span class="status-badge status-restricted">مقيد</span>
+                                {% elif office.status == 'pending' %}
+                                <span class="status-badge status-pending">بانتظار التفعيل</span>
+                                {% elif office.status == 'archived' %}
+                                <span class="status-badge status-archived">مؤرشف</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">{{ office.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="آخر نشاط">
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">
+                                    {% if office.last_activity %}
+                                    {{ office.last_activity|date:"Y-m-d H:i" }}
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td data-label="الإجراءات">
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                    <a href="{% url 'super_admin_office_detail' office.id %}" class="btn btn-outline btn-sm" title="عرض التفاصيل">
+                                        👁️
+                                    </a>
+                                    <a href="{% url 'super_admin_office_edit' office.id %}" class="btn btn-outline btn-sm" title="تعديل">
+                                        ✏️
+                                    </a>
+                                    <a href="/office/{{ office.short_link }}/" target="_blank" class="btn btn-outline btn-sm" title="الواجهة العامة">
+                                        🌐
+                                    </a>
+                                    <a href="{% url 'super_admin_office_delete' office.id %}" class="btn btn-outline btn-sm" style="color: var(--danger);" title="حذف">
+                                        🗑️
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="14" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                <div style="font-size: 3rem; margin-bottom: 10px;">🏢</div>
+                                <div style="font-size: 1.2rem; margin-bottom: 10px;">لا توجد مكاتب</div>
+                                <a href="{% url 'super_admin_office_create' %}" class="btn btn-primary btn-sm">
+                                    ➕ إنشاء مكتب جديد
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Enhanced Pagination -->
+            {% if offices.has_other_pages %}
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 15px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); flex-wrap: wrap; gap: 15px;">
+                <span style="color: var(--text-muted);">
+                    صفحة {{ offices.number }} من {{ offices.paginator.num_pages }} ({{ offices.paginator.count }} مكتب)
+                </span>
+                <div style="display: flex; gap: 5px;">
+                    {% if offices.has_previous %}
+                    <a href="?page={{ offices.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if phone_filter %}&phone={{ phone_filter }}{% endif %}{% if email_filter %}&email={{ email_filter }}{% endif %}{% if governorate_filter %}&governorate={{ governorate_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn btn-secondary btn-sm">
+                        السابق
+                    </a>
+                    {% endif %}
+                    <span class="btn btn-secondary btn-sm" style="cursor: default;">{{ offices.number }}</span>
+                    {% if offices.has_next %}
+                    <a href="?page={{ offices.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if phone_filter %}&phone={{ phone_filter }}{% endif %}{% if email_filter %}&email={{ email_filter }}{% endif %}{% if governorate_filter %}&governorate={{ governorate_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn btn-secondary btn-sm">
+                        التالي
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Bulk Selection Functions
+function initBulkSelection() {
+    const checkboxes = document.querySelectorAll('.office-checkbox');
+    const bulkSelect = document.getElementById('bulkSelect');
+    const selectAll = document.getElementById('selectAllOffices');
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCount = document.getElementById('selectedCount');
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectedCount);
+    });
+
+    if (bulkSelect) {
+        bulkSelect.addEventListener('change', function() {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateSelectedCount();
+        });
+    }
+
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.office-checkbox:checked').length;
+        if (selectedCount && selectedCount !== null) {
+            selectedCount.textContent = selected + ' محدد';
+        }
+        if (bulkActions && bulkActions !== null) {
+            if (selected > 0) {
+                bulkActions.classList.add('show');
+            } else {
+                bulkActions.classList.remove('show');
+            }
+        }
+    }
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAllOffices');
+    const checkboxes = document.querySelectorAll('.office-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAll.checked;
+    });
+    updateSelectedCount();
+}
+
+function bulkAction(action) {
+    const selected = document.querySelectorAll('.office-checkbox:checked');
+    const selectedIds = Array.from(selected).map(cb => cb.value);
+
+    if (selectedIds.length === 0) {
+        alert('الرجاء تحديد مكتب واحد على الأقل');
+        return;
+    }
+
+    const actionText = {
+        'activate': 'تفعيل',
+        'suspend': 'إيقاف',
+        'restrict': 'تقييد',
+        'archive': 'أرشفة'
+    };
+
+    if (confirm(`هل أنت متأكد من ${actionText[action]} ${selectedIds.length} مكتب؟`)) {
+        // Send AJAX request
+        fetch('/super-admin/offices/bulk-action/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({
+                action: action,
+                office_ids: selectedIds
+            }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('تم ' + actionText[action] + ' المكاتب بنجاح');
+                location.reload();
+            } else {
+                alert('حدث خطأ: ' + (data.error || 'غير معروف'));
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ في الاتصال');
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initBulkSelection();
+});
+</script>
+{% endblock %}
