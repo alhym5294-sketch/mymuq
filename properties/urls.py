@@ -17,6 +17,8 @@ from . import contract_views
 from . import contract_api_views
 from . import hotel_travel_views
 from . import crm_api
+from . import office_inbox
+from . import appointment_reminders
 from . import listing_moderation
 try:
     from . import api_views_enterprise as api_enterprise
@@ -159,6 +161,8 @@ urlpatterns = [
     path('api/appointments/<int:appointment_id>/cancel/', views.api_appointment_cancel, name='api_appointment_cancel'),
     path('api/appointments/<int:appointment_id>/reschedule/', views.api_appointment_reschedule, name='api_appointment_reschedule'),
     path('api/appointments/<int:appointment_id>/delete/', views.api_appointment_delete, name='api_appointment_delete'),
+    path('api/appointments/upcoming/', appointment_reminders.api_upcoming_appointments, name='api_appointments_upcoming'),
+    path('api/appointments/<int:appointment_id>/reminder/', appointment_reminders.api_appointment_reminder_update, name='api_appointment_reminder_update'),
     path('api/users/', views.api_users_list, name='api_users_list'),
     path('api/brokers/list/', views.api_brokers_list, name='api_brokers_list'),
     path('api/media/upload/', views.api_media_upload, name='api_media_upload'),
@@ -697,6 +701,14 @@ urlpatterns = [
     path('api/office/crm/leads/<int:contact_id>/activity/', crm_api.crm_lead_activity, name='crm_office_lead_activity'),
     path('api/office/crm/summary/', crm_api.crm_office_leads_summary, name='crm_office_summary'),
     path('api/office/crm/stats/messaging/', crm_api.crm_office_messaging_stats, name='crm_office_messaging_stats'),
+    # Office work inbox: task queue + assignment (Phase: مكتب)
+    path('dashboard/office/inbox/', office_inbox.office_inbox_page, name='office_inbox'),
+    path('api/office/inbox/', office_inbox.office_inbox_api, name='office_inbox_api'),
+    path('api/office/inbox/members/', office_inbox.office_inbox_members_api, name='office_inbox_members'),
+    path('api/office/tasks/', office_inbox.office_task_create_api, name='office_task_create'),
+    path('api/office/tasks/<int:task_id>/', office_inbox.office_task_detail_api, name='office_task_detail'),
+    path('api/office/tasks/<int:task_id>/assign/', office_inbox.office_task_assign_api, name='office_task_assign'),
+    path('api/office/tasks/<int:task_id>/status/', office_inbox.office_task_status_api, name='office_task_status'),
     path('api/automation/management/', views.automation_management, name='automation_management'),
     path('api/integrations/management/', views.integrations_management, name='integrations_management'),
     path('api/performance/reports/', views.performance_reports, name='performance_reports'),

@@ -112,6 +112,48 @@
     </div>
 </div>
 
+<div class="modal" id="chatTaskModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>إسناد مهمة من هذه المحادثة</h3>
+            <button class="close-btn" onclick="document.getElementById('chatTaskModal').style.display='none'">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="chatTaskForm" onsubmit="return submitChatTask(event)">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>عنوان المهمة</label>
+                    <input type="text" name="title" maxlength="200" placeholder="مثال: ترتيب موعد معاينة" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>إسناد إلى</label>
+                    <select name="assigned_to" id="chatTaskAssignee">
+                        <option value="">نفسّي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الأولوية</label>
+                    <select name="priority" id="chatTaskPriority">
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
+                        <option value="high">عالية</option>
+                        <option value="urgent">عاجلة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الاستحقاق</label>
+                    <input type="datetime-local" name="due_date">
+                </div>
+                <button type="submit" class="btn-primary">إسناد المهمة</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <style>
 .chat-container {
     display: flex;
@@ -967,6 +1009,7 @@ function renderChatView(conversationId, messages) {
                       onkeypress="handleKeyPress(event)"
                       oninput="handleTyping()"></textarea>
             <button class="chat-offer-btn" onclick="openOfferModal()" title="أرسل عرض سعر داخل المحادثة">💰 عرض سعر</button>
+            <button class="chat-offer-btn" onclick="openChatTaskModal()" title="أسند مهمة من المحادثة">📌 مهمة</button>
             <button class="chat-send-btn" onclick="sendMessage()">
                 ➤
             </button>
@@ -1184,6 +1227,59 @@ async function submitOffer(event) {
         console.error('Offer send failed:', error);
         alert('حدث خطأ أثناء إرسال العرض');
     }
+}
+
+async function openChatTaskModal() {
+    const modal = document.getElementById('chatTaskModal');
+    if (!modal) return;
+    if (!currentConversation) {
+        alert('افتح محادثة أولاً قبل إسناد مهمة');
+        return;
+    }
+    modal.style.display = 'block';
+    try {
+        const response = await fetch('/api/office/inbox/members/');
+        const data = await response.json();
+        const select = document.getElementById('chatTaskAssignee');
+        if (!response.ok) {
+            select.innerHTML = '<option value="">نفسّي</option>';
+            showNotification(data.error || 'حسابك غير مرتبط بمكتب');
+            return;
+        }
+        select.innerHTML = '<option value="">نفسّي</option>' + (data.members || []).map(m =>
+            `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+    } catch (error) {
+        console.error('Could not load office members:', error);
+    }
+}
+
+async function submitChatTask(event) {
+    event.preventDefault();
+    if (!currentConversation) return false;
+    const form = document.getElementById('chatTaskForm');
+    const body = new URLSearchParams(new FormData(form));
+    body.delete('csrfmiddlewaretoken');
+    body.set('conversation_id', currentConversation);
+
+    try {
+        const response = await fetch('/api/office/tasks/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': getCSRFToken() },
+            body: body.toString()
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.error || 'تعذّر إنشاء المهمة');
+            return false;
+        }
+        document.getElementById('chatTaskModal').style.display = 'none';
+        form.reset();
+        showNotification('تم إسناد المهمة إلى ' + data.task.assigned_to_name);
+    } catch (error) {
+        console.error('Task creation failed:', error);
+        alert('حدث خطأ أثناء إنشاء المهمة');
+    }
+    return false;
 }
 
 function connectWebSocket(conversationId) {

@@ -20220,6 +20220,30 @@ class Task(models.Model):
         related_name='property_created_tasks',
         verbose_name='أنشأ بواسطة'
     )
+    office = models.ForeignKey(
+        'Office',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tasks',
+        verbose_name='المكتب'
+    )
+    assigned_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='property_assigned_by_tasks',
+        verbose_name='أسند المهمة'
+    )
+    origin_conversation = models.ForeignKey(
+        'Conversation',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tasks',
+        verbose_name='المحادثة المصدر'
+    )
     
     # Dates
     due_date = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاستحقاق')
@@ -20261,6 +20285,7 @@ class Task(models.Model):
             models.Index(fields=['due_date']),
             models.Index(fields=['assigned_to']),
             models.Index(fields=['category']),
+            models.Index(fields=['office', 'status']),
         ]
     
     def __str__(self):

@@ -103,7 +103,7 @@ iterative_*.py
 ultimate_*.py
 smart_*.py
 deep_*.py
-office_*.py
+/office_*.py
 nul
 
 # --- pytest ---

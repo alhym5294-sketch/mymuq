@@ -1,0 +1,267 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}وارد المكتب - دلال{% endblock %}
+{% block extra_css %}
+<style>
+.office-inbox { padding: 1.5rem; }
+.oi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.oi-card { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 10px; padding: 1rem; text-align: center; }
+.oi-card .num { font-size: 1.6rem; font-weight: 700; color: #d4af37; }
+.oi-card .lbl { font-size: .85rem; color: #999; }
+.oi-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.oi-tab { background: #141414; border: 1px solid #2c2c2c; color: #ccc; border-radius: 8px; padding: .4rem .9rem; cursor: pointer; font-size: .88rem; }
+.oi-tab.active { background: #d4af37; color: #000; border-color: #d4af37; font-weight: 700; }
+.oi-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.oi-toolbar select, .oi-toolbar input { background: #111; color: #eee; border: 1px solid #333; border-radius: 6px; padding: .4rem .7rem; }
+.oi-btn { background: #d4af37; color: #000; border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font-weight: 600; }
+.oi-btn.ghost { background: #2c2c2c; color: #eee; }
+table.oi-table { width: 100%; border-collapse: collapse; background: #141414; }
+.oi-table th, .oi-table td { padding: .55rem .7rem; border-bottom: 1px solid #262626; font-size: .88rem; text-align: right; vertical-align: top; }
+.oi-table th { color: #d4af37; }
+.oi-badge { padding: 2px 8px; border-radius: 10px; font-size: .75rem; background: #2c2c2c; white-space: nowrap; }
+.oi-badge.urgent { background: #7f1d1d; color: #fecaca; }
+.oi-badge.high { background: #7c2d12; color: #fed7aa; }
+.oi-badge.completed { background: #14532d; color: #bbf7d0; }
+.oi-badge.overdue { background: #4c1d95; color: #ddd6fe; }
+.oi-progress { height: 6px; background: #2c2c2c; border-radius: 4px; overflow: hidden; margin-top: .4rem; }
+.oi-progress span { display: block; height: 100%; background: #d4af37; }
+.oi-actions { display: flex; gap: .3rem; flex-wrap: wrap; }
+.oi-actions button { background: #212121; color: #eee; border: 1px solid #333; border-radius: 5px; padding: .25rem .5rem; cursor: pointer; font-size: .78rem; }
+.oi-empty { padding: 2rem; text-align: center; color: #888; }
+.oi-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 60; }
+.oi-modal.active { display: flex; align-items: center; justify-content: center; }
+.oi-modal-box { background: #181818; border: 1px solid #333; border-radius: 12px; padding: 1.4rem; width: min(540px, 92vw); }
+.oi-modal-box label { display: block; margin: .6rem 0 .2rem; color: #bbb; font-size: .85rem; }
+.oi-modal-box input, .oi-modal-box select, .oi-modal-box textarea { width: 100%; background: #0f0f0f; border: 1px solid #333; color: #eee; border-radius: 6px; padding: .45rem .6rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="office-inbox" dir="rtl">
+    <h2 style="color:#eee; margin-bottom:1rem;">صندوق وارد المكتب</h2>
+
+    {% if no_office %}
+        <div class="oi-empty">حسابك غير مرتبط بأي مكتب بعد. أنشئ مكتباً أو انضم إلى مكتب لعرض المهام.</div>
+    {% else %}
+        <p style="color:#999; margin-bottom:1rem;">{{ office_name }}{% if is_manager %} — مدير المكتب{% else %} — مهامك ومهامك المنشأة{% endif %}</p>
+
+        <div class="oi-cards">
+            <div class="oi-card"><div class="num" id="cAll">-‎</div><div class="lbl">كل المهام</div></div>
+            <div class="oi-card"><div class="num" id="cMine">-‎</div><div class="lbl">مسندة إليّ</div></div>
+            <div class="oi-card"><div class="num" id="cUnassigned">-‎</div><div class="lbl">بدون مسؤول</div></div>
+            <div class="oi-card"><div class="num" id="cOverdue">-‎</div><div class="lbl">متأخرة</div></div>
+            <div class="oi-card"><div class="num" id="cToday">-‎</div><div class="lbl">أُنجزت اليوم</div></div>
+        </div>
+
+        <div class="oi-tabs" id="inboxTabs">
+            <button class="oi-tab active" data-view="all" onclick="setView('all')">الكل</button>
+            <button class="oi-tab" data-view="mine" onclick="setView('mine')">مسندة إليّ</button>
+            <button class="oi-tab" data-view="unassigned" onclick="setView('unassigned')">بدون مسؤول</button>
+            <button class="oi-tab" data-view="overdue" onclick="setView('overdue')">المتأخرة</button>
+        </div>
+
+        <div class="oi-toolbar">
+            <select id="statusFilter" onchange="loadInbox()"><option value="">كل الحالات</option></select>
+            <select id="priorityFilter" onchange="loadInbox()"><option value="">كل الأولويات</option></select>
+            <select id="categoryFilter" onchange="loadInbox()"><option value="">كل التصنيفات</option></select>
+            <input id="searchBox" placeholder="بحث في المهام..." oninput="debounceLoad()">
+            <button class="oi-btn" onclick="openTaskModal()">+ مهمة جديدة</button>
+            <button class="oi-btn ghost" onclick="loadInbox()">تحديث</button>
+        </div>
+
+        <table class="oi-table">
+            <thead><tr>
+                <th>المهمة</th><th>الحالة</th><th>المسؤول</th><th>الاستحقاق</th><th>التقدّم</th><th></th>
+            </tr></thead>
+            <tbody id="tasksBody"><tr><td colspan="6" class="oi-empty">جارٍ التحميل...</td></tr></tbody>
+        </table>
+
+        <div class="oi-modal" id="taskModal">
+            <div class="oi-modal-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <h3 style="color:#eee;">مهمة جديدة</h3>
+                    <button class="oi-btn ghost" onclick="closeTaskModal()">×</button>
+                </div>
+                <form id="taskForm" onsubmit="return submitTask(event)">
+                    {% csrf_token %}
+                    <label>العنوان</label>
+                    <input name="title" maxlength="200" required placeholder="مثال: متابعة عميل دار الكرادة">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="3"></textarea>
+                    <label>المسؤول</label>
+                    <select name="assigned_to" id="assigneeSelect"></select>
+                    <label>الأولوية</label>
+                    <select name="priority" id="prioritySelect"></select>
+                    <label>التصنيف</label>
+                    <select name="category" id="categorySelect"></select>
+                    <label>تاريخ الاستحقاق</label>
+                    <input type="datetime-local" name="due_date">
+                    <button type="submit" class="oi-btn" style="margin-top:1rem;">حفظ المهمة</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if not no_office %}
+<script>
+let inboxView = 'all';
+let inboxData = {members: [], statuses: [], priorities: [], categories: []};
+let loadTimer = null;
+
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function debounceLoad() {
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(loadInbox, 400);
+}
+
+function setView(view) {
+    inboxView = view;
+    document.querySelectorAll('.oi-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+    loadInbox();
+}
+
+function fillSelect(el, items, allLabel) {
+    el.innerHTML = '<option value="">' + allLabel + '</option>' +
+        items.map(i => `<option value="${i.value}">${esc(i.label)}</option>`).join('');
+}
+
+async function loadInbox() {
+    const params = new URLSearchParams({view: inboxView});
+    if (document.getElementById('statusFilter').value) params.set('status', document.getElementById('statusFilter').value);
+    if (document.getElementById('priorityFilter').value) params.set('priority', document.getElementById('priorityFilter').value);
+    if (document.getElementById('categoryFilter').value) params.set('category', document.getElementById('categoryFilter').value);
+    if (document.getElementById('searchBox').value.trim()) params.set('q', document.getElementById('searchBox').value.trim());
+
+    try {
+        const res = await fetch('/api/office/inbox/?' + params.toString());
+        const data = await res.json();
+        if (!res.ok) { showNotice(data.error || 'تعذّر تحميل الوارد'); return; }
+        inboxData = data;
+        document.getElementById('cAll').textContent = data.counts.all;
+        document.getElementById('cMine').textContent = data.counts.mine;
+        document.getElementById('cUnassigned').textContent = data.counts.unassigned;
+        document.getElementById('cOverdue').textContent = data.counts.overdue;
+        document.getElementById('cToday').textContent = data.counts.completed_today;
+
+        fillSelect(document.getElementById('statusFilter'), data.statuses, 'كل الحالات');
+        document.getElementById('statusFilter').value = params.get('status') || '';
+        fillSelect(document.getElementById('priorityFilter'), data.priorities, 'كل الأولويات');
+        document.getElementById('priorityFilter').value = params.get('priority') || '';
+        fillSelect(document.getElementById('categoryFilter'), data.categories, 'كل التصنيفات');
+        document.getElementById('categoryFilter').value = params.get('category') || '';
+        renderTasks(data.tasks);
+    } catch (err) {
+        showNotice('تعذّر الاتصال بالخادم');
+    }
+}
+
+function renderTasks(tasks) {
+    const body = document.getElementById('tasksBody');
+    if (!tasks.length) {
+        body.innerHTML = '<tr><td colspan="6" class="oi-empty">لا مهام في هذا التبويب</td></tr>';
+        return;
+    }
+    body.innerHTML = tasks.map(t => {
+        const cls = t.status === 'completed' ? 'completed' : (t.priority === 'urgent' ? 'urgent' : (t.priority === 'high' ? 'high' : ''));
+        const assigneeCell = t.can_assign ? assigneePicker(t) : (esc(t.assigned_to_name) || '<span style="color:#888;">غير مسندة</span>');
+        return `
+        <tr>
+            <td>
+                <div style="color:#eee;font-weight:600;">${esc(t.title)}</div>
+                <div style="color:#999;font-size:.8rem;">
+                    <span class="oi-badge">${esc(t.category_display)}</span>
+                    ${t.origin_conversation ? `<a href="/chat/${t.origin_conversation}" style="color:#d4af37;">من المحادثة</a>` : ''}
+                </div>
+                ${t.description ? `<div style="color:#aaa;font-size:.8rem;margin-top:.3rem;">${esc(t.description).slice(0,140)}</div>` : ''}
+            </td>
+            <td><span class="oi-badge ${cls}">${esc(t.status_display)}</span>${t.is_overdue ? ' <span class="oi-badge overdue">متأخرة</span>' : ''}</td>
+            <td>${assigneeCell}</td>
+            <td style="color:#ccc;font-size:.82rem;">${esc(t.due_date_display) || '<span style="color:#888;">بدون</span>'}</td>
+            <td style="min-width:90px;">
+                <span style="color:#ccc;font-size:.8rem;">${t.progress}%</span>
+                <div class="oi-progress"><span style="width:${t.progress}%"></span></div>
+                ${t.subtasks_total ? `<div style="color:#888;font-size:.75rem;">${t.subtasks_done}/${t.subtasks_total} مهمة فرعية</div>` : ''}
+            </td>
+            <td>
+                <div class="oi-actions">
+                    ${t.can_edit ? statusButtons(t) : ''}
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function assigneePicker(t) {
+    const opts = ['<option value="">— إسناد إلى —</option>']
+        .concat(inboxData.members.map(m => `<option value="${m.id}" ${t.assigned_to === m.id ? 'selected' : ''}>${esc(m.name)}</option>`));
+    return `<select onchange="assignTask(${t.id}, this.value)" style="background:#0f0f0f;color:#eee;border:1px solid #333;border-radius:5px;padding:.25rem;">${opts.join('')}</select>`;
+}
+
+function statusButtons(t) {
+    const transitions = {
+        pending: [['in_progress', 'قيد التنفيذ'], ['completed', 'إكمال']],
+        in_progress: [['completed', 'إكمال'], ['on_hold', 'تعليق']],
+        on_hold: [['in_progress', 'استئناف'], ['completed', 'إكمال']],
+        cancelled: [['in_progress', 'إعادة فتح']],
+        completed: [['pending', 'إعادة فتح']],
+    }[t.status] || [];
+    return transitions.map(([status, label]) =>
+        `<button onclick="setStatus(${t.id}, '${status}')">${esc(label)}</button>`).join('');
+}
+
+async function postJson(url, payload) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken()},
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { showNotice(data.error || 'فشلت العملية'); return null; }
+    return data;
+}
+
+async function setStatus(taskId, status) { await postJson(`/api/office/tasks/${taskId}/status/`, {status}); loadInbox(); }
+async function assignTask(taskId, assignedTo) { await postJson(`/api/office/tasks/${taskId}/assign/`, {assigned_to: assignedTo || null}); loadInbox(); }
+
+function openTaskModal() {
+    const form = document.getElementById('taskForm');
+    document.getElementById('assigneeSelect').innerHTML = '<option value="">نفسّي (بدون إسناد)</option>' +
+        inboxData.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    document.getElementById('prioritySelect').innerHTML = inboxData.priorities.map(p => `<option value="${p.value}">${esc(p.label)}</option>`).join('');
+    document.getElementById('categorySelect').innerHTML = inboxData.categories.map(c => `<option value="${c.value}">${esc(c.label)}</option>`).join('');
+    document.getElementById('taskModal').classList.add('active');
+}
+
+function closeTaskModal() { document.getElementById('taskModal').classList.remove('active'); }
+
+async function submitTask(event) {
+    event.preventDefault();
+    const form = document.getElementById('taskForm');
+    const raw = new FormData(form);
+    const payload = {};
+    for (const [k, v] of raw.entries()) { if (k !== 'csrfmiddlewaretoken' && v !== '') payload[k] = v; }
+    if (!payload.assigned_to) delete payload.assigned_to;
+    const data = await postJson('/api/office/tasks/', payload);
+    if (data) { closeTaskModal(); form.reset(); loadInbox(); }
+    return false;
+}
+
+function showNotice(msg) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#7f1d1d;color:#fff;padding:.7rem 1rem;border-radius:8px;z-index:9999;';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+}
+
+document.addEventListener('DOMContentLoaded', loadInbox);
+</script>
+{% endif %}
+{% endblock %}
