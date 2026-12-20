@@ -29,7 +29,7 @@ WORKDIR /app
 
 # Install runtime dependencies only
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    postgresql-client-18 \
+    postgresql-client \
     libpq5 \
     libmagic1 \
     curl \
