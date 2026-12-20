@@ -39,6 +39,20 @@ log_step "1" "Checking Environment"
 PORT="${PORT:-8000}"
 log_info "Starting Django on Railway (port $PORT)"
 
+# Build DATABASE_URL from Railway/Postgres component variables if not set directly
+if [ -z "${DATABASE_URL:-}" ]; then
+    _pg_host="${PGHOST:-${DB_HOST:-${POSTGRES_HOST:-}}}"
+    _pg_port="${PGPORT:-${DB_PORT:-${POSTGRES_PORT:-5432}}}"
+    _pg_user="${PGUSER:-${DB_USER:-${POSTGRES_USER:-}}}"
+    _pg_pass="${PGPASSWORD:-${DB_PASSWORD:-${POSTGRES_PASSWORD:-}}}"
+    _pg_db="${PGDATABASE:-${DB_NAME:-${POSTGRES_DB:-}}}"
+    if [ -n "$_pg_host" ] && [ -n "$_pg_user" ] && [ -n "$_pg_pass" ] && [ -n "$_pg_db" ]; then
+        export DATABASE_URL="postgresql://${_pg_user}:${_pg_pass}@${_pg_host}:${_pg_port}/${_pg_db}"
+        log_info "DATABASE_URL assembled from Postgres component variables"
+    fi
+    unset _pg_host _pg_port _pg_user _pg_pass _pg_db
+fi
+
 # Validate required environment variables in production
 if [ "${DEBUG:-False}" = "False" ] || [ "${DEBUG:-false}" = "false" ] || [ -z "${DEBUG:-}" ]; then
     log_info "Running in PRODUCTION mode"
@@ -53,8 +67,9 @@ if [ "${DEBUG:-False}" = "False" ] || [ "${DEBUG:-false}" = "false" ] || [ -z "$
         exit 1
     fi
     
-    if [ -z "${ALLOWED_HOSTS:-}" ]; then
-        log_error "ALLOWED_HOSTS is required in production"
+    # ALLOWED_HOSTS may be omitted: settings.py auto-adds RAILWAY_PUBLIC_DOMAIN
+    if [ -z "${ALLOWED_HOSTS:-}" ] && [ -z "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
+        log_error "ALLOWED_HOSTS is required in production (or deploy on Railway)"
         exit 1
     fi
     
