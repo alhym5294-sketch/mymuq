@@ -58,13 +58,25 @@ if [ "${DEBUG:-False}" = "False" ] || [ "${DEBUG:-false}" = "false" ] || [ -z "$
     log_info "Running in PRODUCTION mode"
     
     if [ -z "${DATABASE_URL:-}" ]; then
-        log_error "DATABASE_URL is required in production"
-        exit 1
+        if [ "${ALLOW_SQLITE_FALLBACK:-false}" = "true" ]; then
+            log_warn "DATABASE_URL not set - falling back to SQLite (ALLOW_SQLITE_FALLBACK=true)"
+            log_warn "WARNING: SQLite on Railway is ephemeral - data is lost on every redeploy!"
+        else
+            log_error "DATABASE_URL is required in production"
+            log_error "Either add a PostgreSQL service and set DATABASE_URL,"
+            log_error "or set ALLOW_SQLITE_FALLBACK=true for a temporary SQLite deploy"
+            exit 1
+        fi
     fi
     
     if [ -z "${SECRET_KEY:-}" ]; then
-        log_error "SECRET_KEY is required in production"
-        exit 1
+        if [ "${ALLOW_SQLITE_FALLBACK:-false}" = "true" ]; then
+            export SECRET_KEY="ephemeral-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+            log_warn "SECRET_KEY not set - generated an ephemeral key (sessions reset on redeploy)"
+        else
+            log_error "SECRET_KEY is required in production"
+            exit 1
+        fi
     fi
     
     # ALLOWED_HOSTS may be omitted: settings.py auto-adds RAILWAY_PUBLIC_DOMAIN
