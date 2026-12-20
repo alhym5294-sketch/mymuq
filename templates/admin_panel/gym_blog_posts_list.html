@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📝 المقالات</h1>
+        <p class="subtitle">عرض وإدارة مقالات التدوين</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ posts.count }}</div>
+                <div class="stat-label">إجمالي المقالات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>الكاتب</th>
+                    <th>النادي</th>
+                    <th>الفئة</th>
+                    <th>الحالة</th>
+                    <th>المشاهدات</th>
+                    <th>تاريخ النشر</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>{{ post.title }}</td>
+                    <td>{{ post.author.get_full_name|default:post.author.username }}</td>
+                    <td>{{ post.gym.get_full_name|default:post.gym.username }}</td>
+                    <td>{{ post.category }}</td>
+                    <td>
+                        <span class="badge {% if post.status == 'published' %}badge-success{% else %}badge-secondary{% endif %}">
+                            {{ post.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ post.views }}</td>
+                    <td>{{ post.published_at|date:"Y-m-d"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد مقالات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

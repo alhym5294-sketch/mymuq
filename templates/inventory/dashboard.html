@@ -1,0 +1,64 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">إجمالي العناصر</h5>
+                <p class="card-text display-4">{{ total_items }}</p>
+                <a href="{% url 'inventory:inventory_items_list' %}" class="btn btn-primary">عرض العناصر</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">الأجهزة والمعدات</h5>
+                <p class="card-text display-4">{{ total_devices }}</p>
+                <a href="{% url 'inventory:devices_list' %}" class="btn btn-primary">عرض الأجهزة</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">مخزون منخفض</h5>
+                <p class="card-text display-4 text-warning">{{ low_stock_items }}</p>
+                <a href="{% url 'inventory:stock_alerts_list' %}" class="btn btn-warning">عرض التنبيهات</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">طلبات شراء معلقة</h5>
+                <p class="card-text display-4 text-info">{{ pending_requests }}</p>
+                <a href="{% url 'inventory:purchase_requests_list' %}" class="btn btn-info">عرض الطلبات</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">حالة المخزون</h5>
+                <p>نفذ المخزون: <strong>{{ out_of_stock_items }}</strong> عنصر</p>
+                <p>مخزون منخفض: <strong>{{ low_stock_items }}</strong> عنصر</p>
+                <p>تنبيهات نشطة: <strong>{{ active_alerts }}</strong> تنبيه</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">روابط سريعة</h5>
+                <a href="{% url 'inventory:inventory_transactions_list' %}" class="btn btn-secondary btn-block mb-2">سجل الحركات</a>
+                <a href="{% url 'inventory:stock_alerts_list' %}" class="btn btn-secondary btn-block mb-2">تنبيهات المخزون</a>
+                <a href="{% url 'inventory:purchase_requests_list' %}" class="btn btn-secondary btn-block">طلبات الشراء</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

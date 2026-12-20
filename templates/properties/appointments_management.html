@@ -765,6 +765,12 @@
               <span class="detail-value">{{ appointment.notes|truncatewords:10 }}</span>
             </div>
             {% endif %}
+            {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+            <div class="detail-item">
+              <i class="fas fa-bell"></i>
+              <span class="detail-value">{% if appointment.reminder_sent %}تم إرسال التذكير{% else %}تذكير قبل {{ appointment.reminder_minutes_before }} دقيقة{% endif %}</span>
+            </div>
+            {% endif %}
           </div>
           
           <div class="appointment-actions">
@@ -774,6 +780,18 @@
             </button>
             <button class="btn btn-danger btn-sm" onclick="cancelAppointment({{ appointment.id }})">
               <i class="fas fa-times"></i> إلغاء
+            </button>
+            {% endif %}
+            {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+            <select class="btn btn-sm" id="reminderMinutes-{{ appointment.id }}" aria-label="دقائق التذكير">
+              <option value="15" {% if appointment.reminder_minutes_before == 15 %}selected{% endif %}>15 دقيقة</option>
+              <option value="60" {% if appointment.reminder_minutes_before == 60 %}selected{% endif %}>ساعة</option>
+              <option value="180" {% if appointment.reminder_minutes_before == 180 %}selected{% endif %}>3 ساعات</option>
+              <option value="720" {% if appointment.reminder_minutes_before == 720 %}selected{% endif %}>12 ساعة</option>
+              <option value="1440" {% if appointment.reminder_minutes_before == 1440 %}selected{% endif %}>يوم</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="saveAppointmentReminder({{ appointment.id }})">
+              <i class="fas fa-bell"></i> ضبط التذكير
             </button>
             {% endif %}
           </div>
@@ -873,6 +891,31 @@ function cancelAppointment(appointmentId) {
       console.error(error);
     });
   }
+}
+
+function saveAppointmentReminder(appointmentId) {
+  const minutes = document.getElementById(`reminderMinutes-${appointmentId}`).value;
+  fetch(`/api/appointments/${appointmentId}/reminder/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+    },
+    body: JSON.stringify({reminder_minutes_before: parseInt(minutes, 10)})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      alert('تم ضبط التذكير بنجاح');
+      window.location.reload();
+    } else {
+      alert('حدث خطأ: ' + (data.error || 'غير معروف'));
+    }
+  })
+  .catch(error => {
+    alert('حدث خطأ في الاتصال');
+    console.error(error);
+  });
 }
 
 function rescheduleAppointment(appointmentId) {

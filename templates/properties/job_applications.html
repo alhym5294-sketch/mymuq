@@ -1,0 +1,60 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}طلبات «{{ job.title }}» - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px; max-width: 1000px;">
+    <div class="page-header" style="text-align: center; margin-bottom: 30px;">
+        <h1 style="font-size: 28px; margin-bottom: 8px;">📥 طلبات التقديم</h1>
+        <p style="color: rgba(255,255,255,0.7);">{{ job.title }} — {{ job.company_name }} · {{ applications|length }} طلب</p>
+        <a href="{% url 'my_jobs' %}" style="display:inline-block; margin-top:10px; color:#FF7A00; text-decoration:none; font-weight:700;">← وظائفي</a>
+    </div>
+
+    {% if applications %}
+    <div style="display:flex; flex-direction:column; gap:14px;">
+        {% for app in applications %}
+        <div class="card" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:18px 22px;">
+            <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
+                <div style="flex:1; min-width:240px;">
+                    <h3 style="margin:0 0 4px; color:#fff; font-size:1.05rem;">{{ app.full_name }}</h3>
+                    <p style="margin:0; color:rgba(255,255,255,0.6); font-size:0.85rem;">
+                        📧 {{ app.email }} · 📱 {{ app.phone }}
+                    </p>
+                    <p style="margin:6px 0 0; color:rgba(255,255,255,0.5); font-size:0.8rem;">
+                        💼 {{ app.current_position|default:"—" }}{% if app.current_company %} في {{ app.current_company }}{% endif %} · {{ app.years_of_experience }} سنة خبرة
+                        {% if app.expected_salary %} · 💰 {{ app.expected_salary }}{% endif %}
+                    </p>
+                    {% if app.cover_letter %}
+                    <p style="margin:8px 0 0; color:rgba(255,255,255,0.55); font-size:0.82rem; font-style:italic; background:rgba(255,255,255,0.04); border-radius:10px; padding:10px 14px;">"{{ app.cover_letter|truncatechars:200 }}"</p>
+                    {% endif %}
+                    <p style="margin:8px 0 0; color:rgba(255,255,255,0.4); font-size:0.75rem;">📝 {{ app.applied_at|date:"Y-m-d H:i" }}</p>
+                </div>
+                <div style="min-width:180px; text-align:center;">
+                    {% if app.cv_file %}
+                    <a href="{{ app.cv_file.url }}" target="_blank" style="display:block; margin-bottom:10px; padding:8px 16px; background:rgba(255,122,0,0.15); border:1px solid rgba(255,122,0,0.4); border-radius:10px; color:#FF7A00; font-size:0.82rem; font-weight:700; text-decoration:none;">📎 تحميل السيرة</a>
+                    {% endif %}
+                    {% if app.portfolio_url %}
+                    <a href="{{ app.portfolio_url }}" target="_blank" style="display:block; margin-bottom:10px; padding:8px 16px; background:rgba(255,255,255,0.08); border-radius:10px; color:#fff; font-size:0.82rem; text-decoration:none;">🔗 معرض الأعمال</a>
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="application_id" value="{{ app.id }}">
+                        <select name="status" onchange="this.form.submit()" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff; font-size:0.85rem;">
+                            {% for val, label in status_choices %}
+                            <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:60px 20px; color:rgba(255,255,255,0.6);">
+        <div style="font-size:3rem; margin-bottom:12px;">📭</div>
+        <p style="font-size:1.1rem;">لا توجد طلبات تقديم على هذه الوظيفة بعد</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

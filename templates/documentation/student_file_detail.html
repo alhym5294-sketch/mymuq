@@ -1,0 +1,29 @@
+{% extends "documentation/base.html" %}
+{% block documentation_content %}
+<a href="{% url "documentation:student_files_list" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تفاصيل الملف</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">المتدرب</dt>
+            <dd class="col-sm-8">{{ file.trainee.username }}</dd>
+            <dt class="col-sm-4 text-muted">نوع الملف</dt>
+            <dd class="col-sm-8">{{ file.get_file_type_display }}</dd>
+            <dt class="col-sm-4 text-muted">اسم الملف</dt>
+            <dd class="col-sm-8">{{ file.file_name }}</dd>
+            <dt class="col-sm-4 text-muted">مسار الملف</dt>
+            <dd class="col-sm-8">{{ file.file_path|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الحجم (بايت)</dt>
+            <dd class="col-sm-8">{{ file.file_size }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الرفع</dt>
+            <dd class="col-sm-8">{{ file.upload_date|date:"Y-m-d H:i" }}</dd>
+            <dt class="col-sm-4 text-muted">الحالة</dt>
+            <dd class="col-sm-8">{{ file.get_status_display }}</dd>
+            <dt class="col-sm-4 text-muted">ملاحظات</dt>
+            <dd class="col-sm-8">{{ file.notes|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تم الرفع بواسطة</dt>
+            <dd class="col-sm-8">{{ file.uploaded_by.username|default:"-" }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}

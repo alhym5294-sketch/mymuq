@@ -1,0 +1,76 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% if device %}{% url 'inventory:device_detail' device.id %}{% else %}{% url 'inventory:devices_list' %}{% endif %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">{% if device %}تعديل الجهاز: {{ device.name }}{% else %}جهاز جديد{% endif %}</h5>
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_name">اسم الجهاز *</label>
+                <input type="text" class="form-control" id="f_name" name="name" value="{{ values.name }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_serial">الرقم التسلسلي *</label>
+                <input type="text" class="form-control" id="f_serial" name="serial_number" value="{{ values.serial_number }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_type">نوع الجهاز *</label>
+                <input type="text" class="form-control" id="f_type" name="device_type" value="{{ values.device_type }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_brand">العلامة التجارية</label>
+                <input type="text" class="form-control" id="f_brand" name="brand" value="{{ values.brand }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_model">الموديل</label>
+                <input type="text" class="form-control" id="f_model" name="model" value="{{ values.model }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_condition">الحالة الفنية</label>
+                <select class="form-select" id="f_condition" name="condition">
+                    {% for value, label in conditions %}
+                    <option value="{{ value }}" {% if values.condition == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_status">الحالة الحالية</label>
+                <select class="form-select" id="f_status" name="status">
+                    {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if values.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_assigned">معين إلى (مدرب)</label>
+                <select class="form-select" id="f_assigned" name="assigned_to">
+                    <option value="">— بدون —</option>
+                    {% for u in assignable_users %}
+                    <option value="{{ u.id }}" {% if values.assigned_to == u.id|stringformat:"s" %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_location">الموقع</label>
+                <input type="text" class="form-control" id="f_location" name="location" value="{{ values.location }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_last_m">آخر صيانة</label>
+                <input type="date" class="form-control" id="f_last_m" name="last_maintenance" value="{{ values.last_maintenance }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_next_m">الصيانة القادمة</label>
+                <input type="date" class="form-control" id="f_next_m" name="next_maintenance" value="{{ values.next_maintenance }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label text-muted" for="f_notes">ملاحظات</label>
+                <textarea class="form-control" id="f_notes" name="notes" rows="3">{{ values.notes }}</textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-light">{% if device %}حفظ التعديلات{% else %}إنشاء الجهاز{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

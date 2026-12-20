@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الصحة المدرسية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="health.title"></h1>
+          <p class="page-header__subtitle" data-i18n="health.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-health" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-visit" data-i18n="health.addVisit"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="health.totalStudents"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="health.visitsThisMonth"></div>
+          <div class="kpi-card__value" id="stat-visits">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="health.medicalAlerts"></div>
+          <div class="kpi-card__value" id="stat-alerts">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="health.vaccinations"></div>
+          <div class="kpi-card__value" id="stat-vaccinations">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="visits" data-i18n="health.visits"></button>
+        <button class="tab__button" data-tab="records" data-i18n="health.records"></button>
+        <button class="tab__button" data-tab="vaccinations" data-i18n="health.vaccinations"></button>
+        <button class="tab__button" data-tab="medications" data-i18n="health.medications"></button>
+      </div>
+
+      <!-- تبويب الزيارات -->
+      <div class="tab-content tab-content--active" id="visits">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="visit-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-visit-type" class="form-select">
+              <option value="" data-i18n="health.allTypes"></option>
+              <option value="routine" data-i18n="health.routineCheckup"></option>
+              <option value="illness" data-i18n="health.illness"></option>
+              <option value="injury" data-i18n="health.injury"></option>
+              <option value="emergency" data-i18n="health.emergency"></option>
+            </select>
+            <select id="filter-visit-grade" class="form-select">
+              <option value="" data-i18n="students.filterGrade"></option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+              <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="students.name"></th>
+                  <th data-i18n="students.grade"></th>
+                  <th data-i18n="health.visitType"></th>
+                  <th data-i18n="health.reason"></th>
+                  <th data-i18n="health.diagnosis"></th>
+                  <th data-i18n="health.visitDate"></th>
+                  <th data-i18n="health.nurse"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="visits-tbody"></tbody>
+            </table>
+          </div>
+          <div id="visits-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div class="empty-state__title" data-i18n="health.noVisits"></div>
+          </div>
+          <div class="card__footer" id="visits-pagination"></div>
+        </div>
+      </div>
+
+      <!-- تبويب السجلات الطبية -->
+      <div class="tab-content" id="records">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="record-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-record-grade" class="form-select">
+              <option value="" data-i18n="students.filterGrade"></option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+              <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <select id="filter-record-alert" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="hasAlert" data-i18n="health.hasAlerts"></option>
+              <option value="noAlert" data-i18n="health.noAlerts"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="students.name"></th>
+                  <th data-i18n="students.grade"></th>
+                  <th data-i18n="health.bloodType"></th>
+                  <th data-i18n="health.allergies"></th>
+                  <th data-i18n="health.conditions"></th>
+                  <th data-i18n="health.emergencyContact"></th>
+                  <th data-i18n="health.lastCheckup"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+          <div id="records-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div class="empty-state__title" data-i18n="health.noRecords"></div>
+          </div>
+          <div class="card__footer" id="records-pagination"></div>
+        </div>
+      </div>
+
+      <!-- تبويب التطعيمات -->
+      <div class="tab-content" id="vaccinations">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="vaccination-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-vaccination-status" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="complete" data-i18n="health.complete"></option>
+              <option value="partial" data-i18n="health.partial"></option>
+              <option value="due" data-i18n="health.due"></option>
+              <option value="overdue" data-i18n="health.overdue"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="students.name"></th>
+                  <th data-i18n="students.grade"></th>
+                  <th data-i18n="health.vaccine"></th>
+                  <th data-i18n="health.dose"></th>
+                  <th data-i18n="health.administeredDate"></th>
+                  <th data-i18n="health.nextDose"></th>
+                  <th data-i18n="health.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="vaccinations-tbody"></tbody>
+            </table>
+          </div>
+          <div id="vaccinations-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div class="empty-state__title" data-i18n="health.noVaccinations"></div>
+          </div>
+          <div class="card__footer" id="vaccinations-pagination"></div>
+        </div>
+      </div>
+
+      <!-- تبويب الأدوية -->
+      <div class="tab-content" id="medications">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="medication-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-medication-type" class="form-select">
+              <option value="" data-i18n="health.allTypes"></option>
+              <option value="prescribed" data-i18n="health.prescribed"></option>
+              <option value="overCounter" data-i18n="health.overCounter"></option>
+              <option value="emergency" data-i18n="health.emergency"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="students.name"></th>
+                  <th data-i18n="health.medication"></th>
+                  <th data-i18n="health.dosage"></th>
+                  <th data-i18n="health.frequency"></th>
+                  <th data-i18n="health.startDate"></th>
+                  <th data-i18n="health.endDate"></th>
+                  <th data-i18n="health.prescribedBy"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="medications-tbody"></tbody>
+            </table>
+          </div>
+          <div id="medications-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <div class="empty-state__title" data-i18n="health.noMedications"></div>
+          </div>
+          <div class="card__footer" id="medications-pagination"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/components/entity-forms.js"></script>
+  <script src="js/data/students.js"></script>
+  <script src="js/data/health.js"></script>
+  <script src="js/pages/health.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'health',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'health',
+        breadcrumbs: [{ label: 'health.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

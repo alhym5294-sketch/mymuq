@@ -1,0 +1,584 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}لوحاتي - دلال{% endblock %}
+
+{% block content %}
+<style>
+.my-dashboards-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.my-dashboards-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.my-dashboards-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #7C3AED;
+  margin-bottom: 10px;
+}
+
+.my-dashboards-header p {
+  font-size: 1.1rem;
+  color: #888;
+}
+
+.dashboard-section {
+  margin-bottom: 40px;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #E5E7EB;
+}
+
+.dashboard-section-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1F2937;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-section-header h2 i {
+  color: #7C3AED;
+}
+
+.add-dashboard-btn {
+  background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
+  border: none;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.add-dashboard-btn:hover {
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+  transform: translateY(-1px);
+  text-decoration: none;
+  color: #fff;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.dashboard-card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-color, #7C3AED);
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.dashboard-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--card-color, #7C3AED);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.dashboard-card-info h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 4px;
+}
+
+.dashboard-card-info p {
+  font-size: 0.85rem;
+  color: #6B7280;
+}
+
+.dashboard-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.dashboard-stat {
+  background: #F9FAFB;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.dashboard-stat-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--card-color, #7C3AED);
+}
+
+.dashboard-stat-label {
+  font-size: 0.75rem;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+.dashboard-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dashboard-action-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #E5E7EB;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  color: #374151;
+  text-align: center;
+}
+
+.dashboard-action-btn:hover {
+  background: #F9FAFB;
+  border-color: #D1D5DB;
+  text-decoration: none;
+  color: #1F2937;
+}
+
+.dashboard-action-btn.primary {
+  background: var(--card-color, #7C3AED);
+  border-color: var(--card-color, #7C3AED);
+  color: #fff;
+}
+
+.dashboard-action-btn.primary:hover {
+  background: var(--card-color-dark, #6D28D9);
+  border-color: var(--card-color-dark, #6D28D9);
+  color: #fff;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: #F9FAFB;
+  border-radius: 12px;
+  border: 2px dashed #E5E7EB;
+}
+
+.empty-state-icon {
+  font-size: 4rem;
+  color: #D1D5DB;
+  margin-bottom: 20px;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 10px;
+}
+
+.empty-state p {
+  font-size: 1rem;
+  color: #6B7280;
+  margin-bottom: 20px;
+}
+
+/* Card Colors */
+.store-card { --card-color: #FF7900; --card-color-dark: #E66A00; }
+.office-card { --card-color: #198754; --card-color-dark: #146C43; }
+.service-card { --card-color: #6366F1; --card-color-dark: #4F46E5; }
+.medical-card { --card-color: #DC3545; --card-color-dark: #B02A37; }
+.gym-card { --card-color: #0D9488; --card-color-dark: #0F766E; }
+.course-card { --card-color: #7C3AED; --card-color-dark: #6D28D9; }
+.education-card { --card-color: #0891B2; --card-color-dark: #0E7490; }
+.activity-card { --card-color: #F59E0B; --card-color-dark: #D97706; }
+.travel-card { --card-color: #0EA5E9; --card-color-dark: #0284C7; }
+.hotel-card { --card-color: #8B5CF6; --card-color-dark: #7C3AED; }
+.resort-card { --card-color: #14B8A6; --card-color-dark: #0D9488; }
+.salon-card { --card-color: #EC4899; --card-color-dark: #DB2777; }
+.job-card { --card-color: #64748B; --card-color-dark: #475569; }
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .add-dashboard-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+</style>
+
+<div class="my-dashboards-container">
+  <!-- Header -->
+  <div class="my-dashboards-header">
+    <h1>لوحاتي</h1>
+    <p>إدارة جميع الأماكن التي تمتلكها على منصة دلال</p>
+  </div>
+
+  <!-- Stores Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-store"></i> المتاجر</h2>
+      <a href="/store-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة متجر جديد
+      </a>
+    </div>
+    <div class="dashboard-grid" id="stores-grid">
+      <!-- Stores will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Offices Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-building"></i> المكاتب العقارية</h2>
+      <a href="/office-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مكتب جديد
+      </a>
+    </div>
+    <div class="dashboard-grid" id="offices-grid">
+      <!-- Offices will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-concierge-bell"></i> الخدمات</h2>
+      <a href="/service-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة خدمة جديدة
+      </a>
+    </div>
+    <div class="dashboard-grid" id="services-grid">
+      <!-- Services will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Medical Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-hospital"></i> المؤسسات الصحية</h2>
+      <a href="/medical-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مؤسسة صحية
+      </a>
+    </div>
+    <div class="dashboard-grid" id="medical-grid">
+      <!-- Medical institutions will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Gyms Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-dumbbell"></i> الأندية الرياضية</h2>
+      <a href="/gym-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة نادي رياضي
+      </a>
+    </div>
+    <div class="dashboard-grid" id="gyms-grid">
+      <!-- Gyms will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Courses Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-graduation-cap"></i> مؤسسات الدورات التدريبية</h2>
+      <a href="/course-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مؤسسة دورات
+      </a>
+    </div>
+    <div class="dashboard-grid" id="courses-grid">
+      <!-- Course institutions will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Education Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-school"></i> المؤسسات التعليمية</h2>
+      <a href="/education-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مؤسسة تعليمية
+      </a>
+    </div>
+    <div class="dashboard-grid" id="education-grid">
+      <!-- Education institutions will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Activities Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-calendar-alt"></i> مؤسسات النشاطات</h2>
+      <a href="/activity-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مؤسسة نشاطات
+      </a>
+    </div>
+    <div class="dashboard-grid" id="activities-grid">
+      <!-- Activity institutions will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Travel Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-plane"></i> شركات السفر والسياحة</h2>
+      <a href="/travel-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة شركة سفر
+      </a>
+    </div>
+    <div class="dashboard-grid" id="travel-grid">
+      <!-- Travel companies will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Hotels Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-hotel"></i> الفنادق</h2>
+      <a href="/hotel-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة فندق
+      </a>
+    </div>
+    <div class="dashboard-grid" id="hotels-grid">
+      <!-- Hotels will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Resorts Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-umbrella-beach"></i> المنتجعات</h2>
+      <a href="/resort-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة منتجع
+      </a>
+    </div>
+    <div class="dashboard-grid" id="resorts-grid">
+      <!-- Resorts will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Salons Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-cut"></i> صالونات التجميل</h2>
+      <a href="/salon-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة صالون تجميل
+      </a>
+    </div>
+    <div class="dashboard-grid" id="salons-grid">
+      <!-- Salons will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Jobs Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-section-header">
+      <h2><i class="fas fa-briefcase"></i> مؤسسات فرص العمل</h2>
+      <a href="/job-owner-join/" class="add-dashboard-btn">
+        <i class="fas fa-plus"></i> إضافة مؤسسة فرص عمل
+      </a>
+    </div>
+    <div class="dashboard-grid" id="jobs-grid">
+      <!-- Job institutions will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<script>
+// Load user's dashboards from localStorage
+function loadDashboards() {
+  const dashboards = {
+    stores: JSON.parse(localStorage.getItem('userStores') || '[]'),
+    offices: JSON.parse(localStorage.getItem('userOffices') || '[]'),
+    services: JSON.parse(localStorage.getItem('userServices') || '[]'),
+    medical: JSON.parse(localStorage.getItem('userMedical') || '[]'),
+    gyms: JSON.parse(localStorage.getItem('userGyms') || '[]'),
+    courses: JSON.parse(localStorage.getItem('userCourses') || '[]'),
+    education: JSON.parse(localStorage.getItem('userEducation') || '[]'),
+    activities: JSON.parse(localStorage.getItem('userActivities') || '[]'),
+    travel: JSON.parse(localStorage.getItem('userTravel') || '[]'),
+    hotels: JSON.parse(localStorage.getItem('userHotels') || '[]'),
+    resorts: JSON.parse(localStorage.getItem('userResorts') || '[]'),
+    salons: JSON.parse(localStorage.getItem('userSalons') || '[]'),
+    jobs: JSON.parse(localStorage.getItem('userJobs') || '[]')
+  };
+
+  // Render each section
+  renderSection('stores-grid', dashboards.stores, 'store-card', 'fa-store');
+  renderSection('offices-grid', dashboards.offices, 'office-card', 'fa-building');
+  renderSection('services-grid', dashboards.services, 'service-card', 'fa-concierge-bell');
+  renderSection('medical-grid', dashboards.medical, 'medical-card', 'fa-hospital');
+  renderSection('gyms-grid', dashboards.gyms, 'gym-card', 'fa-dumbbell');
+  renderSection('courses-grid', dashboards.courses, 'course-card', 'fa-graduation-cap');
+  renderSection('education-grid', dashboards.education, 'education-card', 'fa-school');
+  renderSection('activities-grid', dashboards.activities, 'activity-card', 'fa-calendar-alt');
+  renderSection('travel-grid', dashboards.travel, 'travel-card', 'fa-plane');
+  renderSection('hotels-grid', dashboards.hotels, 'hotel-card', 'fa-hotel');
+  renderSection('resorts-grid', dashboards.resorts, 'resort-card', 'fa-umbrella-beach');
+  renderSection('salons-grid', dashboards.salons, 'salon-card', 'fa-cut');
+  renderSection('jobs-grid', dashboards.jobs, 'job-card', 'fa-briefcase');
+}
+
+function renderSection(gridId, items, cardClass, iconClass) {
+  const grid = document.getElementById(gridId);
+
+  if (items.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-state-icon"><i class="fas ${iconClass}"></i></div>
+        <h3>لا توجد عناصر بعد</h3>
+        <p>ابدأ بإضافة أول ${getSectionName(gridId)}</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => `
+    <div class="dashboard-card ${cardClass}">
+      <div class="dashboard-card-header">
+        <div class="dashboard-card-icon">
+          <i class="fas ${iconClass}"></i>
+        </div>
+        <div class="dashboard-card-info">
+          <h3>${item.name}</h3>
+          <p>${item.category || 'غير محدد'}</p>
+        </div>
+      </div>
+      <div class="dashboard-card-stats">
+        <div class="dashboard-stat">
+          <div class="dashboard-stat-value">${item.createdAt || new Date().toLocaleDateString('ar-SA')}</div>
+          <div class="dashboard-stat-label">تاريخ الإنشاء</div>
+        </div>
+        <div class="dashboard-stat">
+          <div class="dashboard-stat-value">${item.status || 'نشط'}</div>
+          <div class="dashboard-stat-label">الحالة</div>
+        </div>
+      </div>
+      <div class="dashboard-card-actions">
+        <a href="${getManageUrl(item, cardClass)}" class="dashboard-action-btn primary">إدارة</a>
+        <a href="${getEditUrl(item, cardClass)}" class="dashboard-action-btn">تعديل</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getSectionName(gridId) {
+  const names = {
+    'stores-grid': 'متجر',
+    'offices-grid': 'مكتب عقاري',
+    'services-grid': 'خدمة',
+    'medical-grid': 'مؤسسة صحية',
+    'gyms-grid': 'نادي رياضي',
+    'courses-grid': 'مؤسسة دورات',
+    'education-grid': 'مؤسسة تعليمية',
+    'activities-grid': 'مؤسسة نشاطات',
+    'travel-grid': 'شركة سفر',
+    'hotels-grid': 'فندق',
+    'resorts-grid': 'منتجع',
+    'salons-grid': 'صالون تجميل',
+    'jobs-grid': 'مؤسسة فرص عمل'
+  };
+  return names[gridId] || 'عنصر';
+}
+
+function getManageUrl(item, cardClass) {
+  // Map card classes to their management URLs
+  const manageUrls = {
+    'store-card': '/erp/',           // TOX ERP for stores
+    'office-card': '/properties/dashboard/',
+    'service-card': '/properties/dashboard/',
+    'medical-card': '/medical/dashboard/',
+    'gym-card': '/gym/dashboard/',
+    'course-card': '/properties/dashboard/',
+    'education-card': '/schoolx/dashboard/',
+    'activity-card': '/university-activities/dashboard/',
+    'travel-card': '/properties/dashboard/',
+    'hotel-card': '/properties/dashboard/',
+    'resort-card': '/properties/dashboard/',
+    'salon-card': '/salons/dashboard/',
+    'job-card': '/properties/dashboard/'
+  };
+  return manageUrls[cardClass] || '#';
+}
+
+function getEditUrl(item, cardClass) {
+  // Map card classes to their edit URLs
+  const editUrls = {
+    'store-card': '/erp/',
+    'office-card': '/properties/dashboard/',
+    'service-card': '/properties/dashboard/',
+    'medical-card': '/medical/dashboard/',
+    'gym-card': '/gym/dashboard/',
+    'course-card': '/properties/dashboard/',
+    'education-card': '/schoolx/dashboard/',
+    'activity-card': '/university-activities/dashboard/',
+    'travel-card': '/properties/dashboard/',
+    'hotel-card': '/properties/dashboard/',
+    'resort-card': '/properties/dashboard/',
+    'salon-card': '/salons/dashboard/',
+    'job-card': '/properties/dashboard/'
+  };
+  return editUrls[cardClass] || '#';
+}
+
+// Load dashboards on page load
+document.addEventListener('DOMContentLoaded', loadDashboards);
+</script>
+{% endblock %}

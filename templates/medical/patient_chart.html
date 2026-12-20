@@ -1,0 +1,155 @@
+{% extends 'medical/base.html' %}
+{% block title %}الملف الطبي — {{ patient.get_full_name|default:patient.username }}{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>📋 الملف الطبي الموحد — {{ patient.get_full_name|default:patient.username }}</h2>
+    <div class="med-grid">
+        <div class="med-stat"><div class="num">{{ profile.blood_type|default:'—' }}</div><div class="lbl">فصيلة الدم</div></div>
+        <div class="med-stat"><div class="num">{{ profile.emergency_contact|default:'—' }}</div><div class="lbl">جهة الطوارئ</div></div>
+        <div class="med-stat"><div class="num">{{ allergies|length }}</div><div class="lbl">حساسيات</div></div>
+        <div class="med-stat"><div class="num">{{ immunizations|length }}</div><div class="lbl">تطعيمات</div></div>
+    </div>
+</div>
+
+{% if can_edit %}
+<div class="med-card">
+    <h2>➕ إضافة بيانات طبية</h2>
+    <form method="post" action="{% url 'medical:patient_chart_add' patient.id %}" class="form-grid">
+        {% csrf_token %}
+        <div>
+            <label>النوع</label>
+            <select name="kind" id="kindSelect" onchange="toggleKind(this.value)">
+                <option value="vitals">علامات حيوية</option>
+                <option value="allergy">حساسية</option>
+                <option value="immunization">تطعيم</option>
+                <option value="record">سجل طبي</option>
+            </select>
+        </div>
+        <div id="kind-vitals">
+            <div class="form-grid">
+                <div><label>ضغط انقباضي</label><input type="number" name="bp_sys"></div>
+                <div><label>ضغط انبساطي</label><input type="number" name="bp_dia"></div>
+                <div><label>معدل القلب</label><input type="number" name="heart_rate"></div>
+                <div><label>الحرارة</label><input type="number" step="0.1" name="temperature"></div>
+                <div><label>الوزن (كجم)</label><input type="number" step="0.1" name="weight"></div>
+                <div><label>الطول (سم)</label><input type="number" step="0.1" name="height"></div>
+                <div><label>تشبع الأكسجين %</label><input type="number" step="0.1" name="spo2"></div>
+            </div>
+        </div>
+        <div id="kind-allergy" style="display:none">
+            <div class="form-grid">
+                <div><label>المسبب</label><input name="allergen" required></div>
+                <div><label>النوع</label><select name="allergy_type"><option value="drug">دوائي</option><option value="food">غذائي</option><option value="environmental">بيئي</option><option value="other">أخرى</option></select></div>
+                <div><label>الشدة</label><select name="severity"><option value="mild">خفيفة</option><option value="moderate">متوسطة</option><option value="severe">شديدة</option><option value="life_threatening">مهددة للحياة</option></select></div>
+                <div><label>التفاعل</label><input name="reaction"></div>
+            </div>
+        </div>
+        <div id="kind-immunization" style="display:none">
+            <div class="form-grid">
+                <div><label>اسم اللقاح</label><input name="vaccine_name" required></div>
+                <div><label>النوع</label><input name="vaccine_type"></div>
+                <div><label>الجرعة</label><input name="dose"></div>
+                <div><label>التاريخ</label><input type="date" name="administration_date"></div>
+                <div><label>الجرعة التالية</label><input type="date" name="next_dose_date"></div>
+                <div><label>الطريق</label><select name="route"><option value="intramuscular">عضلي</option><option value="subcutaneous">تحت الجلد</option><option value="oral">فموي</option><option value="nasal">أنفي</option></select></div>
+            </div>
+        </div>
+        <div id="kind-record" style="display:none">
+            <div class="form-grid">
+                <div><label>نوع السجل</label><select name="record_type"><option value="consultation">استشارة</option><option value="examination">فحص</option><option value="procedure">إجراء</option><option value="surgery">جراحة</option><option value="follow_up">متابعة</option></select></div>
+                <div><label>الشكوى</label><input name="chief_complaint"></div>
+                <div><label>التشخيص</label><input name="diagnosis"></div>
+                <div><label>خطة العلاج</label><input name="treatment_plan"></div>
+            </div>
+        </div>
+        <div style="grid-column:1/-1"><button class="btn btn-primary">حفظ</button></div>
+    </form>
+</div>
+{% endif %}
+
+<div class="med-card">
+    <h2>⚠️ الحساسية ({{ allergies|length }})</h2>
+    {% if allergies %}
+    <table class="med-table">
+        <tr><th>المسبب</th><th>النوع</th><th>الشدة</th><th>التفاعل</th></tr>
+        {% for a in allergies %}
+        <tr><td>{{ a.allergen }}</td><td>{{ a.get_allergy_type_display }}</td>
+            <td><span class="badge {% if a.severity == 'severe' or a.severity == 'life_threatening' %}badge-danger{% elif a.severity == 'moderate' %}badge-warning{% else %}badge-success{% endif %}">{{ a.get_severity_display }}</span></td>
+            <td>{{ a.reaction|truncatewords:10 }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد حساسية مسجلة</div>{% endif %}
+</div>
+
+<div class="med-card">
+    <h2>💉 التطعيمات</h2>
+    {% if immunizations %}
+    <table class="med-table">
+        <tr><th>اللقاح</th><th>الجرعة</th><th>التاريخ</th><th>التالية</th></tr>
+        {% for i in immunizations %}
+        <tr><td>{{ i.vaccine_name }}</td><td>{{ i.dose }}</td><td>{{ i.administration_date }}</td><td>{{ i.next_dose_date|default:'—' }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد تطعيمات</div>{% endif %}
+</div>
+
+<div class="med-card">
+    <h2>🩺 العلامات الحيوية الأخيرة</h2>
+    {% if vitals %}
+    <table class="med-table">
+        <tr><th>التاريخ</th><th>الضغط</th><th>القلب</th><th>الحرارة</th><th>الوزن</th><th>O2</th></tr>
+        {% for v in vitals %}
+        <tr><td>{{ v.recorded_at|date:'Y-m-d H:i' }}</td>
+            <td>{{ v.blood_pressure_systolic|default:'—' }}/{{ v.blood_pressure_diastolic|default:'—' }}</td>
+            <td>{{ v.heart_rate|default:'—' }}</td><td>{{ v.temperature|default:'—' }}</td>
+            <td>{{ v.weight|default:'—' }}</td><td>{{ v.oxygen_saturation|default:'—' }}%</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد بيانات</div>{% endif %}
+</div>
+
+<div class="med-card">
+    <h2>📄 السجلات الطبية ({{ records|length }})</h2>
+    {% for r in records %}
+    <div style="border-bottom:1px solid #f0e2cd;padding:0.75rem 0;">
+        <strong>{{ r.get_record_type_display }}</strong> — {{ r.created_at|date:'Y-m-d' }}
+        {% if r.diagnosis %}<div>التشخيص: {{ r.diagnosis }}</div>{% endif %}
+        {% if r.chief_complaint %}<div>الشكوى: {{ r.chief_complaint }}</div>{% endif %}
+    </div>
+    {% empty %}<div class="empty">لا توجد سجلات</div>{% endfor %}
+</div>
+
+<div class="med-card">
+    <h2>💊 الوصفات الأخيرة</h2>
+    {% for p in prescriptions %}
+    <div style="border-bottom:1px solid #f0e2cd;padding:0.5rem 0;">
+        <a href="{% url 'medical:prescription_detail' p.id %}">{{ p.created_at|date:'Y-m-d' }} — {{ p.diagnosis|truncatewords:8 }}</a>
+    </div>
+    {% empty %}<div class="empty">لا توجد وصفات</div>{% endfor %}
+</div>
+
+<div class="med-card">
+    <h2>🧪 الفحوصات والأشعة</h2>
+    <table class="med-table">
+        <tr><th>النوع</th><th>الاسم</th><th>الحالة</th><th>التاريخ</th></tr>
+        {% for t in tests %}<tr><td>فحص</td><td>{{ t.test_name }}</td><td>{{ t.get_status_display }}</td><td>{{ t.created_at|date:'Y-m-d' }}</td></tr>{% endfor %}
+        {% for s in scans %}<tr><td>أشعة</td><td>{{ s.scan_type }} — {{ s.body_part }}</td><td>{{ s.get_status_display }}</td><td>{{ s.created_at|date:'Y-m-d' }}</td></tr>{% endfor %}
+        {% for l in lab_requests %}<tr><td>مختبر</td><td>{{ l.test_type }}</td><td>{{ l.get_status_display }}</td><td>{{ l.created_at|date:'Y-m-d' }}</td></tr>{% endfor %}
+    </table>
+</div>
+
+<div class="med-card">
+    <h2>🏥 ICU والطوارئ</h2>
+    {% for a in icu %}<div>ICU: {{ a.bed_number }} — {{ a.get_status_display }} ({{ a.admission_date|date:'Y-m-d' }})</div>{% endfor %}
+    {% for e in er %}<div>طوارئ: {{ e.chief_complaint|truncatewords:6 }} — {{ e.triage_level }} ({{ e.visit_date|date:'Y-m-d' }})</div>{% endfor %}
+    {% if not icu and not er %}<div class="empty">لا توجد حالات</div>{% endif %}
+</div>
+
+<script>
+function toggleKind(k){
+    ['vitals','allergy','immunization','record'].forEach(function(x){
+        var el=document.getElementById('kind-'+x); if(el) el.style.display=(x===k)?'':'none';
+    });
+}
+</script>
+{% endblock %}

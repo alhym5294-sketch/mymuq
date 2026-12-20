@@ -1,0 +1,272 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}السينما - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:30px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🎬 السينما</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">احجز تذكرتك لأحدث الأفلام في صالات سينما {{ home_country_name|default:'بلدك' }} — {{ upcoming_count }} جلسة قادمة</p>
+    <div style="margin-top:16px;">
+      <a href="{% url 'cinema:my_bookings' %}" class="btn btn-secondary btn-sm">🎟️ حجوزاتي</a>
+      {% if user.is_superuser %}
+      <a href="{% url 'cinema:super_admin' %}" class="btn btn-secondary btn-sm">⚙️ الإدارة</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- إحصائيات سريعة -->
+  <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:26px;">
+    <div class="card" style="padding:12px 22px; text-align:center; min-width:110px;"><div style="font-size:1.4rem; font-weight:800; color:#ff6600;">{{ stats.movies }}</div><div style="font-size:.78rem; color:var(--text-muted);">🎬 فيلم يعرض الآن</div></div>
+    <div class="card" style="padding:12px 22px; text-align:center; min-width:110px;"><div style="font-size:1.4rem; font-weight:800; color:#ff6600;">{{ stats.showtimes_week }}</div><div style="font-size:.78rem; color:var(--text-muted);">📅 جلسة هذا الأسبوع</div></div>
+    <div class="card" style="padding:12px 22px; text-align:center; min-width:110px;"><div style="font-size:1.4rem; font-weight:800; color:#ff6600;">{{ stats.cinemas }}</div><div style="font-size:.78rem; color:var(--text-muted);">🏛️ صالة</div></div>
+    <div class="card" style="padding:12px 22px; text-align:center; min-width:110px;"><div style="font-size:1.4rem; font-weight:800; color:#ff6600;">{{ stats.bookings }}</div><div style="font-size:.78rem; color:var(--text-muted);">🎟️ حجز مؤكد</div></div>
+  </div>
+
+  {% if today_showtimes %}
+  <div style="margin-bottom:30px;">
+    <h3 style="color:var(--text); margin-bottom:12px;">🎬 جلسات اليوم</h3>
+    <div style="display:flex; gap:12px; overflow-x:auto; padding-bottom:8px;">
+      {% for st in today_showtimes %}
+      <a href="{% url 'cinema:book_showtime' st.id %}" class="card" style="min-width:230px; text-decoration:none; color:inherit; padding:14px 16px; flex-shrink:0;">
+        <div style="font-weight:800; font-size:.95rem;">{{ st.movie.title }}</div>
+        <div style="font-size:.82rem; color:var(--text-muted); margin-top:4px;">🏛️ {{ st.cinema.name }} — {{ st.cinema.city }}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span style="font-weight:700; color:#ff6600;">🕐 {{ st.time|time:"H:i" }}</span>
+          <span style="font-size:.82rem; font-weight:700;">{{ st.price }} د.ع</span>
+        </div>
+        {% if st.is_full %}<div style="color:#dc2626; font-size:.78rem; font-weight:700; margin-top:4px;">نفدت التذاكر</div>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- بحث -->
+  <form method="get" style="display:flex; gap:10px; justify-content:center; margin-bottom:20px; max-width:560px; margin-inline:auto;">
+    {% if selected_genre %}<input type="hidden" name="genre" value="{{ selected_genre }}">{% endif %}
+    {% if city %}<input type="hidden" name="city" value="{{ city }}">{% endif %}
+    {% if sort != 'default' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <input type="search" name="q" value="{{ search }}" placeholder="🔍 ابحث عن فيلم..." class="form-control" style="flex:1; padding:12px 18px; border-radius:12px; border:1px solid var(--border); font-size:1rem;">
+    <button type="submit" class="btn btn-primary" style="padding:12px 26px; border-radius:12px;">بحث</button>
+    {% if search %}<a href="{% url 'cinema:home' %}?genre={{ selected_genre }}{% if city %}&city={{ city }}{% endif %}{% if sort != 'default' %}&sort={{ sort }}{% endif %}" class="btn btn-outline" style="padding:12px 18px; border-radius:12px;">✕</a>{% endif %}
+  </form>
+
+  <!-- فلتر النوع -->
+  {% if genres %}
+  <form method="get" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px;">
+    {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+    {% if city %}<input type="hidden" name="city" value="{{ city }}">{% endif %}
+    {% if sort != 'default' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <a href="?q={{ search }}{% if city %}&city={{ city }}{% endif %}{% if sort != 'default' %}&sort={{ sort }}{% endif %}" class="genre-chip {% if not selected_genre %}active{% endif %}">الكل</a>
+    {% for g in genres %}
+    <a href="?genre={{ g }}{% if search %}&q={{ search }}{% endif %}{% if city %}&city={{ city }}{% endif %}{% if sort != 'default' %}&sort={{ sort }}{% endif %}" class="genre-chip {% if selected_genre == g %}active{% endif %}">{{ g }}</a>
+    {% endfor %}
+  </form>
+
+  <!-- مدينة + ترتيب -->
+  <div style="display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:24px;">
+    {% if cities %}
+    <span style="font-size:.85rem; color:var(--text-muted); font-weight:600;">📍 المدينة:</span>
+    <a href="?{% if selected_genre %}genre={{ selected_genre }}&{% endif %}{% if search %}q={{ search }}&{% endif %}{% if sort != 'default' %}sort={{ sort }}{% endif %}" class="genre-chip {% if not city %}active{% endif %}">الكل</a>
+    {% for c in cities %}
+    <a href="?{% if selected_genre %}genre={{ selected_genre }}&{% endif %}{% if search %}q={{ search }}&{% endif %}{% if city != c %}city={{ c }}{% endif %}{% if sort != 'default' %}&sort={{ sort }}{% endif %}" class="genre-chip {% if city == c %}active{% endif %}">{{ c }}</a>
+    {% endfor %}
+    {% endif %}
+    <form method="get" style="display:flex; gap:6px; align-items:center;" onchange="this.submit()">
+      {% if selected_genre %}<input type="hidden" name="genre" value="{{ selected_genre }}">{% endif %}
+      {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+      {% if city %}<input type="hidden" name="city" value="{{ city }}">{% endif %}
+      <select name="sort" class="form-control" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border); font-size:.85rem;">
+        <option value="default" {% if sort == 'default' %}selected{% endif %}>الترتيب الافتراضي</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+        <option value="title" {% if sort == 'title' %}selected{% endif %}>🔤 الاسم</option>
+      </select>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if now_showing %}
+  <h3 style="color:var(--text); margin-bottom:16px;">🍿 يعرض الآن</h3>
+  <div class="platforms-grid">
+    {% for movie in now_showing %}
+    <a href="{% url 'cinema:movie_detail' movie.id %}" class="platform-card card reveal visible cinema-card" style="text-decoration:none; color:inherit;">
+      <div class="cinema-poster">
+        {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+        <div class="cinema-poster-placeholder" style="background:linear-gradient(135deg,#7c3aed,#a855f7); font-size:2.2rem; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; padding:10px;">{{ movie.title|truncatechars:14 }}</div>
+        {% endif %}
+        {% if movie.rating %}
+        <span class="cinema-rating">⭐ {{ movie.rating }}</span>
+        {% endif %}
+      </div>
+      <div class="cinema-card-body">
+        <h3>{{ movie.title }}</h3>
+        <p class="cinema-meta">
+          {% if movie.genre %}🎭 {{ movie.genre }}{% endif %}
+          {% if movie.duration_minutes %} · ⏱️ {{ movie.duration_minutes }} د{% endif %}
+        </p>
+        <p class="cinema-desc">{{ movie.description|truncatewords:12|default:'لا يوجد وصف' }}</p>
+        {% if movie.next_showtime %}
+        {% with st=movie.next_showtime %}
+        <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; font-size:.82rem; color:#9a3412;">
+          🎟️ أقرب جلسة: <b>{{ st.date|date:"d/m" }}</b> {{ st.time|time:"H:i" }} — {{ st.cinema.name }} — <b>{{ st.price }} د.ع</b>
+          {% if st.seats_available %}<span style="color:#16a34a;">({{ st.seats_available }} مقعد)</span>{% endif %}
+        </div>
+        {% endwith %}
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if coming_soon %}
+  <h3 style="color:var(--text); margin:40px 0 16px;">🔜 قريباً</h3>
+  <div class="platforms-grid">
+    {% for movie in coming_soon %}
+    <a href="{% url 'cinema:movie_detail' movie.id %}" class="platform-card card reveal visible cinema-card coming" style="text-decoration:none; color:inherit;">
+      <div class="cinema-poster">
+        {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+        <div class="cinema-poster-placeholder" style="background:linear-gradient(135deg,#7c3aed,#a855f7); font-size:2.2rem; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; padding:10px;">{{ movie.title|truncatechars:14 }}</div>
+        {% endif %}
+        <span class="cinema-badge-soon">قريباً</span>
+      </div>
+      <div class="cinema-card-body">
+        <h3>{{ movie.title }}</h3>
+        <p class="cinema-meta">
+          {% if movie.genre %}🎭 {{ movie.genre }}{% endif %}
+          {% if movie.release_date %} · 📅 {{ movie.release_date|date:"Y/m/d" }}{% endif %}
+        </p>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'cinema:coming_soon_interest' movie.id %}" style="margin-top:10px;">
+          {% csrf_token %}
+          {% if movie.id in interested_ids %}
+          <button type="submit" class="btn btn-outline btn-sm" style="font-size:.78em;">🔕 تم التذكير — إلغاء</button>
+          {% else %}
+          <button type="submit" class="btn btn-secondary btn-sm" style="font-size:.78em;">🔔 ذكّرني عند العرض</button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if cinemas %}
+  <h3 style="color:var(--text); margin:40px 0 16px;">🏛️ صالات السينما</h3>
+  <div class="platforms-grid">
+    {% for cinema in cinemas %}
+    <div class="platform-card card" style="text-align:center;">
+      <div class="platform-icon">🏛️</div>
+      <h3>{{ cinema.name }}</h3>
+      <p>📍 {{ cinema.city }}{% if cinema.address %} — {{ cinema.address }}{% endif %}</p>
+      <p style="color:#ff6600; font-weight:700; font-size:.9em;">🎬 {{ cinema.upcoming }} جلسة قادمة</p>
+      {% if cinema.phone %}<p style="color:var(--text-muted); font-size:0.85em;">📱 {{ cinema.phone }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if not now_showing and not coming_soon %}
+  <div class="empty-state" style="text-align:center; padding:60px; color:var(--text-muted);">
+    <p style="font-size:1.2rem;">لا توجد أفلام حالياً</p>
+    <p>تابعنا قريباً لأحدث العروض</p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .genre-chip {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .genre-chip:hover, .genre-chip.active {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #fff;
+    border-color: transparent;
+  }
+  .cinema-card {
+    overflow: hidden;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .cinema-poster {
+    position: relative;
+    height: 220px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    overflow: hidden;
+  }
+  .cinema-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cinema-poster-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4em;
+  }
+  .cinema-rating {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    background: rgba(0,0,0,0.75);
+    color: #FFD700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8em;
+    font-weight: 700;
+  }
+  .cinema-badge-soon {
+    position: absolute;
+    top: 10px;
+    inset-inline-start: 10px;
+    background: rgba(124, 58, 237, 0.9);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75em;
+    font-weight: 700;
+  }
+  .cinema-card-body {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .cinema-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.05em;
+  }
+  .cinema-card.coming h3 { opacity: 0.85; }
+  .cinema-meta {
+    margin: 0 0 8px;
+    font-size: 0.8em;
+    color: var(--text-muted);
+  }
+  .cinema-desc {
+    margin: 0;
+    font-size: 0.85em;
+    color: var(--text-muted);
+    flex: 1;
+  }
+</style>
+{% endblock %}

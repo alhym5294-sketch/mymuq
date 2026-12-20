@@ -7,14 +7,27 @@
     <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
         <div>
             <h1 style="font-size: 28px; margin: 0 0 10px 0;">🔧 لوحة تحكم مقدم الخدمة</h1>
-            <p style="color: rgba(255,255,255,0.7); margin: 0;">'); background-size: cover; background-position: center; border-radius: 8px; flex-shrink: 0;"></div>
-                {% else %}
-                <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
-                    <span style="font-size: 32px;">🔧</span>
-                </div>
-                {% endif %}
-                
-                <div style="flex: 1;">
+            <p style="color: rgba(255,255,255,0.7); margin: 0;">{{ provider.business_name|default:request.user.username }} — {{ advertisements.count }} إعلان</p>
+        </div>
+        <a href="{% url 'create_service_advertisement' %}"
+           style="padding: 12px 24px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); border-radius: 8px; color: white; text-decoration: none; font-weight: 600;">
+            + إعلان جديد
+        </a>
+    </div>
+
+    {% if advertisements %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+        {% for ad in advertisements %}
+        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; overflow: hidden;">
+            {% if ad.image %}
+            <div style="height: 140px; background-image: url('{{ ad.image.url }}'); background-size: cover; background-position: center; border-radius: 8px 8px 0 0;"></div>
+            {% else %}
+            <div style="height: 140px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 40px;">🔧</span>
+            </div>
+            {% endif %}
+            <div style="padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <h3 style="font-size: 18px; margin: 0;">{{ ad.title }}</h3>
                         <div style="display: flex; gap: 10px;">
@@ -65,9 +78,10 @@
                     </div>
                 </div>
             </div>
-            {% endfor %}
         </div>
-        {% else %}
+        {% endfor %}
+    </div>
+    {% else %}
         <div style="text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.05); border-radius: 12px;">
             <p style="font-size: 18px; color: rgba(255,255,255,0.7); margin: 0 0 20px 0;">لم تقم بإنشاء أي إعلانات بعد</p>
             <a href="{% url 'create_service_advertisement' %}" 

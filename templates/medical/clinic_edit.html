@@ -1,0 +1,24 @@
+{% extends 'medical/base.html' %}
+{% block title %}تعديل {{ clinic.name }}{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>✏️ تعديل بيانات {{ clinic.name }}</h2>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        <div><label>الاسم</label><input name="name" value="{{ clinic.name }}" required></div>
+        <div><label>النوع</label><select name="clinic_type">
+            {% for v,l in clinic.TYPE_CHOICES %}<option value="{{ v }}" {% if clinic.clinic_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select></div>
+        <div><label>رقم الترخيص</label><input name="license_number" value="{{ clinic.license_number }}"></div>
+        <div><label>الهاتف</label><input name="phone" value="{{ clinic.phone }}"></div>
+        <div><label>البريد</label><input type="email" name="email" value="{{ clinic.email }}"></div>
+        <div><label>الموقع</label><input name="website" value="{{ clinic.website }}"></div>
+        <div><label>ساعات العمل</label><input name="working_hours" value="{{ clinic.working_hours }}"></div>
+        <div style="grid-column:1/-1"><label>العنوان</label><textarea name="address">{{ clinic.address }}</textarea></div>
+        <div style="grid-column:1/-1"><label>الوصف</label><textarea name="description">{{ clinic.description }}</textarea></div>
+        <label><input type="checkbox" name="is_active" {% if clinic.is_active %}checked{% endif %}> نشط</label>
+        <div><button class="btn btn-primary">حفظ</button>
+        <a class="btn btn-outline" href="{% url 'medical:clinic_detail' clinic.id %}">إلغاء</a></div>
+    </form>
+</div>
+{% endblock %}

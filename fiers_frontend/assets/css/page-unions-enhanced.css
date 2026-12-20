@@ -1,0 +1,576 @@
+/* ============================================
+   ENHANCED UNIONS/ADMIN PAGES - MODERN DESIGN
+   ============================================ */
+
+.admin-theme {
+  background: var(--background);
+}
+
+/* Admin Container */
+.admin-container {
+  padding: var(--spacing-lg);
+  min-height: 100vh;
+  background: var(--background);
+  max-width: 100%;
+}
+
+/* Admin Top Section */
+.admin-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-2xl);
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+  animation: smooth-slide var(--transition-slow) ease-out;
+}
+
+.admin-top h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+/* Stats Section */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+  width: 100%;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-base);
+  animation: card-entrance var(--transition-slow) ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.stat-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary);
+}
+
+.stat-card:hover::before {
+  opacity: 1;
+}
+
+.stat-value {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--primary);
+  margin-bottom: var(--spacing-sm);
+  font-family: var(--font-primary);
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.progress {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: var(--spacing-md);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: width var(--transition-base);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Grid Layout */
+.grid {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.grid.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Card Styles */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-base);
+  animation: card-entrance var(--transition-slow) ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card.dark {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+  border: 1px solid var(--border);
+}
+
+.card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+.card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: var(--spacing-md);
+}
+
+/* Form Styles */
+.form {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.form-section {
+  padding: var(--spacing-lg);
+  background: var(--surface-light);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.form-section h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-lg);
+  color: var(--primary);
+}
+
+.field {
+  display: grid;
+  gap: var(--spacing-sm);
+  animation: smooth-slide var(--transition-base) ease-out;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.field input,
+.field textarea,
+.field select {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  transition: all var(--transition-base);
+  outline: none;
+  font-family: inherit;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--primary);
+  background: var(--surface-light);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.field input:hover,
+.field textarea:hover,
+.field select:hover {
+  border-color: var(--border-light);
+}
+
+/* Table Styles */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  animation: card-entrance var(--transition-slow) ease-out;
+}
+
+.table thead {
+  background: var(--surface-light);
+  border-bottom: 2px solid var(--border);
+}
+
+.table th {
+  padding: var(--spacing-md);
+  text-align: right;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  text-align: right;
+}
+
+.table tbody tr {
+  transition: all var(--transition-base);
+  background: var(--surface);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-light);
+  transform: scale(1.01);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-dark tbody tr {
+  background: var(--surface);
+}
+
+.table-dark tbody tr:hover {
+  background: var(--surface-light);
+}
+
+/* Search Field */
+.search-field {
+  position: relative;
+  margin-bottom: var(--spacing-lg);
+}
+
+.search-field input {
+  width: 100%;
+  padding: var(--spacing-md) var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 14px;
+  transition: all var(--transition-base);
+}
+
+.search-field input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.search-field input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.action-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.action-btn.danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.action-btn.danger:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* Union-Specific Styling */
+.union-doctors {
+  --union-primary: #3b82f6;
+  --union-light: #dbeafe;
+  --union-dark: #1e40af;
+}
+
+.union-pharmacy {
+  --union-primary: #8b5cf6;
+  --union-light: #ede9fe;
+  --union-dark: #6d28d9;
+}
+
+.union-radiology {
+  --union-primary: #ec4899;
+  --union-light: #fce7f3;
+  --union-dark: #be185d;
+}
+
+.union-nursing {
+  --union-primary: #06b6d4;
+  --union-light: #cffafe;
+  --union-dark: #0891b2;
+}
+
+.union-hospitals {
+  --union-primary: #10b981;
+  --union-light: #d1fae5;
+  --union-dark: #047857;
+}
+
+.union-clinics {
+  --union-primary: #f59e0b;
+  --union-light: #fef3c7;
+  --union-dark: #d97706;
+}
+
+.union-labs {
+  --union-primary: #6366f1;
+  --union-light: #e0e7ff;
+  --union-dark: #4f46e5;
+}
+
+.union-physio {
+  --union-primary: #14b8a6;
+  --union-light: #ccfbf1;
+  --union-dark: #0d9488;
+}
+
+.union-ambulance {
+  --union-primary: #ef4444;
+  --union-light: #fee2e2;
+  --union-dark: #dc2626;
+}
+
+/* Union-Themed Card */
+.card.union-themed {
+  border-left: 4px solid var(--union-primary);
+}
+
+.card.union-themed h2 {
+  color: var(--union-primary);
+}
+
+.card.union-themed:hover {
+  border-color: var(--union-primary);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+}
+
+/* Note Styles */
+.note {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--surface-light);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--primary);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .grid.two {
+    grid-template-columns: 1fr;
+  }
+  
+  .grid.three {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .grid.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-container {
+    padding: var(--spacing-md);
+  }
+  
+  .admin-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .admin-top h1 {
+    width: 100%;
+  }
+  
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .grid.two,
+  .grid.three,
+  .grid.four {
+    grid-template-columns: 1fr;
+  }
+  
+  .card {
+    padding: var(--spacing-md);
+  }
+  
+  .form-section {
+    padding: var(--spacing-md);
+  }
+  
+  .table {
+    font-size: 12px;
+  }
+  
+  .table th,
+  .table td {
+    padding: var(--spacing-sm);
+  }
+  
+  .action-buttons {
+    justify-content: flex-start;
+  }
+}
+
+/* Light Theme Adjustments */
+[data-theme="light"] .stat-card {
+  background: var(--surface);
+}
+
+[data-theme="light"] .card {
+  background: var(--surface);
+}
+
+[data-theme="light"] .form-section {
+  background: var(--surface-light);
+}
+
+/* Midnight Theme Adjustments */
+[data-theme="midnight"] .stat-card {
+  background: var(--surface);
+}
+
+[data-theme="midnight"] .card {
+  background: var(--surface);
+}
+
+[data-theme="midnight"] .form-section {
+  background: var(--surface-light);
+}
+
+/* Animations */
+@keyframes card-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smooth-slide {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="activities.title"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="activities.title"></h1>
+          <p class="page-header__subtitle" data-i18n="activities.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-activities" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-activity" data-i18n="activities.addActivity"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="activities.totalActivities"></div>
+          <div class="kpi-card__value" id="stat-activities">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="activities.sports"></div>
+          <div class="kpi-card__value" id="stat-sports">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="activities.arts"></div>
+          <div class="kpi-card__value" id="stat-arts">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="activities.totalParticipants"></div>
+          <div class="kpi-card__value" id="stat-participants">0</div>
+        </div>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="activity-search" class="form-input" data-i18n-placeholder="activities.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="filter-type" class="form-select">
+            <option value="" data-i18n="activities.allTypes"></option>
+            <option value="sports" data-i18n="activities.typeSports"></option>
+            <option value="arts" data-i18n="activities.typeArts"></option>
+            <option value="academic" data-i18n="activities.typeAcademic"></option>
+            <option value="social" data-i18n="activities.typeSocial"></option>
+          </select>
+          <select id="filter-status" class="form-select">
+            <option value="" data-i18n="activities.allStatuses"></option>
+            <option value="active" data-i18n="common.active"></option>
+            <option value="upcoming" data-i18n="activities.upcoming"></option>
+            <option value="completed" data-i18n="activities.completed"></option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper" style="border:none;border-radius:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="activities.activityName"></th>
+                <th data-i18n="activities.type"></th>
+                <th data-i18n="activities.instructor"></th>
+                <th data-i18n="activities.schedule"></th>
+                <th data-i18n="activities.participants"></th>
+                <th data-i18n="common.status"></th>
+                <th data-i18n="common.actions"></th>
+              </tr>
+            </thead>
+            <tbody id="activities-tbody"></tbody>
+          </table>
+        </div>
+        <div id="activities-empty" class="empty-state" hidden>
+          <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+          <div class="empty-state__title" data-i18n="activities.empty"></div>
+          <p class="empty-state__description" data-i18n="activities.emptyDesc"></p>
+        </div>
+        <div class="card__footer" id="activities-pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/activities.js"></script>
+  <script src="js/pages/activities.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'activities',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'activities',
+        breadcrumbs: [{ label: 'activities.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

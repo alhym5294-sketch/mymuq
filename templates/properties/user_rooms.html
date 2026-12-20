@@ -1,0 +1,94 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}الغرف المباشرة — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .rooms-page{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+  .rooms-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .rooms-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0}
+  .rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .rm-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:transform .15s,box-shadow .15s;position:relative}
+  .rm-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+  .rm-cover{height:120px;background:linear-gradient(135deg,#7c3aed,#a78bfa);position:relative}
+  .rm-cover img{width:100%;height:100%;object-fit:cover}
+  .rm-cover .rm-live-dot{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;display:flex;align-items:center;gap:5px}
+  .rm-cover .rm-live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:rmPulse 1.2s infinite}
+  @keyframes rmPulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .rm-cover .rm-status{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .rm-body{padding:14px}
+  .rm-body h3{margin:0 0 4px;font-size:16px;color:var(--text,#222)}
+  .rm-body p{margin:0 0 10px;font-size:12.5px;color:var(--text-muted,#888);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rm-meta{display:flex;gap:12px;font-size:12px;color:var(--text-muted,#999);margin-bottom:10px;align-items:center}
+  .rm-join{width:100%;padding:8px;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+  .rooms-empty{text-align:center;color:var(--text-muted,#999);padding:60px 20px}
+  .rm-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}
+  .rm-modal.open{display:flex}
+  .rm-modal-card{background:var(--bg,#fff);border-radius:16px;padding:22px;width:min(440px,94vw)}
+  .rm-modal-card h3{margin:0 0 14px;font-size:17px;color:var(--text,#222)}
+  .rm-modal-card input,.rm-modal-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:10px;background:var(--bg,#fff);color:var(--text,#222)}
+  .rm-modal-card textarea{resize:vertical}
+  .rm-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text,#444);margin-bottom:10px;cursor:pointer}
+</style>
+
+<div class="rooms-page">
+  <div class="rooms-head">
+    <h1>🎙️ الغرف المباشرة</h1>
+    <button class="rm-join" style="width:auto;padding:9px 20px" onclick="document.getElementById('rmCreateModal').classList.add('open')">＋ غرفة جديدة</button>
+  </div>
+  <div class="rm-grid" id="rmGrid"><div class="rooms-empty">جارٍ التحميل...</div></div>
+</div>
+
+<div class="rm-modal" id="rmCreateModal">
+  <div class="rm-modal-card">
+    <h3>إنشاء غرفة</h3>
+    <input type="text" id="rcTitle" maxlength="150" placeholder="عنوان الغرفة">
+    <textarea id="rcDesc" rows="3" maxlength="1000" placeholder="وصف مختصر (اختياري)"></textarea>
+    <input type="datetime-local" id="rcSchedule" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:10px;background:var(--bg,#fff);color:var(--text,#222)">
+    <label class="rm-check"><input type="checkbox" id="rcLive"> ابدأ البث الآن مباشرة</label>
+    <div id="rcMsg" style="display:none;font-size:13px;margin-bottom:8px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="document.getElementById('rmCreateModal').classList.remove('open')" style="background:var(--bg-alt,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:700;color:var(--text,#333)">إلغاء</button>
+      <button id="rcSubmit" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;border-radius:10px;padding:9px 22px;cursor:pointer;font-weight:700">إنشاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  fetch('/api/rooms/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var box=document.getElementById('rmGrid');
+    if(!d.success||!d.rooms.length){box.innerHTML='<div class="rooms-empty">لا غرف بعد — كن أول من ينشئ واحدة 🎙️</div>';return;}
+    box.innerHTML=d.rooms.map(function(r){
+      var badge=r.status==='live'?'<span class="rm-live-dot">مباشر</span>'
+        :r.status==='scheduled'?'<span class="rm-status">📅 مجدولة</span>'
+        :'<span class="rm-status">انتهت</span>';
+      return '<a class="rm-card" href="'+r.url+'">'
+        +'<div class="rm-cover">'+badge+(r.cover_url?'<img src="'+esc(r.cover_url)+'" alt="">':'')+'</div>'
+        +'<div class="rm-body"><h3>'+esc(r.title)+'</h3><p>'+esc(r.description||'')+'</p>'
+        +'<div class="rm-meta"><span>👤 '+esc(r.host.display_name||r.host.username)+'</span><span>👂 '+r.listeners_count+'</span></div>'
+        +(r.status==='ended'
+          ?'<span class="rm-join" style="background:var(--bg-alt,#eee);color:var(--text-muted,#999);pointer-events:none">انتهت</span>'
+          :'<span class="rm-join" style="pointer-events:none">'+(r.is_mine?'دخول كصاحب':'دخول')+'</span>')
+        +'</div></a>';
+    }).join('');
+  }).catch(function(){document.getElementById('rmGrid').innerHTML='<div class="rooms-empty">تعذّر التحميل</div>';});
+
+  document.getElementById('rcSubmit').onclick=function(){
+    var msg=document.getElementById('rcMsg');msg.style.display='none';msg.className='';
+    var fd=new FormData();
+    fd.append('title',document.getElementById('rcTitle').value);
+    fd.append('description',document.getElementById('rcDesc').value);
+    if(document.getElementById('rcLive').checked){fd.append('go_live','1');}
+    else{fd.append('scheduled_at',document.getElementById('rcSchedule').value);}
+    fetch('/api/rooms/create/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':'{{ csrf_token }}','X-Requested-With':'XMLHttpRequest'},body:fd})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){location.href=d.room.url;}
+        else{msg.textContent=d.error||'حدث خطأ';msg.style.color='#dc2626';msg.style.display='block';}
+      }).catch(function(){msg.textContent='تعذّر الاتصال';msg.style.color='#dc2626';msg.style.display='block';});
+  };
+})();
+</script>
+{% endblock %}

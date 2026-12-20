@@ -1,0 +1,76 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{% if device %}تعديل جهاز{% else %}إضافة جهاز{% endif %} - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-server"></i> {% if device %}تعديل جهاز{% else %}إضافة جهاز جديد{% endif %}</h2>
+    <a href="{% url 'admin_panel:attendance_devices_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right"></i> العودة
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">اسم الجهاز</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{% if device %}{{ device.name }}{% endif %}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="device_type" class="form-label">نوع الجهاز</label>
+                        <select class="form-select" id="device_type" name="device_type" required>
+                            <option value="">اختر النوع</option>
+                            <option value="qr_scanner" {% if device and device.device_type == 'qr_scanner' %}selected{% endif %}>ماسح QR</option>
+                            <option value="face_recognition" {% if device and device.device_type == 'face_recognition' %}selected{% endif %}>نظام التعرف على الوجه</option>
+                            <option value="fingerprint" {% if device and device.device_type == 'fingerprint' %}selected{% endif %}>بصمة الإصبع</option>
+                            <option value="nfc" {% if device and device.device_type == 'nfc' %}selected{% endif %}>قارئ NFC</option>
+                            <option value="mobile_app" {% if device and device.device_type == 'mobile_app' %}selected{% endif %}>تطبيق موبايل</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="serial_number" class="form-label">الرقم التسلسلي</label>
+                        <input type="text" class="form-control" id="serial_number" name="serial_number" value="{% if device %}{{ device.serial_number }}{% endif %}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="location" class="form-label">الموقع</label>
+                        <input type="text" class="form-control" id="location" name="location" value="{% if device %}{{ device.location }}{% endif %}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ip_address" class="form-label">عنوان IP</label>
+                        <input type="text" class="form-control" id="ip_address" name="ip_address" value="{% if device %}{{ device.ip_address }}{% endif %}">
+                    </div>
+
+                    {% if device %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">الحالة</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="active" {% if device.status == 'active' %}selected{% endif %}>نشط</option>
+                            <option value="inactive" {% if device.status == 'inactive' %}selected{% endif %}>غير نشط</option>
+                            <option value="maintenance" {% if device.status == 'maintenance' %}selected{% endif %}>صيانة</option>
+                            <option value="offline" {% if device.status == 'offline' %}selected{% endif %}>غير متصل</option>
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">ملاحظات</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3">{% if device %}{{ device.notes }}{% endif %}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> {% if device %}تحديث{% else %}حفظ{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

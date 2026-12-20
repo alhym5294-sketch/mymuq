@@ -1,0 +1,14 @@
+{% extends 'properties/base.html' %}
+{% block title %}جلساتي — دلال{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-10 max-w-3xl" dir="rtl">
+  <h1 class="text-2xl font-bold mb-6">جلساتي النشطة</h1>
+  <div class="bg-white rounded-2xl shadow p-6 space-y-3 text-sm">
+    <p>مفتاح الجلسة: <code class="bg-gray-100 px-2 py-1 rounded">{{ session_key|default:"—" }}</code></p>
+    <p>تنتهي الجلسة: {{ expire_date|date:"Y-m-d H:i"|default:"—" }}</p>
+    <p class="text-gray-500">تسجيل الخروج من جميع المشاريع يتم من زر «خروج» في الشريط العلوي —
+    الجلسة المركزية واحدة لجميع أنظمة دلال.</p>
+    <a href="{% url 'dalal_id:dashboard' %}" class="inline-block mt-2 text-blue-700 hover:underline">← العودة للوحة</a>
+  </div>
+</div>
+{% endblock %}

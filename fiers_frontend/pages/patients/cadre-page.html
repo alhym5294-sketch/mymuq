@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | صفحة النقابة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-patient.css" />
+  <style>
+    .cadre-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 60px 40px;
+      border-radius: 16px;
+      margin-bottom: 40px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .cadre-hero h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .cadre-hero p {
+      font-size: 16px;
+      opacity: 0.95;
+      margin-bottom: 24px;
+    }
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .staff-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+    .staff-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .staff-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .staff-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .staff-info h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--dark);
+    }
+    .staff-info p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .staff-pin {
+      background: #f0f0f0;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-family: 'Courier New', monospace;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    .staff-pin-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .request-form {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 40px;
+    }
+    .request-form h2 {
+      margin-top: 0;
+      color: var(--dark);
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .submit-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .submit-btn:hover {
+      background: var(--secondary);
+      transform: scale(1.02);
+    }
+    .message {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .back-nav {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .back-nav a,
+    .back-nav button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .back-nav a:hover,
+    .back-nav button:hover {
+      background: var(--secondary);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body class="patient-theme" data-page="cadre">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل | صفحة النقابة</div>
+    <nav>
+      <a href="patient.html">لوحة التحكم</a>
+      <button id="logout" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+
+  <main class="container animate-in">
+    <div class="back-nav">
+      <button onclick="window.location.href='cadre-selector.html'">← اختر نقابة أخرى</button>
+      <button onclick="window.location.href='patient.html'">← العودة للصفحة الرئيسية</button>
+    </div>
+
+    <div class="cadre-hero">
+      <h1 id="cadreTitle">نقابة الأطباء</h1>
+      <p id="cadreDesc">اختر أحد أعضاء النقابة وأرسل طلبك الطبي</p>
+    </div>
+
+    <div id="messageContainer"></div>
+
+    <div class="form-group" style="max-width:460px;">
+      <label for="cadreSearch">🔍 بحث عن كادر في هذه النقابة</label>
+      <input type="text" id="cadreSearch" placeholder="ابحث بالاسم أو المسمى أو التخصص..." />
+    </div>
+
+    <!-- Staff Members Grid -->
+    <div id="staffContainer">
+      <div class="empty-state">
+        <div class="empty-state-icon">⏳</div>
+        <p>جاري تحميل أعضاء النقابة...</p>
+      </div>
+    </div>
+
+    <!-- Request Form -->
+    <div class="request-form">
+      <h2>📝 إرسال طلب طبي</h2>
+      <form id="requestForm">
+        <div class="form-group">
+          <label for="staffPin">رقم الموظف (PIN) *</label>
+          <input type="text" id="staffPin" placeholder="أدخل رقم PIN الموظف (6 أرقام)" required />
+        </div>
+        <div class="form-group">
+          <label for="requestDetails">تفاصيل الطلب / الأعراض *</label>
+          <textarea id="requestDetails" placeholder="اشرح حالتك الصحية أو تفاصيل الطلب..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="requestPriority">أولوية الحالة</label>
+          <select id="requestPriority">
+            <option value="normal">عادية</option>
+            <option value="high">عالية ⚡</option>
+            <option value="urgent">طارئة 🚨</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">📤 إرسال الطلب</button>
+      </form>
+    </div>
+
+    <!-- My requests in this union -->
+    <div class="request-form">
+      <h2>📋 طلباتي في هذه النقابة</h2>
+      <div id="myCadreRequests"></div>
+    </div>
+  </main>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script>
+    const session = JSON.parse(localStorage.getItem('sessionPatient')||'null');
+    if(!session){ window.location.href = '../../register.html'; }
+
+    document.getElementById('logout').addEventListener('click', ()=>{
+      localStorage.setItem('sessionPatient','null');
+      window.location.href='../../index.html';
+    });
+
+    // Get cadre from URL or localStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    const cadreKey = urlParams.get('cadre') || localStorage.getItem('selectedCadre') || 'doctors';
+
+    const cadreInfo = {
+      doctors: { name: 'نقابة الأطباء', desc: 'استشارات طبية متخصصة وفحوصات شاملة', icon: '👨‍⚕️', color: '#3b82f6' },
+      pharmacy: { name: 'نقابة الصيدلة', desc: 'الأدوية والوصفات الطبية والاستشارات الدوائية', icon: '💊', color: '#10b981' },
+      labs: { name: 'نقابة التحليلات', desc: 'التحاليل الطبية والفحوصات المخبرية', icon: '🧪', color: '#06b6d4' },
+      hospitals: { name: 'نقابة المستشفيات', desc: 'الخدمات الاستشفائية والعمليات الجراحية', icon: '🏥', color: '#f97316' },
+      physio: { name: 'نقابة العلاج الطبيعي', desc: 'العلاج الطبيعي وإعادة التأهيل', icon: '🧘‍♂️', color: '#ec4899' },
+      ambulance: { name: 'نقابة الإسعاف', desc: 'خدمات الإسعاف والطوارئ الطبية', icon: '🚑', color: '#ef4444' },
+      radiology: { name: 'نقابة الأشعة', desc: 'الأشعات والتصوير الطبي', icon: '🩺', color: '#8b5cf6' },
+      nursing: { name: 'نقابة التمريض', desc: 'الرعاية التمريضية والعناية الطبية', icon: '⚕️', color: '#f59e0b' },
+      clinics: { name: 'نقابة المستوصفات', desc: 'الخدمات الطبية الأولية والعيادات', icon: '🏥', color: '#6366f1' }
+    };
+
+    const info = cadreInfo[cadreKey] || cadreInfo.doctors;
+    document.getElementById('cadreTitle').textContent = info.name;
+    document.getElementById('cadreDesc').textContent = info.desc;
+    document.documentElement.style.setProperty('--primary', info.color);
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Load staff members
+    function loadStaffMembers() {
+      const searchEl = document.getElementById('cadreSearch');
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const allStaff = window.StorageLayer.get('staff') || [];
+      const inUnion = allStaff.filter(s => s.union === cadreKey && s.active !== false);
+      const cadreStaff = q
+        ? inUnion.filter(s => [s.name, s.jobTitle, s.specialization, s.department].some(v => String(v || '').toLowerCase().includes(q)))
+        : inUnion;
+      const container = document.getElementById('staffContainer');
+
+      if(cadreStaff.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <p>${q ? 'لا يوجد كادر مطابق للبحث في هذه النقابة' : 'لا يوجد موظفون متاحون في هذه النقابة حالياً'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const stars = (avg) => {
+        if (avg === null || avg === undefined) return '<span style="color:var(--muted);font-size:12px;">لم يُقيَّم بعد</span>';
+        const n = Math.round(avg);
+        return '⭐'.repeat(Math.max(1, n)) + `<span style="color:var(--muted);font-size:12px;"> ${avg.toFixed(1)}</span>`;
+      };
+      container.innerHTML = '';
+      cadreStaff.sort((a, b) => (window.StorageLayer.avgRatingByPin(b.pin) ?? -1) - (window.StorageLayer.avgRatingByPin(a.pin) ?? -1));
+      cadreStaff.forEach(staff => {
+        const initials = (staff.name || 'ST').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        const card = document.createElement('div');
+        card.className = 'staff-card';
+        card.innerHTML = `
+          <div class="staff-header">
+            <div class="staff-avatar">${esc(initials)}</div>
+            <div class="staff-info">
+              <h3>${esc(staff.name || 'موظف')}</h3>
+              <p>${esc(staff.jobTitle || staff.specialization || 'متخصص')}</p>
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">${stars(window.StorageLayer.avgRatingByPin(staff.pin))}</div>
+          <div class="staff-pin-label">رقم PIN:</div>
+          <div class="staff-pin">${esc(staff.pin)}</div>
+          <button class="btn primary" style="width: 100%;" data-pin="${esc(staff.pin)}">اختيار</button>
+        `;
+        card.querySelector('button[data-pin]').addEventListener('click', function(){ selectStaff(this.getAttribute('data-pin')); });
+        container.appendChild(card);
+      });
+    }
+
+    function selectStaff(pin) {
+      document.getElementById('staffPin').value = pin;
+      document.getElementById('staffPin').focus();
+      document.querySelector('.request-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showMessage(text, type = 'success') {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = `<div class="message ${type}">${text}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 5000);
+    }
+
+    document.getElementById('requestForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const pin = document.getElementById('staffPin').value.trim();
+      const details = document.getElementById('requestDetails').value.trim();
+
+      if(!pin || !details) {
+        showMessage('الرجاء ملء جميع الحقول', 'error');
+        return;
+      }
+
+      if(!/^\d{6}$/.test(pin)) {
+        showMessage('رقم PIN يجب أن يكون 6 أرقام', 'error');
+        return;
+      }
+
+      const staff = window.StorageLayer.findStaffByPin(pin);
+      if(!staff) {
+        showMessage('رقم PIN غير صحيح - لا يوجد موظف بهذا الرقم', 'error');
+        return;
+      }
+
+      if(staff.union !== cadreKey) {
+        showMessage(`رقم PIN لا ينتمي إلى ${info.name}`, 'error');
+        return;
+      }
+
+      const priorityEl = document.getElementById('requestPriority');
+      const priority = priorityEl ? priorityEl.value : 'normal';
+      const request = window.StorageLayer.addRequest({
+        patientId: session.id,
+        pin,
+        text: details,
+        union: cadreKey,
+        kind: 'symptom',
+        meta: priority !== 'normal' ? { priority } : null
+      });
+
+      showMessage(`✅ تم إرسال الطلب برقم: ${esc(request.id)} — سيتم التواصل معك قريباً`, 'success');
+      this.reset();
+      window.dispatchEvent(new Event('future:requests-updated'));
+      loadMyRequests();
+    });
+
+    function loadMyRequests() {
+      const host = document.getElementById('myCadreRequests');
+      if (!host || !session) return;
+      const mine = (window.StorageLayer.get('requests') || [])
+        .filter(r => r.patientId === session.id && r.union === cadreKey)
+        .sort((a, b) => b.ts - a.ts).slice(0, 8);
+      if (!mine.length) {
+        host.innerHTML = '<p style="color:var(--muted);">لا توجد طلبات بعد في هذه النقابة.</p>';
+        return;
+      }
+      const statusMap = { new:'جديد', in_progress:'قيد المعالجة', confirmed:'مؤكد', completed:'مكتمل', rejected:'مرفوض', cancelled:'ملغى' };
+      const prMap = { urgent:'🚨', high:'⚡' };
+      host.innerHTML = mine.map(r => {
+        const staff = window.StorageLayer.findStaffByPin(r.pin);
+        const cls = r.status === 'completed' ? 'done' : (r.status === 'rejected' || r.status === 'cancelled') ? 'new' : 'progress';
+        return `<div style="padding:12px 0;border-bottom:1px solid #eee;">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>${esc(staff ? staff.name : 'كادر غير معروف')}</strong>
+            <span class="badge ${cls}">${esc(statusMap[r.status] || r.status)}</span>
+          </div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px;">${(r.meta && r.meta.priority && prMap[r.meta.priority]) ? prMap[r.meta.priority] + ' ' : ''}${esc(r.text).slice(0, 140)}</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px;">${new Date(r.ts).toLocaleString('ar-SY')}</div>
+        </div>`;
+      }).join('') + '<p style="margin-top:16px;"><a href="patient.html" style="color:var(--primary);font-weight:600;">💰 الفواتير والتقييم في لوحة التحكم ←</a></p>';
+    }
+
+    loadStaffMembers();
+    loadMyRequests();
+    const cadreSearchEl = document.getElementById('cadreSearch');
+    if (cadreSearchEl) cadreSearchEl.addEventListener('input', loadStaffMembers);
+    if (window.StorageLayer.onLiveChange) window.StorageLayer.onLiveChange(() => { loadStaffMembers(); loadMyRequests(); });
+  </script>
+</body>
+</html>

@@ -3,6 +3,13 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function(){
+      var raw = localStorage.getItem('dalal_theme') || localStorage.getItem('platform-theme') || localStorage.getItem('theme') || 'white';
+      var t = (raw === 'light') ? 'white' : ((raw === 'navy') ? 'dark-blue' : ((raw === 'midnight' || raw === 'black') ? 'dark' : raw));
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0d9488">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,15 +19,16 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="csrf-token" content="{{ csrf_token }}">
 <script src="{% static 'js/csrf-utils.js' %}"></script>
-  <meta name="description" content="{% block meta_description %}{% if site_settings %}{{ site_settings.meta_description }}{% else %}دلال - منصة عقارات عراقية{% endif %}{% endblock %}">
+  <meta name="description" content="{% block meta_description %}{% if site_settings %}{{ site_settings.meta_description }}{% else %}دلال - منصة خدمات عراقية متكاملة: عقارات، صالونات، نوادي رياضية، مدارس، أنشطة جامعية، خدمات طبية، سينما{% endif %}{% endblock %}">
   <meta name="robots" content="index, follow">
   <meta property="og:site_name" content="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}">
   <meta property="og:title" content="{% block og_title %}دلال - عقارات{% endblock %}">
   <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
   <link rel="manifest" href="{% static 'manifest.json' %}">
   <link rel="apple-touch-icon" href="{% static 'images/logo.jpg' %}">
-  <title>{% block title %}دلال - عقارات{% endblock %} — {% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</title>
+  <title>{% block title %}دلال - خدمات متكاملة{% endblock %} — {% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,6 +42,8 @@
   <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
   <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
   <link rel="stylesheet" href="{% static 'css/ai_chatbot_styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
@@ -984,27 +994,7 @@
   {% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
-  <nav class="navbar" aria-label="التنقل الرئيسي">
-    <div class="nav-container">
-      <a href="{% url 'home' %}" class="logo">
-        <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="logo-mark" style="height: 40px; width: auto;">
-        <span>{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
-      </a>
-      <button class="hamburger" aria-label="القائمة" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-      <ul class="nav-links">
-        <li><a href="{% url 'home' %}">الرئيسية</a></li>
-        <li><a href="{% url 'interactive_map' %}">🗺️ الخريطة التفاعلية</a></li>
-        <li><a href="{% url 'category_inside_iraq' %}">عقارات داخل العراق</a></li>
-        <li><a href="{% url 'category_outside_iraq' %}">عقارات خارج العراق</a></li>
-        {# <li><a href="{% url 'office_search' %}">🏢 البحث عن المكاتب</a></li> #}
-        <li><a href="{% url 'contact' %}">اتصل بنا</a></li>
-      </ul>
-    </div>
-  </nav>
+  {% include 'dalal/_navbar.html' %}
 
   {% if messages %}
   <div class="messages-container">
@@ -1016,139 +1006,9 @@
 
   <main class="main-content">{% block content %}{% endblock %}</main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-brand">
-          <div class="footer-logo">
-            <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="footer-logo-icon" style="height: 40px; width: auto;">
-            <span class="footer-logo-text">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
-          </div>
-          <p class="footer-tagline">{% if site_settings %}{{ site_settings.tagline }}{% else %}منصة العقارات العراقية — بيع، شراء، وإيجار بثقة واحترافية{% endif %}</p>
-          <div class="footer-social">
-            {% if site_settings and site_settings.whatsapp %}
-            <a href="https://wa.me/{{ site_settings.whatsapp }}" target="_blank" rel="noopener" class="social-link" aria-label="واتساب">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-              </svg>
-            </a>
-            {% endif %}
-          </div>
-        </div>
-        <div class="footer-links-section">
-          <h4 class="footer-title">روابط سريعة</h4>
-          <ul class="footer-links">
-            <li><a href="{% url 'home' %}">🏠 العقارات</a></li>
-            <li><a href="#">🛠️ الخدمات المنصه</a></li>
-            <li><a href="#">🔍 بحث متقدم</a></li>
-            <li><a href="{% url 'contact' %}">📞 تواصل معنا</a></li>
-            <li><a href="{% url 'channels_list' %}">📺 قنوات الدلالين</a></li>
-          </ul>
-        </div>
-        <div class="footer-links-section">
-          <h4 class="footer-title">الدلالين</h4>
-          <ul class="footer-links">
-            <li><a href="{% url 'public_broker_search' %}">🔍 البحث عن دلال</a></li>
-            <li><a href="{% url 'channels_list' %}">📺 قنوات الدلالين</a></li>
-            <li><a href="{% url 'broker_join' %}">👤 انضم كدلال</a></li>
-            {% if request.user.is_authenticated %}
-            <li><a href="{% url 'broker_conversation_list' %}">💬 مراسلة الدلالين</a></li>
-            <li><a href="{% url 'appointment_booking_landing' %}">📅 حجز موعد</a></li>
-            {% else %}
-            <li><a href="/login/?next={% url 'broker_conversation_list' %}">💬 مراسلة الدلالين</a></li>
-            <li><a href="/login/?next={% url 'appointment_booking_landing' %}">📅 حجز موعد</a></li>
-            {% endif %}
-          </ul>
-        </div>
-        <div class="footer-links-section">
-          <h4 class="footer-title">الحساب</h4>
-          <ul class="footer-links">
-            {% if request.user.is_authenticated %}
-            <li><a href="{% url 'user_settings' %}">⚙️ الإعدادات</a></li>
-            <li><a href="{% url 'logout' %}">🚪 تسجيل الخروج</a></li>
-            {% else %}
-            <li><a href="{% url 'login' %}">🔑 تسجيل الدخول</a></li>
-            <li><a href="/admin/">👤 إنشاء حساب</a></li>
-            {% endif %}
-          </ul>
-        </div>
-        <div class="footer-contact-section">
-          <h4 class="footer-title">تواصل معنا</h4>
-          <ul class="footer-contact">
-            {% if site_settings and site_settings.broker_phone %}
-            <li>
-              <a href="tel:{{ site_settings.broker_phone }}" class="contact-link">
-                <span class="contact-icon">📞</span>
-                <span>{{ site_settings.broker_phone }}</span>
-              </a>
-            </li>
-            {% endif %}
-          </ul>
-          <div style="margin-top: 15px;">
-            <button type="button" id="pwa-install-btn" class="btn btn-primary btn-sm" hidden>
-              📱 تثبيت التطبيق
-            </button>
-            <a href="{% url 'smart_assistant' %}" id="ai-chatbot-btn" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); border: none; border-radius: 25px; padding: 12px 24px; font-weight: 700; font-size: 14px; color: white; text-decoration: none; box-shadow: 0 4px 20px rgba(255, 122, 0, 0.4); transition: all 0.3s ease;">
-              🤖 مساعد ذكي
-            </a>
-            <button type="button" id="push-permission-btn" class="btn btn-primary btn-sm" style="margin-top: 10px; display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
-              🔔 تفعيل الإشعارات
-            </button>
-            {% if site_settings %}
-              {% if site_settings.whatsapp or site_settings.broker_phone %}
-            <a href="https://wa.me/{{ site_settings.whatsapp|default:site_settings.broker_phone }}" class="btn btn-primary btn-sm" style="margin-top: 10px; display: inline-block; background: #25D366; border-color: #25D366;" target="_blank" rel="noopener">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-left: 5px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              واتساب
-            </a>
-              {% endif %}
-            {% endif %}
-          </div>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© {% now "Y" %} {% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %} — جميع الحقوق محفوظة</p>
-      </div>
-    </div>
-  </footer>
+  {% include 'dalal/_footer.html' %}
 
-  <!-- شريط تنقل سفلي للهاتف -->
-  <nav class="mobile-bottom-nav" aria-label="تنقل سريع">
-    <a href="{% url 'home' %}" class="bottom-nav-item" data-nav="home">
-      <span class="bottom-nav-icon">🏠</span>
-      <span class="bottom-nav-label">الرئيسية</span>
-    </a>
-    <a href="{% url 'interactive_map' %}" class="bottom-nav-item" data-nav="map">
-      <span class="bottom-nav-icon">🗺️</span>
-      <span class="bottom-nav-label">الخريطة</span>
-    </a>
-    <a href="{% url 'public_broker_search' %}" class="bottom-nav-item" data-nav="offices">
-      <span class="bottom-nav-icon">🏢</span>
-      <span class="bottom-nav-label">المكاتب</span>
-    </a>
-    {% if request.user.is_authenticated %}
-    <a href="#" class="bottom-nav-item" data-nav="dashboard">
-      <span class="bottom-nav-icon">📊</span>
-      <span class="bottom-nav-label">لوحة التحكم</span>
-    </a>
-    <a href="{% url 'user_settings' %}" class="bottom-nav-item" data-nav="settings">
-      <span class="bottom-nav-icon">⚙️</span>
-      <span class="bottom-nav-label">الإعدادات</span>
-    </a>
-    <a href="{% url 'logout' %}" class="bottom-nav-item" data-nav="logout">
-      <span class="bottom-nav-icon">🚪</span>
-      <span class="bottom-nav-label">خروج</span>
-    </a>
-    {% else %}
-    <a href="{% url 'login' %}" class="bottom-nav-item" data-nav="login">
-      <span class="bottom-nav-icon">🔑</span>
-      <span class="bottom-nav-label">دخول</span>
-    </a>
-    {% endif %}
-    <a href="{% url 'contact' %}" class="bottom-nav-item" data-nav="contact">
-      <span class="bottom-nav-icon">📞</span>
-      <span class="bottom-nav-label">اتصل بنا</span>
-    </a>
-  </nav>
+  {% include 'dalal/_chrome_js.html' %}
 
   <!-- Floating WhatsApp button removed - now in footer -->
 
@@ -1212,13 +1072,6 @@
   </div>
 
   <script>
-    // Force Dark Mode - Prevent FOUC
-    (function() {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('theme', 'dark');
-    })();
-  </script>
-  <script>
     // Site data
     window.GOVERNORATE_CITIES = {};
     window.SITE_PHONE = "";
@@ -1273,6 +1126,8 @@
   </script>
   {% block extra_js %}
   <script src="{% static 'js/ai_chatbot.js' %}" defer></script>
+  <script src="{% static 'js/enhanced-footer.js' %}" defer></script>
+  <script src="{% static 'js/theme-switcher.js' %}" defer></script>
   {% endblock %}
 </body>
 </html>

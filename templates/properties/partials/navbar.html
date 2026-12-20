@@ -1,0 +1,108 @@
+{% load static %}
+<a href="#main-content" class="skip-link">تخطى إلى المحتوى الرئيسي</a>
+<nav class="navbar" aria-label="التنقل الرئيسي">
+  <div class="nav-container">
+    <a href="{% url 'home' %}" class="logo">
+      <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="logo-mark">
+      <span>{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
+    </a>
+    <div class="nav-links-wrapper">
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="القائمة" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+      <li><a href="{% url 'home' %}">الرئيسية</a></li>
+      <li><a href="{% url 'services_full' %}"><i class="fas fa-th"></i> الخدمات</a></li>
+      <li><a href="{% url 'country_select' %}"><i class="fas fa-flag"></i> <span id="current-country">{{ home_country_flag|default:'🇮🇶' }} {{ home_country_name|default:'بلدك' }}</span></a></li>
+      <li><a href="{% url 'language_select' %}"><i class="fas fa-globe"></i> <span id="current-lang">العربية</span></a></li>
+      {% if request.user.is_authenticated %}
+      <li class="nav-search-li">
+        <input id="navUserSearch" type="text" placeholder="🔍 مستخدم..." autocomplete="off">
+        <div id="navSearchResults"></div>
+      </li>
+      <li class="nav-notif-dropdown">
+        <a href="{% url 'notification_center' %}" aria-label="الإشعارات">
+          <i class="fas fa-bell"></i><span id="notifBadge">0</span>
+        </a>
+      </li>
+      <li class="nav-chat-dropdown">
+        <a href="{% url 'user_chats' %}" aria-label="الرسائل">
+          <i class="fas fa-comments"></i><span id="dmBadge">0</span>
+        </a>
+      </li>
+      <li class="nav-muq-dropdown">
+        <a href="{% url 'user_menu' %}#muq" aria-label="عملاي">
+          <i class="fas fa-hard-hat"></i><span id="muqBadge">0</span>
+        </a>
+      </li>
+      <li class="nav-user-dropdown">
+        <a href="{% url 'user_menu' %}" aria-label="حسابي">
+          <span class="nav-avatar">
+            {% if user.user_profile.profile_image %}
+              <img src="{{ user.user_profile.profile_image.url }}" alt="">
+            {% elif user.broker_profile.profile_image %}
+              <img src="{{ user.broker_profile.profile_image.url }}" alt="">
+            {% else %}
+              <span class="nav-avatar-initial">{{ user.username|first }}</span>
+            {% endif %}
+          </span>
+        </a>
+      </li>
+      {% else %}
+      <li><a href="{% url 'login' %}?t=20261025">🔑 دخول</a></li>
+      {% endif %}
+      <li><a href="{% url 'contact' %}">اتصل بنا</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+  <script>
+  (function(){
+    var badge=document.getElementById('notifBadge');
+    function load(){fetch('/api/notifications/unread-count/').then(function(r){return r.json();}).then(function(d){
+      if(badge&&d.count>0){badge.textContent=d.count>99?'99+':d.count;badge.classList.add('visible');}
+    }).catch(function(){});}
+    fetch('/api/me/ping/',{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'}}).catch(function(){});
+    load();setInterval(load,60000);
+    var dmBadge=document.getElementById('dmBadge');
+    var _origTitle=document.title;
+    function loadDm(){fetch('/api/chat/unread-count/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(d.dnd&&dmBadge){dmBadge.classList.remove('visible');document.title=_origTitle;return;}
+      if(dmBadge&&d.count>0){dmBadge.textContent=d.count>99?'99+':d.count;dmBadge.classList.add('visible');document.title='('+d.count+') '+_origTitle;}
+      else{if(dmBadge)dmBadge.classList.remove('visible');document.title=_origTitle;}
+    }).catch(function(){});}
+    loadDm();setInterval(loadDm,45000);
+    // muq workers count
+    var muqBadge=document.getElementById('muqBadge');
+    function loadMuq(){
+      var count=localStorage.getItem('muqWorkersCount')||'0';
+      if(muqBadge&&count>0){muqBadge.textContent=count>99?'99+':count;muqBadge.classList.add('visible');}
+    }
+    loadMuq();
+    // user search
+    var inp=document.getElementById('navUserSearch'),sbox=document.getElementById('navSearchResults');
+    if(inp&&sbox){
+      var t=null;
+      function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+      inp.addEventListener('input',function(){
+        clearTimeout(t);var q=inp.value.trim();
+        if(q.length<2){sbox.style.display='none';return;}
+        t=setTimeout(function(){
+          fetch('/api/users/search/?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(res){
+            if(!res.success||!res.users.length){sbox.innerHTML='<div style="padding:12px;font-size:13px;color:var(--text-muted,#888)">لا نتائج</div>';sbox.style.display='block';return;}
+            sbox.innerHTML=res.users.map(function(u){
+              return '<a href="'+esc(u.profile_url)+'" style="display:flex;align-items:center;gap:10px;padding:10px 14px;text-decoration:none;color:var(--text,#fff);border-bottom:1px solid var(--border,#222)">'
+                +'<span style="width:32px;height:32px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#333);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc((u.display_name||'?')[0]))+'</span>'
+                +'<span style="flex:1;min-width:0"><b style="font-size:13px;display:block">'+esc(u.display_name)+'</b><span style="font-size:11px;color:var(--text-muted,#888)">@'+esc(u.username)+'</span></span></a>';
+            }).join('');
+            sbox.style.display='block';
+          }).catch(function(){});
+        },300);
+      });
+      document.addEventListener('click',function(e){if(!e.target.closest('.nav-search-li'))sbox.style.display='none';});
+    }
+  })();
+  </script>
+</nav>

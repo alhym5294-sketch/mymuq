@@ -1,0 +1,44 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% url 'inventory:purchase_requests_list' %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">طلب شراء جديد</h5>
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_item">العنصر *</label>
+                <select class="form-select" id="f_item" name="item" required>
+                    <option value="">— اختر —</option>
+                    {% for row in items %}
+                    <option value="{{ row.id }}" {% if values.item == row.id|stringformat:"s" %}selected{% endif %}>{{ row.name }} ({{ row.code }}) — الكمية: {{ row.quantity }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="f_qty">الكمية المطلوبة *</label>
+                <input type="number" class="form-control" id="f_qty" name="requested_quantity" min="1" value="{{ values.requested_quantity }}" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="f_cost">التكلفة المقدرة (د.ع) *</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="f_cost" name="estimated_cost" value="{{ values.estimated_cost }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted" for="f_priority">الأولوية</label>
+                <select class="form-select" id="f_priority" name="priority">
+                    {% for value, label in priorities %}
+                    <option value="{{ value }}" {% if values.priority == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label text-muted" for="f_reason">السبب *</label>
+                <textarea class="form-control" id="f_reason" name="reason" rows="3" required>{{ values.reason }}</textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-light">إنشاء الطلب</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

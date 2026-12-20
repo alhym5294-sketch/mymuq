@@ -1,0 +1,32 @@
+{% extends 'medical/base.html' %}
+{% block title %}التحليلات{% endblock %}
+{% block content %}
+<div class="med-grid" style="margin-bottom:1.5rem;">
+    <div class="med-stat"><div class="num">{{ total_patients }}</div><div class="lbl">مريض</div></div>
+    <div class="med-stat"><div class="num">{{ total_doctors }}</div><div class="lbl">طبيب</div></div>
+    <div class="med-stat"><div class="num">{{ total_appointments }}</div><div class="lbl">موعد</div></div>
+    <div class="med-stat"><div class="num">{{ appointments_today }}</div><div class="lbl">موعد اليوم</div></div>
+    <div class="med-stat"><div class="num">{{ appointments_month }}</div><div class="lbl">موعد هذا الشهر</div></div>
+    <div class="med-stat"><div class="num">{{ total_prescriptions }}</div><div class="lbl">وصفة</div></div>
+    <div class="med-stat"><div class="num">{{ revenue_month|floatformat:0 }}</div><div class="lbl">إيرادات الشهر (ر.س)</div></div>
+    <div class="med-stat"><div class="num">{{ pending_invoices }}</div><div class="lbl">فواتير معلقة</div></div>
+    <div class="med-stat"><div class="num">{{ pending_lab }}</div><div class="lbl">فحوصات مختبر معلقة</div></div>
+    <div class="med-stat"><div class="num">{{ active_scans }}</div><div class="lbl">أشعة نشطة</div></div>
+    <div class="med-stat"><div class="num">{{ low_stock_meds }}</div><div class="lbl">أدوية منخفضة</div></div>
+    <div class="med-stat"><div class="num">{{ expiring_licenses }}</div><div class="lbl">تراخيص تنتهي قريباً</div></div>
+</div>
+
+<div class="med-card">
+    <h2>المواعيد حسب الحالة</h2>
+    <table class="med-table" style="max-width:500px;">
+        <thead><tr><th>الحالة</th><th>العدد</th></tr></thead>
+        <tbody>
+        {% for s in status_dist %}
+        <tr><td>{{ s.status }}</td><td>{{ s.c }}</td></tr>
+        {% empty %}
+        <tr><td colspan="2" class="empty">لا توجد بيانات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📱 حملات الرسائل النصية</h1>
+        <p class="subtitle">عرض وإدارة حملات الرسائل النصية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📱</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ campaigns.count }}</div>
+                <div class="stat-label">إجمالي الحملات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الحملة</th>
+                    <th>النادي</th>
+                    <th>الحالة</th>
+                    <th>المستلمين</th>
+                    <th>المرسلة</th>
+                    <th>الفاشلة</th>
+                    <th>وقت الإرسال</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                <tr>
+                    <td>{{ campaign.name }}</td>
+                    <td>{{ campaign.gym.get_full_name|default:campaign.gym.username }}</td>
+                    <td>
+                        <span class="badge {% if campaign.status == 'sent' %}badge-success{% elif campaign.status == 'scheduled' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ campaign.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ campaign.total_recipients }}</td>
+                    <td>{{ campaign.delivered_count }}</td>
+                    <td>{{ campaign.failed_count }}</td>
+                    <td>{{ campaign.sent_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد حملات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأرشفة الإلكترونية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="archive.title"></h1>
+          <p class="page-header__subtitle" data-i18n="archive.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-archive" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-upload-archive" data-i18n="archive.upload"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="archive.totalDocuments"></div>
+          <div class="kpi-card__value" id="stat-documents">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="archive.employmentRecords"></div>
+          <div class="kpi-card__value" id="stat-employment">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="archive.mediaFiles"></div>
+          <div class="kpi-card__value" id="stat-media">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="archive.storageUsed"></div>
+          <div class="kpi-card__value" id="stat-storage">0 ميغابايت</div>
+        </div>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="archive-search" class="form-input" data-i18n-placeholder="archive.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="filter-category" class="form-select">
+            <option value="" data-i18n="archive.allCategories"></option>
+            <option value="documents" data-i18n="archive.categoryDocuments"></option>
+            <option value="employment" data-i18n="archive.categoryEmployment"></option>
+            <option value="images" data-i18n="archive.categoryImages"></option>
+            <option value="videos" data-i18n="archive.categoryVideos"></option>
+          </select>
+          <select id="filter-year" class="form-select">
+            <option value="" data-i18n="archive.allYears"></option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tabs__tab tabs__tab--active" data-tab="documents" data-i18n="archive.tabDocuments"></button>
+        <button class="tabs__tab" data-tab="employment" data-i18n="archive.tabEmployment"></button>
+        <button class="tabs__tab" data-tab="media" data-i18n="archive.tabMedia"></button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper" style="border:none;border-radius:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="archive.fileName"></th>
+                <th data-i18n="archive.category"></th>
+                <th data-i18n="archive.fileType"></th>
+                <th data-i18n="archive.fileSize"></th>
+                <th data-i18n="archive.uploadedBy"></th>
+                <th data-i18n="archive.uploadDate"></th>
+                <th data-i18n="common.actions"></th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+        </div>
+        <div id="archive-empty" class="empty-state" hidden>
+          <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+          <div class="empty-state__title" data-i18n="archive.empty"></div>
+          <p class="empty-state__description" data-i18n="archive.emptyDesc"></p>
+        </div>
+        <div class="card__footer" id="archive-pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/archive.js"></script>
+  <script src="js/pages/archive.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'archive',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'archive',
+        breadcrumbs: [{ label: 'archive.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

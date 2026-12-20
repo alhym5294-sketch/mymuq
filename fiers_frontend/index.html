@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | المنصة الطبية الموحدة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/animations-enhanced.css" />
+  <link rel="stylesheet" href="assets/css/page-index.css" />
+</head>
+<body class="patient-theme" data-page="index">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل</div>
+  </header>
+
+  <div id="sessionBanner" class="session-banner" style="display:none;">
+    <span id="sessionBannerText">أنت مسجّل الدخول بالفعل</span>
+    <div class="banner-actions">
+      <a id="sessionBannerGo" href="pages/patients/patient.html" class="btn small primary">متابعة إلى لوحتي</a>
+      <button type="button" id="sessionBannerOut" class="btn small dark">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <main class="landing">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 data-i18n="title">منصة المستقبل الطبية</h1>
+          <p data-i18n="subtitle">اختر نوع الدخول للبدء في استخدام المنصة</p>
+          <div class="hero-actions">
+            <a href="register.html" class="btn primary">👤 دخول المريض</a>
+            <a href="pages/staff/staff.html" class="btn info">🩺 صفحة الكوادر</a>
+            <a href="pages/unions/unions.html" class="btn dark">🏛️ النقابات</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img class="hero-illustration" src="assets/img/hero-medical-improved.svg" alt="منصة المستقبل الطبية" />
+        </div>
+      </div>
+    </section>
+
+    <section class="portal-grid">
+      <article class="portal-card glass">
+        <div class="portal-icon">👤</div>
+        <h2 data-i18n="patient">المريض</h2>
+        <p>سجّل دخولك، احجز المواعيد عبر PIN الكادر، تابع طلباتك واسجلك الصحي الشامل.</p>
+        <a href="register.html" class="btn small primary">ابدأ كـ مريض</a>
+      </article>
+      <article class="portal-card glass">
+        <div class="portal-icon">🩺</div>
+        <h2 data-i18n="staff">صفحة الكوادر</h2>
+        <p>استقبل طلبات وحجوزات مرضاك، شخّص، صف الأدوية، وأكمل مراحل المعالجة.</p>
+        <a href="pages/staff/staff.html" class="btn small info">دخول الكوادر</a>
+      </article>
+      <article class="portal-card glass">
+        <div class="portal-icon">🏛️</div>
+        <h2 data-i18n="unions">النقابات</h2>
+        <p>مدير النقابة ينشأ ويدير الكوادر، يتابع الأرقام السرية والإحصائيات.</p>
+        <a href="pages/unions/unions.html" class="btn small dark">دخول المدير</a>
+      </article>
+    </section>
+
+    <section class="about-card panel">
+      <h2 data-i18n="aboutTitle">عن منصة المستقبل</h2>
+      <p data-i18n="aboutText">نظام عصري لإدارة العلاقة بين المريض والكوادر ومدراء النقابات عبر رمز موحد، مع واجهات متجاوبة وحركات ملساء وتجربة استخدام قوية.</p>
+    </section>
+
+    <section class="about-card panel" id="backupSection">
+      <h2>💾 النسخ الاحتياطي والاستيراد</h2>
+      <p style="color:var(--muted);font-size:14px;">صدّر كل بيانات المنصة (المرضى، الكوادر، الطلبات) في ملف JSON واحد، أو استعِدها في أي وقت.</p>
+      <div class="hero-actions" style="animation:none;">
+        <button type="button" id="exportAllBtn" class="btn small primary">⬇️ تنزيل نسخة احتياطية</button>
+        <label class="btn small info" style="cursor:pointer;">
+          ⬆️ استيراد نسخة
+          <input type="file" id="importFile" accept="application/json" hidden />
+        </label>
+        <button type="button" id="restoreAutoBtn" class="btn small dark" style="display:none;">♻️ رجوع لآخر نسخة تلقائية</button>
+        <span id="backupNote" style="color:var(--muted);font-size:14px;align-self:center;"></span>
+      </div>
+      <div id="restorePreview" style="display:none;margin-top:14px;padding:14px;border:1px solid rgba(128,128,128,.35);border-radius:12px;font-size:14px;"></div>
+    </section>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/theme-switcher.js"></script>
+  <script src="assets/js/interactive-animations.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/notifications.js"></script>
+  <script src="assets/js/reports.js"></script>
+  <script src="assets/js/messaging.js"></script>
+  <script src="assets/js/data-management.js"></script>
+  <script src="assets/js/medical-records.js"></script>
+  <script src="assets/js/ratings-enhanced.js"></script>
+  <script src="assets/js/payments.js"></script>
+  <script src="assets/js/smart-appointments.js"></script>
+  <script src="assets/js/permissions.js"></script>
+  <script src="assets/js/file-management.js"></script>
+  <script src="assets/js/smart-reminders.js"></script>
+  <script src="assets/js/recommendations.js"></script>
+  <script src="assets/js/referral-system.js"></script>
+  <script src="assets/js/pharmacy-system.js"></script>
+  <script src="assets/js/emergency-system.js"></script>
+  <script src="assets/js/physiotherapy-system.js"></script>
+  <script src="assets/js/nutrition-system.js"></script>
+  <script src="assets/js/laboratory-system.js"></script>
+  <script src="assets/js/surgery-system.js"></script>
+  <script src="assets/js/maternity-system.js"></script>
+  <script src="assets/js/mental-health-system.js"></script>
+  <script src="assets/js/radiology-system.js"></script>
+  <script src="assets/js/infection-control-system.js"></script>
+  <script src="assets/js/prescription-system.js"></script>
+  <script src="assets/js/billing-system.js"></script>
+  <script src="assets/js/or-system.js"></script>
+  <script src="assets/js/index.js"></script>
+</body>
+</html>

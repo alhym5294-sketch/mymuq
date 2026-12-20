@@ -1,0 +1,22 @@
+{% extends 'medical/base.html' %}
+{% block title %}تسجيل نقابة{% endblock %}
+{% block content %}
+<div class="med-card" style="max-width:720px; margin:2rem auto;">
+    <h2>تسجيل نقابة جديدة</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>اسم النقابة *<input type="text" name="name" required></label>
+            <label>رقم الترخيص *<input type="text" name="license_number" required></label>
+            <label>الهاتف<input type="tel" name="phone"></label>
+            <label>البريد<input type="email" name="email"></label>
+            <label>الموقع الإلكتروني<input type="url" name="website"></label>
+            <label style="grid-column:1/-1;">العنوان<input type="text" name="address"></label>
+            <label style="grid-column:1/-1;">الوصف<textarea name="description"></textarea></label>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">تسجيل النقابة</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

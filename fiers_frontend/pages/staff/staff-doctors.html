@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | صفحة الكوادر - نقابة الأطباء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/modern-design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-staff-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/page-staff.css" />
+  <meta name="theme-color" content="#3b82f6">
+  <style>
+    :root {
+      --staff-primary: #3b82f6;
+      --staff-light: #dbeafe;
+      --staff-dark: #1e40af;
+    }
+    .staff-theme { --primary: var(--staff-primary); }
+    .topbar { background: linear-gradient(135deg, var(--staff-primary) 0%, var(--staff-dark) 100%); }
+    .card { border-left: 4px solid var(--staff-primary); }
+    .btn.primary { background: var(--staff-primary); }
+    .btn.primary:hover { background: var(--staff-dark); }
+    .badge.new { background: var(--staff-light); color: var(--staff-dark); }
+  </style>
+</head>
+<body class="staff-theme" data-page="staff-doctors">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل | صفحة الكوادر - نقابة الأطباء</div>
+    <nav>
+      <a href="staff.html">الرجوع لصفحة الكوادر</a>
+      <button id="staffLogout" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="staffDash" class="grid two animate-in" style="display:none">
+      <div class="card clean">
+<h2>الطلبات الواردة من المرضى</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          هنا تظهر الطلبات الجديدة من المرضى والتي تحتاج إلى معالجة.
+        </p>
+        <table class="table" id="requestsTable">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المريض</th>
+              <th>نوع الطلب</th>
+              <th>التفاصيل</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card clean">
+        <h2>ملخص الأداء</h2>
+        <div style="padding: 20px; text-align: center;">
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--staff-primary);">0</div>
+            <div style="color: var(--muted);">طلبات جديدة</div>
+          </div>
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--staff-dark);">0</div>
+            <div style="color: var(--muted);">طلبات قيد المعالجة</div>
+          </div>
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--staff-primary);">0</div>
+            <div style="color: var(--muted);">طلبات مكتملة</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="patientProcessingSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>معالجة طلب المريض</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          أدخل تفاصيل المعالجة الأولية للطلب.
+        </p>
+        <div id="patientDetails" class="details-section">
+          <!-- Patient and request details will be loaded here by JS -->
+        </div>
+
+        <form id="patientProcessingForm" class="form">
+          <h3>خيارات المعالجة</h3>
+          <div class="field-group">
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toClinic" name="toClinic">
+              <label for="toClinic">إحالة إلى العيادة</label>
+              <input type="text" id="pinClinic" name="pinClinic" placeholder="PIN العيادة" class="pin-field" style="display:none;">
+              <textarea id="notesClinic" name="notesClinic" placeholder="ملاحظات العيادة" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toDispensary" name="toDispensary">
+              <label for="toDispensary">إحالة إلى المستوصف</label>
+              <input type="text" id="pinDispensary" name="pinDispensary" placeholder="PIN المستوصف" class="pin-field" style="display:none;">
+              <textarea id="notesDispensary" name="notesDispensary" placeholder="ملاحظات المستوصف" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toHospital" name="toHospital">
+              <label for="toHospital">إحالة إلى المستشفى</label>
+              <input type="text" id="pinHospital" name="pinHospital" placeholder="PIN المستشفى" class="pin-field" style="display:none;">
+              <textarea id="notesHospital" name="notesHospital" placeholder="ملاحظات المستشفى" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toLab" name="toLab">
+              <label for="toLab">إحالة إلى المختبر</label>
+              <input type="text" id="pinLab" name="pinLab" placeholder="PIN المختبر" class="pin-field" style="display:none;">
+              <textarea id="notesLab" name="notesLab" placeholder="ملاحظات المختبر" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toPharmacy" name="toPharmacy">
+              <label for="toPharmacy">إحالة إلى الصيدلية</label>
+              <input type="text" id="pinPharmacy" name="pinPharmacy" placeholder="PIN الصيدلية" class="pin-field" style="display:none;">
+              <textarea id="notesPharmacy" name="notesPharmacy" placeholder="ملاحظات الصيدلية" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toRadiology" name="toRadiology">
+              <label for="toRadiology">إحالة إلى الأشعة والسونار</label>
+              <input type="text" id="pinRadiology" name="pinRadiology" placeholder="PIN الأشعة والسونار" class="pin-field" style="display:none;">
+              <textarea id="notesRadiology" name="notesRadiology" placeholder="ملاحظات الأشعة والسونار" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toPhysiotherapy" name="toPhysiotherapy">
+              <label for="toPhysiotherapy">إحالة إلى العلاج الطبيعي</label>
+              <input type="text" id="pinPhysiotherapy" name="pinPhysiotherapy" placeholder="PIN العلاج الطبيعي" class="pin-field" style="display:none;">
+              <textarea id="notesPhysiotherapy" name="notesPhysiotherapy" placeholder="ملاحظات العلاج الطبيعي" class="notes-field" style="display:none;"></textarea>
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toNursing" name="toNursing">
+              <label for="toNursing">إحالة إلى التمريض</label>
+              <input type="text" id="pinNursing" name="pinNursing" placeholder="PIN التمريض" class="pin-field" style="display:none;">
+              <textarea id="notesNursing" name="notesNursing" placeholder="ملاحظات التمريض" class="notes-field" style="display:none;"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn primary">إتمام المعالجة الأولية</button>
+          <button type="button" class="btn secondary" id="cancelProcessing">إلغاء</button>
+        </form>
+      </div>
+
+      <div class="card clean">
+        <h2>ملاحظات إضافية</h2>
+        <form style="display: flex; flex-direction: column; gap: 12px;">
+          <textarea placeholder="اكتب ملاحظاتك هنا..." style="min-height: 150px; padding: 10px; border: 1px solid var(--border); border-radius: 8px;"></textarea>
+          <button type="button" class="btn info" style="width: 100%;">إرسال الملاحظات</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="viewResultsSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>عرض النتائج</h2>
+        <div id="resultsDisplay" style="padding: 20px; text-align: center; color: var(--muted);">
+          <!-- Results will be displayed here -->
+        </div>
+        <button type="button" class="btn primary" id="proceedToDiagnosis" style="width: 100%; margin-top: 15px;">المتابعة للتشخيص</button>
+        <button type="button" class="btn secondary" id="cancelViewResults" style="width: 100%; margin-top: 10px;">إلغاء</button>
+      </div>
+    </section>
+
+    <section id="postProcessingSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>معالجة ما بعد التشخيص</h2>
+        <form id="postProcessingForm" class="form">
+          <div class="field">
+            <label>ملاحظات الصيدلية</label>
+            <textarea id="pharmacyNotes" name="pharmacyNotes" placeholder="اكتب ملاحظات الصيدلية هنا..."></textarea>
+          </div>
+          <div class="field">
+            <label>الوصفة الطبية / الأدوية</label>
+            <div id="prescriptionsContainer" style="display:grid; gap:8px; margin-top:8px;"></div>
+            <button type="button" class="btn secondary" id="addPrescription">إضافة دواء</button>
+          </div>
+          <div class="field">
+            <label>التشخيص النهائي</label>
+            <textarea id="diagnosis" name="diagnosis" placeholder="اكتب التشخيص النهائي هنا..."></textarea>
+          </div>
+          <button type="submit" class="btn primary">إتمام التشخيص</button>
+          <button type="button" class="btn secondary" id="cancelPostProcessing">إلغاء</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/staff.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script>
+    window.STAFF_UNION = 'doctors';
+  </script>
+</body>
+</html>

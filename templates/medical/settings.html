@@ -1,0 +1,58 @@
+{% extends 'medical/base.html' %}
+{% block title %}الإعدادات - منصة المستقبل الطبية{% endblock %}
+
+{% block content %}
+<div class="med-card">
+    <h2>⚙️ إعدادات الحساب</h2>
+
+    {% if profile %}
+    <h3 style="font-size:0.95rem; color:#475569; margin-bottom:0.75rem;">البيانات الطبية</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="profile">
+        <div class="form-grid">
+            <div><label>رقم الهاتف</label><input type="tel" name="phone" value="{{ profile.phone }}"></div>
+            <div><label>فصيلة الدم</label>
+                <select name="blood_type">
+                    <option value="">—</option>
+                    <option value="A+" {% if profile.blood_type == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if profile.blood_type == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if profile.blood_type == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if profile.blood_type == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="AB+" {% if profile.blood_type == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if profile.blood_type == 'AB-' %}selected{% endif %}>AB-</option>
+                    <option value="O+" {% if profile.blood_type == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if profile.blood_type == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+            </div>
+            <div><label>رقم التأمين</label><input type="text" name="insurance_number" value="{{ profile.insurance_number }}"></div>
+            <div><label>مزود التأمين</label><input type="text" name="insurance_provider" value="{{ profile.insurance_provider }}"></div>
+            <div><label>جهة الاتصال الطارئة</label><input type="text" name="emergency_contact" value="{{ profile.emergency_contact }}"></div>
+            <div><label>هاتف الطوارئ</label><input type="tel" name="emergency_phone" value="{{ profile.emergency_phone }}"></div>
+            <div style="grid-column:1/-1;"><label>العنوان</label><textarea name="address">{{ profile.address }}</textarea></div>
+            <div style="grid-column:1/-1;"><label>الحساسية</label><textarea name="allergies">{{ profile.allergies }}</textarea></div>
+            <div style="grid-column:1/-1;"><label>الأمراض المزمنة</label><textarea name="chronic_diseases">{{ profile.chronic_diseases }}</textarea></div>
+            <div style="grid-column:1/-1;"><label>الأدوية الحالية</label><textarea name="current_medications">{{ profile.current_medications }}</textarea></div>
+            <div style="grid-column:1/-1;"><label>التاريخ الطبي</label><textarea name="medical_history">{{ profile.medical_history }}</textarea></div>
+        </div>
+        <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">💾 حفظ البيانات</button></div>
+    </form>
+    {% else %}
+    <p class="empty">لا يوجد ملف طبي مرتبط بحسابك — أنشئ ملفاً طبياً عبر صفحة التسجيل أو راجع الإدارة.</p>
+    {% endif %}
+</div>
+
+<div class="med-card">
+    <h2>🔑 تغيير كلمة المرور</h2>
+    <form method="post" style="max-width:420px;">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="password">
+        <div class="form-grid">
+            <div><label>كلمة المرور الحالية *</label><input type="password" name="current_password" required></div>
+            <div><label>كلمة المرور الجديدة * (8 أحرف+)</label><input type="password" name="new_password" required minlength="8"></div>
+            <div><label>تأكيد كلمة المرور *</label><input type="password" name="confirm_password" required></div>
+        </div>
+        <div style="margin-top:1rem;"><button type="submit" class="btn btn-outline">🔒 تغيير كلمة المرور</button></div>
+    </form>
+</div>
+{% endblock %}

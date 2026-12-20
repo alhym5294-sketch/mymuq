@@ -11,7 +11,7 @@
   height: 100vh;
   max-width: none;
   max-height: none;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--bg-secondary);
   border-radius: 0;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 122, 0, 0.1);
   z-index: 10000;

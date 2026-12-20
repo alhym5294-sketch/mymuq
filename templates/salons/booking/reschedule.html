@@ -1,0 +1,274 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}إعادة جدولة حجز - دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.reschedule-container {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.reschedule-header {
+  background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+  padding: 40px 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  text-align: center;
+  color: white;
+}
+
+.reschedule-header h1 {
+  font-size: 2em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.reschedule-header p {
+  font-size: 1.1em;
+  opacity: 0.95;
+  margin: 0;
+}
+
+/* Current Booking Card */
+.current-booking {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-title i {
+  color: #6B7280;
+}
+
+.booking-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.info-item {
+  background: var(--bg-input);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.info-label {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  margin-bottom: 8px;
+}
+
+.info-value {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Form Card */
+.form-card {
+  background: var(--card-bg);
+  padding: 40px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.form-header h2 {
+  font-size: 1.8em;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.form-header p {
+  color: var(--text-muted);
+  font-size: 1em;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 1em;
+  color: var(--text);
+}
+
+.form-control {
+  width: 100%;
+  padding: 15px 20px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1em;
+  background: var(--bg-input);
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #6B7280;
+  box-shadow: 0 0 0 4px rgba(107, 114, 128, 0.1);
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.submit-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(107, 114, 128, 0.3);
+}
+
+/* Back Link */
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 1em;
+  transition: all 0.3s ease;
+}
+
+.back-link:hover {
+  color: #6B7280;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .reschedule-header {
+    padding: 30px 20px;
+  }
+
+  .reschedule-header h1 {
+    font-size: 1.5em;
+  }
+
+  .booking-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 25px;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reschedule-container">
+  <!-- Header -->
+  <div class="reschedule-header">
+    <h1><i class="fas fa-calendar-alt"></i> إعادة جدولة الحجز</h1>
+    <p>تغيير موعد حجزك الحالي</p>
+  </div>
+
+  <!-- Current Booking Info -->
+  <div class="current-booking">
+    <div class="section-title">
+      <i class="fas fa-info-circle"></i>
+      <span>الموعد الحالي</span>
+    </div>
+    <div class="booking-info-grid">
+      <div class="info-item">
+        <div class="info-label">الصالون</div>
+        <div class="info-value">{{ booking.salon.name }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">الخدمة</div>
+        <div class="info-value">{{ booking.service.name }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">التاريخ الحالي</div>
+        <div class="info-value">{{ booking.date }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">الوقت الحالي</div>
+        <div class="info-value">{{ booking.time }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+    <div class="form-header">
+      <h2><i class="fas fa-edit"></i> تعديل الموعد</h2>
+      <p>اختر التاريخ والوقت الجديد لحجزك</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      
+      <!-- New Date -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-calendar"></i> التاريخ الجديد
+        </label>
+        <input type="date" name="date" required min="{{ today }}" value="{{ booking.date }}" class="form-control">
+      </div>
+
+      <!-- New Time -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-clock"></i> الوقت الجديد
+        </label>
+        <input type="time" name="time" required value="{{ booking.time }}" class="form-control">
+        <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 8px;">
+          <i class="fas fa-info-circle"></i> يرجى اختيار وقت ضمن ساعات العمل (9:00 - 20:00)
+        </p>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <i class="fas fa-calendar-check"></i> تحديث الموعد
+      </button>
+    </form>
+
+    <a href="{% url 'salons:booking_list' %}" class="back-link">
+      <i class="fas fa-arrow-right"></i> العودة للحجوزات
+    </a>
+  </div>
+</div>
+{% endblock %}

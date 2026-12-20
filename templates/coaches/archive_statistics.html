@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}إحصائيات الأرشيف - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-chart-bar"></i> إحصائيات الأرشيف</h2>
+        <a href="{% url 'coaches:archive' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ stats.total_archived }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">إجمالي المؤرشفين</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ stats.this_month }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">هذا الشهر</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ stats.this_year }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">هذا العام</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        <h4><i class="fas fa-history"></i> آخر الأرشفات</h4>
+        {% for archive in recent_archives %}
+        <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>{{ archive.trainee.full_name|default:archive.trainee.username }}</strong>
+                <p style="margin: 5px 0 0 0; color: #888; font-size: 0.9rem;">{{ archive.archive_date|date:"Y/m/d" }}</p>
+            </div>
+            <a href="{% url 'coaches:archive_detail' archive.id %}" class="btn btn-sm btn-primary">عرض</a>
+        </div>
+        {% empty %}
+        <p style="color: #888; text-align: center; padding: 20px;">لا توجد أرشفات حديثة</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

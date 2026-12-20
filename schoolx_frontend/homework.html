@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="nav.homework"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header"><div><h1 class="page-header__title" data-i18n="nav.homework"></h1>
+      <p class="page-header__subtitle" data-i18n="academic.homeworkSub"></p></div>
+      <div class="page-header__actions"><button class="btn btn--primary" data-i18n="common.add"></button></div></div>
+      
+      <div class="stat-strip">
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="homework.totalAssignments"></div><div class="kpi-card__value" id="hw-total">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="homework.pending"></div><div class="kpi-card__value" id="hw-pending">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="homework.submitted"></div><div class="kpi-card__value" id="hw-submitted">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="homework.overdue"></div><div class="kpi-card__value" id="hw-overdue">0</div></div>
+      </div>
+      
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="hw-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="hw-class" class="form-select"><option value="" data-i18n="nav.classes"></option>
+          <option value="1" data-i18n="common.grade1"></option><option value="2" data-i18n="common.grade2"></option><option value="3" data-i18n="common.grade3"></option>
+          <option value="4" data-i18n="common.grade4"></option><option value="5" data-i18n="common.grade5"></option><option value="6" data-i18n="common.grade6"></option></select>
+          <select id="hw-status" class="form-select"><option value="" data-i18n="common.status"></option>
+          <option value="pending" data-i18n="homework.pending"></option><option value="submitted" data-i18n="homework.submitted"></option><option value="overdue" data-i18n="homework.overdue"></option></select>
+        </div>
+      </div>
+      
+      <div class="card"><div class="table-wrapper" style="border:none"><table class="table">
+        <thead><tr><th data-i18n="academic.title"></th><th data-i18n="nav.classes"></th><th data-i18n="profile.subject"></th><th data-i18n="academic.due"></th><th data-i18n="common.status"></th><th data-i18n="common.actions"></th></tr></thead><tbody id="hw-tbody"></tbody></table></div>
+        <div id="hw-empty" class="empty-state" hidden><div class="empty-state__title" data-i18n="common.noData"></div></div></div>
+
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/list-helper.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/academic.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'homework', requireAuth: true, shell: true, activeNav: 'homework', breadcrumbs: [{"label":"nav.homework"}] });
+    });
+  </script>
+</body>
+</html>

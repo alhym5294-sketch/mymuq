@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}
+لوحة التحكم - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>مرحباً بك في لوحة التحكم</h1>
+        <p>أهلاً {{ request.user.username }}!</p>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="user-info">
+            <h3>معلومات حسابك</h3>
+            <p><strong>اسم المستخدم:</strong> {{ request.user.username }}</p>
+            <p><strong>نوع الحساب:</strong> 
+                {% if request.user.account_type == 'trainer' %}
+                    مدرب
+                {% else %}
+                    متدرب
+                {% endif %}
+            </p>
+            {% if request.user.email %}
+            <p><strong>البريد الإلكتروني:</strong> {{ request.user.email }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="quick-actions">
+            <h3>إجراءات سريعة</h3>
+            {% if request.user.account_type == 'trainer' %}
+                <a href="{% url 'coaches:dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-dumbbell"></i> لوحة المدرب
+                </a>
+            {% else %}
+                <a href="{% url 'users:dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-user"></i> لوحة المتدرب
+                </a>
+            {% endif %}
+            
+            <a href="{% url 'accounts:logout' %}" class="btn btn-secondary">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+    background: var(--bg-card);
+    border-radius: 20px;
+    box-shadow: var(--shadow-main);
+}
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.dashboard-header h1 {
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    font-size: 2.5em;
+}
+
+.dashboard-content {
+    display: grid;
+    gap: 30px;
+}
+
+.user-info, .quick-actions {
+    background: var(--bg-input);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid var(--border-color);
+}
+
+.user-info h3, .quick-actions h3 {
+    color: var(--text-main);
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+.user-info p {
+    margin: 10px 0;
+    color: var(--text-secondary);
+}
+
+.quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.3);
+}
+
+.btn-secondary {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 2px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background: var(--border-color);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        margin: 20px;
+        padding: 15px;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 2em;
+    }
+}
+</style>
+{% endblock %}

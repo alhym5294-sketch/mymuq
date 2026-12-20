@@ -172,7 +172,7 @@
         </label>
         <select name="star_rating" class="form-control" multiple>
           {% for value, label in form.star_rating.choices %}
-          <option value="{{ value }}" {% if value in request.GET.getlist('star_rating') %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ value }}" {% if value|stringformat:'s' in selected_star_ratings %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
       </div>

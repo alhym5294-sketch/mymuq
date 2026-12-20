@@ -1,0 +1,18 @@
+{% load static %}
+{# شريط التنقل المشترك لصفحات medical — أنماط مضمّنة لتعمل في القوالب المستقلة #}
+{% if user.is_authenticated %}
+<nav style="background:#fff; border-bottom:1px solid #f0e2cd; padding:0.4rem 1rem; display:flex; gap:0.25rem; flex-wrap:wrap; overflow-x:auto; position:sticky; top:0; z-index:50;">
+    <a href="{% url 'medical:index' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الرئيسية</a>
+    <a href="{% url 'medical:doctors' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الأطباء</a>
+    <a href="{% url 'medical:clinic_list' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">المؤسسات</a>
+    <a href="{% url 'medical:appointment_list' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">المواعيد</a>
+    <a href="{% url 'medical:prescription_list' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الوصفات</a>
+    <a href="{% url 'medical:test_list' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الفحوصات</a>
+    <a href="{% url 'medical:medical_records' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">السجلات</a>
+    <a href="{% url 'medical:billing' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الفواتير</a>
+    <a href="{% url 'medical:notifications' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الإشعارات{% if medical_unread_count %} ({{ medical_unread_count }}){% endif %}</a>
+    <a href="{% url 'medical:user_settings' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#6b7280; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">الإعدادات</a>
+    <span style="flex:1"></span>
+    <a href="{% url 'medical:logout' %}" style="padding:0.4rem 0.7rem; border-radius:8px; color:#dc2626; text-decoration:none; font-size:0.85rem; white-space:nowrap; font-family:'Cairo',sans-serif;">خروج</a>
+</nav>
+{% endif %}

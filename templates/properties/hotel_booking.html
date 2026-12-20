@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static %}
 
 {% block title %}حجز فندق | دلال{% endblock %}
@@ -21,14 +21,14 @@
                 العودة للفندق
             </a>
             <h1>حجز {{ hotel.name }}</h1>
-            <p class="hotel-location">📍 {{ hotel.city }}, {{ hotel.country.name if hotel.country else '' }}</p>
+            <p class="hotel-location">📍 {{ hotel.city }}, {{ hotel.country.name|default:'' }}</p>
         </div>
     </header>
 
     <div class="booking-container">
         <!-- Hotel Info Card -->
         <div class="hotel-info-card">
-            <img src="{{ hotel.main_image.url if hotel.main_image else '/static/img/placeholder-hotel.svg' }}" 
+            <img src="{{ hotel.main_image.url|default:'/static/img/placeholder-hotel.svg' }}" 
                  alt="{{ hotel.name }}" class="hotel-image">
             <div class="hotel-details">
                 <h2>{{ hotel.name }}</h2>
@@ -267,3 +267,5 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+{% endblock %}

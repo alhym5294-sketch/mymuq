@@ -1,0 +1,41 @@
+{% extends "documentation/base.html" %}
+{% block documentation_content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">الملفات الرقمية</h5>
+                <p class="card-text display-4">{{ total_files }}</p>
+                <a href="{% url 'documentation:student_files_list' %}" class="btn btn-primary">عرض الملفات</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">التوقيعات الإلكترونية</h5>
+                <p class="card-text display-4">{{ total_signatures }}</p>
+                <a href="{% url 'documentation:signatures_list' %}" class="btn btn-primary">عرض التوقيعات</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">الشهادات الرقمية</h5>
+                <p class="card-text display-4">{{ total_certificates }}</p>
+                <a href="{% url 'documentation:certificates_list' %}" class="btn btn-primary">عرض الشهادات</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">الأرشيف السحابي</h5>
+                <p class="card-text display-4">{{ total_archives }}</p>
+                <a href="{% url 'documentation:cloud_archive_list' %}" class="btn btn-primary">عرض الأرشيف</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'medical/base.html' %}
+{% block title %}الفواتير والمدفوعات{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>الفواتير</h2>
+    {% if can_create %}
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ فاتورة جديدة</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="invoice">
+            <div class="form-grid">
+                <label>المريض *
+                    <select name="patient" required>
+                        <option value="">اختر المريض</option>
+                        {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>المبلغ (ر.س) *<input type="number" name="amount" step="0.01" min="0.01" required></label>
+                <label style="grid-column:1/-1;">الوصف *<textarea name="description" required></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إصدار الفاتورة</button></div>
+        </form>
+    </details>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>الرقم</th><th>المريض</th><th>المبلغ</th><th>المدفوع</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th>{% if can_create %}<th>إجراءات</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for i in invoices %}
+        <tr>
+            <td><code>{{ i.invoice_number }}</code></td>
+            <td>{{ i.patient.get_full_name|default:i.patient.username }}</td>
+            <td>{{ i.amount }} ر.س</td>
+            <td>{{ i.paid_total|default:0 }} ر.س</td>
+            <td>{{ i.description|truncatewords:6 }}</td>
+            <td><span class="badge {% if i.status == 'paid' %}badge-success{% elif i.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ i.get_status_display }}</span></td>
+            <td>{{ i.created_at|date:'Y-m-d' }}</td>
+            {% if can_create %}
+            <td>
+                {% if i.status != 'cancelled' %}
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}<input type="hidden" name="kind" value="invoice_status"><input type="hidden" name="invoice_id" value="{{ i.id }}">
+                    <select name="status" onchange="this.form.submit()" style="font-size:.75rem; padding:.15rem;">
+                        <option value="pending" {% if i.status == 'pending' %}selected{% endif %}>معلقة</option>
+                        <option value="paid" {% if i.status == 'paid' %}selected{% endif %}>مدفوعة</option>
+                        <option value="cancelled" {% if i.status == 'cancelled' %}selected{% endif %}>ملغاة</option>
+                    </select>
+                </form>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد فواتير</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="med-card">
+    <h2>المدفوعات</h2>
+    {% if can_create %}
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-success" style="display:inline-block; cursor:pointer;">+ تسجيل دفعة</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="payment">
+            <div class="form-grid">
+                <label>المريض *
+                    <select name="patient" required>
+                        <option value="">اختر المريض</option>
+                        {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>الفاتورة
+                    <select name="invoice">
+                        <option value="">— بدون فاتورة —</option>
+                        {% for i in invoices %}{% if i.status != 'paid' %}<option value="{{ i.id }}">{{ i.invoice_number }} — {{ i.patient.get_full_name|default:i.patient.username }} ({{ i.amount }} ر.س)</option>{% endif %}{% endfor %}
+                    </select>
+                </label>
+                <label>المبلغ (ر.س) *<input type="number" name="amount" step="0.01" min="0.01" required></label>
+                <label>طريقة الدفع
+                    <select name="method">
+                        <option value="cash">نقداً</option><option value="card">بطاقة</option>
+                        <option value="transfer">تحويل بنكي</option><option value="insurance">تأمين</option>
+                    </select>
+                </label>
+                <label style="grid-column:1/-1;">ملاحظات<textarea name="notes"></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-success">تسجيل الدفعة</button></div>
+        </form>
+    </details>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>الرقم</th><th>المريض</th><th>الفاتورة</th><th>المبلغ</th><th>الطريقة</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+        <tr>
+            <td><code>{{ p.payment_number }}</code></td>
+            <td>{{ p.patient.get_full_name|default:p.patient.username }}</td>
+            <td>{% if p.invoice %}<code>{{ p.invoice.invoice_number }}</code>{% else %}-{% endif %}</td>
+            <td>{{ p.amount }} ر.س</td>
+            <td>{{ p.get_method_display }}</td>
+            <td>{{ p.created_at|date:'Y-m-d' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">لا توجد مدفوعات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

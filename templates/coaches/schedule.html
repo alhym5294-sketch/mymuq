@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+الجدول - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+        color: #ffffff;
+        min-height: 100vh;
+    }
+    
+    .schedule-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 25px 30px;
+        background: rgba(20, 20, 20, 0.6);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-header h1 {
+        color: #e8e8e8;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    
+    .btn-add {
+        background: linear-gradient(135deg, #e8e8e8, #cfcfcf);
+        color: #ffffff;
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-add:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px rgba(255, 255, 255, 0.4);
+    }
+    
+    .schedules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+    
+    .schedule-card {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .schedule-card:hover {
+        transform: translateY(-5px);
+        border-color: #e8e8e8;
+        box-shadow: 0 15px 30px rgba(255, 255, 255, 0.2);
+    }
+    
+    .schedule-card h3 {
+        color: #e8e8e8;
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .schedule-info {
+        color: #aaa;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .schedule-info i {
+        color: #e8e8e8;
+        width: 20px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: #888;
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        color: #e8e8e8;
+    }
+    
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #aaa;
+        text-decoration: none;
+        margin-top: 30px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        color: #e8e8e8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="schedule-container">
+    <div class="page-header">
+        <h1><i class="fas fa-calendar-alt"></i> جدول المدرب</h1>
+        <a href="{% url 'coaches:dashboard' %}" class="btn-back">
+            <i class="fas fa-arrow-right"></i> العودة للوحة التحكم
+        </a>
+    </div>
+
+    {% if schedules %}
+    <div class="schedules-grid">
+        {% for schedule in schedules %}
+        <div class="schedule-card">
+            <h3><i class="fas fa-calendar"></i> {{ schedule.day }}</h3>
+            <div class="schedule-info">
+                <i class="fas fa-clock"></i>
+                <span>{{ schedule.start_time }} - {{ schedule.end_time }}</span>
+            </div>
+            <div class="schedule-info">
+                <i class="fas fa-running"></i>
+                <span>{{ schedule.activity }}</span>
+            </div>
+            <div class="schedule-info">
+                <i class="fas fa-check-circle"></i>
+                <span>{% if schedule.is_available %}متاح{% else %}غير متاح{% endif %}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar-alt"></i>
+        <h3>لا يوجد مواعيد مجدولة</h3>
+        <p>يمكنك إضافة مواعيد جديدة من لوحة التحكم</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

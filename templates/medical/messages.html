@@ -1,0 +1,66 @@
+{% extends 'medical/base.html' %}
+{% block title %}الرسائل{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>إرسال رسالة</h2>
+    <form method="post">
+        {% csrf_token %}<input type="hidden" name="kind" value="send">
+        <div class="form-grid">
+            <label>المستلم *
+                <select name="recipient" required>
+                    <option value="">اختر المستلم</option>
+                    {% for u in recipients %}<option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>النوع
+                <select name="message_type">
+                    <option value="general">عام</option><option value="consultation">استشارة</option>
+                    <option value="referral">إحالة</option><option value="result">نتيجة</option>
+                    <option value="prescription">وصفة</option><option value="appointment">موعد</option>
+                </select>
+            </label>
+            <label>الأولوية
+                <select name="priority">
+                    <option value="normal">عادي</option><option value="low">منخفض</option>
+                    <option value="high">عالي</option><option value="urgent">عاجل</option>
+                </select>
+            </label>
+            <label>الموضوع *<input type="text" name="subject" required></label>
+            <label style="grid-column:1/-1;">الرسالة *<textarea name="message" required></textarea></label>
+        </div>
+        <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إرسال</button></div>
+    </form>
+</div>
+
+<div class="med-card">
+    <h2>الرسائل ({{ messages|length }})</h2>
+    <table class="med-table">
+        <thead><tr><th>من</th><th>إلى</th><th>الموضوع</th><th>النوع</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        {% for m in messages %}
+        <tr>
+            <td>{{ m.sender.get_full_name|default:m.sender.username }}</td>
+            <td>{{ m.recipient.get_full_name|default:m.recipient.username }}</td>
+            <td>{{ m.subject }}<br><small style="color:#64748b;">{{ m.message|truncatewords:10 }}</small></td>
+            <td>{{ m.get_message_type_display }}</td>
+            <td>{% if m.priority == 'urgent' %}<span class="badge badge-danger">عاجل</span>{% elif m.priority == 'high' %}<span class="badge badge-warning">عالي</span>{% else %}<span class="badge badge-gray">عادي</span>{% endif %}</td>
+            <td>
+                {% if m.is_read %}<span class="badge badge-gray">مقروءة</span>
+                {% else %}<span class="badge badge-info">جديدة</span>
+                    {% if m.recipient_id == request.user.id %}
+                    <form method="post" style="display:inline; margin-inline-start:.3rem;">
+                        {% csrf_token %}<input type="hidden" name="kind" value="read"><input type="hidden" name="msg_id" value="{{ m.id }}">
+                        <button type="submit" class="btn btn-sm" style="font-size:.7rem;">تعليم كمقروءة</button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            </td>
+            <td>{{ m.created_at|date:'Y-m-d H:i' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">لا توجد رسائل</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

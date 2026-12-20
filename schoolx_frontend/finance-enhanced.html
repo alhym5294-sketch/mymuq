@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المالية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages/finance-enhanced.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">المالية</h1>
+          <p class="page-header__subtitle">إدارة الأموال والتقارير المالية</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-excel">تصدير Excel</button>
+          <button class="btn btn--secondary" id="btn-export-pdf">تصدير PDF</button>
+          <button class="btn btn--primary" id="btn-collect-fee">تحصيل رسوم</button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي المحصل</div>
+          <div class="kpi-card__value" id="stat-collected">0</div>
+          <div class="kpi-card__trend trend--up">↑ 12%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">قيد الانتظار</div>
+          <div class="kpi-card__value" id="stat-pending">0</div>
+          <div class="kpi-card__trend trend--neutral">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">متأخر</div>
+          <div class="kpi-card__value" id="stat-overdue">0</div>
+          <div class="kpi-card__trend trend--down">↓ 5%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">المصروفات</div>
+          <div class="kpi-card__value" id="stat-expenses">0</div>
+          <div class="kpi-card__trend trend--up">↑ 8%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">صافي الربح</div>
+          <div class="kpi-card__value" id="stat-net-profit">0</div>
+          <div class="kpi-card__trend trend--up">↑ 15%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">التنبيهات</div>
+          <div class="kpi-card__value" id="stat-alerts">0</div>
+          <div class="kpi-card__trend trend--warning">⚠</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="overview">نظرة عامة</button>
+        <button class="tab__button" data-tab="fees">الرسوم الدراسية</button>
+        <button class="tab__button" data-tab="installments">الأقساط</button>
+        <button class="tab__button" data-tab="payments">المدفوعات</button>
+        <button class="tab__button" data-tab="expenses">المصروفات</button>
+        <button class="tab__button" data-tab="reports">التقارير</button>
+        <button class="tab__button" data-tab="alerts">التنبيهات</button>
+      </div>
+
+      <!-- Tab: نظرة عامة -->
+      <div class="tab-content tab-content--active" id="overview">
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-card__title">الإيرادات والمصروفات الشهرية</h3>
+            <canvas id="revenue-expenses-chart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">توزيع المصروفات حسب الفئة</h3>
+            <canvas id="expenses-distribution-chart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">مقارنة الأداء السنوي</h3>
+            <canvas id="yearly-comparison-chart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">حالة تحصيل الرسوم</h3>
+            <canvas id="collection-status-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card__header">
+            <h3 class="card__title">التوقعات المالية</h3>
+          </div>
+          <div class="card__body">
+            <div class="forecast-grid">
+              <div class="forecast-item">
+                <div class="forecast-item__label">توقع الإيرادات القادمة</div>
+                <div class="forecast-item__value" id="forecast-revenue">0</div>
+              </div>
+              <div class="forecast-item">
+                <div class="forecast-item__label">توقع المصروفات القادمة</div>
+                <div class="forecast-item__value" id="forecast-expenses">0</div>
+              </div>
+              <div class="forecast-item">
+                <div class="forecast-item__label">توقع صافي الربح</div>
+                <div class="forecast-item__value" id="forecast-profit">0</div>
+              </div>
+              <div class="forecast-item">
+                <div class="forecast-item__label">معدل النمو المتوقع</div>
+                <div class="forecast-item__value" id="forecast-growth">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: الرسوم الدراسية -->
+      <div class="tab-content" id="fees">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="fees-search" class="form-input" placeholder="بحث عن طالب..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-fees-grade" class="form-select">
+              <option value="">الكل</option>
+              <option value="1">الصف الأول</option>
+              <option value="2">الصف الثاني</option>
+              <option value="3">الصف الثالث</option>
+              <option value="4">الصف الرابع</option>
+              <option value="5">الصف الخامس</option>
+              <option value="6">الصف السادس</option>
+            </select>
+            <select id="filter-fees-status" class="form-select">
+              <option value="">الكل</option>
+              <option value="paid">مدفوع</option>
+              <option value="partial">جزئي</option>
+              <option value="unpaid">غير مدفوع</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>رقم الطالب</th>
+                  <th>اسم الطالب</th>
+                  <th>الصف</th>
+                  <th>المبلغ الإجمالي</th>
+                  <th>المبلغ المدفوع</th>
+                  <th>المتبقي</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="fees-tbody"></tbody>
+            </table>
+          </div>
+          <div id="fees-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="empty-state__title">لا توجد رسوم</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: الأقساط -->
+      <div class="tab-content" id="installments">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="installments-search" class="form-input" placeholder="بحث عن قسط..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-installments-status" class="form-select">
+              <option value="">الكل</option>
+              <option value="paid">مدفوع</option>
+              <option value="pending">قيد الانتظار</option>
+              <option value="overdue">متأخر</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>رقم القسط</th>
+                  <th>رقم الطالب</th>
+                  <th>اسم الطالب</th>
+                  <th>المبلغ</th>
+                  <th>تاريخ الاستحقاق</th>
+                  <th>تاريخ الدفع</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="installments-tbody"></tbody>
+            </table>
+          </div>
+          <div id="installments-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="empty-state__title">لا توجد أقساط</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: المدفوعات -->
+      <div class="tab-content" id="payments">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="payments-search" class="form-input" placeholder="بحث عن دفعة..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-payments-method" class="form-select">
+              <option value="">الكل</option>
+              <option value="cash">نقداً</option>
+              <option value="card">بطاقة</option>
+              <option value="bank">تحويل بنكي</option>
+              <option value="check">شيك</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>رقم الدفعة</th>
+                  <th>رقم الطالب</th>
+                  <th>اسم الطالب</th>
+                  <th>المبلغ</th>
+                  <th>طريقة الدفع</th>
+                  <th>التاريخ</th>
+                  <th>المرجع</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="payments-tbody"></tbody>
+            </table>
+          </div>
+          <div id="payments-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="empty-state__title">لا توجد مدفوعات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: المصروفات -->
+      <div class="tab-content" id="expenses">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">المصروفات</h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-add-expense">إضافة مصروف</button>
+          </div>
+        </div>
+
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="expenses-search" class="form-input" placeholder="بحث عن مصروف..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-expenses-category" class="form-select">
+              <option value="">الكل</option>
+              <option value="salaries">الرواتب</option>
+              <option value="utilities">المرافق</option>
+              <option value="supplies">المستلزمات</option>
+              <option value="maintenance">الصيانة</option>
+              <option value="transport">النقل</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>رقم المصروف</th>
+                  <th>الفئة</th>
+                  <th>الوصف</th>
+                  <th>المبلغ</th>
+                  <th>التاريخ</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+          <div id="expenses-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="empty-state__title">لا توجد مصروفات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: التقارير -->
+      <div class="tab-content" id="reports">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">التقارير المالية</h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-generate-report">إنشاء تقرير مخصص</button>
+          </div>
+        </div>
+
+        <div class="page-toolbar">
+          <div class="page-toolbar__filters">
+            <select id="report-period" class="form-select">
+              <option value="month">شهري</option>
+              <option value="quarter">ربع سنوي</option>
+              <option value="year">سنوي</option>
+            </select>
+            <select id="report-type" class="form-select">
+              <option value="all">الكل</option>
+              <option value="revenue">الإيرادات</option>
+              <option value="expenses">المصروفات</option>
+              <option value="profit">الأرباح</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <div class="report-card__icon">📊</div>
+            <h3 class="report-card__title">تقرير الإيرادات</h3>
+            <p class="report-card__description">تقرير شامل للإيرادات من جميع المصادر</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('revenue')">عرض</button>
+          </div>
+          <div class="report-card">
+            <div class="report-card__icon">💰</div>
+            <h3 class="report-card__title">تقرير المصروفات</h3>
+            <p class="report-card__description">تقرير تفصيلي للمصروفات حسب الفئات</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('expenses')">عرض</button>
+          </div>
+          <div class="report-card">
+            <div class="report-card__icon">📈</div>
+            <h3 class="report-card__title">تقرير الأرباح</h3>
+            <p class="report-card__description">تحليل صافي الربح والخسارة</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('profit')">عرض</button>
+          </div>
+          <div class="report-card">
+            <div class="report-card__icon">📋</div>
+            <h3 class="report-card__title">تقرير التحصيل</h3>
+            <p class="report-card__description">معدلات تحصيل الرسوم والأقساط</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('collection')">عرض</button>
+          </div>
+          <div class="report-card">
+            <div class="report-card__icon">🔍</div>
+            <h3 class="report-card__title">تقرير التدقيق</h3>
+            <p class="report-card__description">تقرير تدقيق مالي شامل</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('audit')">عرض</button>
+          </div>
+          <div class="report-card">
+            <div class="report-card__icon">⚡</div>
+            <h3 class="report-card__title">تقرير المقارنة</h3>
+            <p class="report-card__description">مقارنة الأداء بين الفترات</p>
+            <button class="btn btn--secondary" onclick="FinanceEnhanced.generateReport('comparison')">عرض</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: التنبيهات -->
+      <div class="tab-content" id="alerts">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">تنبيهات المدفوعات</h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--secondary" id="btn-mark-all-read">تعريف الكل كمقروء</button>
+          </div>
+        </div>
+
+        <div class="alerts-list" id="alerts-list">
+          <!-- Alerts will be rendered here -->
+        </div>
+        <div id="alerts-empty" class="empty-state" hidden>
+          <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div class="empty-state__title">لا توجد تنبيهات</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: تحصيل رسوم -->
+  <div id="collect-fee-modal" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3 class="modal__title">تحصيل رسوم</h3>
+        <button class="modal__close" data-close-modal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="collect-fee-form">
+          <div class="form-group">
+            <label class="form-label">الطالب</label>
+            <select id="collect-student" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المبلغ</label>
+            <input type="number" id="collect-amount" class="form-input" required min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">طريقة الدفع</label>
+            <select id="collect-method" class="form-select" required>
+              <option value="cash">نقداً</option>
+              <option value="card">بطاقة</option>
+              <option value="bank">تحويل بنكي</option>
+              <option value="check">شيك</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المرجع</label>
+            <input type="text" id="collect-reference" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ملاحظات</label>
+            <textarea id="collect-notes" class="form-textarea" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--secondary" data-close-modal>إلغاء</button>
+        <button class="btn btn--primary" id="btn-save-collection">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: إضافة مصروف -->
+  <div id="expense-modal" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3 class="modal__title">إضافة مصروف</h3>
+        <button class="modal__close" data-close-modal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="expense-form">
+          <div class="form-group">
+            <label class="form-label">الفئة</label>
+            <select id="expense-category" class="form-select" required>
+              <option value="">اختر الفئة</option>
+              <option value="salaries">الرواتب</option>
+              <option value="utilities">المرافق</option>
+              <option value="supplies">المستلزمات</option>
+              <option value="maintenance">الصيانة</option>
+              <option value="transport">النقل</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف</label>
+            <input type="text" id="expense-description" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">المبلغ</label>
+            <input type="number" id="expense-amount" class="form-input" required min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">التاريخ</label>
+            <input type="date" id="expense-date" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ملاحظات</label>
+            <textarea id="expense-notes" class="form-textarea" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--secondary" data-close-modal>إلغاء</button>
+        <button class="btn btn--primary" id="btn-save-expense">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/pages/finance-enhanced.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'finance-enhanced',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'finance',
+        breadcrumbs: [{ label: 'المالية' }]
+      });
+    });
+  </script>
+</body>
+</html>

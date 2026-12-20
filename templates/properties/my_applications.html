@@ -1,0 +1,62 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}طلباتي - فرص العمل - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px; max-width: 900px;">
+    <div class="page-header" style="text-align: center; margin-bottom: 35px;">
+        <h1 style="font-size: 32px; margin-bottom: 10px;">📋 طلباتي</h1>
+        <p style="color: rgba(255,255,255,0.7);">تابع حالة طلبات التقديم الخاصة بك</p>
+        <a href="{% url 'jobs_list' %}" style="display:inline-block; margin-top:12px; color:#FF7A00; text-decoration:none; font-weight:700;">← تصفح الوظائف</a>
+    </div>
+
+    {% if applications %}
+    <div style="display:flex; flex-direction:column; gap:16px;">
+        {% for app in applications %}
+        <div class="card" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
+            <!-- Company -->
+            <div style="flex:0 0 60px;">
+                {% if app.job.company_logo %}
+                <img src="{{ app.job.company_logo.url }}" style="width:60px; height:60px; border-radius:14px; object-fit:cover;">
+                {% else %}
+                <div style="width:60px; height:60px; border-radius:14px; background:rgba(255,122,0,0.15); display:flex; align-items:center; justify-content:center; font-size:26px;">🏢</div>
+                {% endif %}
+            </div>
+
+            <!-- Info -->
+            <div style="flex:1; min-width:220px;">
+                <h3 style="margin:0 0 4px; font-size:1.1rem; color:#fff;">{{ app.job.title }}</h3>
+                <p style="margin:0; color:rgba(255,255,255,0.6); font-size:0.85rem;">{{ app.job.company_name }} · 📍 {% if app.job.location_type == 'inside_iraq' %}{{ app.job.governorate }}{% else %}{{ app.job.get_country_display }}{% endif %}</p>
+                <p style="margin:6px 0 0; color:rgba(255,255,255,0.45); font-size:0.78rem;">
+                    📝 قدّمت في {{ app.applied_at|date:"Y-m-d H:i" }}
+                    {% if app.job.application_deadline %}· 🗓️ آخر موعد {{ app.job.application_deadline|date:"Y-m-d" }}{% endif %}
+                </p>
+                {% if app.cover_letter %}<p style="margin:6px 0 0; color:rgba(255,255,255,0.5); font-size:0.8rem; font-style:italic;">"{{ app.cover_letter|truncatechars:120 }}"</p>{% endif %}
+            </div>
+
+            <!-- Status + CV -->
+            <div style="text-align:center; min-width:110px;">
+                <span style="display:inline-block; padding:8px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; color:#fff; background:{{ app.status_color }};">{{ app.status_label }}</span>
+                {% if app.cv_file %}
+                <a href="{{ app.cv_file.url }}" target="_blank" style="display:block; margin-top:10px; color:#FF7A00; font-size:0.82rem; font-weight:700; text-decoration:none;">📎 السيرة الذاتية</a>
+                {% endif %}
+                {% if app.status in 'pending,reviewed,shortlisted,interview' %}
+                <form method="post" style="margin-top:10px;" onsubmit="return confirm('سحب طلب التقديم على هذه الوظيفة؟');">
+                    {% csrf_token %}
+                    <input type="hidden" name="application_id" value="{{ app.id }}">
+                    <button type="submit" style="padding:7px 16px; border-radius:10px; border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.12); color:#ef4444; font-size:0.8rem; font-weight:700; cursor:pointer;">↩️ سحب الطلب</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:60px 20px; color:rgba(255,255,255,0.6);">
+        <div style="font-size:3rem; margin-bottom:12px;">🗂️</div>
+        <p style="font-size:1.1rem; margin-bottom:16px;">لم تقدّم على أي وظيفة بعد</p>
+        <a href="{% url 'jobs_list' %}" style="display:inline-block; padding:12px 30px; background:linear-gradient(135deg,#FF7A00,#FF9500); border-radius:12px; color:#fff; text-decoration:none; font-weight:700;">استكشف الوظائف</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

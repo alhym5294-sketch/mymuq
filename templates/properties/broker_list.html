@@ -444,21 +444,120 @@
 
 {% block content %}
 <div class="dashboard-container">
-  <!-- Success Message Display -->
-  >نشط</option>
-      <option value="inactive" >بدون اشتراك</option>
-      <option value="basic" >أساسي</option>
-      <option value="standard" >قياسي</option>
-      <option value="premium" >مميز</option>
-      <option value="vip" >VIP</option>
+  <div class="dashboard-header">
+    <div class="header-info">
+      <h1>إدارة الدلالين</h1>
+      <p>إدارة ومتابعة جميع الدلالين في المنصة</p>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ total_brokers }}</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">إجمالي الدلالين</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ verified_brokers }} ({{ verified_percentage }}%)</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">موثقين</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ active_brokers }} ({{ active_percentage }}%)</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">نشطين</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ total_properties }}</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">عقار</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ monthly_new_brokers }}</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">جدد هذا الشهر</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ monthly_properties }}</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">عقارات هذا الشهر</div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;">{{ total_revenue|intcomma }}</div>
+      <div style="color:var(--text-light,#aaa);font-size:.85rem;">إيرادات الشهر</div>
+    </div>
+  </div>
+
+  <form class="filters-bar" method="get" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem;">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="بحث بالاسم أو الهاتف..." class="filter-input" style="padding:.5rem .75rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+    <select name="filter" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+      <option value="all" {% if filter_type == 'all' %}selected{% endif %}>الكل</option>
+      <option value="my_brokers" {% if filter_type == 'my_brokers' %}selected{% endif %}>دلاليّ</option>
     </select>
-    <select id="governorateFilter" class="filter-select" onchange="performSearch()">
+    <select name="status" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+      <option value="">كل الحالات</option>
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>نشط</option>
+      <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>غير نشط</option>
+    </select>
+    <select name="verified" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+      <option value="">كل التوثيق</option>
+      <option value="verified" {% if verified_filter == 'verified' %}selected{% endif %}>موثق</option>
+      <option value="unverified" {% if verified_filter == 'unverified' %}selected{% endif %}>غير موثق</option>
+    </select>
+    <select name="role" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+      <option value="">كل الأدوار</option>
+      <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>مدير</option>
+      <option value="main" {% if role_filter == 'main' %}selected{% endif %}>رئيسي</option>
+      <option value="sub" {% if role_filter == 'sub' %}selected{% endif %}>فرعي</option>
+    </select>
+    <select name="governorate" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
       <option value="">جميع المحافظات</option>
-      <option value="baghdad" 
-              </div>
-              
-            </div>
+      <option value="بغداد" {% if governorate_filter == 'بغداد' %}selected{% endif %}>بغداد</option>
+      <option value="البصرة" {% if governorate_filter == 'البصرة' %}selected{% endif %}>البصرة</option>
+      <option value="نينوى" {% if governorate_filter == 'نينوى' %}selected{% endif %}>نينوى</option>
+      <option value="أربيل" {% if governorate_filter == 'أربيل' %}selected{% endif %}>أربيل</option>
+      <option value="الأنبار" {% if governorate_filter == 'الأنبار' %}selected{% endif %}>الأنبار</option>
+      <option value="ديالى" {% if governorate_filter == 'ديالى' %}selected{% endif %}>ديالى</option>
+      <option value="ذي قار" {% if governorate_filter == 'ذي قار' %}selected{% endif %}>ذي قار</option>
+      <option value="صلاح الدين" {% if governorate_filter == 'صلاح الدين' %}selected{% endif %}>صلاح الدين</option>
+      <option value="كركوك" {% if governorate_filter == 'كركوك' %}selected{% endif %}>كركوك</option>
+      <option value="بابل" {% if governorate_filter == 'بابل' %}selected{% endif %}>بابل</option>
+      <option value="كربلاء" {% if governorate_filter == 'كربلاء' %}selected{% endif %}>كربلاء</option>
+      <option value="واسط" {% if governorate_filter == 'واسط' %}selected{% endif %}>واسط</option>
+      <option value="ميسان" {% if governorate_filter == 'ميسان' %}selected{% endif %}>ميسان</option>
+      <option value="القادسية" {% if governorate_filter == 'القادسية' %}selected{% endif %}>القادسية</option>
+      <option value="النجف" {% if governorate_filter == 'النجف' %}selected{% endif %}>النجف</option>
+      <option value="المثنى" {% if governorate_filter == 'المثنى' %}selected{% endif %}>المثنى</option>
+      <option value="الديوانية" {% if governorate_filter == 'الديوانية' %}selected{% endif %}>الديوانية</option>
+    </select>
+    <select name="sort" class="filter-select" style="padding:.5rem;border-radius:6px;border:1px solid var(--border,#444);background:var(--card-bg,#1e1e2e);color:inherit;">
+      <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>الأحدث</option>
+      <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>الأقدم</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>الاسم</option>
+      <option value="properties" {% if sort_by == 'properties' %}selected{% endif %}>العقارات</option>
+      <option value="performance" {% if sort_by == 'performance' %}selected{% endif %}>الأداء</option>
+    </select>
+    <button type="submit" class="btn btn-primary" style="padding:.5rem 1rem;border-radius:6px;border:none;background:var(--primary,#FF7A00);color:#fff;cursor:pointer;">بحث</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الدلال</th>
+          <th>التواصل</th>
+          <th>المحافظة</th>
+          <th>الإحصائيات</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in broker_data %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ item.broker.display_name|default:item.broker.user.username }}</div>
+            <div style="font-size:.8rem;color:var(--text-light,#aaa);">{{ item.broker.user.username }}</div>
           </td>
+          <td>
+            <div>{{ item.broker.phone|default:'-' }}</div>
+            <div style="font-size:.8rem;color:var(--text-light,#aaa);">{{ item.broker.user.email }}</div>
+          </td>
+          <td>{{ item.broker.governorate|default:'-' }}</td>
           <td>
             <div class="property-stats">
               <div class="stat-row">
@@ -514,7 +613,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" style="text-align:center;padding: 2rem;color: rgba(255, 255, 255, 0.5);">
+          <td colspan="6" style="text-align:center;padding: 2rem;color: rgba(255, 255, 255, 0.5);">
             لا يوجد دلالين
           </td>
         </tr>
@@ -527,16 +626,35 @@
   {% if brokers.has_other_pages %}
   <div class="pagination">
     {% if brokers.has_previous %}
-    
+    <a class="pagination-btn" href="?page={{ brokers.previous_page_number }}&{{ request.GET.urlencode }}">السابق</a>
     {% endif %}
 
     <span class="pagination-btn active">صفحة {{ brokers.number }} من {{ brokers.paginator.num_pages }}</span>
 
     {% if brokers.has_next %}
-    
+    <a class="pagination-btn" href="?page={{ brokers.next_page_number }}&{{ request.GET.urlencode }}">التالي</a>
     {% endif %}
   </div>
   {% endif %}
+
+  <div class="charts-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:2rem;">
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;">
+      <h3 style="margin:0 0 .75rem;">نمو الدلالين (30 يوم)</h3>
+      <div style="height:220px;"><canvas id="brokerGrowthChart"></canvas></div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;">
+      <h3 style="margin:0 0 .75rem;">حالات العقارات</h3>
+      <div style="height:220px;"><canvas id="propertyStatusChart"></canvas></div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;">
+      <h3 style="margin:0 0 .75rem;">أداء الدلالين</h3>
+      <div style="height:220px;"><canvas id="performanceChart"></canvas></div>
+    </div>
+    <div class="stats-card" style="background:var(--card-bg,#1e1e2e);padding:1rem;border-radius:8px;">
+      <h3 style="margin:0 0 .75rem;">التوزيع الجغرافي</h3>
+      <div style="height:220px;"><canvas id="geographicChart"></canvas></div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

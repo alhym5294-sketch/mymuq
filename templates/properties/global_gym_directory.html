@@ -1,0 +1,179 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.gg-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    color: #fff; padding: 48px 20px; text-align: center;
+    border-radius: 0 0 24px 24px; margin-bottom: 32px;
+}
+.gg-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.gg-hero p { opacity: .85; max-width: 680px; margin: 0 auto; }
+.gg-stats { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; }
+.gg-stat { background: rgba(255,255,255,.12); border-radius: 14px; padding: 14px 28px; min-width: 130px; }
+.gg-stat .num { font-size: 1.6rem; font-weight: 700; }
+.gg-stat .lbl { font-size: .85rem; opacity: .85; }
+.gg-filters {
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+    margin-bottom: 28px; flex-wrap: wrap;
+}
+.gg-filters select, .gg-filters input {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd;
+    background: #fff;
+}
+.gg-view-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+.gg-view-tabs a {
+    padding: 8px 20px; border-radius: 20px; text-decoration: none;
+    background: #f1f5f9; color: #334155; font-weight: 600; font-size: .9rem;
+}
+.gg-view-tabs a.active { background: #2563eb; color: #fff; }
+.gg-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+}
+.gg-card {
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    display: flex; flex-direction: column;
+    transition: transform .2s, box-shadow .2s;
+}
+.gg-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.gg-card .cover {
+    height: 140px; background: linear-gradient(135deg,#1e3a8a,#2563eb);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 2.4rem;
+}
+.gg-card .cover img { width: 100%; height: 100%; object-fit: cover; }
+.gg-card .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.gg-card h3 { font-size: 1.05rem; margin: 0; }
+.gg-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.gg-badge {
+    font-size: .72rem; padding: 3px 10px; border-radius: 20px;
+    background: #eef2ff; color: #3730a3;
+}
+.gg-badge.verified { background: #dcfce7; color: #166534; }
+.gg-badge.featured { background: #fef3c7; color: #92400e; }
+.gg-meta { font-size: .83rem; color: #64748b; display: flex; flex-direction: column; gap: 4px; }
+.gg-card .foot { margin-top: auto; padding-top: 10px; }
+.gg-card .foot a {
+    display: inline-block; font-size: .85rem; padding: 8px 16px;
+    border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none;
+}
+.gg-empty { text-align: center; color: #888; padding: 50px 0; font-size: 1.05rem; }
+.gg-pagination { display: flex; gap: 8px; justify-content: center; margin: 32px 0; flex-wrap: wrap; }
+.gg-pagination a, .gg-pagination span {
+    padding: 8px 14px; border-radius: 10px; background: #f1f5f9;
+    color: #334155; text-decoration: none; font-size: .9rem;
+}
+.gg-pagination .current { background: #2563eb; color: #fff; }
+@media (max-width: 640px) {
+    .gg-hero h1 { font-size: 1.5rem; }
+    .gg-grid { grid-template-columns: 1fr; }
+    .gg-filters select, .gg-filters input { min-width: 0; flex: 1 1 100%; }
+    .gg-stat { min-width: 100px; padding: 10px 18px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gg-hero">
+    <h1>🌍 دليل الأندية الرياضية العالمي</h1>
+    <p>اكتشف أفضل الصالات الرياضية ومراكز اللياقة في دولتك وحول العالم — موثّقة ومرتّبة حسب تقييم الأعضاء.</p>
+    <div class="gg-stats">
+        <div class="gg-stat"><div class="num">{{ stats.total_gyms }}</div><div class="lbl">نادي رياضي</div></div>
+        <div class="gg-stat"><div class="num">{{ stats.total_countries }}</div><div class="lbl">دولة</div></div>
+        <div class="gg-stat"><div class="num">{{ stats.total_cities }}</div><div class="lbl">مدينة</div></div>
+        <div class="gg-stat"><div class="num">{{ stats.total_categories }}</div><div class="lbl">تصنيف</div></div>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1150px; margin: 0 auto; padding: 0 16px;">
+    <div class="gg-view-tabs">
+        <a href="?view=domestic" class="{% if selected_view != 'international' %}active{% endif %}">
+            {% if user_country %}{{ user_country.flag_emoji }} {% endif %}بلدي
+        </a>
+        <a href="?view=international" class="{% if selected_view == 'international' %}active{% endif %}">🌍 دولي</a>
+        <a href="{% url 'gym_submit' %}">➕ أضف ناديك</a>
+    </div>
+
+    <form method="get" class="gg-filters">
+        <input type="hidden" name="view" value="{{ selected_view|default:'domestic' }}">
+        <select name="country" onchange="this.form.submit()">
+            <option value="">كل الدول</option>
+            {% for c in countries %}
+            <option value="{{ c.iso_code }}" {% if c.iso_code == selected_country %}selected{% endif %}>{{ c.flag_emoji }} {{ c.name_ar }}</option>
+            {% endfor %}
+        </select>
+        {% if cities %}
+        <select name="city" onchange="this.form.submit()">
+            <option value="">كل المدن</option>
+            {% for c in cities %}
+            <option value="{{ c.slug }}" {% if c.slug == selected_city %}selected{% endif %}>{{ c.name_ar }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+        <select name="category" onchange="this.form.submit()">
+            <option value="">كل التصنيفات</option>
+            {% for cat in categories %}
+            <option value="{{ cat.category_type }}" {% if cat.category_type == selected_category %}selected{% endif %}>{{ cat.name_ar }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+            <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>🔥 الأكثر رواجاً</option>
+            <option value="reviews" {% if selected_sort == 'reviews' %}selected{% endif %}>💬 الأكثر مراجعات</option>
+        </select>
+        <input type="text" name="q" value="{{ selected_search }}" placeholder="🔍 ابحث عن نادي...">
+        <button type="submit" class="btn btn-primary">بحث</button>
+    </form>
+
+    {% if gyms %}
+    <div class="gg-grid">
+        {% for g in gyms %}
+        <div class="gg-card">
+            <a href="{% url 'global_gym_detail' slug=g.slug %}" style="text-decoration:none;color:inherit;">
+                <div class="cover">
+                    {% if g.logo %}<img src="{{ g.logo.url }}" alt="{{ g.name }}">{% else %}🏋️{% endif %}
+                </div>
+                <div class="body">
+                    <h3>{{ g.name }}</h3>
+                    <div class="gg-badges">
+                        {% if g.is_verified %}<span class="gg-badge verified">✔ موثق</span>{% endif %}
+                        {% if g.is_featured %}<span class="gg-badge featured">⭐ مميز</span>{% endif %}
+                        <span class="gg-badge">{{ g.category.name_ar }}</span>
+                    </div>
+                    <div class="gg-meta">
+                        <span>📍 {{ g.city.name_ar }}، {{ g.country.name_ar }}</span>
+                        {% if g.district %}<span>{{ g.district }}</span>{% endif %}
+                        {% if g.phone %}<span>📞 {{ g.phone }}</span>{% endif %}
+                        {% if g.rating %}<span class="sports-rating">⭐ {{ g.rating }} ({{ g.reviews_count }} تقييم)</span>{% endif %}
+                        {% if g.is_24_7 %}<span>🕐 مفتوح 24/7</span>{% endif %}
+                    </div>
+                    {% if g.description %}<p style="font-size:.85rem;color:#555;margin:0;">{{ g.description|truncatewords:18 }}</p>{% endif %}
+                </div>
+            </a>
+            <div class="foot" style="padding: 0 18px 16px;">
+                <a href="{% url 'global_gym_detail' slug=g.slug %}">عرض التفاصيل</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="gg-pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&view={{ selected_view }}&country={{ selected_country }}&city={{ selected_city }}&category={{ selected_category }}&sort={{ selected_sort }}&q={{ selected_search }}">‹ السابق</a>
+        {% endif %}
+        <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&view={{ selected_view }}&country={{ selected_country }}&city={{ selected_city }}&category={{ selected_category }}&sort={{ selected_sort }}&q={{ selected_search }}">التالي ›</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="gg-empty">🏋️ لا توجد أندية مطابقة — جرّب تغيير الفلاتر أو <a href="{% url 'gym_submit' %}">أضف ناديك</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

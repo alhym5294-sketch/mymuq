@@ -1,0 +1,121 @@
+{% extends 'medical/base.html' %}
+{% block title %}إنشاء حساب | المنصة الطبية{% endblock %}
+{% block content %}
+<div class="med-card" style="max-width:640px; margin:2rem auto;">
+    <h2 style="text-align:center;">إنشاء حساب جديد</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>نوع الحساب
+                <select name="role" id="roleSelect">
+                    <option value="patient">مريض</option>
+                    <option value="doctor">طبيب / كادر طبي</option>
+                    <option value="union">مدير نقابة</option>
+                </select>
+            </label>
+            <label>الاسم الكامل
+                <input type="text" name="full_name" required>
+            </label>
+            <label>اسم المستخدم
+                <input type="text" name="username" required>
+            </label>
+            <label>البريد الإلكتروني
+                <input type="email" name="email">
+            </label>
+            <label>كلمة المرور
+                <input type="password" name="password" required minlength="8">
+            </label>
+            <label>تأكيد كلمة المرور
+                <input type="password" name="password2" required minlength="8">
+            </label>
+
+            <div data-role="doctor" style="display:none; grid-column:1/-1;">
+                <h3 style="margin:0.5rem 0;">بيانات الطبيب</h3>
+                <div class="form-grid">
+                    <label>رقم الترخيص<input type="text" name="license_number"></label>
+                    <label>التخصص
+                        <select name="specialty">
+                            <option value="general">طب عام</option>
+                            <option value="internal">باطني</option>
+                            <option value="surgery">جراحة</option>
+                            <option value="pediatrics">أطفال</option>
+                            <option value="cardiology">قلب</option>
+                            <option value="dermatology">جلدية</option>
+                            <option value="neurology">أعصاب</option>
+                            <option value="orthopedics">عظام</option>
+                            <option value="ophthalmology">عيون</option>
+                            <option value="ent">أنف وأذن وحنجرة</option>
+                            <option value="psychiatry">نفسي</option>
+                            <option value="radiology">أشعة</option>
+                            <option value="pathology">أمراض</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </label>
+                    <label>المؤهل العلمي<input type="text" name="qualification"></label>
+                    <label>الجامعة<input type="text" name="university"></label>
+                    <label>سنة التخرج<input type="number" name="graduation_year" min="1950" max="2030"></label>
+                    <label>سنوات الخبرة<input type="number" name="experience_years" min="0" max="60"></label>
+                    <label>رسوم الاستشارة (ر.س)<input type="number" name="consultation_fee" step="0.01" min="0"></label>
+                    <label>هاتف العيادة<input type="tel" name="clinic_phone"></label>
+                    <label style="grid-column:1/-1;">عنوان العيادة<input type="text" name="clinic_address"></label>
+                    <label>خط العرض (اختياري — لعرضك على الخريطة)<input type="number" name="clinic_latitude" step="0.000001" min="-90" max="90" dir="ltr" placeholder="33.3152"></label>
+                    <label>خط الطول (اختياري)<input type="number" name="clinic_longitude" step="0.000001" min="-180" max="180" dir="ltr" placeholder="44.3661"></label>
+                    <div style="grid-column:1/-1;">
+                        <label>موقع العيادة على الخريطة (اختياري)</label>
+                        <div id="geo-map" style="height:220px;border-radius:10px;border:1px solid #ccc;"></div>
+                        <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" id="geo-my-location" class="btn btn-outline" style="padding:6px 14px;font-size:.85rem;">📍 موقعي الحالي</button>
+                            <span style="font-size:.8rem;color:#888;">اضغط على الخريطة أو اسحب الدبوس لتعبئة الإحداثيات تلقائياً</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div data-role="union" style="display:none; grid-column:1/-1;">
+                <h3 style="margin:0.5rem 0;">بيانات النقابة</h3>
+                <div class="form-grid">
+                    <label>اسم النقابة<input type="text" name="union_name" required></label>
+                    <label>رقم الترخيص<input type="text" name="license_number"></label>
+                    <label>الهاتف<input type="tel" name="phone"></label>
+                    <label>الموقع الإلكتروني<input type="url" name="website"></label>
+                    <label style="grid-column:1/-1;">العنوان<input type="text" name="address"></label>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+        </div>
+    </form>
+</div>
+<script>
+(function(){
+    var sel = document.getElementById('roleSelect');
+    function toggle(){
+        document.querySelectorAll('[data-role]').forEach(function(el){
+            el.style.display = el.getAttribute('data-role') === sel.value ? 'block' : 'none';
+        });
+    }
+    sel.addEventListener('change', toggle);
+    toggle();
+})();
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/static/js/geo-picker.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.DalalGeoPicker) return;
+    DalalGeoPicker.init({
+        mapId: 'geo-map',
+        latInput: 'input[name="clinic_latitude"]',
+        lngInput: 'input[name="clinic_longitude"]',
+        locateBtnId: 'geo-my-location'
+    });
+    // Doctor section is hidden until role=doctor — refresh map when shown
+    var sel = document.getElementById('roleSelect');
+    if (sel) sel.addEventListener('change', function () {
+        setTimeout(function () { DalalGeoPicker.resize(); }, 80);
+    });
+});
+</script>
+{% endblock %}

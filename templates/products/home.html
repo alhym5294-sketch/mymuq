@@ -1,0 +1,83 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}المتاجر والمنتجات - دلال{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-badge">🏪 منصة المتاجر والمنتجات</div>
+    <h1><span class="text-gold">المتاجر والمنتجات</span> — تسوقك في العراق</h1>
+    <p>اكتشف أفضل المنتجات والمتاجر في العراق — تجربة فاخرة، سريعة، وموثوقة</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">{{ featured_products|length|default:0 }}</div>
+        <div class="stat-label">منتج مميز</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ featured_stores|length|default:0 }}</div>
+        <div class="stat-label">متجر نشط</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:30px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">المنتجات المميزة</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">اخترنا لك أفضل المنتجات المتاحة</p>
+  </div>
+
+  {% if featured_products %}
+    <div class="platforms-grid">
+      {% for product in featured_products %}
+        <a href="{% url 'products:product_detail' product.id %}" class="platform-card card reveal visible">
+          <div class="platform-icon">📦</div>
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.store.name }}</p>
+          <div style="margin-top: 10px; font-size: 0.9em; color: var(--text-muted);">
+            {% if product.discount_price %}
+              <span style="color: #FFD700; font-weight: bold;">{{ product.discount_price }} د.ع</span>
+              <span style="text-decoration: line-through; margin-right: 5px;">{{ product.price }} د.ع</span>
+            {% else %}
+              <span style="color: #FFD700; font-weight: bold;">{{ product.price }} د.ع</span>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="text-align: center; padding: 60px; color: var(--text-muted);">
+      <p>لا توجد منتجات مميزة حالياً</p>
+    </div>
+  {% endif %}
+</div>
+
+<div class="container" style="margin-top: 60px;">
+  <div style="text-align:center; margin-bottom:30px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">المتاجر المميزة</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">اخترنا لك أفضل المتاجر في العراق</p>
+  </div>
+
+  {% if featured_stores %}
+    <div class="platforms-grid">
+      {% for store in featured_stores %}
+        <a href="{% url 'products:store_detail' store.id %}" class="platform-card card reveal visible">
+          <div class="platform-icon">🏪</div>
+          <h3>{{ store.name }}</h3>
+          <p>{{ store.description|truncatewords:10 }}</p>
+          <div style="margin-top: 10px; font-size: 0.9em; color: var(--text-muted);">
+            <span style="color: #FFD700;">⭐ {{ store.rating }}</span>
+            <span style="margin: 0 5px;">|</span>
+            <span>📍 {{ store.city }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="text-align: center; padding: 60px; color: var(--text-muted);">
+      <p>لا توجد متاجر مميزة حالياً</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="hr.performance.title"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="hr.performance.title"></h1>
+          <p class="page-header__subtitle" data-i18n="hr.performance.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-report" data-i18n="hr.performance.report"></button>
+          <button class="btn btn--primary" id="btn-new-evaluation" data-i18n="hr.performance.newEvaluation"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.performance.totalEvaluations"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.performance.completed"></div>
+          <div class="kpi-card__value" id="stat-completed">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.performance.pending"></div>
+          <div class="kpi-card__value" id="stat-pending">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.performance.avgScore"></div>
+          <div class="kpi-card__value" id="stat-avg">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="all-evaluations" data-i18n="common.all"></button>
+        <button class="tab__button" data-tab="teachers" data-i18n="hr.performance.teachers"></button>
+        <button class="tab__button" data-tab="staff" data-i18n="hr.performance.staff"></button>
+        <button class="tab__button" data-tab="criteria" data-i18n="hr.performance.criteria"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="all-evaluations">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="evaluation-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-year" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="completed" data-i18n="hr.performance.completed"></option>
+              <option value="pending" data-i18n="hr.performance.pending"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.performance.employee"></th>
+                  <th data-i18n="hr.performance.department"></th>
+                  <th data-i18n="hr.performance.evaluationPeriod"></th>
+                  <th data-i18n="hr.performance.overallScore"></th>
+                  <th data-i18n="hr.performance.rating"></th>
+                  <th data-i18n="hr.performance.evaluator"></th>
+                  <th data-i18n="hr.performance.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="evaluations-tbody"></tbody>
+            </table>
+          </div>
+          <div id="evaluations-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3V14z"/><path d="M14 14.7V3.5a2.5 2.5 0 0 0-5 0v11.2"/><path d="M18 3a2.5 2.5 0 0 0-5 0v14a2.5 2.5 0 0 0 5 0z"/></svg></div>
+            <div class="empty-state__title" data-i18n="common.noData"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="teachers">
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.performance.teacher"></th>
+                  <th data-i18n="hr.performance.subject"></th>
+                  <th data-i18n="hr.performance.currentScore"></th>
+                  <th data-i18n="hr.performance.previousScore"></th>
+                  <th data-i18n="hr.performance.trend"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="teachers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="staff">
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.performance.employee"></th>
+                  <th data-i18n="hr.performance.position"></th>
+                  <th data-i18n="hr.performance.currentScore"></th>
+                  <th data-i18n="hr.performance.previousScore"></th>
+                  <th data-i18n="hr.performance.trend"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="staff-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="criteria">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="hr.performance.criteria"></h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-add-criterion" data-i18n="hr.performance.addCriterion"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.performance.criterionName"></th>
+                  <th data-i18n="hr.performance.category"></th>
+                  <th data-i18n="hr.performance.weight"></th>
+                  <th data-i18n="hr.performance.description"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="criteria-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/hr-performance.js"></script>
+  <script src="js/pages/hr-performance.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'hr-performance',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'hr',
+        breadcrumbs: [{ label: 'hr.performance.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

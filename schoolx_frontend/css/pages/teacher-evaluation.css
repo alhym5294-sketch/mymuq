@@ -1,0 +1,171 @@
+/* Teacher Evaluation Page Styles */
+
+.evaluation-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.criteria-item {
+  background: var(--color-bg-subtle, #f9fafb);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.criteria-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.criteria-score {
+  font-weight: 700;
+  color: var(--color-primary, #2563eb);
+  min-width: 2.5rem;
+  text-align: left;
+}
+
+.range-slider {
+  width: 100%;
+  accent-color: var(--color-primary, #2563eb);
+  cursor: pointer;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #6b7280);
+  margin-top: 0.25rem;
+}
+
+.overall-score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-subtle, #f9fafb);
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.overall-score__value {
+  color: var(--color-primary, #2563eb);
+  font-size: 1.125rem;
+}
+
+.evaluation-details {
+  min-height: 120px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal__container {
+  position: relative;
+  background: var(--color-bg, #ffffff);
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal__container--lg {
+  max-width: 760px;
+}
+
+.modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.modal__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.modal__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.modal__body {
+  padding: 1.5rem;
+}
+
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+}
+
+[data-theme="dark"] .criteria-item {
+  background: var(--color-bg-subtle, #1f2937);
+  border-color: var(--color-border, #374151);
+}
+
+[data-theme="dark"] .overall-score {
+  background: var(--color-bg-subtle, #1f2937);
+}
+
+[data-theme="dark"] .modal__container {
+  background: var(--color-bg, #1f2937);
+}
+
+[data-theme="dark"] .modal__header,
+[data-theme="dark"] .modal__footer {
+  border-color: var(--color-border, #374151);
+}
+
+[data-theme="dark"] .form-textarea {
+  background: var(--color-bg-subtle, #111827);
+  border-color: var(--color-border, #374151);
+  color: var(--color-text, #f9fafb);
+}

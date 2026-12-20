@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ program.name }} - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+        color: #ffffff;
+        min-height: 100vh;
+    }
+    
+    .detail-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 25px 30px;
+        background: rgba(20, 20, 20, 0.6);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-header h1 {
+        color: #e8e8e8;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #aaa;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        color: #e8e8e8;
+    }
+    
+    .program-info {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .program-info h3 {
+        color: #e8e8e8;
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+    }
+    
+    .program-info p {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    .info-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #e8e8e8, #cfcfcf);
+        color: #ffffff;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 5px;
+    }
+    
+    .exercises-section {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 25px;
+    }
+    
+    .exercises-section h3 {
+        color: #e8e8e8;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .exercise-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        margin-bottom: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .exercise-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .exercise-name {
+        font-weight: 700;
+        color: #ffffff;
+        font-size: 1.1rem;
+    }
+    
+    .exercise-muscle {
+        color: #888;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    .exercise-stats {
+        display: flex;
+        gap: 20px;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .exercise-stats span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #e8e8e8, #cfcfcf);
+        color: #ffffff;
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-add:hover {
+        transform: scale(1.05);
+    }
+    
+    @media (max-width: 768px) {
+        .exercise-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .exercise-stats {
+            width: 100%;
+            justify-content: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="page-header">
+        <h1><i class="fas fa-dumbbell"></i> {{ program.name }}</h1>
+        <a href="{% url 'coaches:dashboard' %}" class="btn-back">
+            <i class="fas fa-arrow-right"></i> العودة للوحة التحكم
+        </a>
+    </div>
+
+    <div class="program-info">
+        <h3>معلومات البرنامج</h3>
+        <p style="margin-bottom: 15px;">{{ program.description|default:"لا يوجد وصف" }}</p>
+        <div>
+            <span class="info-badge">{{ program.get_program_type_display }}</span>
+            <span class="info-badge">{{ program.get_difficulty_level_display }}</span>
+            <span class="info-badge">{{ program.duration_weeks }} أسابيع</span>
+        </div>
+    </div>
+
+    <div class="exercises-section">
+        <h3><i class="fas fa-list"></i> التمارين</h3>
+        {% if exercises %}
+        <div>
+            {% for exercise in exercises %}
+            <div class="exercise-item">
+                <div>
+                    <div class="exercise-name">{{ exercise.name }}</div>
+                    <div class="exercise-muscle">{{ exercise.get_muscle_group_display }}</div>
+                </div>
+                <div class="exercise-stats">
+                    <span><i class="fas fa-redo"></i> {{ exercise.sets }} مجموعات</span>
+                    <span><i class="fas fa-hashtag"></i> {{ exercise.reps }} تكرار</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد تمارين مضافة لهذا البرنامج</p>
+        {% endif %}
+        
+        <a href="{% url 'coaches:add_exercise' program.id %}" class="btn-add">
+            <i class="fas fa-plus"></i> إضافة تمرين
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}تطبيق المتدرب — IRAQ GYM{% endblock %}
+
+{% block extra_css %}
+<style>
+    .app-wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 90px; }
+    .app-greet { font-size: 1.35rem; font-weight: 700; margin: 6px 0 2px; }
+    .app-sub { color: #9a9a9a; font-size: .85rem; margin-bottom: 16px; }
+    .sub-card {
+        background: linear-gradient(135deg, #161616, #0a0a0a);
+        border: 1px solid #2a2a2a; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
+    .sub-card .plan { font-weight: 700; font-size: 1.05rem; }
+    .sub-card .days { font-size: 1.6rem; font-weight: 800; margin-top: 6px; }
+    .sub-card .days.warn { color: #e0b400; }
+    .sub-card .days.bad { color: #e05555; }
+    .sub-card .muted { color: #8a8a8a; font-size: .8rem; margin-top: 4px; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .tile {
+        background: #111; border: 1px solid #262626; border-radius: 14px;
+        padding: 14px; text-align: center;
+    }
+    .tile b { display: block; font-size: 1.3rem; }
+    .tile span { color: #8a8a8a; font-size: .78rem; }
+    .links a {
+        display: flex; align-items: center; gap: 10px;
+        background: #111; border: 1px solid #262626; border-radius: 12px;
+        padding: 13px 14px; margin-bottom: 9px; color: inherit; text-decoration: none;
+        font-weight: 600;
+    }
+    .links a:active { background: #1c1c1c; }
+    .links .badge { margin-inline-start: auto; background: #e05555; color: #fff;
+        border-radius: 999px; padding: 2px 9px; font-size: .75rem; }
+    .bottom-nav {
+        position: fixed; inset-inline: 0; bottom: 0;
+        background: rgba(10,10,10,.96); border-top: 1px solid #222;
+        display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+        max-width: 480px; margin: 0 auto;
+    }
+    .bottom-nav a { color: #8a8a8a; text-decoration: none; font-size: .72rem; text-align: center; flex: 1; }
+    .bottom-nav a.active, .bottom-nav a:hover { color: #fff; }
+    .bottom-nav i { display: block; font-size: 1.15rem; margin-bottom: 2px; }
+    .install-hint {
+        display: none; background: #161616; border: 1px solid #333; border-radius: 12px;
+        padding: 10px 12px; margin-bottom: 14px; font-size: .82rem;
+    }
+    .install-hint button { background: #fff; color: #000; border: 0; border-radius: 8px;
+        padding: 6px 12px; font-weight: 700; margin-inline-start: 8px; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-wrap">
+    <div class="app-greet">أهلاً، {{ request.user.full_name|default:request.user.username }} 👋</div>
+    <div class="app-sub">IRAQ GYM — مختصر يومك في النادي</div>
+
+    <div class="install-hint" id="installHint">
+        ثبّت التطبيق على هاتفك لفتحه مباشرة
+        <button id="installBtn">تثبيت</button>
+    </div>
+
+    {% if active_sub %}
+    <div class="sub-card">
+        <div class="plan">اشتراك: {{ active_sub.get_plan_type_display }}</div>
+        {% if sub_state == 'expired' %}
+        <div class="days bad">انتهى الاشتراك</div>
+        {% elif sub_state == 'warn' %}
+        <div class="days warn">تنبيه: {{ days_left }} يوم متبقٍ</div>
+        {% else %}
+        <div class="days">
+            {% if days_left %}{{ days_left }} يوم متبقٍ{% else %}نشِط{% endif %}
+        </div>
+        {% endif %}
+        <div class="muted">ينتهي: {{ active_sub.end_date|date:"Y-m-d" }}
+            {% if remaining %} — المتبقي على الاشتراك: {{ remaining }} د.ع{% endif %}</div>
+    </div>
+    {% else %}
+    <div class="sub-card">
+        <div class="days bad">لا يوجد اشتراك نشط</div>
+        <div class="muted">راجع مدربك لتجديد اشتراكك</div>
+    </div>
+    {% endif %}
+
+    <div class="tiles">
+        <div class="tile"><b>{{ attendances_this_month }}</b><span>حضور هذا الشهر</span></div>
+        <div class="tile"><b>{{ total_attendance }}</b><span>إجمالي الحضورات</span></div>
+        <div class="tile">
+            <b>{% if last_progress and last_progress.weight %}{{ last_progress.weight }}{% else %}—{% endif %}</b>
+            <span>آخر وزن (كجم){% if weight_delta is not None %} ({% if weight_delta > 0 %}+{% endif %}{{ weight_delta|floatformat:1 }}){% endif %}</span>
+        </div>
+        <div class="tile"><b>{{ unread }}</b><span>إشعارات غير مقروءة</span></div>
+    </div>
+
+    <div class="links">
+        <a href="{% url 'users:my_digital_card' %}">
+            <i class="fas fa-id-card"></i> بطاقتي / رمز الدخول
+            {% if not card %}<span class="badge">غير مفعّلة</span>{% endif %}
+        </a>
+        <a href="{% url 'users:progress_history' %}">
+            <i class="fas fa-chart-line"></i> تقدمي وقياساتي
+        </a>
+        <a href="{% url 'users:attendance_history' %}">
+            <i class="fas fa-calendar-check"></i> سجل الحضور
+        </a>
+        <a href="{% url 'users:subscriptions' %}">
+            <i class="fas fa-wallet"></i> اشتراكاتي ومدفوعاتي
+        </a>
+        <a href="{% url 'users:my_programs' %}">
+            <i class="fas fa-dumbbell"></i> برنامجي التدريبي
+            {% if unread %}<span class="badge">{{ unread }}</span>{% endif %}
+        </a>
+        <a href="{% url 'users:notifications' %}">
+            <i class="fas fa-bell"></i> الإشعارات
+        </a>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="{% url 'users:trainee_app' %}" class="active"><i class="fas fa-house"></i>الرئيسية</a>
+    <a href="{% url 'users:my_digital_card' %}"><i class="fas fa-qrcode"></i>البطاقة</a>
+    <a href="{% url 'users:mark_attendance' %}"><i class="fas fa-clock"></i>حضور</a>
+    <a href="{% url 'users:progress_history' %}"><i class="fas fa-chart-line"></i>تقدمي</a>
+    <a href="{% url 'users:notifications' %}"><i class="fas fa-bell"></i>إشعارات</a>
+</nav>
+
+<script>
+// تسجيل service worker لتفعيل وضع PWA
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('{% static 'pwa/sw.js' %}').catch(function () {});
+}
+// زر التثبيت (beforeinstallprompt)
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installHint').style.display = 'block';
+});
+var btn = document.getElementById('installBtn');
+if (btn) {
+    btn.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            document.getElementById('installHint').style.display = 'none';
+        });
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}إنشاء حساب نادي رياضي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">💪 إنشاء حساب نادي رياضي جديد</h3>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="">
+            {% csrf_token %}
+            
+            <h4 class="mb-3">معلومات الحساب</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>اسم المستخدم *</label>
+                  <input type="text" name="username" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>كلمة المرور *</label>
+                  <input type="password" name="password" class="form-control" required>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input type="email" name="email" class="form-control">
+            </div>
+
+            <hr>
+
+            <h4 class="mb-3">معلومات النادي</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>اسم النادي *</label>
+                  <input type="text" name="gym_name" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>اسم المالك *</label>
+                  <input type="text" name="gym_owner_name" class="form-control" required>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>هاتف النادي *</label>
+                  <input type="text" name="gym_phone" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>رقم الترخيص</label>
+                  <input type="text" name="gym_license" class="form-control">
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>سعة النادي</label>
+                  <input type="number" name="gym_capacity" class="form-control">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>ساعات العمل</label>
+                  <input type="text" name="gym_opening_hours" class="form-control" placeholder="مثال: 8:00 ص - 10:00 م">
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>عنوان النادي *</label>
+              <textarea name="gym_address" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>وصف النادي</label>
+              <textarea name="gym_description" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> إنشاء الحساب
+              </button>
+              <a href="{% url 'admin_panel:gym_accounts_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> عودة
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

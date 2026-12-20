@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📊 لوحات المعلومات</h1>
+        <p class="subtitle">عرض وإدارة لوحات المعلومات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ dashboards.count }}</div>
+                <div class="stat-label">إجمالي اللوحات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم اللوحة</th>
+                    <th>النادي</th>
+                    <th>عدد الأدوات</th>
+                    <th>افتراضي</th>
+                    <th>عام</th>
+                    <th>أنشأه</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dashboard in dashboards %}
+                <tr>
+                    <td>{{ dashboard.name }}</td>
+                    <td>{{ dashboard.gym.get_full_name|default:dashboard.gym.username }}</td>
+                    <td>{{ dashboard.widgets.count }}</td>
+                    <td>
+                        <span class="badge {% if dashboard.is_default %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if dashboard.is_default %}نعم{% else %}لا{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if dashboard.is_public %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if dashboard.is_public %}نعم{% else %}لا{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ dashboard.created_by.get_full_name|default:dashboard.created_by.username|default:"-" }}</td>
+                    <td>{{ dashboard.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد لوحات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

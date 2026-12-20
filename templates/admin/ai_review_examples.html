@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="/admin/">{}</a> &rsaquo; <a href="/admin/ai/">AI</a> &rsaquo; مراجعة الأمثلة</div>
+{% endblock %}
+
+{% block content %}
+<h1>مراجعة أمثلة التدريب — {{ page_title }}</h1>
+
+<table class="table table-striped">
+  <thead><tr><th>النص</th><th>النية المقترحة</th><th>إجراءات</th></tr></thead>
+  <tbody>
+  {% for ex in pending_examples %}
+  <tr>
+    <td>{{ ex.text|truncatechars:150 }}</td>
+    <td>{{ ex.detected_intent|default:ex.intent|default:'-' }}</td>
+    <td>
+      <form method="post" action="?action=approve&id={{ ex.id }}" style="display:inline;">{% csrf_token %}<button class="button">موافقة</button></form>
+      <form method="post" action="?action=reject&id={{ ex.id }}" style="display:inline;">{% csrf_token %}<button class="button">رفض</button></form>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3" class="text-muted">لا توجد أمثلة بانتظار المراجعة</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

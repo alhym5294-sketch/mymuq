@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نقابة العلاج الطبيعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-admin.css" />
+</head>
+<body class="admin-theme" data-union="physio">
+  <header class="topbar dark">
+    <div class="brand" id="unionTitle">نقابة العلاج الطبيعي</div>
+    <div class="topbar-media"><img src="../../assets/img/union-admin.svg" alt=""/></div>
+    <nav>
+      <button id="logoutAdmin" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+  <main class="admin-container animate-in" style="margin-right:0">
+    <header class="admin-top">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">إجمالي الكوادر</div>
+          <div class="progress"><div id="statTotalBar" class="progress-bar" style="width:100%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statActive">0</div>
+          <div class="stat-label">متوسط سنوات الخبرة</div>
+          <div class="progress"><div id="statActiveBar" class="progress-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </header>
+    <section class="grid two">
+      <div class="card dark">
+        <h2>إنشاء كادر جديد</h2>
+                <form id="createStaffForm" class="form">
+          <div class="form-section">
+            <h3>البيانات الشخصية</h3>
+            <div class="grid two">
+              <div class="field"><label>الاسم الكامل</label><input type="text" id="csFullName" required /></div>
+              <div class="field"><label>الجنس</label>
+                <select id="csGender" required>
+                  <option value="">اختر</option>
+                  <option value="ذكر">ذكر</option>
+                  <option value="أنثى">أنثى</option>
+                </select>
+              </div>
+              <div class="field"><label>العمر</label><input type="number" id="csAge" min="18" max="80" required /></div>
+              <div class="field"><label>الرقم القومي</label><input type="text" id="csIdNumber" required /></div>
+              <div class="field"><label>رقم الهاتف</label><input type="tel" id="csPhone" required /></div>
+              <div class="field"><label>البريد الإلكتروني</label><input type="email" id="csEmail" required /></div>
+            </div>
+            <div class="field"><label>العنوان</label><input type="text" id="csAddress" required /></div>
+          </div>
+          <div class="form-section">
+            <h3>البيانات المهنية</h3>
+            <div class="grid two">
+              <div class="field"><label>المسمى الوظيفي</label><input type="text" id="csJobTitle" required /></div>
+              <div class="field"><label>القسم</label><input type="text" id="csDepartment" required /></div>
+              <div class="field"><label>تاريخ التعيين</label><input type="date" id="csAppointmentDate" required /></div>
+              <div class="field"><label>المؤهل الدراسي</label><input type="text" id="csEducation" required /></div>
+              <div class="field"><label>التخصص</label><input type="text" id="csSpecialization" required /></div>
+              <div class="field"><label>سنوات الخبرة</label><input type="number" id="csExperience" min="0" step="0.5" required /></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>ملاحظات إضافية</label>
+            <textarea id="csNotes" rows="3" placeholder="أي تفاصيل مساندة"></textarea>
+          </div>
+          <button type="submit" class="btn primary">حفظ بيانات الكادر</button>
+          <p class="note" id="csNote"></p>
+        </form>
+
+      </div>
+      <div class="card dark">
+        <h2>إدارة الكوادر</h2>
+        <div class="field"><input type="text" id="searchStaff" placeholder="بحث فوري" /></div>
+        <table class="table table-dark" id="staffTable">
+          <thead>
+            <tr>
+              <th>الاسم</th><th>المسمى الوظيفي</th><th>القسم</th><th>التخصص</th><th>سنوات الخبرة</th><th>الهاتف</th><th>ملاحظات</th><th>إجراءات</th>
+            </tr>
+          </thead>
+
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script src="../../assets/js/admin_union.js"></script>
+</body>
+</html>

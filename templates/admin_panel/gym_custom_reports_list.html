@@ -1,0 +1,63 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📊 التقارير المخصصة</h1>
+        <p class="subtitle">عرض وإدارة التقارير المخصصة</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ reports.count }}</div>
+                <div class="stat-label">إجمالي التقارير</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم التقرير</th>
+                    <th>النادي</th>
+                    <th>نوع التقرير</th>
+                    <th>التكرار</th>
+                    <th>التنسيق</th>
+                    <th>الحالة</th>
+                    <th>إرسال تلقائي</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.name }}</td>
+                    <td>{{ report.gym.get_full_name|default:report.gym.username }}</td>
+                    <td>{{ report.get_report_type_display }}</td>
+                    <td>{{ report.get_frequency_display }}</td>
+                    <td>{{ report.get_format_display }}</td>
+                    <td>
+                        <span class="badge {% if report.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if report.is_active %}نشط{% else %}غير نشط{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if report.auto_email %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if report.auto_email %}مفعل{% else %}معطل{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ report.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد تقارير حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعلانات - IRAQ GYM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #1a1a1a;
+            border-radius: 20px;
+            border: 1px solid #333;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b0b0b0;
+        }
+
+        .announcements-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .announcement-item {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #333;
+            transition: all 0.3s;
+        }
+
+        .announcement-item:hover {
+            transform: translateY(-5px);
+            border-color: #444;
+        }
+
+        .announcement-item h3 {
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .announcement-item p {
+            color: #b0b0b0;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .announcement-item .date {
+            color: #666;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .no-announcements {
+            text-align: center;
+            padding: 60px 20px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            border: 1px solid #333;
+        }
+
+        .no-announcements i {
+            font-size: 3rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .no-announcements p {
+            color: #b0b0b0;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-link a {
+            color: #b0b0b0;
+            text-decoration: none;
+            padding: 10px 30px;
+            border-radius: 10px;
+            background: #333;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .back-link a:hover {
+            background: #444;
+            color: #ffffff;
+        }
+    </style>
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-bullhorn"></i> الإعلانات</h1>
+            <p>آخر الأخبار والعروض من IRAQ GYM</p>
+        </div>
+
+        {% if announcements %}
+        <div class="announcements-list">
+            {% for announcement in announcements %}
+            <div class="announcement-item">
+                <h3>{{ announcement.title }}</h3>
+                <p>{{ announcement.content }}</p>
+                <div class="date">
+                    <i class="fas fa-calendar"></i>
+                    {{ announcement.created_at|date:"Y-m-d H:i" }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-announcements">
+            <i class="fas fa-info-circle"></i>
+            <p>لا توجد إعلانات حالياً</p>
+        </div>
+        {% endif %}
+
+        <div class="back-link">
+            <a href="{% url 'accounts:login' %}"><i class="fas fa-arrow-left"></i> العودة لتسجيل الدخول</a>
+        </div>
+    </div>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

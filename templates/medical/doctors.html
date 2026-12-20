@@ -1,0 +1,80 @@
+{% extends 'medical/base.html' %}
+{% block title %}دليل الأطباء{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>دليل الأطباء</h2>
+    <form method="get" style="margin-bottom:1rem;">
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr auto; align-items:end;">
+            <label>التخصص
+                <select name="specialty">
+                    <option value="">الكل</option>
+                    {% for s in specialties %}<option value="{{ s }}" {% if s == selected_specialty %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>المؤسسة
+                <select name="clinic">
+                    <option value="">الكل</option>
+                    {% for c in clinics %}<option value="{{ c.id }}" {% if c.id|stringformat:'s' == selected_clinic %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-primary">بحث</button>
+            <button type="button" id="near-me-btn" class="btn btn-outline">📍 الأقرب إليّ</button>
+        </div>
+    </form>
+    <div class="med-grid">
+        {% for d in doctors %}
+        <div class="med-stat" style="text-align:right;" {% if d.clinic_latitude and d.clinic_longitude %}data-lat="{{ d.clinic_latitude }}" data-lng="{{ d.clinic_longitude }}"{% endif %}>
+            <h3 style="margin:0 0 0.5rem;">د. {{ d.user.get_full_name|default:d.user.username }}</h3>
+            <p style="margin:0.25rem 0; color:#64748b; font-size:0.88rem;">{{ d.specialty }}{% if d.sub_specialty %} — {{ d.sub_specialty }}{% endif %}</p>
+            {% if d.clinic %}<p style="margin:0.25rem 0; color:#ff6600; font-size:0.85rem;">🏥 {{ d.clinic.name }}</p>{% endif %}
+            <p style="margin:0.25rem 0; color:#64748b; font-size:0.88rem;">⭐ {{ d.rating }} | خبرة {{ d.experience_years }} سنة | {{ d.consultation_fee }} ر.س <span class="store-distance" hidden style="color:#0d9488;font-weight:700;"></span></p>
+            <p style="margin:0.5rem 0 0;"><a href="{% url 'medical:appointment_create' %}" class="btn btn-sm btn-primary">حجز موعد</a></p>
+        </div>
+        {% empty %}
+        <p class="empty">لا يوجد أطباء متاحون</p>
+        {% endfor %}
+    </div>
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+    function distKm(a, b, c, d) {
+        var R = 6371, r = Math.PI / 180;
+        var x = (c - a) * r, y = (d - b) * r;
+        var h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2);
+        return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) { alert('المتصفح لا يدعم تحديد الموقع'); return; }
+        btn.disabled = true;
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var grid = document.querySelector('.med-grid');
+            if (!grid) { btn.disabled = false; return; }
+            var cards = Array.prototype.slice.call(grid.querySelectorAll('.med-stat'));
+            var located = [], unlocated = [];
+            cards.forEach(function (card) {
+                var lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+                var badge = card.querySelector('.store-distance');
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    var d = distKm(pos.coords.latitude, pos.coords.longitude, lat, lng);
+                    card.dataset.distance = d;
+                    if (badge) {
+                        badge.hidden = false;
+                        badge.textContent = ' | 📍 ' + (d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم');
+                    }
+                    located.push(card);
+                } else { unlocated.push(card); }
+            });
+            located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+            located.concat(unlocated).forEach(function (c) { grid.appendChild(c); });
+            btn.textContent = '✅ الأقرب أولاً';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك');
+            btn.disabled = false;
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

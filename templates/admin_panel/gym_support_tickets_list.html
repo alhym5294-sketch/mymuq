@@ -1,0 +1,68 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🎫 تذاكر الدعم</h1>
+        <p class="subtitle">عرض وإدارة تذاكر الدعم الفني</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🎫</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ tickets.count }}</div>
+                <div class="stat-label">إجمالي التذاكر</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ tickets.count }}</div>
+                <div class="stat-label">مفتوحة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>الفئة</th>
+                    <th>الموضوع</th>
+                    <th>الأولوية</th>
+                    <th>الحالة</th>
+                    <th>المسؤول</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.user.get_full_name|default:ticket.user.username }}</td>
+                    <td>{{ ticket.get_category_display }}</td>
+                    <td>{{ ticket.subject }}</td>
+                    <td>
+                        <span class="badge {% if ticket.priority == 'urgent' %}badge-danger{% elif ticket.priority == 'high' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ ticket.get_priority_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if ticket.status == 'resolved' %}badge-success{% elif ticket.status == 'in_progress' %}badge-info{% else %}badge-secondary{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username|default:"-" }}</td>
+                    <td>{{ ticket.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد تذاكر دعم حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

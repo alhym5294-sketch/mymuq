@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📄 الفواتير</h1>
+        <p class="subtitle">عرض وإدارة الفواتير</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ invoices.count }}</div>
+                <div class="stat-label">إجمالي الفواتير</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>المستخدم</th>
+                    <th>المبلغ</th>
+                    <th>الضريبة</th>
+                    <th>الخصم</th>
+                    <th>الإجمالي</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإصدار</th>
+                    <th>تاريخ الاستحقاق</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.user.get_full_name|default:invoice.user.username }}</td>
+                    <td>{{ invoice.amount }} د.ع</td>
+                    <td>{{ invoice.tax }} د.ع</td>
+                    <td>{{ invoice.discount }} د.ع</td>
+                    <td>{{ invoice.total }} د.ع</td>
+                    <td>
+                        <span class="badge {% if invoice.status == 'paid' %}badge-success{% elif invoice.status == 'overdue' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ invoice.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ invoice.issue_date|date:"Y-m-d" }}</td>
+                    <td>{{ invoice.due_date|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد فواتير حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

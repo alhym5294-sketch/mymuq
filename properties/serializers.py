@@ -160,16 +160,20 @@ class ConversationSerializer(serializers.ModelSerializer):
     created_by = UserSerializer(read_only=True)
     unread_count = serializers.SerializerMethodField()
     last_message = serializers.SerializerMethodField()
-    
+    is_guest = serializers.SerializerMethodField()
+
     class Meta:
         model = Conversation
         fields = [
             'conversation_id', 'conversation_type', 'name', 'description',
             'group_avatar', 'created_by', 'is_active', 'is_archived',
             'last_message_at', 'created_at', 'updated_at', 'participants',
-            'unread_count', 'last_message'
+            'unread_count', 'last_message', 'is_guest'
         ]
         read_only_fields = ['conversation_id', 'created_at', 'updated_at']
+
+    def get_is_guest(self, obj):
+        return obj.conversation_type == Conversation.TYPE_GUEST
     
     def get_unread_count(self, obj):
         request = self.context.get('request')
@@ -218,6 +222,11 @@ class ChatMessageSerializer(serializers.ModelSerializer):
     property_data = serializers.SerializerMethodField()
     hotel_data = serializers.SerializerMethodField()
     resort_data = serializers.SerializerMethodField()
+    is_guest = serializers.SerializerMethodField()
+    guest_name = serializers.SerializerMethodField()
+    offer_data = serializers.SerializerMethodField()
+    sender_id = serializers.SerializerMethodField()
+    db_id = serializers.IntegerField(source='pk', read_only=True)
 
     class Meta:
         model = ChatMessage
@@ -228,9 +237,28 @@ class ChatMessageSerializer(serializers.ModelSerializer):
             'status', 'delivered_at',
             'property', 'hotel', 'resort',
             'property_data', 'hotel_data', 'resort_data',
+            'is_guest', 'guest_name', 'offer_data', 'sender_id', 'db_id',
             'created_at', 'updated_at', 'attachments'
         ]
         read_only_fields = ['message_id', 'created_at', 'updated_at', 'delivered_at']
+
+    def get_sender_id(self, obj):
+        return obj.sender_id
+
+    def get_is_guest(self, obj):
+        return obj.guest_session_id is not None
+
+    def get_guest_name(self, obj):
+        if obj.guest_session_id is None:
+            return None
+        return obj.guest_session.guest_name
+
+    def get_offer_data(self, obj):
+        if obj.offer_id is None or obj.offer is None:
+            return None
+        from .message_service import _offer_card
+        request = self.context.get('request')
+        return _offer_card(obj.offer, getattr(request, 'user', None))
 
     def get_reply_to(self, obj):
         if obj.reply_to:
@@ -245,37 +273,20 @@ class ChatMessageSerializer(serializers.ModelSerializer):
 
     def get_property_data(self, obj):
         if obj.property:
-            return {
-                'id': obj.property.id,
-                'display_title': obj.property.display_title,
-                'price': str(obj.property.price),
-                'location': obj.property.get_location_display(),
-                'image': obj.property.main_image.url if obj.property.main_image else None
-            }
+            from .message_service import property_card_payload
+            return property_card_payload(obj.property)
         return None
 
     def get_hotel_data(self, obj):
         if obj.hotel:
-            return {
-                'id': obj.hotel.id,
-                'name': obj.hotel.name,
-                'city': obj.hotel.city,
-                'country': obj.hotel.country,
-                'rating': obj.hotel.rating,
-                'price_per_night': str(obj.hotel.price_per_night) if obj.hotel.price_per_night else None
-            }
+            from .message_service import hotel_card_payload
+            return hotel_card_payload(obj.hotel)
         return None
 
     def get_resort_data(self, obj):
         if obj.resort:
-            return {
-                'id': obj.resort.id,
-                'name': obj.resort.name,
-                'city': obj.resort.city,
-                'country': obj.resort.country,
-                'rating': obj.resort.rating,
-                'price_per_night': str(obj.resort.price_per_night) if obj.resort.price_per_night else None
-            }
+            from .message_service import resort_card_payload
+            return resort_card_payload(obj.resort)
         return None
 
 

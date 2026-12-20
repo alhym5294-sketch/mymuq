@@ -1,0 +1,6486 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}قائمتي - دلال{% endblock %}
+
+{% block content %}
+<style>
+.user-menu-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.user-menu-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.user-menu-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #FF7A00;
+  margin-bottom: 10px;
+}
+
+.user-menu-header p {
+  font-size: 1.1rem;
+  color: #888;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* Verification Button */
+.verification-btn {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+}
+
+.verification-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(34, 197, 94, 0.4);
+}
+
+.verification-btn:active {
+  transform: translateY(0);
+}
+
+/* Store Owner Button */
+.store-owner-btn {
+  background: #FF7900;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.store-owner-btn:hover {
+  background: #E66A00;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.store-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Office Owner Button */
+.office-owner-btn {
+  background: #198754;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.office-owner-btn:hover {
+  background: #157347;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.office-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Service Owner Button */
+.service-owner-btn {
+  background: #6366F1;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.service-owner-btn:hover {
+  background: #4F46E5;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.service-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Medical Owner Button */
+.medical-owner-btn {
+  background: #DC3545;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.medical-owner-btn:hover {
+  background: #C82333;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.medical-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Gym Owner Button */
+.gym-owner-btn {
+  background: #0D9488;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.gym-owner-btn:hover {
+  background: #0F766E;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.gym-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Course Owner Button */
+.course-owner-btn {
+  background: #7C3AED;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.course-owner-btn:hover {
+  background: #6D28D9;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.course-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Education Owner Button */
+.education-owner-btn {
+  background: #0891B2;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.education-owner-btn:hover {
+  background: #0E7490;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.education-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Activity Owner Button */
+.activity-owner-btn {
+  background: #F59E0B;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.activity-owner-btn:hover {
+  background: #D97706;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.activity-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Travel Owner Button */
+.travel-owner-btn {
+  background: #0EA5E9;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.travel-owner-btn:hover {
+  background: #0284C7;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.travel-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Hotel Owner Button */
+.hotel-owner-btn {
+  background: #8B5CF6;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.hotel-owner-btn:hover {
+  background: #7C3AED;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.hotel-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Resort Owner Button */
+.resort-owner-btn {
+  background: #14B8A6;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.resort-owner-btn:hover {
+  background: #0D9488;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.resort-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Salon Owner Button */
+.salon-owner-btn {
+  background: #EC4899;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.salon-owner-btn:hover {
+  background: #DB2777;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.salon-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* Job Owner Button */
+.job-owner-btn {
+  background: #64748B;
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.job-owner-btn:hover {
+  background: #475569;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.job-owner-btn:active {
+  transform: translateY(0);
+}
+
+/* My Dashboards Button */
+.my-dashboards-btn {
+  background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.my-dashboards-btn:hover {
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.my-dashboards-btn:active {
+  transform: translateY(0);
+}
+
+/* Quick Settings Section */
+.quick-settings-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.quick-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.quick-settings-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-settings-header h3 i {
+  color: #FF7A00;
+}
+
+.quick-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.quick-setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.quick-setting-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+}
+
+.quick-setting-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.quick-setting-label i {
+  color: #FF7A00;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 50px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toggle-switch.active {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.toggle-switch.active::after {
+  right: 27px;
+}
+
+/* Online Friends Section */
+.friends-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.friends-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.friends-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.friends-header h3 i {
+  color: #FF7A00;
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.friend-item {
+  text-align: center;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.friend-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-5px);
+}
+
+.friend-avatar {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  position: relative;
+}
+
+.friend-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background: #22c55e;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.friend-name {
+  font-size: 0.85rem;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.friend-status {
+  font-size: 0.75rem;
+  color: #22c55e;
+}
+
+/* Quick Messages Section */
+.quick-messages-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.quick-messages-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.quick-messages-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-messages-header h3 i {
+  color: #FF7A00;
+}
+
+.quick-messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quick-message-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.quick-message-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.quick-message-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.quick-message-content {
+  flex: 1;
+}
+
+.quick-message-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.quick-message-preview {
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.quick-message-time {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.quick-message-unread {
+  width: 8px;
+  height: 8px;
+  background: #FF7A00;
+  border-radius: 50%;
+}
+
+/* Detailed Stats Section */
+.detailed-stats-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.detailed-stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.detailed-stats-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detailed-stats-header h3 i {
+  color: #FF7A00;
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-5px);
+}
+
+.stat-card-icon {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 165, 0, 0.1) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #FF7A00;
+}
+
+.stat-card-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.stat-card-label {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.stat-card-trend {
+  font-size: 0.75rem;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+.stat-card-trend.up {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+.stat-card-trend.down {
+  background: rgba(255, 68, 68, 0.1);
+  color: #ff4444;
+}
+
+.stat-card-action {
+  font-size: 0.75rem;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.stat-card-action:hover {
+  background: #22c55e;
+  color: #fff;
+}
+
+/* Level & Points Section */
+.level-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%);
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  border-radius: 24px;
+  padding: 30px;
+  margin-bottom: 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.level-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.level-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.level-badge {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.4);
+}
+
+.level-text h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 4px 0;
+}
+
+.level-text p {
+  font-size: 0.9rem;
+  color: #888;
+  margin: 0;
+}
+
+.points-display {
+  text-align: left;
+}
+
+.points-display .points-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #FF7A00;
+}
+
+.points-display .points-label {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.progress-bar-container {
+  margin-bottom: 15px;
+}
+
+.progress-bar {
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF7A00, #FFA500);
+  border-radius: 6px;
+  transition: width 1s ease;
+  position: relative;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.progress-bar-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 8px;
+}
+
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.reward-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reward-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-3px);
+}
+
+.reward-item i {
+  font-size: 1.5rem;
+  color: #FF7A00;
+  margin-bottom: 8px;
+}
+
+.reward-item span {
+  font-size: 0.8rem;
+  color: #888;
+  display: block;
+}
+
+/* Analytics Section */
+.analytics-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.analytics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.analytics-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analytics-header h3 i {
+  color: #FF7A00;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.analytics-card {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.analytics-card:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-3px);
+}
+
+.analytics-card-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #FF7A00;
+  margin-bottom: 4px;
+}
+
+.analytics-card-label {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.analytics-card-trend {
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.analytics-card-trend.up {
+  color: #22c55e;
+}
+
+.analytics-card-trend.down {
+  color: #ff4444;
+}
+
+/* Monthly Goals Section */
+.goals-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.goals-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.goals-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goals-header h3 i {
+  color: #FF7A00;
+}
+
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.goal-item {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.goal-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.goal-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.goal-badge {
+  background: rgba(255, 122, 0, 0.2);
+  color: #FF7A00;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.goal-progress {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF7A00, #FFA500);
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+.goal-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+/* Tips Section */
+.tips-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.tips-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.tips-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tips-header h3 i {
+  color: #FF7A00;
+}
+
+.tips-carousel {
+  position: relative;
+  overflow: hidden;
+}
+
+.tips-track {
+  display: flex;
+  gap: 16px;
+  transition: transform 0.5s ease;
+}
+
+.tip-card {
+  flex: 0 0 auto;
+  min-width: 280px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.tip-card:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-5px);
+}
+
+.tip-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 165, 0, 0.1) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #FF7A00;
+  margin-bottom: 12px;
+}
+
+.tip-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.tip-desc {
+  font-size: 0.85rem;
+  color: #888;
+  line-height: 1.6;
+}
+
+.tips-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tips-nav-btn {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  border-radius: 50%;
+  color: #FF7A00;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tips-nav-btn:hover {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+}
+
+/* Reminders Section */
+.reminders-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.reminders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.reminders-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reminders-header h3 i {
+  color: #FF7A00;
+}
+
+.reminders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.reminder-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.reminder-checkbox {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reminder-checkbox.checked {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-color: transparent;
+}
+
+.reminder-checkbox.checked::after {
+  content: '✓';
+  color: #fff;
+  font-size: 14px;
+}
+
+.reminder-content {
+  flex: 1;
+}
+
+.reminder-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.reminder-time {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.reminder-item.completed .reminder-title {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* Schedule Section */
+.schedule-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.schedule-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-header h3 i {
+  color: #FF7A00;
+}
+
+.schedule-days {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.schedule-day {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 20px;
+  color: #888;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.schedule-day:hover {
+  background: rgba(255, 122, 0, 0.1);
+  color: #FF7A00;
+}
+
+.schedule-day.active {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  border-color: transparent;
+}
+
+.schedule-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.schedule-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.schedule-time {
+  width: 60px;
+  font-size: 0.85rem;
+  color: #FF7A00;
+  font-weight: 600;
+}
+
+.schedule-content {
+  flex: 1;
+}
+
+.schedule-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.schedule-duration {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.schedule-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.schedule-status.pending {
+  background: #FFA500;
+}
+
+.schedule-status.completed {
+  background: #888;
+}
+
+/* User Profile Section */
+.user-profile-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%);
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  border-radius: 24px;
+  padding: 40px;
+  margin-bottom: 30px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.user-profile-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.user-profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  border: 4px solid #FF7A00;
+  box-shadow: 0 0 30px rgba(255, 122, 0, 0.4), 0 0 60px rgba(255, 122, 0, 0.2);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-profile-avatar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(255, 122, 0, 0.6), 0 0 80px rgba(255, 122, 0, 0.3);
+}
+
+.user-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-profile-avatar .avatar-initial {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 700;
+  color: #FF7A00;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+}
+
+.user-profile-avatar::after {
+  content: '✎';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  background: #FF7A00;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #fff;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.user-profile-avatar:hover::after {
+  opacity: 1;
+}
+
+.user-profile-name {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.user-profile-username {
+  font-size: 1.1rem;
+  color: #888;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.user-profile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  color: #22c55e;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-profile-status:hover {
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.user-profile-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: statusPulse 2s infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* Verification Badge */
+.verification-badge-wrapper {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.verification-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.verification-badge.unverified {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  color: #ff4444;
+}
+
+.verification-badge.verified {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+}
+
+.verification-badge.verified-pro {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 165, 0, 0.1) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  color: #FFD700;
+}
+
+.verification-badge.verified-business {
+  background: linear-gradient(135deg, rgba(0, 191, 255, 0.2) 0%, rgba(0, 128, 255, 0.1) 100%);
+  border: 1px solid rgba(0, 191, 255, 0.5);
+  color: #00BFFF;
+}
+
+.verify-account-btn {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border: none;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.verify-account-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+}
+
+.user-profile-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.user-profile-stat {
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-profile-stat:hover {
+  transform: translateY(-5px);
+}
+
+.user-profile-stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #FF7A00;
+  transition: all 0.3s ease;
+}
+
+.user-profile-stat:hover .user-profile-stat-value {
+  color: #FFA500;
+  transform: scale(1.1);
+}
+
+.user-profile-stat-label {
+  font-size: 0.9rem;
+  color: #888;
+  margin-top: 4px;
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+}
+
+.quick-action-btn {
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  color: #FF7A00;
+  padding: 10px 20px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-action-btn:hover {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
+}
+
+/* Achievements Section */
+.achievements-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.achievements-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.achievements-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.achievements-header h3 i {
+  color: #FF7A00;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 16px;
+}
+
+.achievement-item {
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.achievement-item:hover {
+  transform: translateY(-5px);
+}
+
+.achievement-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 8px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 165, 0, 0.1) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #FF7A00;
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.achievement-item:hover .achievement-icon {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  transform: rotate(10deg);
+}
+
+.achievement-name {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+/* Recommendations Section */
+.recommendations-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.recommendations-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.recommendations-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recommendations-header h3 i {
+  color: #FF7A00;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendation-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.recommendation-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.recommendation-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.recommendation-content {
+  flex: 1;
+}
+
+.recommendation-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.recommendation-desc {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.recommendation-action {
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  color: #FF7A00;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.recommendation-action:hover {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+}
+
+/* Upcoming Events Section */
+.events-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.events-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.events-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.events-header h3 i {
+  color: #FF7A00;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.event-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.event-date {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.event-date-day {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.event-date-month {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.event-content {
+  flex: 1;
+}
+
+.event-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.event-time {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+/* Recent Activity Section */
+.recent-activity-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.activity-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-header h3 i {
+  color: #FF7A00;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 122, 0, 0.1);
+  border-radius: 10px;
+  color: #FF7A00;
+  font-size: 1.2rem;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.activity-time {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+/* Search Bar */
+.search-container {
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 16px 50px 16px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.search-input::placeholder {
+  color: #888;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #FF7A00;
+  background: rgba(255, 122, 0, 0.05);
+  box-shadow: 0 0 20px rgba(255, 122, 0, 0.2);
+}
+
+.search-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #FF7A00;
+  font-size: 1.2rem;
+}
+
+/* Favorites Section */
+.favorites-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.favorites-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.favorites-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.favorites-header h3 i {
+  color: #FF7A00;
+}
+
+.favorites-header a {
+  color: #FF7A00;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.favorites-header a:hover {
+  color: #FFA500;
+}
+
+.favorites-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.favorite-item {
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  padding: 8px 16px;
+  border-radius: 20px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.favorite-item:hover {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+.favorite-item i {
+  color: #FF7A00;
+  transition: all 0.3s ease;
+}
+
+.favorite-item:hover i {
+  color: #fff;
+}
+
+/* Quick Notes Section */
+.quick-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quick-note-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.quick-note-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+}
+
+.quick-note-content {
+  flex: 1;
+}
+
+.quick-note-textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 8px;
+  padding: 8px;
+  color: #fff;
+  font-size: 0.9rem;
+  resize: none;
+  transition: all 0.3s ease;
+}
+
+.quick-note-textarea:focus {
+  outline: none;
+  border-color: #FF7A00;
+}
+
+.quick-note-textarea::placeholder {
+  color: #888;
+}
+
+.quick-note-text {
+  font-size: 0.9rem;
+  color: #fff;
+  line-height: 1.5;
+}
+
+.quick-note-save {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-note-save:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+}
+
+.quick-note-delete {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  border-radius: 8px;
+  color: #ff4444;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-note-delete:hover {
+  background: #ff4444;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Poll Options */
+.poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poll-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poll-bar {
+  height: 8px;
+  background: rgba(255, 122, 0, 0.2);
+  border-radius: 4px;
+  min-width: 0;
+  transition: width 0.5s ease;
+}
+
+.poll-option span {
+  font-size: 0.8rem;
+  color: #888;
+  min-width: 60px;
+}
+
+/* Featured Post Button */
+.featured-post-btn {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+}
+
+.featured-post-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 122, 0, 0.4);
+}
+
+.featured-post-btn:active {
+  transform: translateY(0);
+}
+
+/* Featured Post Modal */
+.featured-post-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.featured-post-modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 2px solid rgba(255, 122, 0, 0.3);
+  border-radius: 20px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  border-bottom: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.modal-header h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-header h3 i {
+  color: #FF7A00;
+}
+
+.modal-close {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  color: #ff4444;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: #ff4444;
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  padding: 24px;
+  border-top: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.btn-cancel {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-confirm {
+  flex: 1;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+}
+
+.btn-confirm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 122, 0, 0.4);
+}
+
+/* Featured Post Form */
+.featured-post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-group label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label i {
+  color: #FF7A00;
+}
+
+.duration-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.duration-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(255, 122, 0, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.duration-btn:hover {
+  background: rgba(255, 122, 0, 0.1);
+  border-color: #FF7A00;
+}
+
+.duration-btn.active {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-color: transparent;
+}
+
+.duration-badge {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.duration-price {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.duration-btn.active .duration-badge,
+.duration-btn.active .duration-price {
+  color: #fff;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.payment-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(255, 122, 0, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.payment-btn:hover {
+  background: rgba(255, 122, 0, 0.1);
+  border-color: #FF7A00;
+}
+
+.payment-btn.active {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-color: transparent;
+}
+
+.payment-btn i {
+  font-size: 1.5rem;
+  color: #FF7A00;
+}
+
+.payment-btn.active i {
+  color: #fff;
+}
+
+.payment-btn span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.payment-balance {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.payment-btn.active .payment-balance {
+  color: #fff;
+}
+
+.featured-post-input,
+.featured-post-textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.featured-post-input:focus,
+.featured-post-textarea:focus {
+  outline: none;
+  border-color: #FF7A00;
+  box-shadow: 0 0 0 3px rgba(255, .featured-post-input, 0, 0.15);
+}
+
+.featured-post-input::placeholder,
+.featured-post-textarea::placeholder {
+  color: #888;
+}
+
+.summary-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.summary-item span:first-child {
+  color: #888;
+}
+
+.summary-item span:last-child {
+  font-weight: 700;
+  color: #FF7A00;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 122, 0, 0.2);
+}
+
+.summary-total span:last-child {
+  font-size: 1.3rem;
+  color: #FF7A00;
+}
+
+/* Success Modal */
+.success-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.success-modal.active {
+  display: flex;
+}
+
+.success-content {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 2px solid #22c55e;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: #fff;
+  animation: successPulse 0.5s ease;
+}
+
+@keyframes successPulse {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.success-content h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 10px 0;
+}
+
+.success-content p {
+  font-size: 1rem;
+  color: #888;
+  margin: 0 0 20px 0;
+}
+
+.btn-close {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 32px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-close:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+}
+
+/* Verification Modal */
+.verification-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.verification-modal.active {
+  display: flex;
+}
+
+.verification-info {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 163, 74, 0.05) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.verification-info i {
+  font-size: 1.5rem;
+  color: #22c55e;
+}
+
+.verification-info p {
+  font-size: 0.9rem;
+  color: #fff;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.verification-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.verification-level-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(34, 197, 94, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.verification-level-btn:hover {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: #22c55e;
+  transform: translateY(-5px);
+}
+
+.verification-level-btn.active {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border-color: transparent;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.3);
+}
+
+.level-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(34, 197, 94, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: #22c55e;
+  transition: all 0.3s ease;
+}
+
+.verification-level-btn.active .level-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.level-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.level-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+.verification-level-btn.active .level-price {
+  color: #fff;
+}
+
+.level-features {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.level-features span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.level-features i {
+  color: #22c55e;
+}
+
+.verification-level-btn.active .level-features {
+  color: #fff;
+}
+
+.verification-level-btn.active .level-features i {
+  color: #fff;
+}
+
+/* Document Upload */
+.document-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upload-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.upload-item:hover {
+  background: rgba(34, 197, 94, 0.05);
+  border-color: #22c55e;
+}
+
+.upload-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.upload-label i {
+  color: #22c55e;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-btn {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upload-btn:hover {
+  background: #22c55e;
+  color: #fff;
+}
+
+.upload-btn.uploaded {
+  background: #22c55e;
+  color: #fff;
+  border-color: #22c55e;
+}
+
+.upload-btn.uploaded::before {
+  content: '✓ ';
+}
+
+/* MUQ Workers Section */
+.muq-section {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05) 0%, rgba(255, 165, 0, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.muq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.muq-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muq-header h3 i {
+  color: #FF7A00;
+}
+
+.muq-header p {
+  font-size: 0.9rem;
+  color: #888;
+  margin: 0;
+}
+
+.muq-workers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.muq-worker-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.muq-worker-card:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(255, 122, 0, 0.2);
+}
+
+.worker-avatar {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+}
+
+.worker-initial {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.worker-rating {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  background: #22c55e;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.worker-info {
+  text-align: center;
+}
+
+.worker-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.worker-role {
+  font-size: 0.9rem;
+  color: #FF7A00;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.worker-experience {
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+.worker-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+.worker-hire-btn {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border: none;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+}
+
+.worker-hire-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 122, 0, 0.4);
+}
+
+.worker-hire-btn:active {
+  transform: translateY(0);
+}
+
+/* Worker Hire Modal */
+.worker-hire-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.worker-hire-modal.active {
+  display: flex;
+}
+
+.worker-selected-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.selected-worker-avatar {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.selected-worker-avatar .worker-initial {
+  font-size: 2rem;
+}
+
+.selected-worker-details {
+  flex: 1;
+}
+
+.selected-worker-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.selected-worker-role {
+  font-size: 0.95rem;
+  color: #FF7A00;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.selected-worker-price {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+/* Worker Status */
+.worker-status {
+  position: absolute;
+  bottom: -5px;
+  left: -5px;
+  background: #22c55e;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.worker-status.available {
+  background: #22c55e;
+}
+
+.worker-status.busy {
+  background: #FFA500;
+}
+
+.worker-status.unavailable {
+  background: #ff4444;
+}
+
+/* Worker Location */
+.worker-location {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.worker-location i {
+  color: #FF7A00;
+}
+
+/* Worker Favorite Button */
+.worker-favorite {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.worker-favorite:hover {
+  background: rgba(255, 68, 68, 0.2);
+}
+
+.worker-favorite i {
+  color: #888;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.worker-favorite.active i {
+  color: #ff4444;
+}
+
+/* Worker Actions */
+.worker-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.worker-view-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  color: #FF7A00;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.worker-view-btn:hover {
+  background: rgba(255, 122, 0, 0.1);
+  border-color: #FF7A00;
+}
+
+.worker-hire-btn.disabled {
+  background: rgba(128, 128, 128, 0.2);
+  border-color: rgba(128, 128, 128, 0.3);
+  color: #888;
+  cursor: not-allowed;
+}
+
+.worker-hire-btn.disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Booking Status Badge */
+.booking-status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.booking-status-badge.active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.booking-status-badge.completed {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.booking-status-badge.cancelled {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+  border: 1px solid rgba(255, 68, 68, 0.3);
+}
+
+.booking-status-badge.pending {
+  background: rgba(255, 165, 0, 0.2);
+  color: #FFA500;
+  border: 1px solid rgba(255, 165, 0, 0.3);
+}
+
+/* Task Status */
+.task-status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.task-status.pending {
+  background: rgba(255, 165, 0, 0.2);
+  color: #FFA500;
+  border: 1px solid rgba(255, 165, 0, 0.3);
+}
+
+.task-status.completed {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.task-status.in-progress {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Favorite Worker Item */
+.favorite-worker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.favorite-worker-item:hover {
+  background: rgba(255, 122, 0, 0.1);
+  transform: translateX(-5px);
+}
+
+.favorite-worker-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.favorite-worker-info {
+  flex: 1;
+}
+
+.favorite-worker-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 2px;
+}
+
+.favorite-worker-role {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.favorite-remove-btn {
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  border-radius: 50%;
+  color: #ff4444;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.favorite-remove-btn:hover {
+  background: #ff4444;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.favorites-count {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* MUQ Header Actions */
+.muq-header-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+/* MUQ Filters */
+.muq-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.filter-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: 20px;
+  color: #fff;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  background: rgba(255, 122, 0, 0.1);
+  border-color: #FF7A00;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  border-color: transparent;
+}
+
+/* Section Headers */
+.menu-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(255, 122, 0, 0.2);
+  position: relative;
+}
+
+.menu-section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #FF7A00, #FFA500);
+  transition: width 0.3s ease;
+}
+
+.menu-section-header:hover::after {
+  width: 100%;
+}
+
+.menu-section-header i {
+  font-size: 1.5rem;
+  color: #FF7A00;
+  animation: iconBounce 2s infinite;
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.menu-section-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.menu-section-header .section-badge {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+}
+
+/* Menu Grid */
+.user-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+/* Menu Cards */
+.user-menu-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.15);
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: #fff;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(5px);
+}
+
+.user-menu-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 0, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.user-menu-card:hover::before {
+  left: 100%;
+}
+
+.user-menu-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.15) 0%, rgba(255, 122, 0, 0.05) 100%);
+  border-color: #FF7A00;
+  box-shadow: 0 15px 40px rgba(255, 122, 0, 0.3);
+}
+
+.user-menu-card-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.15) 0%, rgba(255, 122, 0, 0.05) 100%);
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.user-menu-card-icon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FF7A00, #FFA500);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.user-menu-card:hover .user-menu-card-icon::after {
+  opacity: 0.5;
+}
+
+.user-menu-card-icon i {
+  font-size: 1.6rem;
+  color: #FF7A00;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.user-menu-card:hover .user-menu-card-icon {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  transform: rotate(10deg) scale(1.1);
+}
+
+.user-menu-card:hover .user-menu-card-icon i {
+  color: #fff;
+}
+
+.user-menu-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-menu-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #fff;
+}
+
+.user-menu-card-desc {
+  font-size: 0.85rem;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-menu-card-arrow {
+  color: #FF7A00;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.3s ease;
+}
+
+.user-menu-card:hover .user-menu-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Badge */
+.badge {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA500 100%);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Logout Card */
+.user-menu-card.logout {
+  border-color: rgba(255, 68, 68, 0.3);
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.05) 0%, rgba(255, 68, 68, 0.02) 100%);
+}
+
+.user-menu-card.logout:hover {
+  border-color: #ff4444;
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.15) 0%, rgba(255, 68, 68, 0.05) 100%);
+  box-shadow: 0 15px 40px rgba(255, 68, 68, 0.3);
+}
+
+.user-menu-card.logout .user-menu-card-icon {
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.15) 0%, rgba(255, 68, 68, 0.05) 100%);
+}
+
+.user-menu-card.logout .user-menu-card-icon::after {
+  background: linear-gradient(135deg, #ff4444, #ff6666);
+}
+
+.user-menu-card.logout .user-menu-card-icon i {
+  color: #ff4444;
+}
+
+.user-menu-card.logout:hover .user-menu-card-icon {
+  background: linear-gradient(135deg, #ff4444 0%, #ff6666 100%);
+}
+
+.user-menu-card.logout .user-menu-card-title {
+  color: #ff4444;
+}
+
+/* Admin Card */
+.user-menu-card.admin {
+  border-color: rgba(255, 122, 0, 0.5);
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 122, 0, 0.05) 100%);
+}
+
+.user-menu-card.admin:hover {
+  border-color: #FF7A00;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 122, 0, 0.1) 100%);
+  box-shadow: 0 15px 40px rgba(255, 122, 0, 0.4);
+}
+
+.user-menu-card.admin .user-menu-card-title {
+  color: #FF7A00;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .user-menu-container {
+    padding: 20px 15px;
+  }
+
+  .user-profile-section {
+    padding: 30px 20px;
+  }
+
+  .user-profile-avatar {
+    width: 100px;
+    height: 100px;
+  }
+
+  .user-profile-name {
+    font-size: 1.5rem;
+  }
+
+  .user-profile-stats {
+    gap: 20px;
+  }
+
+  .user-profile-stat-value {
+    font-size: 1.4rem;
+  }
+
+  .user-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-section-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .quick-actions {
+    flex-wrap: wrap;
+  }
+
+  .achievements-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+
+  .analytics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rewards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .quick-settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .friends-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tips-track {
+    flex-direction: column;
+  }
+
+  .tip-card {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-menu-card {
+    padding: 16px;
+  }
+
+  .user-menu-card-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .user-menu-card-icon i {
+    font-size: 1.4rem;
+  }
+
+  .user-profile-stats {
+    gap: 15px;
+  }
+
+  .favorites-grid {
+    flex-direction: column;
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-cards {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="user-menu-container">
+  <!-- Header -->
+  <div class="user-menu-header">
+    <h1>قائمتي</h1>
+    <p>مرحباً بك في لوحة التحكم الشخصية</p>
+    <div class="header-actions">
+      <button class="featured-post-btn" onclick="openFeaturedPostModal()">
+        <i class="fas fa-star"></i> منشور مميز
+      </button>
+      <button class="verification-btn" onclick="openVerificationModal()">
+        <i class="fas fa-check-circle"></i> توثيق الحساب
+      </button>
+      <a href="/store-owner-join/" class="store-owner-btn">
+        <i class="fas fa-store"></i> امتلك متجر
+      </a>
+      <a href="/office-owner-join/" class="office-owner-btn">
+        <i class="fas fa-building"></i> امتلك مكتب عقاري
+      </a>
+      <a href="/service-owner-join/" class="service-owner-btn">
+        <i class="fas fa-concierge-bell"></i> امتلك خدمات
+      </a>
+      <a href="/medical-owner-join/" class="medical-owner-btn">
+        <i class="fas fa-hospital"></i> امتلك مؤسسة صحية
+      </a>
+      <a href="/gym-owner-join/" class="gym-owner-btn">
+        <i class="fas fa-dumbbell"></i> امتلك نادي رياضي
+      </a>
+      <a href="/course-owner-join/" class="course-owner-btn">
+        <i class="fas fa-graduation-cap"></i> امتلك مؤسسة دورات تدريبية
+      </a>
+      <a href="/education-owner-join/" class="education-owner-btn">
+        <i class="fas fa-school"></i> امتلك مؤسسة تعليمية
+      </a>
+      <a href="/activity-owner-join/" class="activity-owner-btn">
+        <i class="fas fa-calendar-alt"></i> امتلك مؤسسات نشاطات
+      </a>
+      <a href="/travel-owner-join/" class="travel-owner-btn">
+        <i class="fas fa-plane"></i> امتلك شركة سفر وسياحة
+      </a>
+      <a href="/hotel-owner-join/" class="hotel-owner-btn">
+        <i class="fas fa-hotel"></i> امتلك فندق
+      </a>
+      <a href="/resort-owner-join/" class="resort-owner-btn">
+        <i class="fas fa-umbrella-beach"></i> امتلك منتجع
+      </a>
+      <a href="/salon-owner-join/" class="salon-owner-btn">
+        <i class="fas fa-cut"></i> امتلك صالون تجميل
+      </a>
+      <a href="/job-owner-join/" class="job-owner-btn">
+        <i class="fas fa-briefcase"></i> امتلك مؤسسة توفر فرص عمل
+      </a>
+      <a href="/my-dashboards/" class="my-dashboards-btn">
+        <i class="fas fa-th-large"></i> لوحاتي
+      </a>
+    </div>
+  </div>
+
+  <!-- Featured Post Modal -->
+  <div class="featured-post-modal" id="featuredPostModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-star"></i> منشور مميز</h3>
+        <button class="modal-close" onclick="closeFeaturedPostModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="featured-post-form">
+          <div class="form-group">
+            <label><i class="fas fa-clock"></i> اختر المدة</label>
+            <div class="duration-options">
+              <button class="duration-btn" data-days="1" onclick="selectDuration(1)">
+                <span class="duration-badge">1 يوم</span>
+                <span class="duration-price">5,000 د.ع</span>
+              </button>
+              <button class="duration-btn" data-days="3" onclick="selectDuration(3)">
+                <span class="duration-badge">3 أيام</span>
+                <span class="duration-price">12,000 د.ع</span>
+              </button>
+              <button class="duration-btn" data-days="7" onclick="selectDuration(7)">
+                <span class="duration-badge">7 أيام</span>
+                <span class="duration-price">25,000 د.ع</span>
+              </button>
+              <button class="duration-btn" data-days="30" onclick="selectDuration(30)">
+                <span class="duration-badge">30 يوم</span>
+                <span class="duration-price">80,000 د.ع</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label><i class="fas fa-credit-card"></i> طريقة الدفع</label>
+            <div class="payment-methods">
+              <button class="payment-btn active" data-method="wallet" onclick="selectPayment('wallet')">
+                <i class="fas fa-wallet"></i>
+                <span>المحفظة</span>
+                <span class="payment-balance">الرصيد: 150,000 د.ع</span>
+              </button>
+              <button class="payment-btn" data-method="zaincash" onclick="selectPayment('zaincash')">
+                <i class="fas fa-mobile-alt"></i>
+                <span>زين كاش</span>
+              </button>
+              <button class="payment-btn" data-method="mastercard" onclick="selectPayment('mastercard')">
+                <i class="fas fa-credit-card"></i>
+                <span>ماستركارد</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-link"></i> رابط المنشور</label>
+            <input type="text" class="featured-post-input" placeholder="أدخل رابط المنشور..." id="featuredPostUrl">
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-align-left"></i> وصف ترويجي (اختياري)</label>
+            <textarea class="featured-post-textarea" placeholder="أضف وصفاً ترويجياً لمنشورك..." rows="3" id="featuredPostDesc"></textarea>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-item">
+              <span>المدة:</span>
+              <span id="summaryDuration">-</span>
+            </div>
+            <div class="summary-item">
+              <span>السعر:</span>
+              <span id="summaryPrice">-</span>
+            </div>
+            <div class="summary-item">
+              <span>طريقة الدفع:</span>
+              <span id="summaryPayment">-</span>
+            </div>
+            <div class="summary-total">
+              <span>المجموع:</span>
+              <span id="summaryTotal">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeFeaturedPostModal()">إلغاء</button>
+        <button class="btn-confirm" onclick="processFeaturedPost()">تأكيد الدفع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-modal" id="successModal">
+    <div class="modal-content success-content">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>تم بنجاح!</h3>
+      <p>تم تفعيل منشورك المميز بنجاح</p>
+      <button class="btn-close" onclick="closeSuccessModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Verification Modal -->
+  <div class="verification-modal" id="verificationModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-check-circle"></i> توثيق الحساب</h3>
+        <button class="modal-close" onclick="closeVerificationModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="verification-form">
+          <div class="verification-info">
+            <i class="fas fa-info-circle"></i>
+            <p>توثيق حسابك يمنحك شارة توثيق خاصة، ويزيد من مصداقيتك لدى المستخدمين، ويعطيك الأولوية في العرض.</p>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-award"></i> اختر مستوى التوثيق</label>
+            <div class="verification-levels">
+              <button class="verification-level-btn" data-level="basic" onclick="selectVerificationLevel('basic')">
+                <div class="level-icon"><i class="fas fa-user"></i></div>
+                <div class="level-title">أساسي</div>
+                <div class="level-price">10,000 د.ع</div>
+                <div class="level-features">
+                  <span><i class="fas fa-check"></i> شارة توثيق</span>
+                  <span><i class="fas fa-check"></i> أولوية عرض</span>
+                </div>
+              </button>
+              <button class="verification-level-btn" data-level="pro" onclick="selectVerificationLevel('pro')">
+                <div class="level-icon"><i class="fas fa-star"></i></div>
+                <div class="level-title">احترافي</div>
+                <div class="level-price">25,000 د.ع</div>
+                <div class="level-features">
+                  <span><i class="fas fa-check"></i> شارة توثيق ذهبية</span>
+                  <span><i class="fas fa-check"></i> أولوية قصوى</span>
+                  <span><i class="fas fa-check"></i> دعم فني مخصص</span>
+                </div>
+              </button>
+              <button class="verification-level-btn" data-level="business" onclick="selectVerificationLevel('business')">
+                <div class="level-icon"><i class="fas fa-building"></i></div>
+                <div class="level-title">أعمال</div>
+                <div class="level-price">50,000 د.ع</div>
+                <div class="level-features">
+                  <span><i class="fas fa-check"></i> شارة توثيق ماسية</span>
+                  <span><i class="fas fa-check"></i> أولوية قصوى</span>
+                  <span><i class="fas fa-check"></i> دعم فني VIP</span>
+                  <span><i class="fas fa-check"></i> إحصائيات متقدمة</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-credit-card"></i> طريقة الدفع</label>
+            <div class="payment-methods">
+              <button class="payment-btn active" data-method="wallet" onclick="selectVerificationPayment('wallet')">
+                <i class="fas fa-wallet"></i>
+                <span>المحفظة</span>
+                <span class="payment-balance">الرصيد: 150,000 د.ع</span>
+              </button>
+              <button class="payment-btn" data-method="zaincash" onclick="selectVerificationPayment('zaincash')">
+                <i class="fas fa-mobile-alt"></i>
+                <span>زين كاش</span>
+              </button>
+              <button class="payment-btn" data-method="mastercard" onclick="selectVerificationPayment('mastercard')">
+                <i class="fas fa-credit-card"></i>
+                <span>ماستركارد</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-id-card"></i> المستندات المطلوبة</label>
+            <div class="document-upload">
+              <div class="upload-item">
+                <div class="upload-label">
+                  <i class="fas fa-camera"></i>
+                  <span>صورة الهوية</span>
+                </div>
+                <input type="file" accept="image/*" class="upload-input" id="idCardUpload">
+                <button class="upload-btn" onclick="document.getElementById('idCardUpload').click()">
+                  <i class="fas fa-upload"></i> رفع
+                </button>
+              </div>
+              <div class="upload-item">
+                <div class="upload-label">
+                  <i class="fas fa-user"></i>
+                  <span>صورة شخصية</span>
+                </div>
+                <input type="file" accept="image/*" class="upload-input" id="selfieUpload">
+                <button class="upload-btn" onclick="document.getElementById('selfieUpload').click()">
+                  <i class="fas fa-upload"></i> رفع
+                </button>
+              </div>
+              <div class="upload-item">
+                <div class="upload-label">
+                  <i class="fas fa-file-alt"></i>
+                  <span>إثبات العنوان (اختياري)</span>
+                </div>
+                <input type="file" accept="image/*,.pdf" class="upload-input" id="addressUpload">
+                <button class="upload-btn" onclick="document.getElementById('addressUpload').click()">
+                  <i class="fas fa-upload"></i> رفع
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-comment"></i> ملاحظات إضافية (اختياري)</label>
+            <textarea class="featured-post-textarea" placeholder="أضف أي ملاحظات إضافية..." rows="3" id="verificationNotes"></textarea>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-item">
+              <span>مستوى التوثيق:</span>
+              <span id="verificationLevelSummary">-</span>
+            </div>
+            <div class="summary-item">
+              <span>الرسوم:</span>
+              <span id="verificationPriceSummary">-</span>
+            </div>
+            <div class="summary-item">
+              <span>طريقة الدفع:</span>
+              <span id="verificationPaymentSummary">-</span>
+            </div>
+            <div class="summary-item">
+              <span>المستندات:</span>
+              <span id="verificationDocsSummary">0/3</span>
+            </div>
+            <div class="summary-total">
+              <span>المجموع:</span>
+              <span id="verificationTotalSummary">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeVerificationModal()">إلغاء</button>
+        <button class="btn-confirm" onclick="processVerification()">تأكيد التوثيق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verification Success Modal -->
+  <div class="success-modal" id="verificationSuccessModal">
+    <div class="modal-content success-content">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>تم تقديم الطلب!</h3>
+      <p>تم تقديم طلب توثيق حسابك بنجاح. سيتم مراجعته خلال 24-48 ساعة.</p>
+      <button class="btn-close" onclick="closeVerificationSuccessModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-container">
+    <input type="text" class="search-input" placeholder="🔍 ابحث في قائتي..." id="menuSearch">
+    <i class="fas fa-search search-icon"></i>
+  </div>
+
+  <!-- Quick Settings Section -->
+  <div class="quick-settings-section">
+    <div class="quick-settings-header">
+      <h3><i class="fas fa-sliders-h"></i> الإعدادات السريعة</h3>
+      <a href="{% url 'user_settings' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">الإعدادات الكاملة</a>
+    </div>
+    <div class="quick-settings-grid">
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-bell"></i> الإشعارات
+        </div>
+        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-volume-up"></i> الصوت
+        </div>
+        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-video"></i> الفيديو التلقائي
+        </div>
+        <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-moon"></i> الوضع المظلم
+        </div>
+        <div class="toggle-switch" onclick="toggleTheme(); this.classList.toggle('active')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Friends Section -->
+  <div class="friends-section">
+    <div class="friends-header">
+      <h3><i class="fas fa-user-friends"></i> الأصدقاء المتصلين</h3>
+      <a href="{% url 'user_explore' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="friends-grid">
+      <div class="friend-item">
+        <div class="friend-avatar">أ</div>
+        <div class="friend-name">أحمد</div>
+        <div class="friend-status">متصل</div>
+      </div>
+      <div class="friend-item">
+        <div class="friend-avatar">س</div>
+        <div class="friend-name">سارة</div>
+        <div class="friend-status">متصل</div>
+      </div>
+      <div class="friend-item">
+        <div class="friend-avatar">م</div>
+        <div class="friend-name">محمد</div>
+        <div class="friend-status">متصل</div>
+      </div>
+      <div class="friend-item">
+        <div class="friend-avatar">خ</div>
+        <div class="friend-name">خالد</div>
+        <div class="friend-status">مشغول</div>
+      </div>
+      <div class="friend-item">
+        <div class="friend-avatar">ن</div>
+        <div class="friend-name">نور</div>
+        <div class="friend-status">متصل</div>
+      </div>
+      <div class="friend-item">
+        <div class="friend-avatar">ع</div>
+        <div class="friend-name">علي</div>
+        <div class="friend-status">غير متاح</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Messages Section -->
+  <div class="quick-messages-section">
+    <div class="quick-messages-header">
+      <h3><i class="fas fa-envelope"></i> الرسائل السريعة</h3>
+      <a href="{% url 'user_chats' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="quick-messages-list">
+      <div class="quick-message-item">
+        <div class="quick-message-avatar">أ</div>
+        <div class="quick-message-content">
+          <div class="quick-message-name">أحمد محمد</div>
+          <div class="quick-message-preview">كيف حالك؟ لقد رأيت منشورك الجديد...</div>
+        </div>
+        <div class="quick-message-time">منذ 5 دقائق</div>
+        <div class="quick-message-unread"></div>
+      </div>
+      <div class="quick-message-item">
+        <div class="quick-message-avatar">س</div>
+        <div class="quick-message-content">
+          <div class="quick-message-name">سارة علي</div>
+          <div class="quick-message-preview">شكراً على...</div>
+        </div>
+        <div class="quick-message-time">منذ 15 دقيقة</div>
+      </div>
+      <div class="quick-message-item">
+        <div class="quick-message-avatar">م</div>
+        <div class="quick-message-content">
+          <div class="quick-message-name">محمد حسن</div>
+          <div class="quick-message-preview">ممتاز لك...</div>
+        </div>
+        <div class="quick-message-time">منذ ساعة</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Stats Section -->
+  <div class="detailed-stats-section">
+    <div class="detailed-stats-header">
+      <h3><i class="fas fa-chart-bar"></i> الإحصائيات التفصيلية</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض التفاصيل</a>
+    </div>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-eye"></i></div>
+        <div class="stat-card-value">5,678</div>
+        <div class="stat-card-label">المشاهدات الشهر</div>
+        <div class="stat-card-trend up">▲ 18%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-heart"></i></div>
+        <div class="stat-card-value">1,234</div>
+        <div class="stat-card-label">الإعجابات الشهر</div>
+        <div class="stat-card-trend up">▲ 12%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-share"></i></div>
+        <div class="stat-card-value">456</div>
+        <div class="stat-card-label">المشاركات الشهر</div>
+        <div class="stat-card-trend up">▲ 8%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-card-value">123</div>
+        <div class="stat-card-label">متابعون جدد</div>
+        <div class="stat-card-trend up">▲ 15%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-comments"></i></div>
+        <div class="stat-card-value">89</div>
+        <div class="stat-card-label">رسائل جديدة</div>
+        <div class="stat-card-trend down">▼ 5%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-bookmark"></i></div>
+        <div class="stat-card-value">234</div>
+        <div class="stat-card-label">محفوظات جديدة</div>
+        <div class="stat-card-trend up">▲ 22%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-card-value" id="verificationStatus">غير موثق</div>
+        <div class="stat-card-label">حالة التوثيق</div>
+        <div class="stat-card-action" onclick="openVerificationModal()">توثيق</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level & Points Section -->
+  <div class="level-section">
+    <div class="level-header">
+      <div class="level-info">
+        <div class="level-badge" id="levelBadge">5</div>
+        <div class="level-text">
+          <h3>المستوى 5</h3>
+          <p>متقدم</p>
+        </div>
+      </div>
+      <div class="points-display">
+        <div class="points-value" id="pointsValue">2,450</div>
+        <div class="points-label">نقطة</div>
+      </div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar">
+        <div class="progress-bar-fill" id="progressFill" style="width: 65%;"></div>
+      </div>
+      <div class="progress-bar-text">
+        <span>2,450 / 3,000 نقطة</span>
+        <span>65%</span>
+      </div>
+    </div>
+    <div class="rewards-grid">
+      <div class="reward-item" title="شارة مميزة">
+        <i class="fas fa-medal"></i>
+        <span>شارة</span>
+      </div>
+      <div class="reward-item" title="سمة حصرية">
+        <i class="fas fa-palette"></i>
+        <span>سمة</span>
+      </div>
+      <div class="reward-item" title="إيموجي خاص">
+        <i class="fas fa-smile"></i>
+        <span>إيموجي</span>
+      </div>
+      <div class="reward-item" title="قسيمة خصم">
+        <i class="fas fa-ticket-alt"></i>
+        <span>قسيمة</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Section -->
+  <div class="analytics-section">
+    <div class="analytics-header">
+      <h3><i class="fas fa-chart-line"></i> التحليلات</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض التفاصيل</a>
+    </div>
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <div class="analytics-card-value">1,234</div>
+        <div class="analytics-card-label">المشاهدات</div>
+        <div class="analytics-card-trend up">▲ 12%</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-value">89</div>
+        <div class="analytics-card-label">التفاعلات</div>
+        <div class="analytics-card-trend up">▲ 8%</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-value">45</div>
+        <div class="analytics-card-label">المشاركات</div>
+        <div class="analytics-card-trend down">▼ 3%</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-value">7.8</div>
+        <div class="analytics-card-label">معدل التفاعل</div>
+        <div class="analytics-card-trend up">▲ 5%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Goals Section -->
+  <div class="goals-section">
+    <div class="goals-header">
+      <h3><i class="fas fa-bullseye"></i> أهداف الشهر</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">إضافة هدف</a>
+    </div>
+    <div class="goals-list">
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">نشر 30 منشور</div>
+          <span class="goal-badge">75%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 75%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>22 / 30 منشور</span>
+          <span>8 متبقي</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">كسب 500 متابع</div>
+          <span class="goal-badge">60%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 60%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>300 / 500 متابع</span>
+          <span>200 متبقي</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">تفاعل 1000 مرة</div>
+          <span class="goal-badge">40%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 40%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>400 / 1000 تفاعل</span>
+          <span>600 متبقي</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <div class="tips-section">
+    <div class="tips-header">
+      <h3><i class="fas fa-lightbulb"></i> نصائح وأفكار</h3>
+      <div class="tips-nav">
+        <button class="tips-nav-btn" onclick="scrollTips(-1)"><i class="fas fa-chevron-right"></i></button>
+        <button class="tips-nav-btn" onclick="scrollTips(1)"><i class="fas fa-chevron-left"></i></button>
+      </div>
+    </div>
+    <div class="tips-carousel">
+      <div class="tips-track" id="tipsTrack">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-camera"></i></div>
+          <div class="tip-title">تحسين الصور</div>
+          <div class="tip-desc">استخدم إضاءة طبيعية وزواياً متنوعة لجذب المزيد من المشاهدات</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-clock"></i></div>
+          <div class="tip-title">أوقات النشر</div>
+          <div class="tip-desc">انشر في أوقات الذروة والمساء للحصول على أفضل تفاعل</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-hashtag"></i></div>
+          <div class="tip-title">استخدام الهاشتاجات</div>
+          <div class="tip-desc">استخدم 3-5 هاشتاجات ذات صلة لزيادة الوصول</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-comments"></i></div>
+          <div class="tip-title">التفاعل مع المتابعين</div>
+          <div class="tip-desc">رد على التعليقات وشارك في النقاشات لبناء مجتمع نشط</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminders Section -->
+  <div class="reminders-section">
+    <div class="reminders-header">
+      <h3><i class="fas fa-tasks"></i> التذكيرات</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">إضافة تذكير</a>
+    </div>
+    <div class="reminders-list">
+      <div class="reminder-item" onclick="this.classList.toggle('completed')">
+        <div class="reminder-checkbox" onclick="event.stopPropagation(); this.classList.toggle('checked')"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">نشر قصة جديدة</div>
+          <div class="reminder-time">اليوم 5:00 مساءً</div>
+        </div>
+      </div>
+      <div class="reminder-item" onclick="this.classList.toggle('completed')">
+        <div class="reminder-checkbox" onclick="event.stopPropagation(); this.classList.toggle('checked')"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">مراجعة الإحصائيات</div>
+          <div class="reminder-time">غداً 10:00 صباحاً</div>
+        </div>
+      </div>
+      <div class="reminder-item" onclick="this.classList.toggle('completed')">
+        <div class="reminder-checkbox" onclick="event.stopPropagation(); this.classList.toggle('checked')"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">الرد على الرسائل</div>
+          <div class="reminder-time">الجمعة 2:00 مساءً</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Section -->
+  <div class="schedule-section">
+    <div class="schedule-header">
+      <h3><i class="fas fa-calendar-check"></i> جدولي</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">إضافة مهمة</a>
+    </div>
+    <div class="schedule-days">
+      <div class="schedule-day">الأحد</div>
+      <div class="schedule-day">الإثنين</div>
+      <div class="schedule-day active">الثلاثاء</div>
+      <div class="schedule-day">الأربعاء</div>
+      <div class="schedule-day">الخميس</div>
+      <div class="schedule-day">الجمعة</div>
+      <div class="schedule-day">السبت</div>
+    </div>
+    <div class="schedule-timeline">
+      <div class="schedule-item">
+        <div class="schedule-time">9:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">اجتماع الفريق</div>
+          <div class="schedule-duration">ساعة واحدة</div>
+        </div>
+        <div class="schedule-status completed"></div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">11:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">مراجعة المشروع</div>
+          <div class="schedule-duration">ساعتين</div>
+        </div>
+        <div class="schedule-status pending"></div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">14:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">بث مباشر</div>
+          <div class="schedule-duration">ساعة واحدة</div>
+        </div>
+        <div class="schedule-status"></div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">16:00</div>
+        <div class="schedule-content">
+          <div class="schedule-title">إنشاء محتوى</div>
+          <div class="schedule-duration">ساعتين</div>
+        </div>
+        <div class="schedule-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Section -->
+  <div class="user-profile-section">
+    <a href="{% url 'user_profile' request.user.username %}" class="user-profile-avatar">
+      {% if user.user_profile.profile_image %}
+        <img src="{{ user.user_profile.profile_image.url }}" alt="">
+      {% elif user.broker_profile.profile_image %}
+        <img src="{{ user.broker_profile.profile_image.url }}" alt="">
+      {% else %}
+        <div class="avatar-initial">{{ user.username|first|upper }}</div>
+      {% endif %}
+    </a>
+    <div class="user-profile-name">{{ user.get_full_name|default:user.username }}</div>
+    <div class="user-profile-username">@{{ user.username }}</div>
+    <div class="user-profile-status" onclick="changeStatus()">متصل الآن</div>
+    <div class="verification-badge-wrapper">
+      <div class="verification-badge unverified" id="verificationBadge">
+        <i class="fas fa-times-circle"></i>
+        <span>غير موثق</span>
+      </div>
+      <button class="verify-account-btn" onclick="openVerificationModal()">
+        <i class="fas fa-check-circle"></i> وثق حسابك
+      </button>
+    </div>
+    <div class="user-profile-stats">
+      <div class="user-profile-stat" onclick="location.href='{% url 'user_feed' %}'">
+        <div class="user-profile-stat-value" id="stat-posts">0</div>
+        <div class="user-profile-stat-label">منشورات</div>
+      </div>
+      <div class="user-profile-stat" onclick="location.href='{% url 'user_profile' request.user.username %}'">
+        <div class="user-profile-stat-value" id="stat-followers">0</div>
+        <div class="user-profile-stat-label">متابعين</div>
+      </div>
+      <div class="user-profile-stat" onclick="location.href='{% url 'user_explore' %}'">
+        <div class="user-profile-stat-value" id="stat-following">0</div>
+        <div class="user-profile-stat-label">يتابع</div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <a href="#" onclick="event.preventDefault();window.dalalOpenStoryCreate?window.dalalOpenStoryCreate():location.href='{% url 'home' %}';" class="quick-action-btn">
+        <i class="fas fa-plus"></i> قصة جديدة
+      </a>
+      <a href="{% url 'user_settings' %}" class="quick-action-btn">
+        <i class="fas fa-cog"></i> الإعدادات
+      </a>
+      <a href="{% url 'notification_center' %}" class="quick-action-btn">
+        <i class="fas fa-bell"></i> الإشعارات
+      </a>
+    </div>
+  </div>
+
+  <!-- Achievements Section -->
+  <div class="achievements-section">
+    <div class="achievements-header">
+      <h3><i class="fas fa-trophy"></i> الإنجازات</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="achievements-grid">
+      <div class="achievement-item" title="أول منشور">
+        <div class="achievement-icon"><i class="fas fa-pen"></i></div>
+        <div class="achievement-name">أول منشور</div>
+      </div>
+      <div class="achievement-item" title="100 متابع">
+        <div class="achievement-icon"><i class="fas fa-users"></i></div>
+        <div class="achievement-name">100 متابع</div>
+      </div>
+      <div class="achievement-item" title="نشط لمدة أسبوع">
+        <div class="achievement-icon"><i class="fas fa-fire"></i></div>
+        <div class="achievement-name">نشط أسبوع</div>
+      </div>
+      <div class="achievement-item" title="نجم المجتمع">
+        <div class="achievement-icon"><i class="fas fa-star"></i></div>
+        <div class="achievement-name">نجم المجتمع</div>
+      </div>
+      <div class="achievement-item" title="محترف المحتوى">
+        <div class="achievement-icon"><i class="fas fa-crown"></i></div>
+        <div class="achievement-name">محترف</div>
+      </div>
+      <div class="achievement-item" title="صديق الجميع">
+        <div class="achievement-icon"><i class="fas fa-heart"></i></div>
+        <div class="achievement-name">صديق</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommendations Section -->
+  <div class="recommendations-section">
+    <div class="recommendations-header">
+      <h3><i class="fas fa-magic"></i> التوصيات</h3>
+      <a href="{% url 'user_explore' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">المزيد</a>
+    </div>
+    <div class="recommendations-list">
+      <div class="recommendation-item">
+        <div class="recommendation-avatar">أ</div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">أحمد محمد</div>
+          <div class="recommendation-desc">قد يعجبك محتواه</div>
+        </div>
+        <button class="recommendation-action">متابعة</button>
+      </div>
+      <div class="recommendation-item">
+        <div class="recommendation-avatar">س</div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">سارة علي</div>
+          <div class="recommendation-desc">نشط جداً في مجالك</div>
+        </div>
+        <button class="recommendation-action">متابعة</button>
+      </div>
+      <div class="recommendation-item">
+        <div class="recommendation-avatar">م</div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">محمد حسن</div>
+          <div class="recommendation-desc">قريب من اهتماتك</div>
+        </div>
+        <button class="recommendation-action">متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Events Section -->
+  <div class="events-section">
+    <div class="events-header">
+      <h3><i class="fas fa-calendar-alt"></i> الأحداث القادمة</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="events-list">
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">15</div>
+          <div class="event-date-month">ديسمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title">بث مباشر خاص</div>
+          <div class="event-time">8:00 مساءً</div>
+        </div>
+      </div>
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">20</div>
+          <div class="event-date-month">ديسمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title"> meetup المجتمع</div>
+          <div class="event-time">5:00 مساءً</div>
+        </div>
+      </div>
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">25</div>
+          <div class="event-date-month">ديسمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title">تحدي الإبداع</div>
+          <div class="event-time">10:00 صباحاً</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity Section -->
+  <div class="recent-activity-section">
+    <div class="activity-header">
+      <h3><i class="fas fa-clock"></i> النشاط الحديث</h3>
+      <a href="{% url 'user_activity' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="activity-list">
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">أحببت منشوراً جديداً</div>
+          <div class="activity-time">منذ 5 دقائق</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-comment"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">علقت على منشور</div>
+          <div class="activity-time">منذ 15 دقيقة</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">بدأت متابعة مستخدم جديد</div>
+          <div class="activity-time">منذ ساعة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Section -->
+  <div class="favorites-section">
+    <div class="favorites-header">
+      <h3><i class="fas fa-star"></i> المفضلة</h3>
+      <a href="{% url 'user_saved' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="favorites-grid">
+      <a href="{% url 'user_feed' %}" class="favorite-item">
+        <i class="fas fa-newspaper"></i> الخلاصة
+      </a>
+      <a href="{% url 'user_chats' %}" class="favorite-item">
+        <i class="fas fa-comments"></i> رسائلي
+      </a>
+      <a href="{% url 'notification_center' %}" class="favorite-item">
+        <i class="fas fa-bell"></i> الإشعارات
+      </a>
+      <a href="{% url 'user_saved' %}" class="favorite-item">
+        <i class="fas fa-star"></i> المحفوظات
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Notes Section -->
+  <div class="favorites-section">
+    <div class="favorites-header">
+      <h3><i class="fas fa-sticky-note"></i> ملاحظات سريعة</h3>
+      <a href="{% url 'user_notes' %}" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="quick-notes-list">
+      <div class="quick-note-item">
+        <div class="quick-note-content">
+          <textarea class="quick-note-textarea" placeholder="اكتب ملاحظة سريعة..." rows="2"></textarea>
+        </div>
+        <button class="quick-note-save"><i class="fas fa-check"></i></button>
+      </div>
+      <div class="quick-note-item">
+        <div class="quick-note-content">
+          <div class="quick-note-text">اجتماع مهم مع فريق العمل - الأحد 3 مساءً</div>
+        </div>
+        <button class="quick-note-delete"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="quick-note-item">
+        <div class="quick-note-content">
+          <div class="quick-note-text">إرسال تقرير أداء الأسبوع</div>
+        </div>
+        <button class="quick-note-delete"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Metrics Section -->
+  <div class="detailed-stats-section">
+    <div class="detailed-stats-header">
+      <h3><i class="fas fa-tachometer-alt"></i> مؤشرات الأداء</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض التفاصيل</a>
+    </div>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+        <div class="stat-card-value">85%</div>
+        <div class="stat-card-label">معدل الاستجابة</div>
+        <div class="stat-card-trend up">▲ 5%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-fire"></i></div>
+        <div class="stat-card-value">12</div>
+        <div class="stat-card-label">أيام متتالية</div>
+        <div class="stat-card-trend up">▲ 2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-star"></i></div>
+        <div class="stat-card-value">4.8</div>
+        <div class="stat-card-label">متوسط التقييم</div>
+        <div class="stat-card-trend up">▲ 0.3</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-medal"></i></div>
+        <div class="stat-card-value">3</div>
+        <div class="stat-card-label">إنجازات هذا الشهر</div>
+        <div class="stat-card-trend up">▲ 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenges Section -->
+  <div class="goals-section">
+    <div class="goals-header">
+      <h3><i class="fas fa-trophy"></i> التحديات النشطة</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="goals-list">
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">تحدي التواصل اليومي</div>
+          <span class="goal-badge">80%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 80%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>8 / 10 أيام</span>
+          <span>2 يوم متبقي</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">تحدي الإبداع الأسبوعي</div>
+          <span class="goal-badge">45%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 45%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>4 / 7 أيام</span>
+          <span>3 أيام متبقية</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">تحدي التفاعل</div>
+          <span class="goal-badge">30%</span>
+        </div>
+        <div class="goal-progress">
+          <div class="goal-progress-fill" style="width: 30%;"></div>
+        </div>
+        <div class="goal-stats">
+          <span>150 / 500 تفاعل</span>
+          <span>350 متبقي</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Polls Section -->
+  <div class="tips-section">
+    <div class="tips-header">
+      <h3><i class="fas fa-poll"></i> صوتيات المجتمع</h3>
+      <div class="tips-nav">
+        <button class="tips-nav-btn" onclick="scrollPolls(-1)"><i class="fas fa-chevron-right"></i></button>
+        <button class="tips-nav-btn" onclick="scrollPolls(1)"><i class="fas fa-chevron-left"></i></button>
+      </div>
+    </div>
+    <div class="tips-carousel">
+      <div class="tips-track" id="pollsTrack">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-question-circle"></i></div>
+          <div class="tip-title">ما أفضل وقت للنشر؟</div>
+          <div class="poll-options">
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 60%;"></div>
+              <span>مساءً - 60%</span>
+            </div>
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 30%;"></div>
+              <span>صباحاً - 30%</span>
+            </div>
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 10%;"></div>
+              <span>ليلً - 10%</span>
+            </div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-heart"></i></div>
+          <div class="tip-title">ما نوع المحتوى المفضل؟</div>
+          <div class="poll-options">
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 45%;"></div>
+              <span>صور - 45%</span>
+            </div>
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 35%;"></div>
+              <span>فيديو - 35%</span>
+            </div>
+            <div class="poll-option">
+              <div class="poll-bar" style="width: 20%;"></div>
+              <span>نصوص - 20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishlist Section -->
+  <div class="recommendations-section">
+    <div class="recommendations-header">
+      <h3><i class="fas fa-heart"></i> قائمة الرغبات</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="recommendations-list">
+      <div class="recommendation-item">
+        <div class="recommendation-avatar"><i class="fas fa-home"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">شقة في بغداد</div>
+          <div class="recommendation-desc">3 غرف نوم، 200 م²</div>
+        </div>
+        <button class="recommendation-action">إزالة</button>
+      </div>
+      <div class="recommendation-item">
+        <div class="recommendation-avatar"><i class="fas fa-car"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">سيارة مرسيدس</div>
+          <div class="recommendation-desc">2024، 50,000 كم</div>
+        </div>
+        <button class="recommendation-action">إزالة</button>
+      </div>
+      <div class="recommendation-item">
+        <div class="recommendation-avatar"><i class="fas fa-laptop"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">لابتوب ماك بوك</div>
+          <div class="recommendation-desc">Core i7، 16GB RAM</div>
+        </div>
+        <button class="recommendation-action">إزالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Posts Section -->
+  <div class="events-section">
+    <div class="events-header">
+      <h3><i class="fas fa-fire"></i> منشوراتي المميزة</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="events-list">
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">10</div>
+          <div class="event-date-month">نوفمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title">نصائح للنجاح في العمل</div>
+          <div class="event-time">1,234 مشاهدة</div>
+        </div>
+      </div>
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">5</div>
+          <div class="event-date-month">نوفمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title">رحلتي إلى أربيل</div>
+          <div class="event-time">892 مشاهدة</div>
+        </div>
+      </div>
+      <div class="event-item">
+        <div class="event-date">
+          <div class="event-date-day">1</div>
+          <div class="event-date-month">نوفمبر</div>
+        </div>
+        <div class="event-content">
+          <div class="event-title">أفضل 5 تطبيقات 2024</div>
+          <div class="event-time">567 مشاهدة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MUQ Workers Section -->
+  <div class="muq-section">
+    <div class="muq-header">
+      <h3><i class="fas fa-hard-hat"></i> MUQ - العمال</h3>
+      <p>استأجر عمالاً محترفين لمشاريعك</p>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="muq-workers-grid">
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">أ</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.8
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">أحمد محمد</div>
+          <div class="worker-role">بناء وتعمير</div>
+          <div class="worker-experience">5 سنوات خبرة</div>
+          <div class="worker-price">15,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('أحمد محمد', 15000, 'بناء وتعمير')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">س</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.9
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">سارة علي</div>
+          <div class="worker-role">كهرباء</div>
+          <div class="worker-experience">7 سنوات خبرة</div>
+          <div class="worker-price">20,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('سارة علي', 20000, 'كهرباء')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">م</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.7
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">محمد حسن</div>
+          <div class="worker-role">سباكة</div>
+          <div class="worker-experience">4 سنوات خبرة</div>
+          <div class="worker-price">18,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('محمد حسن', 18000, 'سباكة')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">خ</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.6
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">خالد أحمد</div>
+          <div class="worker-role">نجارة</div>
+          <div class="worker-experience">6 سنوات خبرة</div>
+          <div class="worker-price">16,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('خالد أحمد', 16000, 'نجارة')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">ن</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.9
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">نور حسين</div>
+          <div class="worker-role">دهان</div>
+          <div class="worker-experience">3 سنوات خبرة</div>
+          <div class="worker-price">14,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('نور حسين', 14000, 'دهان')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+      <div class="muq-worker-card">
+        <div class="worker-avatar">
+          <div class="worker-initial">ع</div>
+          <div class="worker-rating">
+            <i class="fas fa-star"></i> 4.5
+          </div>
+        </div>
+        <div class="worker-info">
+          <div class="worker-name">علي محمد</div>
+          <div class="worker-role">لحام</div>
+          <div class="worker-experience">8 سنوات خبرة</div>
+          <div class="worker-price">22,000 د.ع / يوم</div>
+        </div>
+        <button class="worker-hire-btn" onclick="openWorkerHireModal('علي محمد', 22000, 'لحام')">
+          <i class="fas fa-handshake"></i> استأجر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Statistics Section -->
+  <div class="detailed-stats-section">
+    <div class="detailed-stats-header">
+      <h3><i class="fas fa-chart-pie"></i> إحصائيات العمال</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض التفاصيل</a>
+    </div>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-card-value" id="totalWorkersHired">5</div>
+        <div class="stat-card-label">إجمالي العمال المستأجرين</div>
+        <div class="stat-card-trend up">▲ 2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-money-bill-wave"></i></div>
+        <div class="stat-card-value" id="totalSpent">245,000</div>
+        <div class="stat-card-label">إجمالي الإنفاق (د.ع)</div>
+        <div class="stat-card-trend up">▲ 15%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-trophy"></i></div>
+        <div class="stat-card-value">أحمد محمد</div>
+        <div class="stat-card-label">أكثر عامل تم استئجاره</div>
+        <div class="stat-card-trend">3 مرات</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-star"></i></div>
+        <div class="stat-card-value">4.7</div>
+        <div class="stat-card-label">متوسط التقييم</div>
+        <div class="stat-card-trend up">▲ 0.2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorite Workers Section -->
+  <div class="favorites-section">
+    <div class="favorites-header">
+      <h3><i class="fas fa-heart"></i> عمالي المفضلون</h3>
+      <span class="favorites-count" id="favoritesCount">0</span>
+    </div>
+    <div class="favorites-grid" id="favoriteWorkersGrid">
+      <div class="favorite-worker-item" data-worker="أحمد محمد">
+        <div class="favorite-worker-avatar">أ</div>
+        <div class="favorite-worker-info">
+          <div class="favorite-worker-name">أحمد محمد</div>
+          <div class="favorite-worker-role">بناء وتعمير</div>
+        </div>
+        <button class="favorite-remove-btn" onclick="removeFavorite(this)"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="no-favorites" id="noFavorites" style="display: none; text-align: center; padding: 20px; color: #888;">
+      <i class="fas fa-heart" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+      <p>لا يوجد عمال مفضلين بعد</p>
+      <p style="font-size: 0.85rem;">أضف عمالاً للمفضلة بالضغط على أيقونة القلب</p>
+    </div>
+  </div>
+
+  <!-- Recent Bookings Section -->
+  <div class="recent-activity-section">
+    <div class="activity-header">
+      <h3><i class="fas fa-clock"></i> آخر الحجوزات</h3>
+      <a href="#" onclick="openBookingHistoryModal()" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض الكل</a>
+    </div>
+    <div class="activity-list">
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-hard-hat"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">أحمد محمد - بناء وتعمير</div>
+          <div class="activity-time">7 أيام • 105,000 د.ع</div>
+        </div>
+        <div class="booking-status-badge active">قيد التنفيذ</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-hard-hat"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">سارة علي - كهرباء</div>
+          <div class="activity-time">3 أيام • 60,000 د.ع</div>
+        </div>
+        <div class="booking-status-badge completed">مكتمل</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon">
+          <i class="fas fa-hard-hat"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">خالد أحمد - نجارة</div>
+          <div class="activity-time">5 أيام • 80,000 د.ع</div>
+        </div>
+        <div class="booking-status-badge cancelled">ملغي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Tasks Section -->
+  <div class="reminders-section">
+    <div class="reminders-header">
+      <h3><i class="fas fa-tasks"></i> المهام المعلقة</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">إضافة مهمة</a>
+    </div>
+    <div class="reminders-list">
+      <div class="reminder-item" onclick="this.classList.toggle('completed')">
+        <div class="reminder-checkbox" onclick="event.stopPropagation(); this.classList.toggle('checked')"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">مراجعة عمل أحمد محمد</div>
+          <div class="reminder-time">الاستحقاق: اليوم 5:00 مساءً</div>
+        </div>
+        <div class="task-status pending">قيد الانتظار</div>
+      </div>
+      <div class="reminder-item">
+        <div class="reminder-checkbox checked"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">دفع المتبقي لسارة علي</div>
+          <div class="reminder-time">الاستحقاق: أمس 10:00 صباحاً</div>
+        </div>
+        <div class="task-status completed">مكتمل</div>
+      </div>
+      <div class="reminder-item" onclick="this.classList.toggle('completed')">
+        <div class="reminder-checkbox" onclick="event.stopPropagation(); this.classList.toggle('checked')"></div>
+        <div class="reminder-content">
+          <div class="reminder-title">تقييم خالد أحمد</div>
+          <div class="reminder-time">الاستحقاق: غداً 2:00 مساءً</div>
+        </div>
+        <div class="task-status pending">قيد الانتظار</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Guide Section -->
+  <div class="tips-section">
+    <div class="tips-header">
+      <h3><i class="fas fa-book"></i> دليل استخدام سريع</h3>
+    </div>
+    <div class="tips-carousel">
+      <div class="tips-track">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-handshake"></i></div>
+          <div class="tip-title">كيفية استئجار عامل</div>
+          <div class="tip-desc">اختر العامل، حدد المدة، أدخل تفاصيل العمل، واختر طريقة الدفع</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-times-circle"></i></div>
+          <div class="tip-title">كيفية إلغاء الحجز</div>
+          <div class="tip-desc">اذهب لسجل الحجوزات، اختر الحجز، واضغط إلغاء مع سبب</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-star"></i></div>
+          <div class="tip-title">كيفية تقييم العامل</div>
+          <div class="tip-desc">بعد انتهاء العمل، افتح الحجز واضغط تقييم العامل</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-heart"></i></div>
+          <div class="tip-title">كيفية إضافة للمفضلة</div>
+          <div class="tip-desc">اضغط على أيقونة القلب في بطاقة العامل لإضافته للمفضلة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Settings Section -->
+  <div class="quick-settings-section">
+    <div class="quick-settings-header">
+      <h3><i class="fas fa-cog"></i> إعدادات العمال</h3>
+    </div>
+    <div class="quick-settings-grid">
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-bell"></i> إشعارات الحجوزات
+        </div>
+        <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-envelope"></i> إشعارات البريد
+        </div>
+        <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-search"></i> التخصص الافتراضي
+        </div>
+        <select class="featured-post-input" style="padding: 8px;">
+          <option>الكل</option>
+          <option>بناء</option>
+          <option>كهرباء</option>
+          <option>سباكة</option>
+        </select>
+      </div>
+      <div class="quick-setting-item">
+        <div class="quick-setting-label">
+          <i class="fas fa-credit-card"></i> طريقة الدفع الافتراضية
+        </div>
+        <select class="featured-post-input" style="padding: 8px;">
+          <option>المحفظة</option>
+          <option>زين كاش</option>
+          <option>ماستركارد</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offers Section -->
+  <div class="goals-section">
+    <div class="goals-header">
+      <h3><i class="fas fa-tags"></i> العروض والخصومات</h3>
+      <span class="goal-badge">3 عروض</span>
+    </div>
+    <div class="goals-list">
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">خصم 20% على البناء</div>
+          <span class="goal-badge">خصم</span>
+        </div>
+        <div class="goal-stats">
+          <span>ساري حتى: 15 ديسمبر</span>
+          <span>كود: BUILD20</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">عرض: يوم مجاني مع كل 5 أيام</div>
+          <span class="goal-badge">عرض</span>
+        </div>
+        <div class="goal-stats">
+          <span>للعمال المتميزين فقط</span>
+          <span>تلقائي</span>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-title">خصم 15% على الكهرباء</div>
+          <span class="goal-badge">خصم</span>
+        </div>
+        <div class="goal-stats">
+          <span>ساري حتى: 20 ديسمبر</span>
+          <span>كود: ELECTRIC15</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <div class="tips-section">
+    <div class="tips-header">
+      <h3><i class="fas fa-lightbulb"></i> نصائح لاستئجار العمال</h3>
+    </div>
+    <div class="tips-carousel">
+      <div class="tips-track">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-check-double"></i></div>
+          <div class="tip-title">اختيار العامل المناسب</div>
+          <div class="tip-desc">تحقق من التقييم، الخبرة، واختيارات المستخدمين الآخرين قبل الاستئجار</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div class="tip-title">ما الذي يجب التحقق منه</div>
+          <div class="tip-desc">تأكد من توفر العامل، الموقع المناسب، والسعر المناسب</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-handshake"></i></div>
+          <div class="tip-title">التعامل مع العمال</div>
+          <div class="tip-desc">كن واضح في التوقعات، واحترم مواعيد العمل، وقدّم التقييم المنصف</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon"><i class="fas fa-balance-scale"></i></div>
+          <div class="tip-title">الحقوق والواجبات</div>
+          <div class="tip-desc">احترم حقوق العامل، وحدد التوقعات بوضوح، وادفع في الوقت المحدد</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Reports Section -->
+  <div class="detailed-stats-section">
+    <div class="detailed-stats-header">
+      <h3><i class="fas fa-chart-line"></i> التقارير السريعة</h3>
+      <a href="#" style="color: #FF7A00; text-decoration: none; font-size: 0.9rem;">عرض التفاصيل</a>
+    </div>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="stat-card-value">ديسمبر</div>
+        <div class="stat-card-label">الشهر الحالي</div>
+        <div class="stat-card-trend up">▲ عمال: 3</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-coins"></i></div>
+        <div class="stat-card-value">165,000</div>
+        <div class="stat-card-label">الإنفاق الشهري (د.ع)</div>
+        <div class="stat-card-trend up">▲ 12%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-user-plus"></i></div>
+        <div class="stat-card-value">3</div>
+        <div class="stat-card-label">عمال جدد هذا الشهر</div>
+        <div class="stat-card-trend">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon"><i class="fas fa-exchange-alt"></i></div>
+        <div class="stat-card-value">+18%</div>
+        <div class="stat-card-label">مقارنة مع نوفمبر</div>
+        <div class="stat-card-trend up">تحسن</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Section -->
+  <div class="recommendations-section">
+    <div class="recommendations-header">
+      <h3><i class="fas fa-headset"></i> دعم فني سريع</h3>
+    </div>
+    <div class="recommendations-list">
+      <div class="recommendation-item" onclick="alert('سيتم فتح المحادثة مع الدعم الفني')">
+        <div class="recommendation-avatar"><i class="fas fa-comments"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">محادثة مع الدعم</div>
+          <div class="recommendation-desc">تواصل معنا مباشرة</div>
+        </div>
+        <button class="recommendation-action">محادثة</button>
+      </div>
+      <div class="recommendation-item" onclick="alert('سيتم فتح الأسئلة الشائعة')">
+        <div class="recommendation-avatar"><i class="fas fa-question-circle"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">الأسئلة الشائعة</div>
+          <div class="recommendation-desc">إجابات سريعة</div>
+        </div>
+        <button class="recommendation-action">عرض</button>
+      </div>
+      <div class="recommendation-item" onclick="alert('سيتم فتح نموذج الشكوى')">
+        <div class="recommendation-avatar"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">شكوى أو إبلاغ</div>
+          <div class="recommendation-desc">أبلغ عن مشكلة</div>
+        </div>
+        <button class="recommendation-action">إبلاغ</button>
+      </div>
+      <div class="recommendation-item" onclick="alert('سيتم فتح صفحة الاتصال')">
+        <div class="recommendation-avatar"><i class="fas fa-phone"></i></div>
+        <div class="recommendation-content">
+          <div class="recommendation-title">اتصل بنا</div>
+          <div class="recommendation-desc">رقم الهاتف: 07700000000</div>
+        </div>
+        <button class="recommendation-action">اتصال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Hire Modal -->
+  <div class="worker-hire-modal" id="workerHireModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-hard-hat"></i> استئجار عامل</h3>
+        <button class="modal-close" onclick="closeWorkerHireModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="worker-hire-form">
+          <div class="worker-selected-info">
+            <div class="selected-worker-avatar" id="selectedWorkerAvatar">
+              <div class="worker-initial" id="selectedWorkerInitial">-</div>
+            </div>
+            <div class="selected-worker-details">
+              <div class="selected-worker-name" id="selectedWorkerName">-</div>
+              <div class="selected-worker-role" id="selectedWorkerRole">-</div>
+              <div class="selected-worker-price" id="selectedWorkerPrice">-</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-calendar"></i> اختر مدة التعاقد</label>
+            <div class="duration-options">
+              <button class="duration-btn" data-days="1" onclick="selectWorkerDuration(1)">
+                <span class="duration-badge">1 يوم</span>
+              </button>
+              <button class="duration-btn" data-days="3" onclick="selectWorkerDuration(3)">
+                <span class="duration-badge">3 أيام</span>
+              </button>
+              <button class="duration-btn" data-days="7" onclick="selectWorkerDuration(7)">
+                <span class="duration-badge">7 أيام</span>
+              </button>
+              <button class="duration-btn" data-days="14" onclick="selectWorkerDuration(14)">
+                <span class="duration-badge">14 يوم</span>
+              </button>
+              <button class="duration-btn" data-days="30" onclick="selectWorkerDuration(30)">
+                <span class="duration-badge">30 يوم</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-map-marker-alt"></i> مكان العمل</label>
+            <input type="text" class="featured-post-input" placeholder="أدخل عنوان المشروع..." id="workLocation">
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-comment"></i> وصف العمل المطلوب</label>
+            <textarea class="featured-post-textarea" placeholder="صف العمل المطلوب بالتفصيل..." rows="4" id="workDescription"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-clock"></i> تاريخ البدء</label>
+            <input type="date" class="featured-post-input" id="startDate">
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-credit-card"></i> طريقة الدفع</label>
+            <div class="payment-methods">
+              <button class="payment-btn active" data-method="wallet" onclick="selectWorkerPayment('wallet')">
+                <i class="fas fa-wallet"></i>
+                <span>المحفظة</span>
+                <span class="payment-balance">الرصيد: 150,000 د.ع</span>
+              </button>
+              <button class="payment-btn" data-method="zaincash" onclick="selectWorkerPayment('zaincash')">
+                <i class="fas fa-mobile-alt"></i>
+                <span>زين كاش</span>
+              </button>
+              <button class="payment-btn" data-method="mastercard" onclick="selectWorkerPayment('mastercard')">
+                <i class="fas fa-credit-card"></i>
+                <span>ماستركارد</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-item">
+              <span>العامل:</span>
+              <span id="workerSummaryName">-</span>
+            </div>
+            <div class="summary-item">
+              <span>التخصص:</span>
+              <span id="workerSummaryRole">-</span>
+            </div>
+            <div class="summary-item">
+              <span>المدة:</span>
+              <span id="workerSummaryDuration">-</span>
+            </div>
+            <div class="summary-item">
+              <span>السعر اليومي:</span>
+              <span id="workerSummaryDailyPrice">-</span>
+            </div>
+            <div class="summary-item">
+              <span>طريقة الدفع:</span>
+              <span id="workerSummaryPayment">-</span>
+            </div>
+            <div class="summary-total">
+              <span>المجموع:</span>
+              <span id="workerSummaryTotal">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeWorkerHireModal()">إلغاء</button>
+        <button class="btn-confirm" onclick="processWorkerHire()">تأكيد الاستئجار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Hire Success Modal -->
+  <div class="success-modal" id="workerHireSuccessModal">
+    <div class="modal-content success-content">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>تم الاستئجار بنجاح!</h3>
+      <p>تم تأكيد استئجار العامل بنجاح. سيتم التواصل معك قريباً.</p>
+      <button class="btn-close" onclick="closeWorkerHireSuccessModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Social Section -->
+  <div class="menu-section-header">
+    <i class="fas fa-users"></i>
+    <h2>الاجتماعي</h2>
+    <span class="section-badge">5</span>
+  </div>
+  <div class="user-menu-grid">
+    <a href="{% url 'user_feed' %}" class="user-menu-card" data-search="خلاصة منشورات تحديثات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-newspaper"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">الخلاصة</div>
+        <div class="user-menu-card-desc">أحدث المنشورات والتحديثات</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_explore' %}" class="user-menu-card" data-search="استكشاف محتوى جديد">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-compass"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">استكشاف</div>
+        <div class="user-menu-card-desc">اكتشف محتوى جديد ومثير</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_groups' %}" class="user-menu-card" data-search="مجموعات مجتمعات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">المجموعات</div>
+        <div class="user-menu-card-desc">انضم للمجتمعات المفضلة</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_chats' %}" class="user-menu-card" data-search="رسائلي محادثات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-comments"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">رسائلي</div>
+        <div class="user-menu-card-desc">المحادثات الخاصة</div>
+      </div>
+      <span class="badge" id="dmBadge">0</span>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_activity' %}" class="user-menu-card" data-search="تفاعل اهتمامات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-heart"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">من تفاعل معي</div>
+        <div class="user-menu-card-desc">التفاعلات والاهتمامات</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+  </div>
+
+  <!-- Content Section -->
+  <div class="menu-section-header">
+    <i class="fas fa-play-circle"></i>
+    <h2>المحتوى</h2>
+    <span class="section-badge">4</span>
+  </div>
+  <div class="user-menu-grid">
+    <a href="{% url 'user_reels' %}" class="user-menu-card" data-search="ريلز فيديوهات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-film"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">ريلز</div>
+        <div class="user-menu-card-desc">فيديوهات قصيرة وممتعة</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_rooms' %}" class="user-menu-card" data-search="غرف مباشرة بث">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-broadcast-tower"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">غرف مباشرة</div>
+        <div class="user-menu-card-desc">بث مباشر وتفاعل حي</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="#" onclick="event.preventDefault();window.dalalOpenStoryCreate?window.dalalOpenStoryCreate():location.href='{% url 'home' %}';" class="user-menu-card" data-search="قصة أنشئ">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-plus"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">قصتي</div>
+        <div class="user-menu-card-desc">أنشئ قصة جديدة</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'notification_center' %}" class="user-menu-card" data-search="إشعارات تنبيهات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-bell"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">الإشعارات</div>
+        <div class="user-menu-card-desc">جميع الإشعارات</div>
+      </div>
+      <span class="badge" id="notifBadge">0</span>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+  </div>
+
+  <!-- Personal Section -->
+  <div class="menu-section-header">
+    <i class="fas fa-user-circle"></i>
+    <h2>الشخصي</h2>
+    <span class="section-badge">4</span>
+  </div>
+  <div class="user-menu-grid">
+    <a href="{% url 'user_profile' request.user.username %}" class="user-menu-card" data-search="ملف شخصي حساب">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">ملفي الشخصي</div>
+        <div class="user-menu-card-desc">إدارة الملف الشخصي</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_notes' %}" class="user-menu-card" data-search="ملاحظات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-sticky-note"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">ملاحظاتي</div>
+        <div class="user-menu-card-desc">ملاحظاتك الشخصية</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_saved' %}" class="user-menu-card" data-search="محفوظات">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-star"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">المحفوظات</div>
+        <div class="user-menu-card-desc">المحتوى المحفوظ</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+
+    <a href="{% url 'user_settings' %}" class="user-menu-card" data-search="إعدادات تخصيص">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-cog"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">الإعدادات</div>
+        <div class="user-menu-card-desc">تخصيص الإعدادات</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+  </div>
+
+  <!-- Admin Section -->
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <div class="menu-section-header">
+    <i class="fas fa-shield-alt"></i>
+    <h2>الإدارة</h2>
+    <span class="section-badge">1</span>
+  </div>
+  <div class="user-menu-grid">
+    <a href="/admin-panel/" class="user-menu-card admin" data-search="لوحة تحكم إدارة">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-tools"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">لوحة التحكم</div>
+        <div class="user-menu-card-desc">إدارة المنصة</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Logout -->
+  <div class="user-menu-grid">
+    <a href="{% url 'logout' %}" class="user-menu-card logout" data-search="خروج تسجيل">
+      <div class="user-menu-card-icon">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+      <div class="user-menu-card-content">
+        <div class="user-menu-card-title">خروج</div>
+        <div class="user-menu-card-desc">تسجيل الخروج</div>
+      </div>
+      <i class="fas fa-chevron-left user-menu-card-arrow"></i>
+    </a>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Load notification badge
+  var badge=document.getElementById('notifBadge');
+  function load(){fetch('/api/notifications/unread-count/').then(function(r){return r.json();}).then(function(d){
+    if(badge&&d.count>0){badge.textContent=d.count>99?'99+':d.count;badge.classList.add('visible');}
+  }).catch(function(){});}
+  load();setInterval(load,60000);
+
+  // Load DM badge
+  var dmBadge=document.getElementById('dmBadge');
+  function loadDm(){fetch('/api/chat/unread-count/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(dmBadge&&d.count>0){dmBadge.textContent=d.count>99?'99+':d.count;dmBadge.classList.add('visible');}
+  }).catch(function(){});}
+  loadDm();setInterval(loadDm,45000);
+
+  // Load user stats
+  function loadStats(){
+    fetch('/api/user/stats/').then(function(r){return r.json();}).then(function(d){
+      if(d.posts) document.getElementById('stat-posts').textContent = d.posts;
+      if(d.followers) document.getElementById('stat-followers').textContent = d.followers;
+      if(d.following) document.getElementById('stat-following').textContent = d.following;
+    }).catch(function(){});
+  }
+  loadStats();
+
+  // Search functionality
+  var searchInput = document.getElementById('menuSearch');
+  var cards = document.querySelectorAll('.user-menu-card');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      var query = this.value.trim().toLowerCase();
+      
+      cards.forEach(function(card) {
+        var searchData = card.getAttribute('data-search') || '';
+        var title = card.querySelector('.user-menu-card-title').textContent.toLowerCase();
+        var desc = card.querySelector('.user-menu-card-desc').textContent.toLowerCase();
+        
+        if (searchData.includes(query) || title.includes(query) || desc.includes(query)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // Theme toggle
+  function toggleTheme() {
+    var raw = localStorage.getItem('dalal_theme') || localStorage.getItem('platform-theme') || localStorage.getItem('theme') || 'white';
+    var newTheme = (raw === 'white') ? 'dark-blue' : 'white';
+    localStorage.setItem('dalal_theme', newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  }
+
+  // Change status
+  function changeStatus() {
+    var statusElement = document.querySelector('.user-profile-status');
+    var statuses = ['متصل الآن', 'مشغول', 'في اجتماع', 'غير متاح', 'مذاكرة'];
+    var currentIndex = statuses.indexOf(statusElement.textContent.trim());
+    var nextIndex = (currentIndex + 1) % statuses.length;
+    statusElement.textContent = statuses[nextIndex];
+  }
+
+  // Schedule day selection
+  var scheduleDays = document.querySelectorAll('.schedule-day');
+  scheduleDays.forEach(function(day) {
+    day.addEventListener('click', function() {
+      scheduleDays.forEach(function(d) { d.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // Tips carousel
+  var tipsTrack = document.getElementById('tipsTrack');
+  var tipsScrollPosition = 0;
+  var tipsScrollAmount = 300;
+
+  function scrollTips(direction) {
+    if (direction === 1) {
+      tipsScrollPosition -= tipsScrollAmount;
+    } else {
+      tipsScrollPosition += tipsScrollAmount;
+    }
+    
+    tipsTrack.style.transform = 'translateX(' + tipsScrollPosition + 'px)';
+  }
+
+  // Quick Notes functionality
+  var quickNoteSaves = document.querySelectorAll('.quick-note-save');
+  quickNoteSaves.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var textarea = this.parentElement.querySelector('.quick-note-textarea');
+      var text = textarea.value.trim();
+      if (text) {
+        // Save note to localStorage
+        var notes = JSON.parse(localStorage.getItem('quickNotes') || '[]');
+        notes.push({
+          text: text,
+          date: new Date().toISOString()
+        });
+        localStorage.setItem('quickNotes', JSON.stringify(notes));
+        
+        // Clear textarea
+        textarea.value = '';
+        
+        // Show success message
+        this.innerHTML = '<i class="fas fa-check-double"></i>';
+        setTimeout(function() {
+          btn.innerHTML = '<i class="fas fa-check"></i>';
+        }, 2000);
+      }
+    });
+  });
+
+  // Load saved notes
+  var savedNotes = JSON.parse(localStorage.getItem('quickNotes') || '[]');
+  savedNotes.forEach(function(note) {
+    var notesList = document.querySelector('.quick-notes-list');
+    if (notesList) {
+      var noteItem = document.createElement('div');
+      noteItem.className = 'quick-note-item';
+      noteItem.innerHTML = `
+        <div class="quick-note-content">
+          <div class="quick-note-text">${note.text}</div>
+        </div>
+        <button class="quick-note-delete"><i class="fas fa-trash"></i></button>
+      `;
+      notesList.appendChild(noteItem);
+      
+      // Add delete functionality
+      noteItem.querySelector('.quick-note-delete').addEventListener('click', function() {
+        this.parentElement.remove();
+      });
+    }
+  });
+
+  // Polls carousel
+  var pollsTrack = document.getElementById('pollsTrack');
+  var pollsScrollPosition = 0;
+  var pollsScrollAmount = 300;
+
+  function scrollPolls(direction) {
+    if (direction === 1) {
+      pollsScrollPosition -= pollsScrollAmount;
+    } else {
+      pollsScrollPosition += pollsScrollAmount;
+    }
+    
+    pollsTrack.style.transform = 'translateX(' + pollsScrollPosition + 'px)';
+  }
+
+  // Wishlist items removal
+  var wishlistRemoves = document.querySelectorAll('.recommendation-action');
+  wishlistRemoves.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      this.parentElement.remove();
+    });
+  });
+
+  // Featured Post Modal
+  var selectedDuration = null;
+  var selectedPayment = null;
+  var prices = {
+    1: 5000,
+    3: 12000,
+    7: 25000,
+    30: 80000
+  };
+
+  function openFeaturedPostModal() {
+    document.getElementById('featuredPostModal').classList.add('active');
+  }
+
+  function closeFeaturedPostModal() {
+    document.getElementById('featuredPostModal').classList.remove('active');
+    // Reset selections
+    selectedDuration = null;
+    selectedPayment = null;
+    document.querySelectorAll('.duration-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.getElementById('featuredPostUrl').value = '';
+    document.getElementById('featuredPostDesc').value = '';
+    updateSummary();
+  }
+
+  function selectDuration(days) {
+    selectedDuration = days;
+    document.querySelectorAll('.duration-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.duration-btn').classList.add('active');
+    updateSummary();
+  }
+
+  function selectPayment(method) {
+    selectedPayment = method;
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.payment-btn').classList.add('active');
+    updateSummary();
+  }
+
+  function updateSummary() {
+    var durationEl = document.getElementById('summaryDuration');
+    var priceEl = document.getElementById('summaryPrice');
+    var paymentEl = document.getElementById('summaryTotal');
+    
+    if (selectedDuration) {
+      durationEl.textContent = selectedDuration + ' يوم';
+      priceEl.textContent = prices[selectedDuration].toLocaleString() + ' د.ع';
+      paymentEl.textContent = prices[selectedDuration].toLocaleString() + ' د.ع';
+    } else {
+      durationEl.textContent = '-';
+      priceEl.textContent = '-';
+      paymentEl.textContent = '-';
+    }
+
+    var paymentMethodEl = document.getElementById('summaryPayment');
+    if (selectedPayment) {
+      var paymentNames = {
+        wallet: 'المحفظة',
+        zaincash: 'زين كاش',
+        mastercard: 'ماستركارد'
+      };
+      paymentMethodEl.textContent = paymentNames[selectedPayment];
+    } else {
+      paymentMethodEl.textContent = '-';
+    }
+  }
+
+  function processFeaturedPost() {
+    if (!selectedDuration || !selectedPayment) {
+      alert('يرجى اختيار المدة وطريقة الدفع');
+      return;
+    }
+
+    var url = document.getElementById('featuredPostUrl').value.trim();
+    if (!url) {
+      alert('يرجى إدخال رابط المنشور');
+      return;
+    }
+
+    // Simulate payment processing
+    var btn = document.querySelector('.btn-confirm');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+    btn.disabled = true;
+
+    setTimeout(function() {
+      closeFeaturedPostModal();
+      showSuccessModal();
+      btn.innerHTML = 'تأكيد الدفع';
+      btn.disabled = false;
+    }, 2000);
+  }
+
+  function showSuccessModal() {
+    document.getElementById('successModal').classList.add('active');
+  }
+
+  function closeSuccessModal() {
+    document.getElementById('successModal').classList.remove('active');
+  }
+
+  // Close modal on outside click
+  document.getElementById('featuredPostModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeFeaturedPostModal();
+    }
+  });
+
+  document.getElementById('successModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeSuccessModal();
+    }
+  });
+
+  // Verification Modal
+  var selectedVerificationLevel = null;
+  var selectedVerificationPayment = null;
+  var verificationPrices = {
+    basic: 10000,
+    pro: 25000,
+    business: 50000
+  };
+  var uploadedDocs = 0;
+
+  function openVerificationModal() {
+    document.getElementById('verificationModal').classList.add('active');
+  }
+
+  function closeVerificationModal() {
+    document.getElementById('verificationModal').classList.remove('active');
+    // Reset selections
+    selectedVerificationLevel = null;
+    selectedVerificationPayment = null;
+    uploadedDocs = 0;
+    document.querySelectorAll('.verification-level-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.getElementById('verificationNotes').value = '';
+    document.querySelectorAll('.upload-btn').forEach(function(btn) {
+      btn.classList.remove('uploaded');
+      btn.innerHTML = '<i class="fas fa-upload"></i> رفع';
+    });
+    updateVerificationSummary();
+  }
+
+  function selectVerificationLevel(level) {
+    selectedVerificationLevel = level;
+    document.querySelectorAll('.verification-level-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.verification-level-btn').classList.add('active');
+    updateVerificationSummary();
+  }
+
+  function selectVerificationPayment(method) {
+    selectedVerificationPayment = method;
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.payment-btn').classList.add('active');
+    updateVerificationSummary();
+  }
+
+  function updateVerificationSummary() {
+    var levelEl = document.getElementById('verificationLevelSummary');
+    var priceEl = document.getElementById('verificationPriceSummary');
+    var paymentEl = document.getElementById('verificationPaymentSummary');
+    var docsEl = document.getElementById('verificationDocsSummary');
+    var totalEl = document.getElementById('verificationTotalSummary');
+
+    if (selectedVerificationLevel) {
+      var levelNames = {
+        basic: 'أساسي',
+        pro: 'احترافي',
+        business: 'أعمال'
+      };
+      levelEl.textContent = levelNames[selectedVerificationLevel];
+      priceEl.textContent = verificationPrices[selectedVerificationLevel].toLocaleString() + ' د.ع';
+      totalEl.textContent = verificationPrices[selectedVerificationLevel].toLocaleString() + ' د.ع';
+    } else {
+      levelEl.textContent = '-';
+      priceEl.textContent = '-';
+      totalEl.textContent = '-';
+    }
+
+    if (selectedVerificationPayment) {
+      var paymentNames = {
+        wallet: 'المحفظة',
+        zaincash: 'زين كاش',
+        mastercard: 'ماستركارد'
+      };
+      paymentEl.textContent = paymentNames[selectedVerificationPayment];
+    } else {
+      paymentEl.textContent = '-';
+    }
+
+    docsEl.textContent = uploadedDocs + '/3';
+  }
+
+  // Document upload handlers
+  document.getElementById('idCardUpload').addEventListener('change', function() {
+    if (this.files.length > 0) {
+      uploadedDocs++;
+      this.nextElementSibling.classList.add('uploaded');
+      this.nextElementSibling.innerHTML = '<i class="fas fa-check"></i> تم الرفع';
+      updateVerificationSummary();
+    }
+  });
+
+  document.getElementById('selfieUpload').addEventListener('change', function() {
+    if (this.files.length > 0) {
+      uploadedDocs++;
+      this.nextElementSibling.classList.add('uploaded');
+      this.nextElementSibling.innerHTML = '<i class="fas fa-check"></i> تم الرفع';
+      updateVerificationSummary();
+    }
+  });
+
+  document.getElementById('addressUpload').addEventListener('change', function() {
+    if (this.files.length > 0) {
+      uploadedDocs++;
+      this.nextElementSibling.classList.add('uploaded');
+      this.nextElementSibling.innerHTML = '<i class="fas fa-check"></i> تم الرفع';
+      updateVerificationSummary();
+    }
+  });
+
+  function processVerification() {
+    if (!selectedVerificationLevel || !selectedVerificationPayment) {
+      alert('يرجى اختيار مستوى التوثيق وطريقة الدفع');
+      return;
+    }
+
+    if (uploadedDocs < 2) {
+      alert('يرجى رفع صورة الهوية وصورة شخصية على الأقل');
+      return;
+    }
+
+    // Simulate payment processing
+    var btn = document.querySelector('#verificationModal .btn-confirm');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+    btn.disabled = true;
+
+    setTimeout(function() {
+      closeVerificationModal();
+      showVerificationSuccessModal();
+      btn.innerHTML = 'تأكيد التوثيق';
+      btn.disabled = false;
+    }, 2000);
+  }
+
+  function showVerificationSuccessModal() {
+    document.getElementById('verificationSuccessModal').classList.add('active');
+  }
+
+  function closeVerificationSuccessModal() {
+    document.getElementById('verificationSuccessModal').classList.remove('active');
+  }
+
+  // Close verification modal on outside click
+  document.getElementById('verificationModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeVerificationModal();
+    }
+  });
+
+  document.getElementById('verificationSuccessModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeVerificationSuccessModal();
+    }
+  });
+
+  // Worker Hire Modal
+  var selectedWorker = null;
+  var selectedWorkerDuration = null;
+  var selectedWorkerPayment = null;
+  var selectedWorkerDailyPrice = 0;
+
+  function openWorkerHireModal(name, price, role) {
+    selectedWorker = {
+      name: name,
+      price: price,
+      role: role
+    };
+    selectedWorkerDailyPrice = price;
+
+    // Update selected worker info
+    document.getElementById('selectedWorkerInitial').textContent = name.charAt(0);
+    document.getElementById('selectedWorkerName').textContent = name;
+    document.getElementById('selectedWorkerRole').textContent = role;
+    document.getElementById('selectedWorkerPrice').textContent = price.toLocaleString() + ' د.ع / يوم';
+
+    // Update summary
+    document.getElementById('workerSummaryName').textContent = name;
+    document.getElementById('workerSummaryRole').textContent = role;
+    document.getElementById('workerSummaryDailyPrice').textContent = price.toLocaleString() + ' د.ع';
+
+    document.getElementById('workerHireModal').classList.add('active');
+  }
+
+  function closeWorkerHireModal() {
+    document.getElementById('workerHireModal').classList.remove('active');
+    // Reset selections
+    selectedWorker = null;
+    selectedWorkerDuration = null;
+    selectedWorkerPayment = null;
+    selectedWorkerDailyPrice = 0;
+    document.querySelectorAll('.duration-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    document.getElementById('workLocation').value = '';
+    document.getElementById('workDescription').value = '';
+    document.getElementById('startDate').value = '';
+    updateWorkerSummary();
+  }
+
+  function selectWorkerDuration(days) {
+    selectedWorkerDuration = days;
+    document.querySelectorAll('.duration-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.duration-btn').classList.add('active');
+    updateWorkerSummary();
+  }
+
+  function selectWorkerPayment(method) {
+    selectedWorkerPayment = method;
+    document.querySelectorAll('.payment-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.closest('.payment-btn').classList.add('active');
+    updateWorkerSummary();
+  }
+
+  function updateWorkerSummary() {
+    var durationEl = document.getElementById('workerSummaryDuration');
+    var paymentEl = document.getElementById('workerSummaryPayment');
+    var totalEl = document.getElementById('workerSummaryTotal');
+
+    if (selectedWorkerDuration && selectedWorker) {
+      durationEl.textContent = selectedWorkerDuration + ' يوم';
+      var total = selectedWorkerDailyPrice * selectedWorkerDuration;
+      totalEl.textContent = total.toLocaleString() + ' د.ع';
+    } else {
+      durationEl.textContent = '-';
+      totalEl.textContent = '-';
+    }
+
+    if (selectedWorkerPayment) {
+      var paymentNames = {
+        wallet: 'المحفظة',
+        zaincash: 'زين كاش',
+        mastercard: 'ماستركارد'
+      };
+      paymentEl.textContent = paymentNames[selectedWorkerPayment];
+    } else {
+      paymentEl.textContent = '-';
+    }
+  }
+
+  function processWorkerHire() {
+    if (!selectedWorkerDuration || !selectedWorkerPayment) {
+      alert('يرجى اختيار مدة التعاقد وطريقة الدفع');
+      return;
+    }
+
+    var location = document.getElementById('workLocation').value.trim();
+    if (!location) {
+      alert('يرجى إدخال مكان العمل');
+      return;
+    }
+
+    var description = document.getElementById('workDescription').value.trim();
+    if (!description) {
+      alert('يرجى إدخال وصف العمل المطلوب');
+      return;
+    }
+
+    var startDate = document.getElementById('startDate').value;
+    if (!startDate) {
+      alert('يرجى اختيار تاريخ البدء');
+      return;
+    }
+
+    // Simulate payment processing
+    var btn = document.querySelector('#workerHireModal .btn-confirm');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+    btn.disabled = true;
+
+    setTimeout(function() {
+      // Update muq workers count in localStorage
+      var currentCount = parseInt(localStorage.getItem('muqWorkersCount') || '0');
+      currentCount++;
+      localStorage.setItem('muqWorkersCount', currentCount.toString());
+
+      // Update navbar badge
+      var muqBadge = document.getElementById('muqBadge');
+      if (muqBadge) {
+        muqBadge.textContent = currentCount > 99 ? '99+' : currentCount;
+        muqBadge.classList.add('visible');
+      }
+
+      closeWorkerHireModal();
+      showWorkerHireSuccessModal();
+      btn.innerHTML = 'تأكيد الاستئجار';
+      btn.disabled = false;
+    }, 2000);
+  }
+
+  function showWorkerHireSuccessModal() {
+    document.getElementById('workerHireSuccessModal').classList.add('active');
+  }
+
+  function closeWorkerHireSuccessModal() {
+    document.getElementById('workerHireSuccessModal').classList.remove('active');
+  }
+
+  // Close worker hire modal on outside click
+  document.getElementById('workerHireModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeWorkerHireModal();
+    }
+  });
+
+  document.getElementById('workerHireSuccessModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeWorkerHireSuccessModal();
+    }
+  });
+
+  // Worker Favorites
+  var favoriteWorkers = JSON.parse(localStorage.getItem('favoriteWorkers') || '[]');
+  updateFavoriteWorkers();
+
+  function toggleWorkerFavorite(btn) {
+    var workerCard = btn.closest('.muq-worker-card');
+    var workerName = workerCard.querySelector('.worker-name').textContent;
+    
+    btn.classList.toggle('active');
+    if (btn.classList.contains('active')) {
+      btn.querySelector('i').classList.remove('far');
+      btn.querySelector('i').classList.add('fas');
+      // Add to favorites
+      if (!favoriteWorkers.includes(workerName)) {
+        favoriteWorkers.push(workerName);
+      }
+    } else {
+      btn.querySelector('i').classList.remove('fas');
+      btn.querySelector('i').classList.add('far');
+      // Remove from favorites
+      favoriteWorkers = favoriteWorkers.filter(function(w) { return w !== workerName; });
+    }
+    localStorage.setItem('favoriteWorkers', JSON.stringify(favoriteWorkers));
+    updateFavoriteWorkers();
+  }
+
+  function updateFavoriteWorkers() {
+    var grid = document.getElementById('favoriteWorkersGrid');
+    var noFavorites = document.getElementById('noFavorites');
+    var count = document.getElementById('favoritesCount');
+    
+    if (grid) {
+      grid.innerHTML = '';
+      favoriteWorkers.forEach(function(workerName) {
+        var item = document.createElement('div');
+        item.className = 'favorite-worker-item';
+        item.setAttribute('data-worker', workerName);
+        item.innerHTML = `
+          <div class="favorite-worker-avatar">${workerName.charAt(0)}</div>
+          <div class="favorite-worker-info">
+            <div class="favorite-worker-name">${workerName}</div>
+            <div class="favorite-worker-role">عمال محترف</div>
+          </div>
+          <button class="favorite-remove-btn" onclick="removeFavorite(this)"><i class="fas fa-times"></i></button>
+        `;
+        grid.appendChild(item);
+      });
+    }
+    
+    if (noFavorites) {
+      noFavorites.style.display = favoriteWorkers.length === 0 ? 'block' : 'none';
+    }
+    
+    if (count) {
+      count.textContent = favoriteWorkers.length;
+    }
+  }
+
+  function removeFavorite(btn) {
+    var item = btn.closest('.favorite-worker-item');
+    var workerName = item.getAttribute('data-worker');
+    favoriteWorkers = favoriteWorkers.filter(function(w) { return w !== workerName; });
+    localStorage.setItem('favoriteWorkers', JSON.stringify(favoriteWorkers));
+    updateFavoriteWorkers();
+  }
+
+  // Worker Filters
+  function filterWorkers(category) {
+    var cards = document.querySelectorAll('.muq-worker-card');
+    var buttons = document.querySelectorAll('.filter-btn');
+    
+    buttons.forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    cards.forEach(function(card) {
+      if (category === 'all' || card.getAttribute('data-category') === category) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Booking History Modal (placeholder)
+  function openBookingHistoryModal() {
+    alert('سيتم فتح سجل الحجوزات الكامل');
+  }
+
+  // Worker Profile (placeholder)
+  function openWorkerProfile(name) {
+    alert('سيتم فتح ملف العامل: ' + name);
+  }
+
+  // Load worker statistics
+  function loadWorkerStats() {
+    var stats = JSON.parse(localStorage.getItem('workerStats') || '{"totalWorkersHired":5,"totalSpent":245000}');
+    if (document.getElementById('totalWorkersHired')) {
+      document.getElementById('totalWorkersHired').textContent = stats.totalWorkersHired;
+    }
+    if (document.getElementById('totalSpent')) {
+      document.getElementById('totalSpent').textContent = stats.totalSpent.toLocaleString();
+    }
+  }
+  loadWorkerStats();
+
+})();
+</script>
+{% endblock %}

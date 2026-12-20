@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}اشتراكات تنتهي قريباً - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-clock"></i> اشتراكات تنتهي قريباً</h2>
+        <a href="{% url 'users:subscription_management' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        {% if subscriptions %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">المتدرب</th>
+                        <th style="padding: 12px; text-align: right;">النوع</th>
+                        <th style="padding: 12px; text-align: right;">تاريخ الانتهاء</th>
+                        <th style="padding: 12px; text-align: right;">الأيام المتبقية</th>
+                        <th style="padding: 12px; text-align: right;">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subscriptions %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ sub.trainee.full_name|default:sub.trainee.username }}</td>
+                        <td style="padding: 12px;">{{ sub.get_plan_type_display }}</td>
+                        <td style="padding: 12px;">{{ sub.end_date }}</td>
+                        <td style="padding: 12px; color: #c8c8c8;">{{ sub.days_until_expiry }} يوم</td>
+                        <td style="padding: 12px;">
+                            <a href="{% url 'users:renew_subscription' sub.id %}" class="btn btn-sm btn-primary">تجديد</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد اشتراكات تنتهي قريباً</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

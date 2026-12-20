@@ -1,0 +1,479 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>🏪 لوحة تحكم صاحب المتجر</h1>
+    <div class="header-actions">
+      <a href="/products/store/{{ store.id }}/" class="btn btn-secondary">عرض المتجر</a>
+      <a href="/logout/" class="btn btn-danger">خروج</a>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="welcome-section">
+      <h2>مرحباً، {{ request.user.full_name|default:request.user.username }} 👋</h2>
+      <p>إدارة متجرك: <strong>{{ store.name }}</strong></p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <h3>{{ total_products }}</h3>
+          <p>إجمالي المنتجات</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <h3>{{ active_products }}</h3>
+          <p>المنتجات النشطة</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-info">
+          <h3>{{ store.rating }}/5</h3>
+          <p>تقييم المتجر</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📍</div>
+        <div class="stat-info">
+          <h3>{{ store.city }}</h3>
+          <p>المحافظة</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <h3>{{ store.review_count }}</h3>
+          <p>عدد التقييمات</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+          <h3>{{ store.created_at|date:"M Y" }}</h3>
+          <p>تاريخ الإنشاء</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-actions">
+      <h2>⚙️ إجراءات الإدارة</h2>
+      <div class="actions-grid">
+        <a href="/admin/products/product/?store__id={{ store.id }}" class="action-card">
+          <div class="action-icon">📦</div>
+          <h3>إدارة المنتجات</h3>
+          <p>إضافة وتعديل المنتجات</p>
+        </a>
+
+        <a href="/admin/products/store/{{ store.id }}/change/" class="action-card">
+          <div class="action-icon">⚙️</div>
+          <h3>إعدادات المتجر</h3>
+          <p>تعديل بيانات المتجر</p>
+        </a>
+
+        <a href="/products/store/{{ store.id }}/" class="action-card">
+          <div class="action-icon">👁️</div>
+          <h3>عرض المتجر</h3>
+          <p>مشاهدة صفحة المتجر</p>
+        </a>
+
+        <a href="/products/" class="action-card">
+          <div class="action-icon">🏪</div>
+          <h3>المتاجر الأخرى</h3>
+          <p>تصفح جميع المتاجر</p>
+        </a>
+      </div>
+    </div>
+
+    <div class="recent-products">
+      <h2>📦 آخر المنتجات</h2>
+      {% if recent_products %}
+      <div class="products-grid">
+        {% for product in recent_products %}
+        <div class="product-card">
+          {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+          <div class="product-placeholder">📦</div>
+          {% endif %}
+          <div class="product-info">
+            <h4>{{ product.name }}</h4>
+            <p class="product-price">{{ product.price }} د.ع</p>
+            <p class="product-status">{{ product.get_status_display }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-products">لا توجد منتجات حالياً</p>
+      {% endif %}
+    </div>
+
+    <div class="store-info">
+      <h2>ℹ️ معلومات المتجر</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">اسم المتجر:</span>
+          <span class="value">{{ store.name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">نوع المتجر:</span>
+          <span class="value">{{ store.get_store_type_display }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">العنوان:</span>
+          <span class="value">{{ store.address }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">المحافظة:</span>
+          <span class="value">{{ store.city }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">رقم الهاتف:</span>
+          <span class="value">{{ store.phone }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">الحالة:</span>
+          <span class="value status-{{ store.status|lower }}">{{ store.get_status_display }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .page-header h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: 2em;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dashboard-content {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .welcome-section {
+    background: var(--gradient-primary);
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    color: white;
+    text-align: center;
+  }
+
+  .welcome-section h2 {
+    margin: 0 0 10px 0;
+    font-size: 2em;
+  }
+
+  .welcome-section p {
+    margin: 0;
+    font-size: 1.2em;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .stat-icon {
+    font-size: 2.5em;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+  }
+
+  .stat-info h3 {
+    font-size: 1.8em;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .stat-info p {
+    margin: 5px 0 0 0;
+    color: var(--text-light);
+  }
+
+  .admin-actions {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+  }
+
+  .admin-actions h2 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.5em;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .action-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 25px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.3s ease;
+  }
+
+  .action-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+  }
+
+  .action-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+  }
+
+  .action-card h3 {
+    margin: 0 0 10px 0;
+    color: var(--text);
+  }
+
+  .action-card p {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.9em;
+  }
+
+  .recent-products {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+  }
+
+  .recent-products h2 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.5em;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .product-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .product-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  .product-placeholder {
+    width: 100%;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    background: var(--border);
+  }
+
+  .product-info {
+    padding: 15px;
+  }
+
+  .product-info h4 {
+    margin: 0 0 10px 0;
+    color: var(--text);
+    font-size: 1em;
+  }
+
+  .product-price {
+    margin: 0 0 5px 0;
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .product-status {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.85em;
+  }
+
+  .no-products {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-light);
+  }
+
+  .store-info {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+  }
+
+  .store-info h2 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.5em;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+
+  .info-item .label {
+    font-weight: bold;
+    color: var(--text-light);
+  }
+
+  .info-item .value {
+    color: var(--text);
+  }
+
+  .status-approved {
+    color: #28a745;
+    font-weight: bold;
+  }
+
+  .status-pending {
+    color: #ffc107;
+    font-weight: bold;
+  }
+
+  .status-rejected {
+    color: #dc3545;
+    font-weight: bold;
+  }
+
+  .status-suspended {
+    color: #6c757d;
+    font-weight: bold;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background: var(--text-light);
+  }
+
+  .btn-danger {
+    background: #dc3545;
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}

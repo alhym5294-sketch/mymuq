@@ -1,4 +1,4 @@
-{% extends "properties/super_admin/base.html" %}
+﻿{% extends "properties/super_admin/base.html" %}
 
 {% block title %}التقارير - لوحة SuperAdmin{% endblock %}
 
@@ -117,7 +117,7 @@
                                 {% endif %}
                             </td>
                             <td>{{ report.get_frequency_display }}</td>
-                            <td>{{ report.created_by.username if report.created_by else '-' }}</td>
+                            <td>{{ report.created_by.username|default:'-' }}</td>
                             <td>{{ report.created_at|date:"Y-m-d" }}</td>
                             <td>
                                 <div class="btn-group">

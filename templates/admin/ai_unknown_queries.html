@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="/admin/">{}</a> &rsaquo; <a href="/admin/ai/">AI</a> &rsaquo; الاستعلامات غير المفهومة</div>
+{% endblock %}
+
+{% block content %}
+<h1>الاستعلامات غير المفهومة — {{ page_title }}</h1>
+
+<table class="table table-striped">
+  <thead><tr><th>الاستعلام</th><th>التكرار</th><th>الأولوية</th><th>الحالة</th></tr></thead>
+  <tbody>
+  {% for q in unknown_queries %}
+  <tr><td>{{ q.query|default:q }}</td><td>{{ q.count|default:q.occurrences|default:'-' }}</td><td>{{ q.priority|default:'-' }}</td><td>{{ q.status|default:'-' }}</td></tr>
+  {% empty %}
+  <tr><td colspan="4" class="text-muted">لا توجد استعلامات</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

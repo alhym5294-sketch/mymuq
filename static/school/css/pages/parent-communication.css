@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Parent Communication Page Styles
+   ========================================================================== */
+
+/* Chat Messages */
+.chat-message {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.chat-message--received {
+  flex-direction: row;
+}
+
+.chat-message--sent {
+  flex-direction: row-reverse;
+}
+
+.chat-message__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.chat-message__content {
+  max-width: 70%;
+}
+
+.chat-message__sender {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.chat-message__text {
+  background: var(--color-bg-subtle);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.chat-message--sent .chat-message__text {
+  background: var(--color-primary);
+  color: white;
+}
+
+.chat-message__time {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.chat-message--sent .chat-message__time {
+  text-align: right;
+}
+
+/* Meeting Items */
+.meeting-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.meeting-item:last-child {
+  border-bottom: none;
+}
+
+.meeting-item--past {
+  opacity: 0.6;
+}
+
+.meeting-item__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  background: var(--color-bg-subtle);
+  border-radius: 0.5rem;
+  flex-shrink: 0;
+}
+
+.meeting-item__day {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.meeting-item__month {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.meeting-item__details {
+  flex: 1;
+}
+
+.meeting-item__title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.meeting-item__meta {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.meeting-item__status {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+.meeting-item--past .meeting-item__status {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}

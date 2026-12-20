@@ -257,11 +257,12 @@ function initPropertyMap() {
   }
 }
 
-// ===== Theme Toggle - DISABLED (Force Dark Mode) =====
+// ===== Theme Toggle - DISABLED (Use Saved Theme) =====
 function initThemeToggle() {
-  // Theme toggle disabled - always use dark mode
-  document.documentElement.setAttribute('data-theme', 'dark');
-  localStorage.setItem('theme', 'dark');
+  // Use saved theme from localStorage instead of forcing dark mode
+  const savedTheme = localStorage.getItem('dalal_theme') || localStorage.getItem('theme') || 'white';
+  const normTheme = (savedTheme === 'light' || savedTheme === 'white') ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', normTheme);
 }
 
 // ===== Mobile Navigation =====
@@ -272,9 +273,11 @@ function initMobileNav() {
   if (!toggle || !links) return;
 
   const closeMenu = () => {
-    toggle.classList.remove('active');
+    if (toggle) {
+      toggle.classList.remove('active');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
     links.classList.remove('active');
-    toggle.setAttribute('aria-expanded', 'false');
   };
 
   toggle.addEventListener('click', (e) => {
@@ -285,7 +288,7 @@ function initMobileNav() {
   });
 
   document.addEventListener('click', (e) => {
-    if (!toggle.contains(e.target) && !links.contains(e.target)) {
+    if (toggle && !toggle.contains(e.target) && !links.contains(e.target)) {
       closeMenu();
     }
   });

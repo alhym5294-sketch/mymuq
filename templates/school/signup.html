@@ -1,0 +1,28 @@
+{% extends 'school/base.html' %}
+{% block title %}تسجيل طالب{% endblock %}
+{% block content %}
+<div class="sch-card" style="max-width:640px; margin:2rem auto;">
+    <h2 style="text-align:center;">تسجيل طالب جديد</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>الاسم الكامل *<input type="text" name="full_name" required></label>
+            <label>اسم المستخدم *<input type="text" name="username" required></label>
+            <label>البريد الإلكتروني<input type="email" name="email"></label>
+            <label>الهاتف<input type="tel" name="phone"></label>
+            <label>كلمة المرور *<input type="password" name="password" required minlength="8"></label>
+            <label>تأكيد كلمة المرور *<input type="password" name="password2" required minlength="8"></label>
+            <label>الصف<input type="text" name="grade" placeholder="مثال: 3"></label>
+            <label>الشعبة<input type="text" name="class_name" placeholder="مثال: أ"></label>
+            <label>اسم ولي الأمر<input type="text" name="parent_name"></label>
+            <label>هاتف ولي الأمر<input type="tel" name="parent_phone"></label>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+        </div>
+    </form>
+    <p style="text-align:center; margin-top:1rem; font-size:0.88rem;">
+        لديك حساب؟ <a href="{% url 'school:auth_login' %}">تسجيل الدخول</a>
+    </p>
+</div>
+{% endblock %}

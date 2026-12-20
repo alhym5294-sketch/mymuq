@@ -1,140 +1,30 @@
 {% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}عقارات للبيع والإيجار في العراق - منصة دلال{% endblock %}
+{% block title %}منصة دلال - خدمات متكاملة في العراق{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/property-card-modern.css' %}">
+<link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
 {% endblock %}
 
 {% block content %}
 <section class="hero">
-  <div class="hero-bg"></div>
   <div class="container hero-content">
-    <div class="hero-badge">🏆 منصة عقارات عراقية موثوقة</div>
-    <h1><span class="text-gold">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span> — عقارك في دقائق</h1>
-    <p>اكتشف أفضل العقارات للبيع والإيجار في العراق — تجربة فاخرة، سريعة، وموثوقة</p>
-    <div class="hero-stats">
-      <div class="stat-item">
-        <div class="stat-number">{{ stats.total_properties|default:0 }}</div>
-        <div class="stat-label">عقار متاح</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">{{ stats.total_brokers|default:0 }}</div>
-        <div class="stat-label">دلال نشط</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">{{ stats.total_channels|default:0 }}</div>
-        <div class="stat-label">قناة نشطة</div>
-      </div>
-    </div>
+
+    <h1><span class="text-gold">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span> — كل ما تحتاجه في مكان واحد</h1>
   </div>
 </section>
 
-<div class="hero-quick-search">
-  <form class="quick-search-box container" method="get" action="{% url 'home' %}#properties">
-    <div class="search-header">
-      <div class="search-icon">🔍</div>
-      <h3>ابحث عن عقارك</h3>
-      <p>اكتشف العقارات المميزة في العراق</p>
-    </div>
-    <div class="search-inputs">
-      <div class="form-group">
-        <label>
-          <span class="label-icon">💰</span>
-          الحالة
-        </label>
-        <select name="status" class="form-control">
-          <option value="">كل الحالات</option>
-          <option value="sale" {% if request.GET.status == 'sale' %}selected{% endif %}>بيع</option>
-          <option value="rent" {% if request.GET.status == 'rent' %}selected{% endif %}>إيجار</option>
-          <option value="investment" {% if request.GET.status == 'investment' %}selected{% endif %}>استثمار</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">🏠</span>
-          التصنيف
-        </label>
-        <select name="category" class="form-control">
-          <option value="">كل التصنيفات</option>
-          <option value="residential" {% if request.GET.category == 'residential' %}selected{% endif %}>سكني</option>
-          <option value="commercial" {% if request.GET.category == 'commercial' %}selected{% endif %}>تجاري</option>
-          <option value="investment" {% if request.GET.category == 'investment' %}selected{% endif %}>استثماري</option>
-          <option value="tourism" {% if request.GET.category == 'tourism' %}selected{% endif %}>سياحي</option>
-          <option value="land" {% if request.GET.category == 'land' %}selected{% endif %}>أراضي</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">🏛️</span>
-          المحافظة
-        </label>
-        <select name="governorate" class="form-control">
-          <option value="">كل المحافظات</option>
-          {% for code, name in governorates %}
-          <option value="{{ code }}" {% if request.GET.governorate == code %}selected{% endif %}>{{ name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">📍</span>
-          المنطقة
-        </label>
-        <input type="text" name="district" class="form-control" placeholder="اكتب اسم المنطقة..." value="{{ request.GET.district|default:'' }}">
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">🏢</span>
-          نوع العقار
-        </label>
-        <select name="type" class="form-control">
-          <option value="">كل الأنواع</option>
-          <option value="apartment" {% if request.GET.type == 'apartment' %}selected{% endif %}>شقة</option>
-          <option value="house" {% if request.GET.type == 'house' %}selected{% endif %}>منزل</option>
-          <option value="villa" {% if request.GET.type == 'villa' %}selected{% endif %}>فيلا</option>
-          <option value="land" {% if request.GET.type == 'land' %}selected{% endif %}>أرض</option>
-          <option value="building" {% if request.GET.type == 'building' %}selected{% endif %}>بناية</option>
-          <option value="store" {% if request.GET.type == 'store' %}selected{% endif %}>محل تجاري</option>
-          <option value="office" {% if request.GET.type == 'office' %}selected{% endif %}>مكتب</option>
-          <option value="warehouse" {% if request.GET.type == 'warehouse' %}selected{% endif %}>مخزن</option>
-          <option value="farm" {% if request.GET.type == 'farm' %}selected{% endif %}>مزرعة</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">💵</span>
-          السعر من
-        </label>
-        <input type="number" name="price_min" class="form-control" placeholder="السعر الأدنى" value="{{ request.GET.price_min|default:'' }}">
-      </div>
-      <div class="form-group">
-        <label>
-          <span class="label-icon">💰</span>
-          السعر إلى
-        </label>
-        <input type="number" name="price_max" class="form-control" placeholder="السعر الأعلى" value="{{ request.GET.price_max|default:'' }}">
-      </div>
-    </div>
-    <div class="search-actions">
-      <button type="submit" class="btn btn-primary btn-lg search-btn">
-        <span class="btn-icon">🔍</span>
-        <span>بحث</span>
-      </button>
-      <button type="button" class="btn btn-outline btn-lg clear-btn" onclick="window.location.href='{% url 'home' %}'">
-        <span class="btn-icon">✕</span>
-        <span>مسح</span>
-      </button>
-    </div>
-  </form>
-</div>
+
+
+{% include 'properties/stories_bar.html' %}
 
 <section class="platforms-section">
   <div class="container">
     <div style="text-align:center; margin-bottom:40px;">
       <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">منصات <span class="text-gold">دلال</span></h2>
-      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة متكاملة تجمع العقارات والمزادات والسياحة والبناء في مكان واحد</p>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة متكاملة تجمع العقارات والخدمات والتعليم والترفيه في مكان واحد</p>
     </div>
     <div class="platforms-grid">
       <a href="{% url 'home' %}#properties" class="platform-card card">
@@ -182,7 +72,7 @@
       <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">ابحث عن العقارات باستخدام الخريطة التفاعلية مع تحليل الأسعار والخدمات القريبة</p>
     </div>
     <div class="platforms-grid">
-      <a href="{% url 'interactive_map' %}" class="platform-card card" style="background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); border: 2px solid #FF7A00;">
+      <a href="{% url 'interactive_map' %}" class="platform-card card" style="background: var(--card-bg); border: 2px solid var(--primary);">
         <div class="platform-icon">🗺️</div>
         <h3>الخريطة التفاعلية</h3>
         <p>استكشف العقارات على الخريطة مع تحليل الأسعار والخدمات</p>
@@ -194,8 +84,8 @@
 <div class="container">
   <div class="container" style="margin-top: 40px;">
     <div style="text-align:center; margin-bottom:30px;">
-      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">الخدمات والوظائف</h2>
-      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">استكشف أفضل الخدمات المحترفية وفرص العمل المتاحة</p>
+      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">الخدمات والأنظمة المتكاملة</h2>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة دلال توفر لك كل الخدمات التي تحتاجها في حياتك اليومية</p>
     </div>
     <div class="platforms-grid">
       <a href="{% url 'public_service_advertisements' %}" class="platform-card card">
@@ -207,6 +97,36 @@
         <div class="platform-icon">💼</div>
         <h3>فرص العمل</h3>
         <p>ابحث عن فرص العمل داخل وخارج العراق</p>
+      </a>
+      <a href="{% url 'salons:list' %}" class="platform-card card" style="border-color: rgba(233, 30, 99, 0.3);">
+        <div class="platform-icon">💇</div>
+        <h3>صالونات التجميل</h3>
+        <p>اكتشف أفضل صالونات التجميل والخدمات الجمالية</p>
+      </a>
+      <a href="{% url 'products:stores_list' %}" class="platform-card card" style="border-color: rgba(76, 175, 80, 0.3);">
+        <div class="platform-icon">🏪</div>
+        <h3>المتاجر</h3>
+        <p>اكتشف أفضل المتاجر والمنتجات المتاحة</p>
+      </a>
+      <a href="/gym/login/" class="platform-card card" style="border-color: rgba(33, 150, 243, 0.3);">
+        <div class="platform-icon">🏋️</div>
+        <h3>النوادي الرياضية</h3>
+        <p>اكتشف أفضل النوادي الرياضية والخدمات التدريبية</p>
+      </a>
+      <a href="/medical/" class="platform-card card" style="border-color: rgba(244, 67, 54, 0.3);">
+        <div class="platform-icon">🏥</div>
+        <h3>النظام الطبي</h3>
+        <p>منصة المستقبل الطبية الموحدة</p>
+      </a>
+      <a href="/cinema/" class="platform-card card" style="border-color: rgba(103, 58, 183, 0.3);">
+        <div class="platform-icon">🎬</div>
+        <h3>السينما والموسيقى</h3>
+        <p>منصة الأفلام والمسلسلات والموسيقى</p>
+      </a>
+      <a href="/flma/" class="platform-card card" style="border-color: rgba(229, 9, 20, 0.3);">
+        <div class="platform-icon">🎥</div>
+        <h3>فلاما</h3>
+        <p>شاهد أفلامك ومسلسلاتك المفضلة</p>
       </a>
     </div>
   </div>
@@ -292,6 +212,30 @@
   </div>
 </div>
 
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:40px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">مؤسسات تعليمية</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">اكتشف أفضل المؤسسات التعليمية والخدمات الأكاديمية في العراق</p>
+  </div>
+  <div class="platforms-grid">
+    <a href="/school/login/" class="platform-card card" style="border-color: rgba(156, 39, 176, 0.3);">
+      <div class="platform-icon">🏫</div>
+      <h3>مدرستي</h3>
+      <p>نظام إدارة المدارس والتعليم</p>
+    </a>
+    <a href="/university-activities/" class="platform-card card" style="border-color: rgba(255, 152, 0, 0.3);">
+      <div class="platform-icon">🎓</div>
+      <h3>النشاطات الطلابية</h3>
+      <p>نظام إدارة النشاطات الجامعية</p>
+    </a>
+    <a href="/university-activities/" class="platform-card card" style="border-color: rgba(121, 85, 72, 0.3);">
+      <div class="platform-icon">📚</div>
+      <h3>الدورات والأنشطة</h3>
+      <p>سجل في الدورات والأنشطة الجامعية المتاحة</p>
+    </a>
+  </div>
+</div>
+
 <section class="section" id="favorites-section" style="display:none">
   <div class="container">
     <div class="section-header"><h2 class="section-title">❤️ مفضلاتك</h2></div>
@@ -301,6 +245,102 @@
 
 <section class="section" id="recent-section" style="display:none">
   <div class="container">
+    <form class="quick-search-box container" method="get" action="{% url 'home' %}#properties">
+      <div class="search-header">
+        <div class="search-icon">🔍</div>
+        <h3>ابحث عن عقارك</h3>
+        <p>اكتشف العقارات والخدمات المميزة في العراق</p>
+      </div>
+      <div class="search-inputs">
+        <div class="form-group">
+          <label>
+            <span class="label-icon">💰</span>
+            الحالة
+          </label>
+          <select name="status" class="form-control">
+            <option value="">كل الحالات</option>
+            <option value="sale" {% if request.GET.status == 'sale' %}selected{% endif %}>بيع</option>
+            <option value="rent" {% if request.GET.status == 'rent' %}selected{% endif %}>إيجار</option>
+            <option value="investment" {% if request.GET.status == 'investment' %}selected{% endif %}>استثمار</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">🏠</span>
+            التصنيف
+          </label>
+          <select name="category" class="form-control">
+            <option value="">كل التصنيفات</option>
+            <option value="residential" {% if request.GET.category == 'residential' %}selected{% endif %}>سكني</option>
+            <option value="commercial" {% if request.GET.category == 'commercial' %}selected{% endif %}>تجاري</option>
+            <option value="investment" {% if request.GET.category == 'investment' %}selected{% endif %}>استثماري</option>
+            <option value="tourism" {% if request.GET.category == 'tourism' %}selected{% endif %}>سياحي</option>
+            <option value="land" {% if request.GET.category == 'land' %}selected{% endif %}>أراضي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">🏛️</span>
+            المحافظة
+          </label>
+          <select name="governorate" class="form-control">
+            <option value="">كل المحافظات</option>
+            {% for code, name in governorates %}
+            <option value="{{ code }}" {% if request.GET.governorate == code %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">📍</span>
+            المنطقة
+          </label>
+          <input type="text" name="district" class="form-control" placeholder="اكتب اسم المنطقة..." value="{{ request.GET.district|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">🏢</span>
+            نوع العقار
+          </label>
+          <select name="type" class="form-control">
+            <option value="">كل الأنواع</option>
+            <option value="apartment" {% if request.GET.type == 'apartment' %}selected{% endif %}>شقة</option>
+            <option value="house" {% if request.GET.type == 'house' %}selected{% endif %}>منزل</option>
+            <option value="villa" {% if request.GET.type == 'villa' %}selected{% endif %}>فيلا</option>
+            <option value="land" {% if request.GET.type == 'land' %}selected{% endif %}>أرض</option>
+            <option value="building" {% if request.GET.type == 'building' %}selected{% endif %}>بناية</option>
+            <option value="store" {% if request.GET.type == 'store' %}selected{% endif %}>محل تجاري</option>
+            <option value="office" {% if request.GET.type == 'office' %}selected{% endif %}>مكتب</option>
+            <option value="warehouse" {% if request.GET.type == 'warehouse' %}selected{% endif %}>مخزن</option>
+            <option value="farm" {% if request.GET.type == 'farm' %}selected{% endif %}>مزرعة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">💵</span>
+            السعر من
+          </label>
+          <input type="number" name="price_min" class="form-control" placeholder="السعر الأدنى" value="{{ request.GET.price_min|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label>
+            <span class="label-icon">💰</span>
+            السعر إلى
+          </label>
+          <input type="number" name="price_max" class="form-control" placeholder="السعر الأعلى" value="{{ request.GET.price_max|default:'' }}">
+        </div>
+      </div>
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary btn-lg search-btn">
+          <span class="btn-icon">🔍</span>
+          <span>بحث</span>
+        </button>
+        <button type="button" class="btn btn-outline btn-lg clear-btn" onclick="window.location.href='{% url 'home' %}'">
+          <span class="btn-icon">✕</span>
+          <span>مسح</span>
+        </button>
+      </div>
+    </form>
     <div class="section-header"><h2 class="section-title">🕐 شاهدت مؤخراً</h2></div>
     <div class="properties-grid" id="recent-grid"></div>
   </div>
@@ -386,7 +426,7 @@
     <div class="view-toolbar">
       <div>
         <h2 class="section-title">جميع العقارات</h2>
-        <p class="section-subtitle">{{ page_obj.paginator.count }} نتيجة</p>
+        <p class="section-subtitle">{{ page_obj.paginator.count }} نتيجة - استكشف أيضاً خدماتنا الأخرى</p>
       </div>
       <div class="view-toggle" role="group" aria-label="طريقة العرض">
         <button type="button" class="active" data-view="grid" aria-label="شبكة">▦</button>
@@ -429,6 +469,374 @@
 </section>
 
 <style>
+/* Enhanced Hero Section */
+.hero {
+  position: relative;
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--gradient-hero);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 159, 28, 0.1) 100%);
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  padding: 8px 20px;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-light);
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+  animation: badgeFloat 3s ease-in-out infinite;
+}
+
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #FFFFFF 0%, var(--primary-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 4px 20px rgba(255, 122, 0, 0.3);
+}
+
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text-light);
+  max-width: 700px;
+  margin: 0 auto 40px;
+  line-height: 1.8;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20px 30px;
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  transition: var(--transition);
+}
+
+.stat-item:hover {
+  background: rgba(255, 122, 0, 0.15);
+  border-color: rgba(255, 122, 0, 0.4);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.2);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.95rem;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+/* Enhanced Platform Cards */
+.platforms-section {
+  padding: 60px 0;
+}
+
+.platforms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.platform-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px;
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: var(--text);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.platform-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 0, 0.1), transparent);
+  transition: left 0.5s;
+}
+
+.platform-card:hover::before {
+  left: 100%;
+}
+
+.platform-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 32px rgba(255, 122, 0, 0.25);
+}
+
+.platform-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  transition: var(--transition);
+}
+
+.platform-card:hover .platform-icon {
+  transform: scale(1.2);
+}
+
+.platform-card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.platform-card p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Enhanced Quick Search Box */
+.hero-quick-search {
+  margin-top: -60px;
+  position: relative;
+  z-index: 10;
+  padding: 0 20px;
+}
+
+.quick-search-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+}
+
+.search-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.search-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.search-header h3 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.search-header p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.search-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label-icon {
+  font-size: 1.1rem;
+}
+
+.form-control {
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+}
+
+.search-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.search-btn {
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  padding: 14px 40px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.3);
+}
+
+.clear-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid var(--border);
+  padding: 14px 40px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clear-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Enhanced Filter Section */
+.filter-section {
+  padding: 40px 0;
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 122, 0, 0.15);
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.filter-header h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-light);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background: var(--gradient-primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.filter-icon {
+  font-size: 1.1rem;
+}
+
+/* Auctions Banner */
 .auctions-banner {
   background: var(--gradient-primary);
   border-radius: var(--radius-lg);
@@ -437,6 +845,29 @@
   text-align: center;
   color: white;
   box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.auctions-banner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: auctionPulse 4s ease-in-out infinite;
+}
+
+@keyframes auctionPulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.auctions-banner-content {
+  position: relative;
+  z-index: 2;
 }
 
 .auctions-banner-content h2 {
@@ -1369,4 +1800,8 @@ document.addEventListener('DOMContentLoaded', function() {
     <div id="compare-content"></div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/enhanced-home.js' %}?v=2"></script>
 {% endblock %}

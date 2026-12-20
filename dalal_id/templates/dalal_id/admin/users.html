@@ -1,0 +1,31 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="bg-white rounded-xl shadow p-5">
+  <form method="get" class="mb-4 flex gap-2">
+    <input name="q" value="{{ q }}" placeholder="بحث باسم المستخدم أو البريد" class="border rounded px-3 py-2 text-sm flex-1">
+    <button class="bg-gray-800 text-white rounded px-4 py-2 text-sm">بحث</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-right text-gray-500 border-b">
+        <th class="py-2">المستخدم</th><th>البريد</th><th>العضويات</th><th>طلبات معلقة</th><th>انضم</th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr class="border-b">
+          <td class="py-2 font-medium">{{ r.user.username }}{% if r.user.is_superuser %} <span class="text-xs bg-red-100 text-red-700 px-1 rounded">مدير</span>{% endif %}</td>
+          <td class="text-gray-500">{{ r.user.email|default:"—" }}</td>
+          <td>
+            {% for m in r.memberships %}
+            <span class="text-xs bg-gray-100 rounded px-1.5 py-0.5 ml-1">{{ m.project.code }}:{{ m.role }}</span>
+            {% empty %}<span class="text-gray-400">—</span>{% endfor %}
+          </td>
+          <td>{{ r.join_requests|default:0 }}</td>
+          <td class="text-gray-400 text-xs">{{ r.user.date_joined|date:"Y-m-d" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

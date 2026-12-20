@@ -1,0 +1,587 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}حجوزاتي - دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style<arg_value>.bookings-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.bookings-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 50px 30px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  color: white;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.bookings-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.bookings-header h1 {
+  font-size: 2.5em;
+  font-weight: 800;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.bookings-header p {
+  font-size: 1.1em;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+}
+
+/* Filter Section */
+.filter-section {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--bg-input);
+  border: 2px solid var(--border);
+  border-radius: 25px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 15px 30px;
+  border-radius: 12px;
+  font-size: 1em;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
+}
+
+.action-btn.secondary {
+  background: var(--bg-input);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+.action-btn.secondary:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+}
+
+/* Bookings Grid */
+.bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.booking-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.booking-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+
+.booking-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.booking-salon {
+  flex: 1;
+}
+
+.booking-salon h3 {
+  font-size: 1.3em;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.booking-salon-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.booking-status {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.status-pending {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-confirmed {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.status-completed {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.status-cancelled {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.booking-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--bg-input);
+  border-radius: 12px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 0.9em;
+}
+
+.meta-item i {
+  color: var(--primary);
+}
+
+.booking-features {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.feature-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.feature-tag.price {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  color: white;
+}
+
+.feature-tag.whatsapp {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.booking-notes {
+  padding: 15px;
+  background: var(--bg-input);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+
+.booking-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.booking-action-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 0.9em;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.action-confirm {
+  background: #10B981;
+  color: white;
+  border: none;
+}
+
+.action-confirm:hover {
+  background: #059669;
+}
+
+.action-reschedule {
+  background: #6B7280;
+  color: white;
+  border: none;
+}
+
+.action-reschedule:hover {
+  background: #4B5563;
+}
+
+.action-cancel {
+  background: #EF4444;
+  color: white;
+  border: none;
+}
+
+.action-cancel:hover {
+  background: #DC2626;
+}
+
+.action-view {
+  background: var(--bg-input);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+.action-view:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+}
+
+.booking-timestamp {
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 100px 20px;
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+.empty-state i {
+  font-size: 6em;
+  margin-bottom: 25px;
+  opacity: 0.3;
+  color: var(--primary);
+}
+
+.empty-state h3 {
+  font-size: 1.8em;
+  margin-bottom: 15px;
+  color: var(--text);
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  font-size: 1.1em;
+  margin-bottom: 25px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bookings-header {
+    padding: 35px 20px;
+  }
+
+  .bookings-header h1 {
+    font-size: 1.8em;
+  }
+
+  .filter-buttons {
+    flex-direction: column;
+  }
+
+  .filter-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .quick-actions {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+  }
+
+  .bookings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-actions {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bookings-container">
+  <!-- Header -->
+  <div class="bookings-header">
+    <h1><i class="fas fa-calendar-check"></i> حجوزاتي</h1>
+    <p>إدارة مواعيد حجوزاتك في الصالونات</p>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="filter-header">
+      <div class="filter-badge">
+        <i class="fas fa-filter"></i>
+        <span>تصفية الحالة</span>
+      </div>
+    </div>
+    <div class="filter-buttons">
+      <a href="?status=all" class="filter-btn {% if not request.GET.status or request.GET.status == 'all' %}active{% endif %}">
+        <span class="filter-icon">📋</span>
+        <span>الكل</span>
+      </a>
+      <a href="?status=PENDING" class="filter-btn {% if request.GET.status == 'PENDING' %}active{% endif %}">
+        <span class="filter-icon">⏳</span>
+        <span>قيد الانتظار</span>
+      </a>
+      <a href="?status=CONFIRMED" class="filter-btn {% if request.GET.status == 'CONFIRMED' %}active{% endif %}">
+        <span class="filter-icon">✅</span>
+        <span>مؤكد</span>
+      </a>
+      <a href="?status=COMPLETED" class="filter-btn {% if request.GET.status == 'COMPLETED' %}active{% endif %}">
+        <span class="filter-icon">🎉</span>
+        <span>مكتمل</span>
+      </a>
+      <a href="?status=CANCELLED" class="filter-btn {% if request.GET.status == 'CANCELLED' %}active{% endif %}">
+        <span class="filter-icon">❌</span>
+        <span>ملغي</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <a href="{% url 'salons:booking_statistics' %}" class="action-btn primary">
+      <i class="fas fa-chart-bar"></i> الإحصائيات
+    </a>
+    <a href="/salons/list/" class="action-btn secondary">
+      <i class="fas fa-plus"></i> حجز جديد
+    </a>
+  </div>
+
+  {% if bookings %}
+    <div class="bookings-grid">
+      {% for booking in bookings %}
+        <div class="booking-card">
+          <div class="booking-header">
+            <div class="booking-salon">
+              <h3>{{ booking.salon.name }}</h3>
+              <div class="booking-salon-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>{{ booking.salon.city }}</span>
+              </div>
+            </div>
+            <span class="booking-status status-{{ booking.status.lower }}">
+              {{ booking.get_status_display }}
+            </span>
+          </div>
+
+          <div class="booking-meta">
+            <div class="meta-item">
+              <i class="fas fa-cut"></i>
+              <span>{{ booking.service.name }}</span>
+            </div>
+            <div class="meta-item">
+              <i class="fas fa-calendar"></i>
+              <span>{{ booking.date }}</span>
+            </div>
+            <div class="meta-item">
+              <i class="fas fa-clock"></i>
+              <span>{{ booking.time }}</span>
+            </div>
+            <div class="meta-item">
+              <i class="fas fa-money-bill"></i>
+              <span>{{ booking.service.price }} د.ع</span>
+            </div>
+          </div>
+
+          <div class="booking-features">
+            {% if booking.is_whatsapp_booking %}
+              <span class="feature-tag whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                واتساب
+              </span>
+            {% endif %}
+          </div>
+
+          {% if booking.notes %}
+            <div class="booking-notes">
+              <strong>📝 ملاحظات:</strong> {{ booking.notes }}
+            </div>
+          {% endif %}
+
+          <div class="booking-actions">
+            {% if booking.status == 'PENDING' %}
+              <a href="{% url 'salons:booking_confirm' booking.id %}" class="booking-action-btn action-confirm">
+                <i class="fas fa-check"></i> تأكيد
+              </a>
+              <a href="{% url 'salons:booking_reschedule' booking.id %}" class="booking-action-btn action-reschedule">
+                <i class="fas fa-calendar-alt"></i> إعادة جدولة
+              </a>
+              <a href="{% url 'salons:booking_cancel' booking.id %}" class="booking-action-btn action-cancel">
+                <i class="fas fa-times"></i> إلغاء
+              </a>
+            {% elif booking.status == 'CONFIRMED' %}
+              <a href="{% url 'salons:booking_reschedule' booking.id %}" class="booking-action-btn action-reschedule">
+                <i class="fas fa-calendar-alt"></i> إعادة جدولة
+              </a>
+              <a href="{% url 'salons:booking_cancel' booking.id %}" class="booking-action-btn action-cancel">
+                <i class="fas fa-times"></i> إلغاء
+              </a>
+            {% endif %}
+            <a href="{% url 'salons:detail' booking.salon.id %}" class="booking-action-btn action-view">
+              <i class="fas fa-eye"></i> التفاصيل
+            </a>
+          </div>
+
+          <div class="booking-timestamp">
+            حجز في: {{ booking.created_at|date:"Y-m-d H:i" }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-times"></i>
+      <h3>لا توجد حجوزات</h3>
+      <p>لم تقم بأي حجوزات بعد</p>
+      <a href="/salons/list/" class="action-btn primary" style="display: inline-flex;">
+        <i class="fas fa-search"></i> تصفح الصالونات
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

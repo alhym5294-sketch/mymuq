@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الرحلات المدرسية - نظام مدرستي</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/trip-management.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام مدرستي</h2>
+                <p>الرحلات المدرسية</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>نظرة عامة</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="trips">
+                    <span class="nav-icon">🚌</span>
+                    <span>الرحلات</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="enrollments">
+                    <span class="nav-icon">👥</span>
+                    <span>التسجيلات</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="vehicles">
+                    <span class="nav-icon">🚗</span>
+                    <span>المركبات</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="reports">
+                    <span class="nav-icon">📈</span>
+                    <span>التقارير</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1>إدارة الرحلات المدرسية</h1>
+                    <p>إدارة وتنظيم الرحلات التعليمية والترفيهية</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="newTripBtn">
+                        <span>+</span>
+                        رحلة جديدة
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <span>📤</span>
+                        تصدير
+                    </button>
+                </div>
+            </header>
+
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview-tab">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🚌</div>
+                        <div class="stat-info">
+                            <h3>إجمالي الرحلات</h3>
+                            <p class="stat-value" id="totalTrips">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3>المسجلين</h3>
+                            <p class="stat-value" id="totalEnrollments">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚗</div>
+                        <div class="stat-info">
+                            <h3>المركبات</h3>
+                            <p class="stat-value" id="totalVehicles">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>الإيرادات</h3>
+                            <p class="stat-value" id="totalRevenue">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3>الرحلات حسب الحالة</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>التسجيلات حسب الشهر</h3>
+                        <canvas id="enrollmentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-trips">
+                    <h3>الرحلات القادمة</h3>
+                    <div class="trips-list" id="upcomingTrips">
+                        <!-- سيتم ملؤها بالجافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trips Tab -->
+            <div class="tab-content" id="trips-tab">
+                <div class="toolbar">
+                    <div class="toolbar-search">
+                        <input type="text" placeholder="بحث عن رحلة..." id="tripSearch">
+                    </div>
+                    <div class="toolbar-filters">
+                        <select id="statusFilter">
+                            <option value="">كل الحالات</option>
+                            <option value="planned">مخطط</option>
+                            <option value="open">مفتوح للتسجيل</option>
+                            <option value="closed">مغلق</option>
+                            <option value="completed">مكتمل</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                        <select id="categoryFilter">
+                            <option value="">كل الفئات</option>
+                            <option value="educational">تعليمية</option>
+                            <option value="recreational">ترفيهية</option>
+                            <option value="sports">رياضية</option>
+                            <option value="cultural">ثقافية</option>
+                        </select>
+                        <input type="date" id="dateFilter">
+                    </div>
+                </div>
+
+                <div class="trips-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الرحلة</th>
+                                <th>الفئة</th>
+                                <th>الوجهة</th>
+                                <th>التاريخ</th>
+                                <th>السعر</th>
+                                <th>المسجلين</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tripsTableBody">
+                            <!-- سيتم ملؤها بالجافاسكريبت -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Enrollments Tab -->
+            <div class="tab-content" id="enrollments-tab">
+                <div class="toolbar">
+                    <div class="toolbar-search">
+                        <input type="text" placeholder="بحث عن تسجيل..." id="enrollmentSearch">
+                    </div>
+                    <div class="toolbar-filters">
+                        <select id="tripFilter">
+                            <option value="">كل الرحلات</option>
+                        </select>
+                        <select id="paymentFilter">
+                            <option value="">كل الحالات</option>
+                            <option value="paid">مدفوع</option>
+                            <option value="pending">معلق</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="enrollments-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الطالب</th>
+                                <th>الرحلة</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الدفع</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="enrollmentsTableBody">
+                            <!-- سيتم ملؤها بالجافاسكريبت -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vehicles Tab -->
+            <div class="tab-content" id="vehicles-tab">
+                <div class="toolbar">
+                    <button class="btn btn-primary" id="newVehicleBtn">
+                        <span>+</span>
+                        مركبة جديدة
+                    </button>
+                </div>
+
+                <div class="vehicles-grid" id="vehiclesGrid">
+                    <!-- سيتم ملؤها بالجافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-content" id="reports-tab">
+                <div class="reports-toolbar">
+                    <button class="btn btn-primary" id="generateReportBtn">
+                        <span>📊</span>
+                        إنشاء تقرير
+                    </button>
+                    <button class="btn btn-secondary" id="printReportBtn">
+                        <span>🖨️</span>
+                        طباعة
+                    </button>
+                </div>
+
+                <div class="report-filters">
+                    <div class="filter-group">
+                        <label>نوع التقرير</label>
+                        <select id="reportType">
+                            <option value="trips">تقرير الرحلات</option>
+                            <option value="enrollments">تقرير التسجيلات</option>
+                            <option value="revenue">تقرير الإيرادات</option>
+                            <option value="vehicles">تقرير المركبات</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>من</label>
+                        <input type="date" id="reportStartDate">
+                    </div>
+                    <div class="filter-group">
+                        <label>إلى</label>
+                        <input type="date" id="reportEndDate">
+                    </div>
+                </div>
+
+                <div class="report-content" id="reportContent">
+                    <p>اختر نوع التقرير والفترة الزمنية لإنشاء التقرير</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="tripModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">رحلة جديدة</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="tripForm">
+                    <div class="form-group">
+                        <label>اسم الرحلة *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الفئة *</label>
+                        <select name="category" required>
+                            <option value="educational">تعليمية</option>
+                            <option value="recreational">ترفيهية</option>
+                            <option value="sports">رياضية</option>
+                            <option value="cultural">ثقافية</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الوجهة *</label>
+                        <input type="text" name="destination" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>التاريخ *</label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>وقت المغادرة *</label>
+                            <input type="time" name="departure_time" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>وقت العودة *</label>
+                            <input type="time" name="return_time" required>
+                        </div>
+                        <div class="form-group">
+                            <label>السعر *</label>
+                            <input type="number" name="price" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الحد الأقصى للمشاركين *</label>
+                            <input type="number" name="max_participants" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الحد الأدنى للمشاركين</label>
+                            <input type="number" name="min_participants" min="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>المركبة</label>
+                        <select name="vehicle" id="vehicleSelect">
+                            <option value="">اختر مركبة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المشرفون</label>
+                        <input type="text" name="supervisors" placeholder="أسماء المشرفين (مفصولة بفاصلة)">
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea name="notes" rows="2"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrollment Modal -->
+    <div class="modal" id="enrollmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تسجيل طالب</h2>
+                <button class="modal-close" id="closeEnrollmentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="enrollmentForm">
+                    <div class="form-group">
+                        <label>الطالب *</label>
+                        <select name="student" id="studentSelect" required>
+                            <option value="">اختر طالب</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الرحلة *</label>
+                        <select name="trip" id="tripSelect" required>
+                            <option value="">اختر رحلة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>حالة الدفع</label>
+                        <select name="payment_status">
+                            <option value="pending">معلق</option>
+                            <option value="paid">مدفوع</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea name="notes" rows="2"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">تسجيل</button>
+                        <button type="button" class="btn btn-secondary" id="cancelEnrollmentBtn">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Modal -->
+    <div class="modal" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="vehicleModalTitle">مركبة جديدة</h2>
+                <button class="modal-close" id="closeVehicleModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="vehicleForm">
+                    <div class="form-group">
+                        <label>رقم اللوحة *</label>
+                        <input type="text" name="plate_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>النوع *</label>
+                        <select name="vehicle_type" required>
+                            <option value="bus">حافلة</option>
+                            <option value="minibus">ميني باص</option>
+                            <option value="van">شاحنة صغيرة</option>
+                            <option value="car">سيارة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعة *</label>
+                        <input type="number" name="capacity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الموديل</label>
+                        <input type="text" name="model">
+                    </div>
+                    <div class="form-group">
+                        <label>السائق</label>
+                        <input type="text" name="driver_name">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم السائق</label>
+                        <input type="text" name="driver_phone">
+                    </div>
+                    <div class="form-group">
+                        <label>حالة المركبة</label>
+                        <select name="status">
+                            <option value="available">متاحة</option>
+                            <option value="busy">مشغولة</option>
+                            <option value="maintenance">صيانة</option>
+                            <option value="unavailable">غير متاحة</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" id="cancelVehicleBtn">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/pages/trip-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Medical Records Page Styles
+   ========================================================================== */
+
+/* Medical specific styles can be added here */
+.medical-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.medical-status--normal {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.medical-status--attention {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.medical-status--critical {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}

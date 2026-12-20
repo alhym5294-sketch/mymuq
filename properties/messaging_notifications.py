@@ -39,7 +39,12 @@ def dispatch_new_message(message):
                            '/dashboard/messages/')
         link = f"{base_url}?conversation_id={conversation.conversation_id}"
         is_reply = getattr(message, 'reply_to_id', None) is not None
-        sender_name = sender.username if sender else 'مستخدم'
+        if sender:
+            sender_name = sender.username
+        elif getattr(message, 'guest_session_id', None):
+            sender_name = f'زائر: {message.guest_session.guest_name}'
+        else:
+            sender_name = 'مستخدم'
 
         for recipient in recipients:
             event = ('reply' if (is_reply and message.reply_to

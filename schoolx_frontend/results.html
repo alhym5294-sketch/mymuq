@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نتائج الطلاب — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="results.title"></h1>
+          <p class="page-header__subtitle" data-i18n="results.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-results" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-grade" data-i18n="results.addGrade"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="results.totalStudents"></div>
+          <div class="kpi-card__value" id="stat-students">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="results.averageScore"></div>
+          <div class="kpi-card__value" id="stat-average">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="results.passRate"></div>
+          <div class="kpi-card__value" id="stat-pass">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="results.highestScore"></div>
+          <div class="kpi-card__value" id="stat-highest">0%</div>
+        </div>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="results-search" class="form-input" data-i18n-placeholder="results.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="filter-grade" class="form-select">
+            <option value="" data-i18n="results.allGrades"></option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+          </select>
+          <select id="filter-subject" class="form-select">
+            <option value="" data-i18n="results.allSubjects"></option>
+            <option value="mathematics" data-i18n="subjects.math"></option>
+            <option value="arabic" data-i18n="subjects.arabic"></option>
+            <option value="english" data-i18n="subjects.english"></option>
+            <option value="science" data-i18n="subjects.science"></option>
+            <option value="islamic" data-i18n="subjects.islamic"></option>
+            <option value="social" data-i18n="subjects.social"></option>
+            <option value="physics" data-i18n="subjects.physics"></option>
+            <option value="chemistry" data-i18n="subjects.chemistry"></option>
+            <option value="biology" data-i18n="subjects.biology"></option>
+          </select>
+          <select id="filter-term" class="form-select">
+            <option value="" data-i18n="results.allTerms"></option>
+            <option value="midterm" data-i18n="results.midterm"></option>
+            <option value="final" data-i18n="results.final"></option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper" style="border:none;border-radius:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="results.student"></th>
+                <th data-i18n="results.grade"></th>
+                <th data-i18n="results.subject"></th>
+                <th data-i18n="results.term"></th>
+                <th data-i18n="results.score"></th>
+                <th data-i18n="results.letterGrade"></th>
+                <th data-i18n="results.status"></th>
+                <th data-i18n="common.actions"></th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <div id="results-empty" class="empty-state" hidden>
+          <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+          <div class="empty-state__title" data-i18n="results.empty"></div>
+          <p class="empty-state__description" data-i18n="results.emptyDesc"></p>
+        </div>
+        <div class="card__footer" id="results-pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/students.js"></script>
+  <script src="js/data/results.js"></script>
+  <script src="js/pages/results.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'results',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'results',
+        breadcrumbs: [{ label: 'results.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

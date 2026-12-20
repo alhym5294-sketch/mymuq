@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الملف الصحي للمريض</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-patient.css" />
+</head>
+<body class="patient-theme">
+  <header class="topbar">
+    <div class="brand">الملف الصحي للمريض</div>
+    <nav>
+      <a href="patient.html" class="btn danger small">العودة لصفحة المريض</a>
+    </nav>
+  </header>
+  <main class="container animate-in">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">سجل التشخيصات والرعاية</h2>
+        <p style="color:var(--muted);font-size:14px;">كل ما سجله الكوادر الطبية عنك في مكان واحد — صفّي بالتخصص أو ابحث في النص</p>
+      </div>
+      <div class="card-content" id="phBody">
+        <div id="phStats" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;"></div>
+
+        <div id="phFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+          <input type="search" id="phSearch" placeholder="🔍 ابحث في التشخيص أو العلاج أو التاريخ..." style="flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid rgba(120,160,255,.25);background:transparent;color:var(--text);" />
+          <button type="button" class="btn small primary" id="phCsv">⬇️ تصدير CSV</button>
+          <button type="button" class="btn small info" id="phPrint">🖨️ طباعة الملف</button>
+          <a href="patient-clinic-diagnoses.html" class="btn small dark" id="phPageLink" style="display:none;">صفحة هذا التخصص</a>
+        </div>
+
+        <p id="phCount" style="color:var(--muted);font-size:13px;margin:0 0 10px;"></p>
+        <p id="phEmpty" style="color:var(--muted);">جارٍ التحميل...</p>
+        <table class="table" id="phTable" style="display:none;">
+          <thead>
+            <tr>
+              <th>📅 التاريخ</th>
+              <th>🏥 التخصص</th>
+              <th>🔍 التشخيص</th>
+              <th>💊 العلاج</th>
+              <th>🧪 ملاحظات / فحوصات</th>
+            </tr>
+          </thead>
+          <tbody id="phTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script src="../../assets/js/patient-health.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}سجل الحضور - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-clipboard-check"></i> سجل الحضور</h2>
+
+    <!-- ملخص الإحصائيات -->
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div class="card" style="flex: 1; min-width: 140px; background: rgba(30,30,30,0.8); border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.2); text-align: center;">
+            <p style="color: #a0a0a0; margin: 0; font-size: 0.9rem;">حاضر (6 أشهر)</p>
+            <h3 style="margin: 5px 0 0; color: #f0f0f0;">{{ total_present }}</h3>
+        </div>
+        <div class="card" style="flex: 1; min-width: 140px; background: rgba(30,30,30,0.8); border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.2); text-align: center;">
+            <p style="color: #a0a0a0; margin: 0; font-size: 0.9rem;">متأخر (6 أشهر)</p>
+            <h3 style="margin: 5px 0 0; color: #c8c8c8;">{{ total_late }}</h3>
+        </div>
+        <div class="card" style="flex: 1; min-width: 140px; background: rgba(30,30,30,0.8); border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.2); text-align: center;">
+            <p style="color: #a0a0a0; margin: 0; font-size: 0.9rem;">غائب (6 أشهر)</p>
+            <h3 style="margin: 5px 0 0; color: #808080;">{{ total_absent }}</h3>
+        </div>
+    </div>
+
+    <!-- بطاقة جلسة اليوم -->
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h5 style="margin: 0 0 5px;">جلسة اليوم</h5>
+            {% if today_attendance %}
+            <p style="margin: 0; color: #a0a0a0;">
+                <i class="fas fa-sign-in-alt"></i> دخول: {{ today_attendance.check_in_time|default:today_attendance.time|date:"H:i" }}
+                {% if today_attendance.check_out_time %}
+                &nbsp;|&nbsp; <i class="fas fa-sign-out-alt"></i> خروج: {{ today_attendance.check_out_time|date:"H:i" }}
+                {% endif %}
+            </p>
+            {% else %}
+            <p style="margin: 0; color: #a0a0a0;">لم تسجل الحضور اليوم بعد</p>
+            {% endif %}
+        </div>
+        {% if today_attendance and not today_attendance.check_out_time %}
+        <form method="post" action="{% url 'users:mark_checkout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="border-radius: 999px;">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+        </form>
+        {% elif today_attendance %}
+        <span class="badge rounded-pill" style="background: rgba(255,255,255,0.15); color: #e8e8e8;">الجلسة مكتملة</span>
+        {% endif %}
+    </div>
+
+    <!-- الرسم البياني -->
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px;">
+        <h4 style="margin-bottom: 15px;"><i class="fas fa-chart-bar"></i> الحضور الشهري (آخر 6 أشهر)</h4>
+        <div style="height: 300px;">
+            <canvas id="attendanceChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4 style="margin-bottom: 15px;">آخر 30 تسجيل</h4>
+        {% if attendances %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">التاريخ</th>
+                        <th style="padding: 12px; text-align: right;">الوقت</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                        <th style="padding: 12px; text-align: right;">المدة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendances %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ att.date }}</td>
+                        <td style="padding: 12px;">{{ att.time|default:"--:--" }}</td>
+                        <td style="padding: 12px;">
+                            {% if att.status == 'present' %}
+                            <span style="color: #f0f0f0;"><i class="fas fa-check-circle"></i> حاضر</span>
+                            {% elif att.status == 'late' %}
+                            <span style="color: #c8c8c8;"><i class="fas fa-clock"></i> متأخر</span>
+                            {% else %}
+                            <span style="color: #808080;"><i class="fas fa-times-circle"></i> غائب</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; color: #c8c8c8;">{{ att.duration|default:'—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا يوجد سجل حضور</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script id="attendanceChartData" type="application/json">{{ chart_data_json|safe }}</script>
+<script>
+(function () {
+    var el = document.getElementById('attendanceChartData');
+    if (!el || !window.Chart) return;
+    var data = JSON.parse(el.textContent);
+    if (!data.labels.length) {
+        document.getElementById('attendanceChart').parentElement.innerHTML =
+            '<p style="text-align:center;color:#888;padding:30px;margin:0;">لا توجد بيانات كافية للرسم</p>';
+        return;
+    }
+    new Chart(document.getElementById('attendanceChart'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [
+                { label: 'حاضر', data: data.present, backgroundColor: '#f0f0f0', borderRadius: 6 },
+                { label: 'متأخر', data: data.late, backgroundColor: '#a0a0a0', borderRadius: 6 },
+                { label: 'غائب', data: data.absent, backgroundColor: '#555555', borderRadius: 6 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#d0d0d0' } }
+            },
+            scales: {
+                x: { stacked: true, ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { stacked: true, ticks: { color: '#a0a0a0', precision: 0 }, grid: { color: 'rgba(255,255,255,0.08)' } }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🍽️ خطط الوجبات</h1>
+        <p class="subtitle">عرض وإدارة خطط الوجبات الغذائية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🍽️</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ meal_plans.count }}</div>
+                <div class="stat-label">إجمالي الخطط</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الخطة</th>
+                    <th>المدرب</th>
+                    <th>نوع الخطة</th>
+                    <th>السعرات الحرارية</th>
+                    <th>البروتين</th>
+                    <th>الكربوهيدرات</th>
+                    <th>الدهون</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in meal_plans %}
+                <tr>
+                    <td>{{ plan.name }}</td>
+                    <td>{{ plan.trainer.get_full_name|default:plan.trainer.username }}</td>
+                    <td>{{ plan.get_plan_type_display }}</td>
+                    <td>{{ plan.daily_calories }} kcal</td>
+                    <td>{{ plan.protein }}g</td>
+                    <td>{{ plan.carbs }}g</td>
+                    <td>{{ plan.fats }}g</td>
+                    <td>{{ plan.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد خطط وجبات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

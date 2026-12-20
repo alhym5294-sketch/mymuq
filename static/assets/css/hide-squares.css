@@ -1,0 +1,73 @@
+/* إخفاء جميع المربعات الصغيرة والمربعات الفارغة */
+
+/* إخفاء كل المربعات الممكنة */
+[class*="square"],
+[class*="box"],
+[class*="placeholder"],
+[class*="icon-box"],
+[class*="icon-container"],
+[class*="icon-wrapper"] {
+    display: none !important;
+}
+
+/* إخفاء أي عنصر فارغ */
+div:empty,
+span:empty,
+i:empty,
+em:empty,
+strong:empty {
+    display: none !important;
+}
+
+/* إخفاء pseudo-elements */
+*::before,
+*::after {
+    content: none !important;
+}
+
+/* إخفاء أيقونات Font Awesome الفارغة */
+.fas:empty,
+.far:empty,
+.fab:empty,
+i[class*="fa-"]:empty {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* إخفاء المربعات داخل الكروت */
+.stat-card div:empty,
+.action-card div:empty,
+.card div:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عنصر لا يحتوي على نص أو محتوى */
+*:not(:has(*)):not(:not(:empty)) {
+    display: none !important;
+}
+
+/* إخفاء المربعات الصغيرة التي قد تكون من CSS */
+.square-icon,
+.box-icon,
+.icon-square,
+.placeholder-box {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بعرض أو ارتفاع صغير جداً */
+div[style*="width: 0"],
+div[style*="height: 0"],
+div[style*="width:1"],
+div[style*="height:1"],
+div[style*="width:2"],
+div[style*="height:2"] {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بدون محتوى مرئي */
+*:not(:has(img)):not(:has(svg)):not(:has(i)):not(:has(span)):not(:has(text)) {
+    display: none !important;
+}

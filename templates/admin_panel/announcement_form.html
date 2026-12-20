@@ -1,0 +1,43 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{% if announcement %}تعديل إعلان{% else %}إنشاء إعلان{% endif %} - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-bullhorn"></i> {% if announcement %}تعديل إعلان{% else %}إنشاء إعلان جديد{% endif %}</h2>
+    <a href="{% url 'admin_panel:announcements_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> العودة
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="title" class="form-label">العنوان</label>
+                <input type="text" class="form-control" id="title" name="title" value="{% if announcement %}{{ announcement.title }}{% endif %}" required>
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">المحتوى</label>
+                <textarea class="form-control" id="content" name="content" rows="5" required>{% if announcement %}{{ announcement.content }}{% endif %}</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="target_audience" class="form-label">الفئة المستهدفة</label>
+                <select class="form-select" id="target_audience" name="target_audience">
+                    <option value="all" {% if announcement and announcement.target_audience == 'all' %}selected{% endif %}>الجميع</option>
+                    <option value="trainers" {% if announcement and announcement.target_audience == 'trainers' %}selected{% endif %}>المدربين فقط</option>
+                    <option value="trainees" {% if announcement and announcement.target_audience == 'trainees' %}selected{% endif %}>المتدربين فقط</option>
+                </select>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if not announcement or announcement.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="is_active">نشط</label>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

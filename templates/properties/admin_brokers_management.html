@@ -449,99 +449,192 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="brokers-management">
-  <div class="dashboard-header">
+<div class="brokers-management" dir="rtl">
+  <div class="dashboard-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
     <div class="header-info">
       <h1>إدارة الدلالين</h1>
       <p>إدارة وحسابات الدلالين والاشتراكات</p>
     </div>
-    <div class="dashboard-quick-links">
+    <div class="dashboard-quick-links" style="display:flex;gap:8px;flex-wrap:wrap;">
       <a href="{% url 'broker_create' %}" class="btn btn-primary">➕ إنشاء دلال جديد</a>
-      <a href="#" class="btn btn-outline">👥 الدلالين المنشأة</a>
-      <a href="#" class="btn btn-outline">💬 الرسائل</a>
-      <a href="#" class="btn btn-outline">📊 الإحصائيات</a>
-      {% endfor %}],
-    data: [{% for stat in governorate_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
-    colors: iraqGovernorates.slice(0, {{ governorate_stats|length }}).map(g => g.color)
-  };
-  {% else %}
-  const geoData = {
-    labels: iraqGovernorates.slice(0, 6).map(g => g.name),
-    data: [35, 20, 15, 12, 10, 8],
-    colors: iraqGovernorates.slice(0, 6).map(g => g.color)
-  };
+      <a href="{% url 'subscription_renewal_requests_list' %}" class="btn btn-outline">🔄 طلبات التجديد</a>
+    </div>
+  </div>
+
+  <!-- إحصائيات -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;">
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;color:#FF7A00;">{{ total_brokers }}</div>
+      <div style="color:#aaa;font-size:.85rem;">إجمالي الدلالين</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;color:#22c55e;">{{ verified_brokers }}</div>
+      <div style="color:#aaa;font-size:.85rem;">موثقون</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;color:#3b82f6;">{{ active_brokers }}</div>
+      <div style="color:#aaa;font-size:.85rem;">نشطون</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;color:#a855f7;">{{ total_properties }}</div>
+      <div style="color:#aaa;font-size:.85rem;">العقارات</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.8rem;font-weight:700;color:#f59e0b;">{{ total_revenue|floatformat:0 }}</div>
+      <div style="color:#aaa;font-size:.85rem;">إجمالي العمولات</div>
+    </div>
+  </div>
+
+  <!-- فلاتر البحث -->
+  <div class="filters-card" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px;margin-bottom:20px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <input type="text" id="searchInput" placeholder="بحث بالاسم أو الهاتف..." value="{{ search_query }}" style="flex:1;min-width:200px;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#fff;">
+      <select id="statusFilter" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="">كل الحالات</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>نشط</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>غير نشط</option>
+        <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>موقوف</option>
+      </select>
+      <select id="verifiedFilter" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="">الكل</option>
+        <option value="verified" {% if verified_filter == 'verified' %}selected{% endif %}>موثق</option>
+        <option value="unverified" {% if verified_filter == 'unverified' %}selected{% endif %}>غير موثق</option>
+      </select>
+      <select id="roleFilter" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="">كل الأدوار</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>مدير النظام</option>
+        <option value="main" {% if role_filter == 'main' %}selected{% endif %}>دلال رئيسي</option>
+        <option value="sub" {% if role_filter == 'sub' %}selected{% endif %}>دلال فرعي</option>
+      </select>
+      <select id="subscriptionFilter" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="">كل الاشتراكات</option>
+        <option value="active" {% if subscription_filter == 'active' %}selected{% endif %}>اشتراك نشط</option>
+        <option value="expired" {% if subscription_filter == 'expired' %}selected{% endif %}>منتهي</option>
+        <option value="none" {% if subscription_filter == 'none' %}selected{% endif %}>بدون اشتراك</option>
+      </select>
+      <select id="governorateFilter" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="">كل المحافظات</option>
+        {% for code, name in IRAQ_GOVERNORATES %}
+        <option value="{{ code }}" {% if governorate_filter == code %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <select id="sortBy" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.15);">
+        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>الأحدث</option>
+        <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>الأقدم</option>
+        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>الاسم</option>
+        <option value="properties" {% if sort_by == 'properties' %}selected{% endif %}>عدد العقارات</option>
+        <option value="performance" {% if sort_by == 'performance' %}selected{% endif %}>الأداء</option>
+        <option value="revenue" {% if sort_by == 'revenue' %}selected{% endif %}>الإيرادات</option>
+      </select>
+      <button onclick="performSearch()" class="btn btn-primary">🔍 بحث</button>
+    </div>
+  </div>
+
+  <!-- جدول الدلالين -->
+  <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;color:#eee;min-width:900px;">
+      <thead>
+        <tr style="background:rgba(255,255,255,.07);text-align:right;">
+          <th style="padding:12px;">#</th>
+          <th style="padding:12px;">الدلال</th>
+          <th style="padding:12px;">الهاتف</th>
+          <th style="padding:12px;">المحافظة</th>
+          <th style="padding:12px;">الدور</th>
+          <th style="padding:12px;">الحالة</th>
+          <th style="padding:12px;">الأداء</th>
+          <th style="padding:12px;">العمولات</th>
+          <th style="padding:12px;">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for broker in brokers %}
+        <tr style="border-top:1px solid rgba(255,255,255,.06);">
+          <td style="padding:10px;">{{ forloop.counter }}</td>
+          <td style="padding:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% if broker.profile_image %}<img src="{{ broker.profile_image.url }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">{% else %}<div style="width:36px;height:36px;border-radius:50%;background:#FF7A00;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">{{ broker.user.username|first|upper }}</div>{% endif %}
+              <div>
+                <div style="font-weight:600;">{{ broker.user.get_full_name|default:broker.user.username }}</div>
+                <div style="font-size:.8rem;color:#999;">@{{ broker.user.username }}{% if broker.is_verified %} ✔️{% endif %}</div>
+              </div>
+            </div>
+          </td>
+          <td style="padding:10px;">{{ broker.phone|default:'-' }}</td>
+          <td style="padding:10px;">{{ broker.governorate|default:'-' }}</td>
+          <td style="padding:10px;">{{ broker.get_role_display }}</td>
+          <td style="padding:10px;">
+            {% if broker.is_suspended %}<span class="badge" style="background:#dc2626;color:#fff;padding:3px 10px;border-radius:20px;font-size:.8rem;">موقوف</span>
+            {% elif broker.is_active %}<span class="badge" style="background:#22c55e;color:#fff;padding:3px 10px;border-radius:20px;font-size:.8rem;">نشط</span>
+            {% else %}<span class="badge" style="background:#666;color:#fff;padding:3px 10px;border-radius:20px;font-size:.8rem;">غير نشط</span>{% endif %}
+          </td>
+          <td style="padding:10px;">{{ broker.performance_rating|default:'-' }}</td>
+          <td style="padding:10px;">{{ broker.total_commissions|floatformat:0|default:'0' }}</td>
+          <td style="padding:10px;white-space:nowrap;">
+            <a href="{% url 'broker_standalone_page' broker.slug|default:broker.id %}" class="btn btn-sm" style="background:#3b82f6;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:.8rem;">عرض</a>
+            {% if not broker.is_verified %}
+            <button onclick="verifyBroker({{ broker.id }})" class="btn btn-sm" style="background:#22c55e;color:#fff;padding:4px 10px;border-radius:6px;border:none;font-size:.8rem;cursor:pointer;">توثيق</button>
+            {% endif %}
+            {% if broker.is_active and not broker.is_suspended %}
+            <button onclick="suspendBroker({{ broker.id }})" class="btn btn-sm" style="background:#f59e0b;color:#fff;padding:4px 10px;border-radius:6px;border:none;font-size:.8rem;cursor:pointer;">إيقاف</button>
+            {% else %}
+            <button onclick="activateBroker({{ broker.id }})" class="btn btn-sm" style="background:#22c55e;color:#fff;padding:4px 10px;border-radius:6px;border:none;font-size:.8rem;cursor:pointer;">تفعيل</button>
+            {% endif %}
+            <button onclick="openRenewModal({{ broker.id }}, '{{ broker.user.username|escapejs }}')" class="btn btn-sm" style="background:#a855f7;color:#fff;padding:4px 10px;border-radius:6px;border:none;font-size:.8rem;cursor:pointer;">تجديد</button>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="padding:30px;text-align:center;color:#999;">لا يوجد دلالين مطابقين للفلاتر</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ترقيم الصفحات -->
+  {% if is_paginated %}
+  <div style="display:flex;justify-content:center;gap:6px;margin-top:20px;">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&status={{ status_filter }}&verified={{ verified_filter }}&role={{ role_filter }}&subscription={{ subscription_filter }}&governorate={{ governorate_filter }}&sort={{ sort_by }}" style="padding:8px 14px;background:rgba(255,255,255,.08);border-radius:8px;color:#fff;text-decoration:none;">← السابق</a>{% endif %}
+    <span style="padding:8px 14px;color:#FF7A00;font-weight:700;">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&status={{ status_filter }}&verified={{ verified_filter }}&role={{ role_filter }}&subscription={{ subscription_filter }}&governorate={{ governorate_filter }}&sort={{ sort_by }}" style="padding:8px 14px;background:rgba(255,255,255,.08);border-radius:8px;color:#fff;text-decoration:none;">التالي →</a>{% endif %}
+  </div>
   {% endif %}
-  
-  geographicChart = new Chart(geoCtx, {
-    type: 'pie',
-    data: {
-      labels: geoData.labels,
-      datasets: [{
-        data: geoData.data,
-        backgroundColor: geoData.colors,
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom' }
-      }
-    }
-  });
-}
+</div>
 
-function generateDateLabels(days) {
-  const labels = [];
-  const today = new Date();
-  for (let i = days - 1; i >= 0; i--) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - i);
-    labels.push(date.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }));
-  }
-  return labels;
-}
+<!-- نافذة تجديد الاشتراك -->
+<div id="renewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1a1a2e;border-radius:16px;padding:28px;max-width:420px;width:90%;color:#eee;">
+    <h3 style="margin-top:0;" id="renewBrokerName">تجديد اشتراك</h3>
+    <form method="post" action="{% url 'subscription_renewal_request' %}">
+      {% csrf_token %}
+      <input type="hidden" name="renewBrokerId" id="renewBrokerId">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>نوع التجديد</label>
+        <select name="renew_type" onchange="toggleRenewFields()" style="width:100%;padding:10px;border-radius:8px;background:#0f0f1a;color:#fff;border:1px solid #333;">
+          <option value="time">تمديد الوقت</option>
+          <option value="properties">زيادة العقارات</option>
+          <option value="both">الاثنان</option>
+        </select>
+      </div>
+      <div id="timeFields" style="display:none;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>عدد الأيام</label>
+          <input type="number" name="extra_days" min="1" style="width:100%;padding:10px;border-radius:8px;background:#0f0f1a;color:#fff;border:1px solid #333;">
+        </div>
+      </div>
+      <div id="propertyFields" style="display:none;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>عدد العقارات الإضافية</label>
+          <input type="number" name="extra_properties" min="1" style="width:100%;padding:10px;border-radius:8px;background:#0f0f1a;color:#fff;border:1px solid #333;">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">إرسال الطلب</button>
+        <button type="button" onclick="closeRenewModal()" class="btn btn-secondary" style="flex:1;">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-function generateRandomData(count, min, max) {
-  const data = [];
-  for (let i = 0; i < count; i++) {
-    data.push(Math.floor(Math.random() * (max - min + 1)) + min);
-  }
-  return data;
-}
-
-function updateBrokerGrowthChart(days) {
-  brokerGrowthChart.data.labels = generateDateLabels(parseInt(days));
-  brokerGrowthChart.data.datasets[0].data = generateRandomData(parseInt(days), 0, 15);
-  brokerGrowthChart.update();
-}
-
-function updatePropertyStatusChart(filter) {
-  const dataMap = {
-    'all': [45, 20, 25, 10],
-    'verified': [30, 15, 18, 7],
-    'unverified': [15, 5, 7, 3]
-  };
-  propertyStatusChart.data.datasets[0].data = dataMap[filter] || dataMap['all'];
-  propertyStatusChart.update();
-}
-
-function updatePerformanceChart(filter) {
-  const dataMap = {
-    'all': [85, 92, 78, 88, 95],
-    'top': [95, 92, 88, 85, 82],
-    'bottom': [45, 52, 58, 62, 68]
-  };
-  performanceChart.data.datasets[0].data = dataMap[filter] || dataMap['all'];
-  performanceChart.update();
-}
-
-function updateGeographicChart(filter) {
-  // Update based on filter
-  geographicChart.update();
-}
-
+<script>
 function performSearch() {
   const searchTerm = document.getElementById('searchInput').value;
   const status = document.getElementById('statusFilter').value;
@@ -550,7 +643,7 @@ function performSearch() {
   const subscription = document.getElementById('subscriptionFilter').value;
   const governorate = document.getElementById('governorateFilter').value;
   const sortBy = document.getElementById('sortBy').value;
-  
+
   const params = new URLSearchParams();
   if (searchTerm) params.append('search', searchTerm);
   if (status) params.append('status', status);
@@ -559,36 +652,24 @@ function performSearch() {
   if (subscription) params.append('subscription', subscription);
   if (governorate) params.append('governorate', governorate);
   if (sortBy) params.append('sort', sortBy);
-  
+
   window.location.href = '{% url "admin_brokers_management" %}?' + params.toString();
 }
 
 function exportData(format) {
   alert('جاري تصدير البيانات بصيغة ' + format.toUpperCase() + '...');
-  // Implement actual export functionality
-}
-
-function editBroker(brokerId) {
-  window.location.href = `/admin/properties/broker/${brokerId}/`;
 }
 
 function verifyBroker(brokerId) {
   if (confirm('هل أنت متأكد من توثيق هذا الدلال؟')) {
     fetch(`/api/brokers/${brokerId}/verify/`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      }
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }
     })
     .then(response => response.json())
     .then(data => {
-      if (data.success) {
-        alert('تم توثيق الدلال بنجاح');
-        location.reload();
-      } else {
-        alert('حدث خطأ في التوثيق');
-      }
+      if (data.success) { alert('تم توثيق الدلال بنجاح'); location.reload(); }
+      else { alert('حدث خطأ في التوثيق'); }
     });
   }
 }
@@ -597,19 +678,12 @@ function suspendBroker(brokerId) {
   if (confirm('هل أنت متأكد من إيقاف هذا الدلال؟')) {
     fetch(`/api/brokers/${brokerId}/toggle-status/`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      }
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }
     })
     .then(response => response.json())
     .then(data => {
-      if (data.success) {
-        alert('تم إيقاف الدلال بنجاح');
-        location.reload();
-      } else {
-        alert('حدث خطأ في الإيقاف');
-      }
+      if (data.success) { alert('تم إيقاف الدلال بنجاح'); location.reload(); }
+      else { alert('حدث خطأ في الإيقاف'); }
     });
   }
 }
@@ -618,19 +692,12 @@ function activateBroker(brokerId) {
   if (confirm('هل أنت متأكد من تفعيل هذا الدلال؟')) {
     fetch(`/api/brokers/${brokerId}/toggle-status/`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      }
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }
     })
     .then(response => response.json())
     .then(data => {
-      if (data.success) {
-        alert('تم تفعيل الدلال بنجاح');
-        location.reload();
-      } else {
-        alert('حدث خطأ في التفعيل');
-      }
+      if (data.success) { alert('تم تفعيل الدلال بنجاح'); location.reload(); }
+      else { alert('حدث خطأ في التفعيل'); }
     });
   }
 }
@@ -639,19 +706,12 @@ function deleteBroker(brokerId) {
   if (confirm('هل أنت متأكد من حذف هذا الدلال؟ هذا الإجراء لا يمكن التراجع عنه.')) {
     fetch(`/api/brokers/${brokerId}/delete/`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      }
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }
     })
     .then(response => response.json())
     .then(data => {
-      if (data.success) {
-        alert('تم حذف الدلال بنجاح');
-        location.reload();
-      } else {
-        alert('حدث خطأ في الحذف');
-      }
+      if (data.success) { alert('تم حذف الدلال بنجاح'); location.reload(); }
+      else { alert('حدث خطأ في الحذف'); }
     });
   }
 }
@@ -670,7 +730,7 @@ function toggleRenewFields() {
   const renewType = document.querySelector('select[name="renew_type"]').value;
   const timeFields = document.getElementById('timeFields');
   const propertyFields = document.getElementById('propertyFields');
-  
+
   if (renewType === 'time') {
     timeFields.style.display = 'block';
     propertyFields.style.display = 'none';
@@ -687,18 +747,12 @@ function getCsrfToken() {
   return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
 }
 
-// Close modal when clicking outside
 document.getElementById('renewModal').addEventListener('click', function(e) {
-  if (e.target === this) {
-    closeRenewModal();
-  }
+  if (e.target === this) { closeRenewModal(); }
 });
 
-// Add enter key listener for search
 document.getElementById('searchInput').addEventListener('keypress', function(e) {
-  if (e.key === 'Enter') {
-    performSearch();
-  }
+  if (e.key === 'Enter') { performSearch(); }
 });
 </script>
 {% endblock %}

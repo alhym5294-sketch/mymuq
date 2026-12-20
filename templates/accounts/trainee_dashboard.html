@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}لوحة تحكم المتدرب - IRAQ GYM{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <h1>لوحة التحكم</h1>
+        <div class="mobile-header-actions">
+            <button id="notification-btn" onclick="toggleNotifications()">
+                <i class="fas fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display: none;">0</span>
+            </button>
+            <button onclick="location.href='{% url 'accounts:profile' %}'">
+                <i class="fas fa-user"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pull to Refresh Indicator -->
+    <div class="pull-to-refresh">⬇️ Pull to refresh</div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Connection Status -->
+    <div id="connection-status" class="connection-status offline" style="display: none;"></div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+        <!-- Welcome Section -->
+        <div class="mobile-card welcome-card">
+            <h2>مرحباً، {{ user.first_name|default:user.username }} 👋</h2>
+            <p>أهلاً بك في لوحة تحكمك الشخصية</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ attendance_count }}</h3>
+                    <p>أيام الحضور</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ days_remaining }}</h3>
+                    <p>أيام متبقية</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-weight"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ current_weight|default:"--" }}</h3>
+                    <p>الوزن الحالي</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ body_fat|default:"--" }}</h3>
+                    <p>نسبة الدهون</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Charts -->
+        <div class="mobile-card">
+            <h3>📊 التقدم الشامل</h3>
+            <div class="chart-container">
+                <canvas id="combinedProgressChart"></canvas>
+            </div>
+        </div>
+
+        <div class="mobile-card">
+            <h3>⚖️ تطور الوزن</h3>
+            <div class="chart-container">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+
+        <div class="mobile-card">
+            <h3>🔥 نسبة الدهون</h3>
+            <div class="chart-container">
+                <canvas id="bodyFatChart"></canvas>
+            </div>
+        </div>
+
+        <div class="mobile-card">
+            <h3>💪 كتلة العضلات</h3>
+            <div class="chart-container">
+                <canvas id="muscleMassChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Attendance Chart -->
+        <div class="mobile-card">
+            <h3>📅 سجل الحضور</h3>
+            <div class="chart-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Performance Radar -->
+        <div class="mobile-card">
+            <h3>🎯 مؤشرات الأداء</h3>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="mobile-card">
+            <h3>📋 النشاط الأخير</h3>
+            <div class="activity-list">
+                {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas {{ activity.icon }}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>{{ activity.title }}</h4>
+                        <p>{{ activity.description }}</p>
+                        <small>{{ activity.date }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="no-activity">لا يوجد نشاط حديث</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mobile-card">
+            <h3>⚡ إجراءات سريعة</h3>
+            <div class="quick-actions">
+                <button class="mobile-btn mobile-btn-primary" onclick="location.href='{% url 'users:mark_attendance' %}'">
+                    <i class="fas fa-check-circle"></i>
+                    تسجيل الحضور
+                </button>
+                <button class="mobile-btn mobile-btn-secondary" onclick="location.href='{% url 'users:subscriptions' %}'">
+                    <i class="fas fa-id-card"></i>
+                    الاشتراكات
+                </button>
+                <button class="mobile-btn mobile-btn-secondary" onclick="location.href='{% url 'users:progress' %}'">
+                    <i class="fas fa-chart-line"></i>
+                    التقدم
+                </button>
+                <button class="mobile-btn mobile-btn-secondary" onclick="location.href='{% url 'coaches:programs' %}'">
+                    <i class="fas fa-dumbbell"></i>
+                    البرامج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="{% url 'accounts:dashboard' %}" class="mobile-nav-item active">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </a>
+        <a href="{% url 'users:mark_attendance' %}" class="mobile-nav-item">
+            <i class="fas fa-calendar-check"></i>
+            <span>حضور</span>
+        </a>
+        <a href="{% url 'users:progress' %}" class="mobile-nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>تقدم</span>
+        </a>
+        <a href="{% url 'users:subscriptions' %}" class="mobile-nav-item">
+            <i class="fas fa-id-card"></i>
+            <span>اشتراك</span>
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="mobile-nav-item">
+            <i class="fas fa-user"></i>
+            <span>حسابي</span>
+        </a>
+    </nav>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/websocket.js' %}"></script>
+<script src="{% static 'js/mobile-gestures.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+// Set authentication flag for WebSocket
+document.body.setAttribute('data-authenticated', 'true');
+
+// Load charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Progress data from Django context
+    const progressData = {
+        dates: {{ progress_dates|safe }},
+        weights: {{ progress_weights|safe }},
+        bodyFat: {{ progress_body_fat|safe }},
+        muscleMass: {{ progress_muscle_mass|safe }}
+    };
+
+    // Attendance data
+    const attendanceData = {
+        dates: {{ attendance_dates|safe }},
+        attendance: {{ attendance_count|safe }}
+    };
+
+    // Performance data
+    const performanceData = {
+        current: {{ performance_current|safe }},
+        target: {{ performance_target|safe }}
+    };
+
+    // Create charts
+    if (progressData.dates.length > 0) {
+        chartManager.createCombinedProgressChart('combinedProgressChart', progressData);
+        chartManager.createWeightChart('weightChart', progressData);
+        chartManager.createBodyFatChart('bodyFatChart', progressData);
+        chartManager.createMuscleMassChart('muscleMassChart', progressData);
+    }
+
+    if (attendanceData.dates.length > 0) {
+        chartManager.createAttendanceChart('attendanceChart', attendanceData);
+    }
+
+    if (performanceData.current.length > 0) {
+        chartManager.createPerformanceChart('performanceChart', performanceData);
+    }
+});
+
+// Custom handlers for gestures
+document.addEventListener('swipeLeft', function(e) {
+    console.log('Swipe left detected');
+});
+
+document.addEventListener('swipeRight', function(e) {
+    console.log('Swipe right detected');
+});
+
+document.addEventListener('pullToRefresh', function(e) {
+    console.log('Pull to refresh detected');
+});
+
+// Toggle notifications
+function toggleNotifications() {
+    const container = document.getElementById('notification-container');
+    container.classList.toggle('active');
+}
+
+// Handle attendance updates
+function onAttendanceUpdate(data) {
+    console.log('Attendance update received:', data);
+    // Refresh the page or update UI
+    location.reload();
+}
+
+// Handle chat messages
+function onChatMessage(data) {
+    console.log('Chat message received:', data);
+    // Update chat UI
+}
+</script>
+{% endblock %}

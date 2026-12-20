@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🎥 فيديوهات التدريب</h1>
+        <p class="subtitle">عرض وإدارة فيديوهات التدريب</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🎥</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ videos.count }}</div>
+                <div class="stat-label">إجمالي الفيديوهات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>المدرب</th>
+                    <th>النادي</th>
+                    <th>الفئة</th>
+                    <th>الصعوبة</th>
+                    <th>المدة</th>
+                    <th>المشاهدات</th>
+                    <th>الإعجابات</th>
+                    <th>تاريخ النشر</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for video in videos %}
+                <tr>
+                    <td>{{ video.title }}</td>
+                    <td>{{ video.trainer.get_full_name|default:video.trainer.username }}</td>
+                    <td>{{ video.gym.get_full_name|default:video.gym.username }}</td>
+                    <td>{{ video.category }}</td>
+                    <td>{{ video.get_difficulty_display }}</td>
+                    <td>{{ video.duration }} دقيقة</td>
+                    <td>{{ video.views }}</td>
+                    <td>{{ video.likes }}</td>
+                    <td>{{ video.published_at|date:"Y-m-d"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد فيديوهات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

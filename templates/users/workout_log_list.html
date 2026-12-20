@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}سجل التمارين - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-dumbbell"></i> سجل التمارين</h2>
+        <a href="{% url 'users:add_workout_log' %}" class="btn btn-primary"><i class="fas fa-plus"></i> تمرين جديد</a>
+    </div>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ total_workouts }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">إجمالي التمارين</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ total_duration }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">الدقائق</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #c8c8c8; font-size: 2rem; margin: 0;">{{ total_calories }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">سعرة محروقة</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        {% if logs %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+            {% for log in logs %}
+            <div style="background: rgba(255, 255, 255,0.1); border-radius: 8px; padding: 15px; border: 1px solid rgba(255, 255, 255,0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="margin: 0;">{{ log.get_workout_type_display }}</h4>
+                    <span style="color: #888; font-size: 0.9rem;">{{ log.date }}</span>
+                </div>
+                <p style="margin: 5px 0; color: #ccc;"><i class="fas fa-clock" style="color: #e8e8e8;"></i> {{ log.duration_minutes }} دقيقة</p>
+                {% if log.calories_burned %}
+                <p style="margin: 5px 0; color: #ccc;"><i class="fas fa-fire" style="color: #e8e8e8;"></i> {{ log.calories_burned }} سعرة</p>
+                {% endif %}
+                {% if log.feeling_rating %}
+                <p style="margin: 5px 0; color: #ccc;"><i class="fas fa-smile" style="color: #e8e8e8;"></i> {{ log.feeling_rating }}/10</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد تمارين مسجلة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

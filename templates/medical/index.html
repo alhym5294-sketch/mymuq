@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | المنصة الطبية الموحدة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'medical/css/styles.css' %}" />
+  <link rel="stylesheet" href="{% static 'medical/css/animations-enhanced.css' %}" />
+  <link rel="stylesheet" href="{% static 'medical/css/page-index.css' %}" />
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body class="patient-theme" data-page="index">
+    {% include 'dalal/_navbar.html' %}
+
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل</div>
+    <a href="/" style="color: white; text-decoration: none; font-size: 14px;">← العودة لمنصة دلال</a>
+  </header>
+
+  <div id="sessionBanner" class="session-banner" style="display:none;">
+    <span id="sessionBannerText">أنت مسجّل الدخول بالفعل</span>
+    <div class="banner-actions">
+      <a id="sessionBannerGo" href="#" class="btn small primary">متابعة إلى لوحتي</a>
+      <button type="button" id="sessionBannerOut" class="btn small dark">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <main class="landing">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 data-i18n="title">منصة المستقبل الطبية</h1>
+          <p data-i18n="subtitle">اختر نوع الدخول للبدء في استخدام المنصة</p>
+          <div class="hero-actions">
+            <a href="/gym/login/" class="btn secondary">🏋️ IRAQ GYM - تسجيل الدخول</a>
+            <a href="/login/" class="btn primary">🔑 تسجيل الدخول — دلال</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img class="hero-illustration" src="{% static 'medical/img/hero-medical-improved.svg' %}" alt="منصة المستقبل الطبية" />
+        </div>
+      </div>
+    </section>
+
+    <section class="about-card panel">
+      <h2 data-i18n="aboutTitle">عن منصة المستقبل</h2>
+      <p data-i18n="aboutText">نظام عصري لإدارة العلاقة بين المريض والكوادر ومدراء النقابات عبر رمز موحد، مع واجهات متجاوبة وحركات ملساء وتجربة استخدام قوية.</p>
+    </section>
+  </main>
+
+  <script src="{% static 'medical/js/storage.js' %}"></script>
+  <script src="{% static 'medical/js/theme-switcher.js' %}"></script>
+  <script src="{% static 'medical/js/interactive-animations.js' %}"></script>
+  <script src="{% static 'medical/js/ui.js' %}"></script>
+  <script src="{% static 'medical/js/index.js' %}"></script>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

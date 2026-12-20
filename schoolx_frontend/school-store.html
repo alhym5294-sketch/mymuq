@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتجر المدرسي - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/school-store.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1>المتجر المدرسي</h1>
+                <p class="subtitle">إدارة بيع الكتب والزي المدرسي والمستلزمات</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openProductModal()">
+                    <i class="icon-plus"></i>
+                    إضافة منتج
+                </button>
+                <button class="btn btn-secondary" onclick="openSaleModal()">
+                    <i class="icon-shopping-cart"></i>
+                    عملية بيع
+                </button>
+                <button class="btn btn-outline" onclick="exportReport()">
+                    <i class="icon-download"></i>
+                    تصدير التقرير
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="icon-box"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>إجمالي المنتجات</h3>
+                    <p class="stat-value" id="totalProducts">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="icon-shopping-cart"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>المبيعات اليوم</h3>
+                    <p class="stat-value" id="todaySales">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <i class="icon-currency"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>إجمالي الإيرادات</h3>
+                    <p class="stat-value" id="totalRevenue">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <i class="icon-warning"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>المنتجات المنخفضة</h3>
+                    <p class="stat-value" id="lowStock">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>الفئة:</label>
+                <select id="categoryFilter" onchange="filterProducts()">
+                    <option value="">جميع الفئات</option>
+                    <option value="books">الكتب المدرسية</option>
+                    <option value="uniform">الزي المدرسي</option>
+                    <option value="supplies">المستلزمات</option>
+                    <option value="electronics">الإلكترونيات</option>
+                    <option value="stationery">الأدوات المكتبية</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الحالة:</label>
+                <select id="statusFilter" onchange="filterProducts()">
+                    <option value="">جميع الحالات</option>
+                    <option value="available">متاح</option>
+                    <option value="low">منخفض</option>
+                    <option value="out">نفذ</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchFilter" placeholder="ابحث عن منتج..." onkeyup="filterProducts()">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('products')" id="productsTab">
+                <i class="icon-box"></i>
+                المنتجات
+            </button>
+            <button class="tab-btn" onclick="switchTab('sales')" id="salesTab">
+                <i class="icon-shopping-cart"></i>
+                المبيعات
+            </button>
+            <button class="tab-btn" onclick="switchTab('inventory')" id="inventoryTab">
+                <i class="icon-warehouse"></i>
+                المخزون
+            </button>
+            <button class="tab-btn" onclick="switchTab('reports')" id="reportsTab">
+                <i class="icon-chart"></i>
+                التقارير
+            </button>
+        </div>
+
+        <!-- Products Tab -->
+        <div class="tab-content active" id="productsContent">
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Sales Tab -->
+        <div class="tab-content hidden" id="salesContent">
+            <div class="sales-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم البيع</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>المنتجات</th>
+                            <th>الإجمالي</th>
+                            <th>طريقة الدفع</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                        <!-- Sales will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div class="tab-content hidden" id="inventoryContent">
+            <div class="inventory-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الفئة</th>
+                            <th>الكمية الحالية</th>
+                            <th>سعر التكلفة</th>
+                            <th>سعر البيع</th>
+                            <th>الربح</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Inventory will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div class="tab-content hidden" id="reportsContent">
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>المبيعات الشهرية</h3>
+                    <canvas id="monthlySalesChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>توزيع المبيعات حسب الفئة</h3>
+                    <canvas id="categorySalesChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>أكثر المنتجات مبيعاً</h3>
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>الإيرادات اليومية</h3>
+                    <canvas id="dailyRevenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة منتج جديد</h2>
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm" onsubmit="submitProduct(event)">
+                <div class="form-group">
+                    <label>اسم المنتج *</label>
+                    <input type="text" id="productName" required placeholder="مثال: كتاب الرياضيات">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الفئة *</label>
+                        <select id="productCategory" required>
+                            <option value="">اختر الفئة</option>
+                            <option value="books">الكتب المدرسية</option>
+                            <option value="uniform">الزي المدرسي</option>
+                            <option value="supplies">المستلزمات</option>
+                            <option value="electronics">الإلكترونيات</option>
+                            <option value="stationery">الأدوات المكتبية</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>سعر التكلفة *</label>
+                        <input type="number" id="productCost" required min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر البيع *</label>
+                        <input type="number" id="productPrice" required min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الكمية *</label>
+                        <input type="number" id="productQuantity" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>حد الطلب</label>
+                        <input type="number" id="productReorder" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="productDescription" rows="2" placeholder="وصف المنتج..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>صورة المنتج (URL)</label>
+                    <input type="url" id="productImage" placeholder="رابط الصورة">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة المنتج</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sale Modal -->
+    <div class="modal" id="saleModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>عملية بيع جديدة</h2>
+                <button class="close-btn" onclick="closeSaleModal()">&times;</button>
+            </div>
+            <div class="sale-content">
+                <div class="sale-form">
+                    <div class="form-group">
+                        <label>العميل</label>
+                        <input type="text" id="customerName" placeholder="اسم العميل">
+                    </div>
+                    <div class="form-group">
+                        <label>اختر المنتج</label>
+                        <select id="saleProduct" onchange="updateSaleDetails()">
+                            <option value="">اختر المنتج</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الكمية</label>
+                            <input type="number" id="saleQuantity" min="1" value="1" onchange="updateSaleDetails()">
+                        </div>
+                        <div class="form-group">
+                            <label>السعر</label>
+                            <input type="number" id="salePrice" readonly>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addToCart()">إضافة للسلة</button>
+                </div>
+                <div class="cart-section">
+                    <h3>السلة</h3>
+                    <div id="cartItems"></div>
+                    <div class="cart-total">
+                        <strong>الإجمالي: <span id="cartTotal">0</span></strong>
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة الدفع</label>
+                        <select id="paymentMethod">
+                            <option value="cash">نقداً</option>
+                            <option value="card">بطاقة</option>
+                            <option value="credit">دائن</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="completeSale()">إتمام البيع</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/pages/school-store.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاختبارات الإلكترونية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .question-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--color-bg-subtle);
+      color: var(--color-text-secondary);
+    }
+    .question-type-badge.multiple-choice { background: #e3f2fd; color: #1976d2; }
+    .question-type-badge.true-false { background: #f3e5f5; color: #7b1fa2; }
+    .question-type-badge.short-answer { background: #fff3e0; color: #f57c00; }
+    .question-type-badge.matching { background: #e8f5e9; color: #388e3c; }
+    .question-type-badge.ordering { background: #fce4ec; color: #c2185b; }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="onlineExams.title"></h1>
+          <p class="page-header__subtitle" data-i18n="onlineExams.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-create-exam" data-i18n="onlineExams.createExam"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="onlineExams.totalExams"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="onlineExams.active"></div>
+          <div class="kpi-card__value" id="stat-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="onlineExams.scheduled"></div>
+          <div class="kpi-card__value" id="stat-scheduled">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="onlineExams.completed"></div>
+          <div class="kpi-card__value" id="stat-completed">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">الطلاب المتقدمين</div>
+          <div class="kpi-card__value" id="stat-students">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">معدل النجاح</div>
+          <div class="kpi-card__value" id="stat-pass-rate">0%</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="exams-list">قائمة الامتحانات</button>
+        <button class="tab__button" data-tab="questions-bank">بنك الأسئلة</button>
+        <button class="tab__button" data-tab="exam-results">النتائج</button>
+        <button class="tab__button" data-tab="anti-cheat">مراقبة الغش</button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="exams-list">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="exam-search" class="form-input" placeholder="بحث..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-subject" class="form-select">
+              <option value="">الكل</option>
+              <option value="math">الرياضيات</option>
+              <option value="science">العلوم</option>
+              <option value="english">الإنجليزية</option>
+              <option value="arabic">العربية</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="">الكل</option>
+              <option value="active">نشط</option>
+              <option value="scheduled">مجدول</option>
+              <option value="completed">مكتمل</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>اسم الامتحان</th>
+                  <th>المادة</th>
+                  <th>الصف</th>
+                  <th>المدة</th>
+                  <th>الدرجة الكاملة</th>
+                  <th>الأسئلة</th>
+                  <th>الطلاب</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="exams-tbody"></tbody>
+            </table>
+          </div>
+          <div id="exams-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+            <div class="empty-state__title">لا توجد امتحانات</div>
+            <p class="empty-state__description">ابدأ بإنشاء امتحان جديد</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="questions-bank">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">بنك الأسئلة</h2>
+            <p class="page-header__subtitle">إدارة واستخدام الأسئلة</p>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--secondary" id="btn-import-questions">استيراد</button>
+            <button class="btn btn--primary" id="btn-add-question">إضافة سؤال</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>السؤال</th>
+                  <th>النوع</th>
+                  <th>المادة</th>
+                  <th>الدرجة</th>
+                  <th>الصعوبة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="questions-tbody"></tbody>
+            </table>
+          </div>
+          <div id="questions-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا توجد أسئلة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="exam-results">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">النتائج</h2>
+            <p class="page-header__subtitle">نتائج الامتحانات وتحليل الأداء</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>الامتحان</th>
+                  <th>الدرجة</th>
+                  <th>النسبة</th>
+                  <th>الحالة</th>
+                  <th>الوقت</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+          <div id="results-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا توجد نتائج</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="anti-cheat">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">مراقبة الغش</h2>
+            <p class="page-header__subtitle">مراقبة سلوك الطلاب أثناء الامتحانات وكشف محاولات الغش</p>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="kpi-card">
+            <div class="kpi-card__label">محاولات الغش المكتشفة</div>
+            <div class="kpi-card__value" id="stat-cheat-attempts">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">تنبيهات نشطة</div>
+            <div class="kpi-card__value" id="stat-active-alerts">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">متوسط المخالفات لكل امتحان</div>
+            <div class="kpi-card__value" id="stat-avg-violations">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">سجل مخالفات المراقبة</h2>
+          </div>
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>الامتحان</th>
+                  <th>نوع المخالفة</th>
+                  <th>الخطورة</th>
+                  <th>التاريخ والوقت</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="cheat-tbody"></tbody>
+            </table>
+          </div>
+          <div id="cheat-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا توجد مخالفات مسجلة</div>
+            <p class="empty-state__description">سيتم عرض مخالفات المراقبة هنا</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/exams.js"></script>
+  <script src="js/pages/online-exams.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'online-exams',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'online-exams',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'الاختبارات الإلكترونية' }]
+      });
+    });
+  </script>
+</body>
+</html>

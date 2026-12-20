@@ -1,0 +1,66 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>💳 الاشتراكات</h1>
+        <p class="subtitle">عرض وإدارة اشتراكات النادي</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">💳</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ subscriptions.count }}</div>
+                <div class="stat-label">إجمالي الاشتراكات</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ subscriptions.count }}</div>
+                <div class="stat-label">نشطة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>النادي</th>
+                    <th>الخطة</th>
+                    <th>المدة</th>
+                    <th>السعر</th>
+                    <th>الحالة</th>
+                    <th>تاريخ البدء</th>
+                    <th>تاريخ الانتهاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td>{{ sub.user.get_full_name|default:sub.user.username }}</td>
+                    <td>{{ sub.gym.get_full_name|default:sub.gym.username }}</td>
+                    <td>{{ sub.plan_name }}</td>
+                    <td>{{ sub.get_duration_display }}</td>
+                    <td>{{ sub.price }} د.ع</td>
+                    <td>
+                        <span class="badge {% if sub.status == 'active' %}badge-success{% elif sub.status == 'expired' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ sub.start_date|date:"Y-m-d" }}</td>
+                    <td>{{ sub.end_date|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد اشتراكات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends "properties/super_admin/base.html" %}
+﻿{% extends "properties/super_admin/base.html" %}
 
 {% block title %}تفاصيل التقرير - لوحة SuperAdmin{% endblock %}
 
@@ -53,7 +53,7 @@
                 </tr>
                 <tr>
                     <th>أنشأ بواسطة:</th>
-                    <td>{{ report.created_by.username if report.created_by else '-' }}</td>
+                    <td>{{ report.created_by.username|default:'-' }}</td>
                 </tr>
                 <tr>
                     <th>تاريخ الإنشاء:</th>
@@ -77,8 +77,8 @@
             {% if report.date_from or report.date_to %}
             <h4>الفترة الزمنية</h4>
             <p>
-                من: {{ report.date_from|date:"Y-m-d H:i" if report.date_from else 'غير محدد' }}<br>
-                إلى: {{ report.date_to|date:"Y-m-d H:i" if report.date_to else 'غير محدد' }}
+                من: {% if report.date_from %}{{ report.date_from|date:"Y-m-d H:i" }}{% else %}غير محدد{% endif %}<br>
+                إلى: {% if report.date_to %}{{ report.date_to|date:"Y-m-d H:i" }}{% else %}غير محدد{% endif %}
             </p>
             {% endif %}
         </div>

@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>⌚ الأجهزة القابلة للارتداء</h1>
+        <p class="subtitle">عرض وإدارة الأجهزة القابلة للارتداء</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">⌚</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ devices.count }}</div>
+                <div class="stat-label">إجمالي الأجهزة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>نوع الجهاز</th>
+                    <th>العلامة التجارية</th>
+                    <th>الموديل</th>
+                    <th>الحالة</th>
+                    <th>البطارية %</th>
+                    <th>آخر مزامنة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices %}
+                <tr>
+                    <td>{{ device.user.get_full_name|default:device.user.username }}</td>
+                    <td>{{ device.get_device_type_display }}</td>
+                    <td>{{ device.brand }}</td>
+                    <td>{{ device.model }}</td>
+                    <td>
+                        <span class="badge {% if device.is_connected %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if device.is_connected %}متصل{% else %}غير متصل{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ device.battery_level|default:"-" }}</td>
+                    <td>{{ device.last_sync|date:"Y-m-d H:i"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد أجهزة حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

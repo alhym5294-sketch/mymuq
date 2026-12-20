@@ -1,0 +1,33 @@
+{% extends 'properties/base.html' %}
+{% block title %}{% if provider.name %}{{ provider.name }}{% else %}مقدم الخدمة{% endif %} - الستايلات{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 40px auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+    <h1>💇 ستايلات {% if owner_kind == 'salon' %}الصالون{% else %}مقدم الخدمة{% endif %}</h1>
+    <a href="{% if owner_kind == 'salon' %}{% url 'salon_add_style' provider.pk %}{% else %}{% url 'provider_add_style' provider.pk %}{% endif %}" class="btn btn-primary">+ إضافة ستايل</a>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px;">
+    {% for s in styles %}
+    <div style="border:1px solid var(--border,#ddd); border-radius:10px; overflow:hidden; background:#fff;">
+      {% if s.image %}<img src="{{ s.image.url }}" style="width:100%; height:160px; object-fit:cover;">{% endif %}
+      <div style="padding:12px;">
+        <strong>{{ s.title }}</strong>
+        <div style="font-size:.85rem; color:#888;">{{ s.get_category_display }}</div>
+        {% if s.price %}<div style="color:#f97316; font-weight:bold;">{{ s.price }} د.ع</div>{% endif %}
+        <div style="font-size:.8rem; {% if s.is_active %}color:green;{% else %}color:red;{% endif %}">
+          {% if s.is_active %}● منشور{% else %}● مخفي{% endif %} — {{ s.likes_count }} إعجاب، {{ s.bookings_count }} حجز
+        </div>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <form method="post" action="{% url 'provider_toggle_style' s.pk %}">{% csrf_token %}
+            <button class="btn" style="padding:4px 10px; font-size:.8rem;">{% if s.is_active %}إخفاء{% else %}إظهار{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'provider_delete_style' s.pk %}" onsubmit="return confirm('حذف الستايل؟')">{% csrf_token %}
+            <button class="btn" style="padding:4px 10px; font-size:.8rem; color:red;">حذف</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% empty %}<p>لا توجد ستايلات بعد.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

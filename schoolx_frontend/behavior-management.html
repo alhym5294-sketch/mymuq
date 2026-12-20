@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة السلوك - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/behavior-management.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1>إدارة السلوك</h1>
+                <p class="subtitle">تتبع وتقييم سلوك الطلاب وتحفيزهم</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openIncidentModal()">
+                    <i class="icon-plus"></i>
+                    تسجيل حادثة
+                </button>
+                <button class="btn btn-secondary" onclick="openAchievementModal()">
+                    <i class="icon-star"></i>
+                    تسجيل إنجاز
+                </button>
+                <button class="btn btn-outline" onclick="exportReport()">
+                    <i class="icon-download"></i>
+                    تصدير التقرير
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card positive">
+                <div class="stat-icon">
+                    <i class="icon-star"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>إجمالي الإنجازات</h3>
+                    <p class="stat-value" id="totalAchievements">0</p>
+                </div>
+            </div>
+            <div class="stat-card negative">
+                <div class="stat-icon">
+                    <i class="icon-warning"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>إجمالي المخالفات</h3>
+                    <p class="stat-value" id="totalIncidents">0</p>
+                </div>
+            </div>
+            <div class="stat-card neutral">
+                <div class="stat-icon">
+                    <i class="icon-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>الطلاب المتميزين</h3>
+                    <p class="stat-value" id="outstandingStudents">0</p>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="icon-alert"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>يحتاجون متابعة</h3>
+                    <p class="stat-value" id="needsAttention">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>القسم:</label>
+                <select id="sectionFilter" onchange="filterData()">
+                    <option value="">جميع الأقسام</option>
+                    <option value="primary">الابتدائي</option>
+                    <option value="middle">المتوسط</option>
+                    <option value="secondary">الثانوي</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الصف:</label>
+                <select id="classFilter" onchange="filterData()">
+                    <option value="">جميع الصفوف</option>
+                    <option value="1">الصف الأول</option>
+                    <option value="2">الصف الثاني</option>
+                    <option value="3">الصف الثالث</option>
+                    <option value="4">الصف الرابع</option>
+                    <option value="5">الصف الخامس</option>
+                    <option value="6">الصف السادس</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>النوع:</label>
+                <select id="typeFilter" onchange="filterData()">
+                    <option value="">الكل</option>
+                    <option value="achievement">إنجازات</option>
+                    <option value="incident">مخالفات</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>من تاريخ:</label>
+                <input type="date" id="startDateFilter" onchange="filterData()">
+            </div>
+            <div class="filter-group">
+                <label>إلى تاريخ:</label>
+                <input type="date" id="endDateFilter" onchange="filterData()">
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchFilter" placeholder="ابحث عن طالب..." onkeyup="filterData()">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('overview')" id="overviewTab">
+                <i class="icon-chart"></i>
+                نظرة عامة
+            </button>
+            <button class="tab-btn" onclick="switchTab('students')" id="studentsTab">
+                <i class="icon-users"></i>
+                الطلاب
+            </button>
+            <button class="tab-btn" onclick="switchTab('incidents')" id="incidentsTab">
+                <i class="icon-warning"></i>
+                المخالفات
+            </button>
+            <button class="tab-btn" onclick="switchTab('achievements')" id="achievementsTab">
+                <i class="icon-star"></i>
+                الإنجازات
+            </button>
+            <button class="tab-btn" onclick="switchTab('rewards')" id="rewardsTab">
+                <i class="icon-gift"></i>
+                المكافآت
+            </button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overviewContent">
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>توزيع السلوك حسب النوع</h3>
+                    <canvas id="behaviorTypeChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>اتجاه السلوك عبر الزمن</h3>
+                    <canvas id="behaviorTrendChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>أفضل 10 طلاب</h3>
+                    <canvas id="topStudentsChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>توزيع المخالفات حسب النوع</h3>
+                    <canvas id="incidentTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Tab -->
+        <div class="tab-content hidden" id="studentsContent">
+            <div class="students-grid" id="studentsGrid">
+                <!-- Students will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Incidents Tab -->
+        <div class="tab-content hidden" id="incidentsContent">
+            <div class="incidents-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الطالب</th>
+                            <th>النوع</th>
+                            <th>الوصف</th>
+                            <th>التاريخ</th>
+                            <th>النقاط</th>
+                            <th>المسجل</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incidentsTableBody">
+                        <!-- Incidents will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Achievements Tab -->
+        <div class="tab-content hidden" id="achievementsContent">
+            <div class="achievements-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الطالب</th>
+                            <th>النوع</th>
+                            <th>الوصف</th>
+                            <th>التاريخ</th>
+                            <th>النقاط</th>
+                            <th>المسجل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="achievementsTableBody">
+                        <!-- Achievements will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rewards Tab -->
+        <div class="tab-content hidden" id="rewardsContent">
+            <div class="rewards-section">
+                <div class="rewards-header">
+                    <h2>نظام المكافآت</h2>
+                    <button class="btn btn-primary" onclick="openRewardModal()">
+                        <i class="icon-plus"></i>
+                        إضافة مكافأة
+                    </button>
+                </div>
+                <div class="rewards-grid" id="rewardsGrid">
+                    <!-- Rewards will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incident Modal -->
+    <div class="modal" id="incidentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تسجيل مخالفة جديدة</h2>
+                <button class="close-btn" onclick="closeIncidentModal()">&times;</button>
+            </div>
+            <form id="incidentForm" onsubmit="submitIncident(event)">
+                <div class="form-group">
+                    <label>الطالب *</label>
+                    <select id="incidentStudent" required>
+                        <option value="">اختر الطالب</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>نوع المخالفة *</label>
+                    <select id="incidentType" required>
+                        <option value="">اختر النوع</option>
+                        <option value="disruption">إزعاج في الصف</option>
+                        <option value="late">تأخر</option>
+                        <option value="absence">غياب بدون عذر</option>
+                        <option value="homework">عدم إنجاز الواجب</option>
+                        <option value="misbehavior">سلوك سيء</option>
+                        <option value="bullying">تنمر</option>
+                        <option value="damage">إتلاف ممتلكات</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الوصف *</label>
+                    <textarea id="incidentDescription" rows="3" required placeholder="وصف تفصيلي للمخالفة..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التاريخ *</label>
+                        <input type="date" id="incidentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>النقاط المخصومة</label>
+                        <input type="number" id="incidentPoints" min="1" max="50" value="5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الإجراء المتخذ</label>
+                    <select id="incidentAction">
+                        <option value="warning">تنبيه شفهي</option>
+                        <option value="warning_written">تنبيه مكتوب</option>
+                        <option value="parent_call">اتصال ولي الأمر</option>
+                        <option value="detention">حجز بعد المدرسة</option>
+                        <option value="suspension">تعليق مؤقت</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="incidentNotes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeIncidentModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-danger">تسجيل المخالفة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Achievement Modal -->
+    <div class="modal" id="achievementModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تسجيل إنجاز جديد</h2>
+                <button class="close-btn" onclick="closeAchievementModal()">&times;</button>
+            </div>
+            <form id="achievementForm" onsubmit="submitAchievement(event)">
+                <div class="form-group">
+                    <label>الطالب *</label>
+                    <select id="achievementStudent" required>
+                        <option value="">اختر الطالب</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>نوع الإنجاز *</label>
+                    <select id="achievementType" required>
+                        <option value="">اختر النوع</option>
+                        <option value="academic">إنجاز أكاديمي</option>
+                        <option value="behavioral">سلوك ممتاز</option>
+                        <option value="leadership">قيادة</option>
+                        <option value="helping">مساعدة الآخرين</option>
+                        <option value="creativity">إبداع</option>
+                        <option value="sports">إنجاز رياضي</option>
+                        <option value="participation">مشاركة فعالة</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الوصف *</label>
+                    <textarea id="achievementDescription" rows="3" required placeholder="وصف تفصيلي للإنجاز..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التاريخ *</label>
+                        <input type="date" id="achievementDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>النقاط المضافة</label>
+                        <input type="number" id="achievementPoints" min="1" max="50" value="10">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>المكافأة</label>
+                    <select id="achievementReward">
+                        <option value="">بدون مكافأة</option>
+                        <option value="certificate">شهادة تقدير</option>
+                        <option value="badge">شارة</option>
+                        <option value="privilege">امتياز خاص</option>
+                        <option value="gift">هدية</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="achievementNotes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAchievementModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-success">تسجيل الإنجاز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Detail Modal -->
+    <div class="modal" id="studentDetailModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>ملف الطالب</h2>
+                <button class="close-btn" onclick="closeStudentDetailModal()">&times;</button>
+            </div>
+            <div class="student-detail-content" id="studentDetailContent">
+                <!-- Student details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Reward Modal -->
+    <div class="modal" id="rewardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة مكافأة جديدة</h2>
+                <button class="close-btn" onclick="closeRewardModal()">&times;</button>
+            </div>
+            <form id="rewardForm" onsubmit="submitReward(event)">
+                <div class="form-group">
+                    <label>اسم المكافأة *</label>
+                    <input type="text" id="rewardName" required placeholder="مثال: شهادة تقدير">
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="rewardDescription" rows="2" placeholder="وصف المكافأة..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>النقاط المطلوبة *</label>
+                        <input type="number" id="rewardPoints" min="10" max="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>النوع</label>
+                        <select id="rewardType">
+                            <option value="certificate">شهادة</option>
+                            <option value="badge">شارة</option>
+                            <option value="privilege">امتياز</option>
+                            <option value="gift">هدية</option>
+                            <option value="trip">رحلة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الصورة (URL)</label>
+                    <input type="url" id="rewardImage" placeholder="رابط الصورة">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeRewardModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة المكافأة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/pages/behavior-management.js"></script>
+</body>
+</html>

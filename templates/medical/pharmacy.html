@@ -1,0 +1,80 @@
+{% extends 'medical/base.html' %}
+{% block title %}الصيدلية{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>مخزون الأدوية</h2>
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ إضافة دواء</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}<input type="hidden" name="kind" value="create">
+            <div class="form-grid">
+                <label>اسم الدواء *<input type="text" name="medication_name" required></label>
+                <label>الشركة المصنعة<input type="text" name="manufacturer"></label>
+                <label>الفئة
+                    <select name="category">
+                        <option value="other">أخرى</option><option value="antibiotic">مضاد حيوي</option>
+                        <option value="analgesic">مسكن</option><option value="cardiovascular">قلب وعائي</option>
+                        <option value="diabetes">سكري</option><option value="vitamin">فيتامين</option>
+                    </select>
+                </label>
+                <label>شكل الجرعة
+                    <select name="dosage_form">
+                        <option value="tablet">أقراص</option><option value="capsule">كبسولات</option>
+                        <option value="syrup">شراب</option><option value="injection">حقن</option>
+                        <option value="cream">كريم</option><option value="other">أخرى</option>
+                    </select>
+                </label>
+                <label>القوة<input type="text" name="strength" placeholder="مثال: 500mg"></label>
+                <label>سعر الوحدة<input type="number" name="unit_price" step="0.01" min="0"></label>
+                <label>الكمية<input type="number" name="stock_quantity" min="0" value="0"></label>
+                <label>الحد الأدنى<input type="number" name="minimum_stock" min="0" value="10"></label>
+                <label>رقم الدفعة<input type="text" name="batch_number"></label>
+                <label>تاريخ الانتهاء<input type="date" name="expiry_date"></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إضافة للمخزون</button></div>
+        </form>
+    </details>
+    {% if low_stock %}
+    <div class="message warning" style="margin-bottom:1rem;">⚠️ {{ low_stock|length }} دواء وصل للحد الأدنى للمخزون</div>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>الدواء</th><th>الفئة</th><th>الشركة</th><th>الكمية</th><th>السعر</th><th>الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+        {% for m in medicines %}
+        <tr>
+            <td><strong>{{ m.medication_name }}</strong> {{ m.strength }}</td>
+            <td>{{ m.get_category_display }}</td>
+            <td>{{ m.manufacturer|default:'-' }}</td>
+            <td>{{ m.stock_quantity }}</td>
+            <td>{{ m.unit_price }} ر.س</td>
+            <td>{{ m.expiry_date|date:'Y-m-d'|default:'-' }}</td>
+            <td>
+                {% if m.stock_quantity == 0 %}<span class="badge badge-danger">نفذ</span>
+                {% elif m.stock_quantity <= m.minimum_stock %}<span class="badge badge-warning">منخفض</span>
+                {% else %}<span class="badge badge-success">متوفر</span>{% endif %}
+            </td>
+            <td>
+                <form method="post" style="display:inline-flex; gap:.3rem; align-items:center;">
+                    {% csrf_token %}<input type="hidden" name="kind" value="restock"><input type="hidden" name="med_id" value="{{ m.id }}">
+                    <input type="number" name="quantity" min="1" placeholder="+كمية" style="width:4.5rem; font-size:.8rem;">
+                    <button type="submit" class="btn btn-sm btn-primary">توريد</button>
+                </form>
+                <details style="display:inline-block; margin-inline-start:.3rem;">
+                    <summary class="btn btn-sm" style="cursor:pointer;">تعديل</summary>
+                    <form method="post" style="margin-top:.4rem; min-width:12rem;">
+                        {% csrf_token %}<input type="hidden" name="kind" value="update"><input type="hidden" name="med_id" value="{{ m.id }}">
+                        <label style="font-size:.75rem;">الحد الأدنى<input type="number" name="minimum_stock" min="0" value="{{ m.minimum_stock }}"></label>
+                        <label style="font-size:.75rem;">سعر الوحدة<input type="number" name="unit_price" step="0.01" min="0" value="{{ m.unit_price }}"></label>
+                        <label style="font-size:.75rem;"><input type="checkbox" name="is_prescription_required" {% if m.is_prescription_required %}checked{% endif %}> يتطلب وصفة</label>
+                        <button type="submit" class="btn btn-sm">حفظ</button>
+                    </form>
+                </details>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">المخزون فارغ</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

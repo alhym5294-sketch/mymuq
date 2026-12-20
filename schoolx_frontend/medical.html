@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>السجلات الطبية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="medical.title"></h1>
+          <p class="page-header__subtitle" data-i18n="medical.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-record" data-i18n="medical.addRecord"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="medical.totalRecords"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="medical.vaccinations"></div>
+          <div class="kpi-card__value" id="stat-vaccinations">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="medical.allergies"></div>
+          <div class="kpi-card__value" id="stat-allergies">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="medical.visits"></div>
+          <div class="kpi-card__value" id="stat-visits">0</div>
+        </div>
+      </div>
+
+      <div class="tabs" id="medical-tabs">
+        <button class="tab tab--active" data-tab="overview" data-i18n="common.overview"></button>
+        <button class="tab" data-tab="vaccinations" data-i18n="medical.vaccinations"></button>
+        <button class="tab" data-tab="allergies" data-i18n="medical.allergies"></button>
+        <button class="tab" data-tab="visits" data-i18n="medical.visits"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="tab-overview">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="medical-search" class="form-input" data-i18n-placeholder="medical.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-student" class="form-select">
+              <option value="" data-i18n="medical.allStudents"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="medical.student"></th>
+                  <th data-i18n="medical.bloodType"></th>
+                  <th data-i18n="medical.allergies"></th>
+                  <th data-i18n="medical.conditions"></th>
+                  <th data-i18n="medical.familyDoctor"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="medical-tbody"></tbody>
+            </table>
+          </div>
+          <div id="medical-empty" class="empty-state" hidden>
+            <div class="empty-state__title" data-i18n="medical.empty"></div>
+            <p class="empty-state__description" data-i18n="medical.emptyDesc"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-vaccinations">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="medical.vaccinations"></h2>
+            <button class="btn btn--primary btn--sm" data-i18n="medical.addRecord"></button>
+          </div>
+          <div class="card__body">
+            <div id="vaccinations-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-allergies">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="medical.allergies"></h2>
+            <button class="btn btn--primary btn--sm" data-i18n="medical.addRecord"></button>
+          </div>
+          <div class="card__body">
+            <div id="allergies-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-visits">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="medical.visits"></h2>
+            <button class="btn btn--primary btn--sm" data-i18n="medical.addRecord"></button>
+          </div>
+          <div class="card__body">
+            <div id="visits-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/medical.js"></script>
+  <script src="js/pages/medical.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'medical',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'medical',
+        breadcrumbs: [{ label: 'medical.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

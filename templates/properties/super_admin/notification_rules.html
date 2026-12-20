@@ -1,4 +1,4 @@
-{% extends "properties/super_admin/base.html" %}
+﻿{% extends "properties/super_admin/base.html" %}
 
 {% block title %}قواعد الإشعارات - لوحة SuperAdmin{% endblock %}
 
@@ -65,7 +65,7 @@
                                 <span class="badge badge-secondary">معطل</span>
                                 {% endif %}
                             </td>
-                            <td>{{ rule.created_by.username if rule.created_by else '-' }}</td>
+                            <td>{{ rule.created_by.username|default:'-' }}</td>
                             <td>
                                 <div class="btn-group">
                                     <button class="btn btn-sm {% if rule.is_active %}btn-warning{% else %}btn-success{% endif %}" 

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}لوحة حضور المدرب - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-clipboard-check"></i> لوحة تسجيل الحضور</h2>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ today_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">حضور اليوم</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ week_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">هذا الأسبوع</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ month_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">هذا الشهر</p>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <a href="{% url 'users:attendance_history' %}" class="btn btn-primary">سجل الحضور</a>
+        <a href="{% url 'users:attendance_reports' %}" class="btn btn-secondary">التقارير</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        <h4>حضور اليوم</h4>
+        {% if today_attendances %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255, 255, 255,0.3);">
+                        <th style="padding: 12px; text-align: right;">المتدرب</th>
+                        <th style="padding: 12px; text-align: right;">الوقت</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in today_attendances %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ att.trainee.full_name|default:att.trainee.username }}</td>
+                        <td style="padding: 12px;">{{ att.time|time:"H:i" }}</td>
+                        <td style="padding: 12px;">
+                            {% if att.status == 'present' %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-check"></i> حاضر</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-times"></i> غائب</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا يوجد حضور مسجل اليوم</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

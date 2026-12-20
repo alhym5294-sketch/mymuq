@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقييم الطلاب — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .star-rating {
+      display: flex;
+      gap: 0.5rem;
+      direction: ltr;
+    }
+    .star-rating .star {
+      font-size: 2rem;
+      cursor: pointer;
+      color: #d1d5db;
+      transition: color 0.2s;
+    }
+    .star-rating .star:hover,
+    .star-rating .star.active {
+      color: #fbbf24;
+    }
+    .evaluation-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .summary-card {
+      background: var(--color-bg-subtle);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .summary-card__value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .summary-card__label {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">تقييم الطلاب</h1>
+          <p class="page-header__subtitle">نظام شامل لتقييم أداء الطلاب</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            تصدير التقرير
+          </button>
+          <button class="btn btn--primary" id="btn-new-evaluation">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            تقييم جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- الإحصائيات السريعة -->
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي التقييمات</div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">المتوسط العام</div>
+          <div class="kpi-card__value" id="stat-average">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">التقييمات الممتازة</div>
+          <div class="kpi-card__value" id="stat-excellent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">يحتاجون تحسين</div>
+          <div class="kpi-card__value" id="stat-improvement">0</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="evaluations-list">قائمة التقييمات</button>
+        <button class="tab__button" data-tab="new-evaluation">تقييم جديد</button>
+        <button class="tab__button" data-tab="criteria">معايير التقييم</button>
+        <button class="tab__button" data-tab="reports">التقارير</button>
+      </div>
+
+      <!-- قائمة التقييمات -->
+      <div class="tab-content tab-content--active" id="evaluations-list">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="eval-search" class="form-input" placeholder="ابحث عن طالب..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="eval-student" class="form-select">
+              <option value="">جميع الطلاب</option>
+            </select>
+            <select id="eval-teacher" class="form-select">
+              <option value="">جميع المعلمين</option>
+            </select>
+            <select id="eval-subject" class="form-select">
+              <option value="">جميع المواد</option>
+              <option value="math">الرياضيات</option>
+              <option value="science">العلوم</option>
+              <option value="language">اللغات</option>
+              <option value="arts">الفنون</option>
+            </select>
+            <select id="eval-rating" class="form-select">
+              <option value="">جميع التقييمات</option>
+              <option value="excellent">ممتاز</option>
+              <option value="very-good">جيد جداً</option>
+              <option value="good">جيد</option>
+              <option value="fair">متوسط</option>
+              <option value="needs-improvement">يحتاج تحسين</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">سجل التقييمات</h2>
+          </div>
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>المعلم</th>
+                  <th>المادة</th>
+                  <th>التاريخ</th>
+                  <th>المجموع</th>
+                  <th>التقييم العام</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="eval-tbody"></tbody>
+            </table>
+          </div>
+          <div id="eval-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا توجد تقييمات</div>
+            <div class="empty-state__description">ابدأ بإضافة تقييمات للطلاب</div>
+          </div>
+          <div class="card__footer" id="eval-pagination"></div>
+        </div>
+      </div>
+
+      <!-- تقييم جديد -->
+      <div class="tab-content" id="new-evaluation">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">نموذج التقييم</h2>
+          </div>
+          <div class="card__body">
+            <form id="form-student-evaluation" class="form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">الطالب</label>
+                  <select id="se-student" class="form-select" required>
+                    <option value="">اختر الطالب</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">المادة</label>
+                  <select id="se-subject" class="form-select" required>
+                    <option value="">اختر المادة</option>
+                    <option value="math">الرياضيات</option>
+                    <option value="science">العلوم</option>
+                    <option value="language">اللغات</option>
+                    <option value="arts">الفنون</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">الفترة</label>
+                  <select id="se-period" class="form-select" required>
+                    <option value="q1">الفصل الأول</option>
+                    <option value="q2">الفصل الثاني</option>
+                    <option value="q3">الفصل الثالث</option>
+                    <option value="q4">الفصل الرابع</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">التاريخ</label>
+                  <input type="date" id="se-date" class="form-input" required />
+                </div>
+              </div>
+
+              <h4 style="margin: 1.5rem 0 1rem;">معايير التقييم</h4>
+
+              <div class="evaluation-criteria">
+                <div class="criteria-item">
+                  <div class="criteria-label">
+                    <span>المشاركة في الصف</span>
+                    <span class="criteria-score" id="score-participation">0/5</span>
+                  </div>
+                  <div class="star-rating" data-criteria="participation">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                  </div>
+                </div>
+
+                <div class="criteria-item">
+                  <div class="criteria-label">
+                    <span>الواجبات المنزلية</span>
+                    <span class="criteria-score" id="score-homework">0/5</span>
+                  </div>
+                  <div class="star-rating" data-criteria="homework">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                  </div>
+                </div>
+
+                <div class="criteria-item">
+                  <div class="criteria-label">
+                    <span>الفهم والاستيعاب</span>
+                    <span class="criteria-score" id="score-understanding">0/5</span>
+                  </div>
+                  <div class="star-rating" data-criteria="understanding">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                  </div>
+                </div>
+
+                <div class="criteria-item">
+                  <div class="criteria-label">
+                    <span>السلوك في الصف</span>
+                    <span class="criteria-score" id="score-behavior">0/5</span>
+                  </div>
+                  <div class="star-rating" data-criteria="behavior">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                  </div>
+                </div>
+
+                <div class="criteria-item">
+                  <div class="criteria-label">
+                    <span>العمل الجماعي</span>
+                    <span class="criteria-score" id="score-teamwork">0/5</span>
+                  </div>
+                  <div class="star-rating" data-criteria="teamwork">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="evaluation-summary">
+                <div class="summary-card">
+                  <div class="summary-card__value" id="total-score">0</div>
+                  <div class="summary-card__label">المجموع الكلي</div>
+                </div>
+                <div class="summary-card">
+                  <div class="summary-card__value" id="percentage">0%</div>
+                  <div class="summary-card__label">النسبة المئوية</div>
+                </div>
+                <div class="summary-card">
+                  <div class="summary-card__value" id="overall-rating">-</div>
+                  <div class="summary-card__label">التقييم العام</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">ملاحظات عامة</label>
+                <textarea id="se-comments" class="form-textarea" rows="3" placeholder="أضف ملاحظاتك هنا..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">توصيات للتحسين</label>
+                <textarea id="se-recommendations" class="form-textarea" rows="3" placeholder="أضف توصياتك هنا..."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">حفظ التقييم</button>
+                <button type="reset" class="btn btn--secondary">إلغاء</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- معايير التقييم -->
+      <div class="tab-content" id="criteria">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">إدارة معايير التقييم</h2>
+            <button class="btn btn--primary btn--sm" id="btn-add-criteria">إضافة معيار</button>
+          </div>
+          <div class="card__body">
+            <div id="criteria-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- التقارير -->
+      <div class="tab-content" id="reports">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">تقارير التقييم</h2>
+          </div>
+          <div class="card__body">
+            <div class="evaluation-summary">
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-total">0</div>
+                <div class="summary-card__label">إجمالي التقييمات</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-excellent">0</div>
+                <div class="summary-card__label">ممتاز</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-very-good">0</div>
+                <div class="summary-card__label">جيد جداً</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-good">0</div>
+                <div class="summary-card__label">جيد</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-fair">0</div>
+                <div class="summary-card__label">متوسط</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-card__value" id="report-needs-improvement">0</div>
+                <div class="summary-card__label">يحتاج تحسين</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <h3>معدلات التقييم حسب المادة</h3>
+              <div id="subject-charts" style="height: 300px; margin-top: 1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/ops.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/pages/student-evaluation.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'student-evaluation', requireAuth: true, shell: true, activeNav: 'students', breadcrumbs: [{"label":"تقييم الطلاب"}] });
+    });
+  </script>
+</body>
+</html>

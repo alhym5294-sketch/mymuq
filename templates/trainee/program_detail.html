@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل البرنامج - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-dumbbell"></i> {{ program.name }}</h2>
+        <a href="{% url 'users:my_programs' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <p><strong>المدرب:</strong> {{ program.trainer.full_name|default:program.trainer.username }}</p>
+        <p><strong>الوصف:</strong> {{ program.description }}</p>
+        <p><strong>المدة:</strong> {{ program.duration_weeks }} أسابيع</p>
+        <p><strong>الهدف:</strong> {{ program.goal|default:"غير محدد" }}</p>
+    </div>
+
+    {% if exercises %}
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4>التمارين</h4>
+        {% for exercise in exercises %}
+        <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <h5>{{ exercise.name }}</h5>
+            <p style="color: #888; margin: 5px 0;">{{ exercise.sets }} مجموعات × {{ exercise.reps }} تكرارات</p>
+            {% if exercise.notes %}<p style="color: #666; font-size: 0.9rem;">{{ exercise.notes }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

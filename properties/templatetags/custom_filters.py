@@ -289,3 +289,19 @@ def default(value, arg):
     if value:
         return value
     return arg
+
+@register.filter
+def sub(value, arg):
+    '''Subtract arg from value'''
+    try:
+        return float(value) - float(arg)
+    except (ValueError, TypeError):
+        return 0
+
+
+@register.filter
+def get_item(mapping, key):
+    '''Dictionary lookup: mapping|get_item:key'''
+    if isinstance(mapping, dict):
+        return mapping.get(key)
+    return None

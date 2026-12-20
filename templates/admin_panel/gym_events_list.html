@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🎉 الأحداث والفعاليات</h1>
+        <p class="subtitle">عرض وإدارة الأحداث والفعاليات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🎉</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ events.count }}</div>
+                <div class="stat-label">إجمالي الأحداث</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>النادي</th>
+                    <th>نوع الحدث</th>
+                    <th>تاريخ البدء</th>
+                    <th>الموقع</th>
+                    <th>المشاركون</th>
+                    <th>الحد الأقصى</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.title }}</td>
+                    <td>{{ event.gym.get_full_name|default:event.gym.username }}</td>
+                    <td>{{ event.get_event_type_display }}</td>
+                    <td>{{ event.start_date|date:"Y-m-d H:i" }}</td>
+                    <td>{{ event.location }}</td>
+                    <td>{{ event.current_participants }}</td>
+                    <td>{{ event.max_participants|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if event.status == 'completed' %}badge-success{% elif event.status == 'ongoing' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ event.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد أحداث حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

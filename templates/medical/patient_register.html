@@ -1,0 +1,37 @@
+{% extends 'medical/base.html' %}
+{% block title %}إكمال بيانات المريض{% endblock %}
+{% block content %}
+<div class="med-card" style="max-width:720px; margin:2rem auto;">
+    <h2>إكمال الملف الطبي — {{ request.user.get_full_name|default:request.user.username }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>تاريخ الميلاد *<input type="date" name="date_of_birth" required></label>
+            <label>الجنس *
+                <select name="gender" required>
+                    <option value="male">ذكر</option>
+                    <option value="female">أنثى</option>
+                </select>
+            </label>
+            <label>رقم الهاتف *<input type="tel" name="phone" required></label>
+            <label>فصيلة الدم
+                <select name="blood_type">
+                    <option value="">—</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                </select>
+            </label>
+            <label>اسم جهة الاتصال الطارئة<input type="text" name="emergency_contact"></label>
+            <label>هاتف الطوارئ<input type="tel" name="emergency_phone"></label>
+            <label style="grid-column:1/-1;">العنوان<input type="text" name="address"></label>
+            <label style="grid-column:1/-1;">الحساسية<textarea name="allergies"></textarea></label>
+            <label style="grid-column:1/-1;">الأمراض المزمنة<textarea name="chronic_diseases"></textarea></label>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">حفظ الملف الطبي</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

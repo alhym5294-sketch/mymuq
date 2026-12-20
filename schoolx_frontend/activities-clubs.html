@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأنشطة والنوادي - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/activities-clubs.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="activities-clubs-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1><i class="fas fa-users-cog"></i> إدارة الأنشطة والنوادي</h1>
+                <p class="header-description">إدارة ومتابعة جميع الأنشطة الطلابية والنوادي المدرسية</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal('addActivityModal')">
+                    <i class="fas fa-plus"></i> إضافة نشاط جديد
+                </button>
+                <button class="btn btn-secondary" onclick="openModal('addClubModal')">
+                    <i class="fas fa-sitemap"></i> إضافة نادي جديد
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon activities">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalActivities">0</h3>
+                    <p>إجمالي الأنشطة</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon clubs">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalClubs">0</h3>
+                    <p>إجمالي النوادي</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon participants">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalParticipants">0</h3>
+                    <p>المشاركين</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon upcoming">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="upcomingActivities">0</h3>
+                    <p>الأنشطة القادمة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>التصنيف:</label>
+                <select id="categoryFilter" onchange="filterActivities()">
+                    <option value="">الكل</option>
+                    <option value="رياضي">رياضي</option>
+                    <option value="ثقافي">ثقافي</option>
+                    <option value="علمي">علمي</option>
+                    <option value="فني">فني</option>
+                    <option value="اجتماعي">اجتماعي</option>
+                    <option value="تقني">تقني</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الحالة:</label>
+                <select id="statusFilter" onchange="filterActivities()">
+                    <option value="">الكل</option>
+                    <option value="قادم">قادم</option>
+                    <option value="جاري">جاري</option>
+                    <option value="منتهي">منتهي</option>
+                    <option value="ملغي">ملغي</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>النادي:</label>
+                <select id="clubFilter" onchange="filterActivities()">
+                    <option value="">الكل</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchInput" placeholder="ابحث عن نشاط..." onkeyup="filterActivities()">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('activities')">
+                <i class="fas fa-calendar-alt"></i> الأنشطة
+            </button>
+            <button class="tab-btn" onclick="switchTab('clubs')">
+                <i class="fas fa-layer-group"></i> النوادي
+            </button>
+            <button class="tab-btn" onclick="switchTab('registrations')">
+                <i class="fas fa-user-check"></i> التسجيلات
+            </button>
+            <button class="tab-btn" onclick="switchTab('calendar')">
+                <i class="fas fa-calendar"></i> التقويم
+            </button>
+        </div>
+
+        <!-- Activities Tab -->
+        <div id="activitiesTab" class="tab-content active">
+            <div class="activities-grid" id="activitiesGrid">
+                <!-- Activities will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Clubs Tab -->
+        <div id="clubsTab" class="tab-content">
+            <div class="clubs-grid" id="clubsGrid">
+                <!-- Clubs will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Registrations Tab -->
+        <div id="registrationsTab" class="tab-content">
+            <div class="registrations-section">
+                <div class="table-header">
+                    <h3>تسجيلات الطلاب في الأنشطة</h3>
+                    <button class="btn btn-primary" onclick="openModal('addRegistrationModal')">
+                        <i class="fas fa-user-plus"></i> تسجيل طالب جديد
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الطالب</th>
+                                <th>النشاط</th>
+                                <th>النادي</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsTableBody">
+                            <!-- Registrations will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendarTab" class="tab-content">
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <button class="btn btn-secondary" onclick="changeMonth(-1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <h3 id="currentMonth"></h3>
+                    <button class="btn btn-secondary" onclick="changeMonth(1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Activity Modal -->
+    <div id="addActivityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة نشاط جديد</h2>
+                <button class="close-btn" onclick="closeModal('addActivityModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addActivityForm" onsubmit="handleAddActivity(event)">
+                <div class="form-group">
+                    <label>اسم النشاط *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف *</label>
+                    <select name="category" required>
+                        <option value="رياضي">رياضي</option>
+                        <option value="ثقافي">ثقافي</option>
+                        <option value="علمي">علمي</option>
+                        <option value="فني">فني</option>
+                        <option value="اجتماعي">اجتماعي</option>
+                        <option value="تقني">تقني</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>النادي *</label>
+                    <select name="clubId" id="activityClubSelect" required>
+                        <!-- Clubs will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>وصف النشاط</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>تاريخ البدء *</label>
+                        <input type="date" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ الانتهاء *</label>
+                        <input type="date" name="endDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>وقت البدء *</label>
+                        <input type="time" name="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>وقت الانتهاء *</label>
+                        <input type="time" name="endTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>المكان *</label>
+                    <input type="text" name="location" required>
+                </div>
+                <div class="form-group">
+                    <label>المشرف المسؤول *</label>
+                    <input type="text" name="supervisor" required>
+                </div>
+                <div class="form-group">
+                    <label>الحد الأقصى للمشاركين</label>
+                    <input type="number" name="maxParticipants" min="1">
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select name="status">
+                        <option value="قادم">قادم</option>
+                        <option value="جاري">جاري</option>
+                        <option value="منتهي">منتهي</option>
+                        <option value="ملغي">ملغي</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addActivityModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ النشاط</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Club Modal -->
+    <div id="addClubModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة نادي جديد</h2>
+                <button class="close-btn" onclick="closeModal('addClubModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addClubForm" onsubmit="handleAddClub(event)">
+                <div class="form-group">
+                    <label>اسم النادي *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف *</label>
+                    <select name="category" required>
+                        <option value="رياضي">رياضي</option>
+                        <option value="ثقافي">ثقافي</option>
+                        <option value="علمي">علمي</option>
+                        <option value="فني">فني</option>
+                        <option value="اجتماعي">اجتماعي</option>
+                        <option value="تقني">تقني</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>وصف النادي</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>المشرف المسؤول *</label>
+                    <input type="text" name="supervisor" required>
+                </div>
+                <div class="form-group">
+                    <label>الحد الأقصى للأعضاء</label>
+                    <input type="number" name="maxMembers" min="1">
+                </div>
+                <div class="form-group">
+                    <label>رابط الصورة</label>
+                    <input type="url" name="imageUrl" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select name="status">
+                        <option value="نشط">نشط</option>
+                        <option value="غير نشط">غير نشط</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addClubModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ النادي</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Registration Modal -->
+    <div id="addRegistrationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تسجيل طالب في نشاط</h2>
+                <button class="close-btn" onclick="closeModal('addRegistrationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addRegistrationForm" onsubmit="handleAddRegistration(event)">
+                <div class="form-group">
+                    <label>الطالب *</label>
+                    <select name="studentId" id="studentSelect" required>
+                        <!-- Students will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>النشاط *</label>
+                    <select name="activityId" id="activitySelect" required onchange="loadClubByActivity()">
+                        <!-- Activities will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>النادي</label>
+                    <input type="text" name="clubName" id="clubNameInput" readonly>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea name="notes" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addRegistrationModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">تسجيل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activity Details Modal -->
+    <div id="activityDetailsModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>تفاصيل النشاط</h2>
+                <button class="close-btn" onclick="closeModal('activityDetailsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="activityDetailsContent">
+                <!-- Activity details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/pages/activities-clubs.js"></script>
+</body>
+</html>

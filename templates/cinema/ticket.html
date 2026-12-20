@@ -1,0 +1,102 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}تذكرة #{{ booking.id }} - السينما{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:40px; max-width:520px;">
+  <div class="ticket" id="ticket">
+    <div class="ticket-header">
+      <div class="ticket-brand">🎬 دلال للسينما</div>
+      <div class="ticket-status {% if booking.status == 'CANCELLED' %}cancelled{% endif %}">{{ booking.get_status_display }}</div>
+    </div>
+
+    <div class="ticket-movie">
+      {% if booking.showtime.movie.poster %}
+      <img src="{{ booking.showtime.movie.poster.url }}" alt="">
+      {% endif %}
+      <div>
+        <div class="ticket-title">{{ booking.showtime.movie.title }}</div>
+        <div class="ticket-sub">{{ booking.showtime.movie.genre }}</div>
+      </div>
+    </div>
+
+    <div class="ticket-info">
+      <div class="trow"><span>🏛️ الصالة</span><b>{{ booking.showtime.cinema.name }} — {{ booking.showtime.cinema.city }}</b></div>
+      <div class="trow"><span>📅 التاريخ</span><b>{{ booking.showtime.date|date:"l d/m/Y" }}</b></div>
+      <div class="trow"><span>🕐 الوقت</span><b>{{ booking.showtime.time|time:"H:i" }}</b></div>
+      <div class="trow"><span>🎫 التذاكر</span><b>{{ booking.quantity }}</b></div>
+      {% if booking.seat_numbers %}
+      <div class="trow seats"><span>💺 المقاعد</span><b>{{ booking.seat_numbers }}</b></div>
+      {% endif %}
+      <div class="trow total"><span>الإجمالي</span><b>{{ booking.total_price }} د.ع</b></div>
+    </div>
+
+    <div class="ticket-code">
+      {% if qr_b64 %}<img src="{{ qr_b64 }}" alt="QR" style="width:120px; height:120px; margin:0 auto 8px; display:block;">{% endif %}
+      <div class="barcode">{% for i in booking.id|stringformat:"08d" %}{{ i }}{% endfor %}</div>
+      <div class="barcode-num">#{{ booking.id }}</div>
+      <div class="barcode-user">{{ booking.user.username }}</div>
+    </div>
+
+    <div class="ticket-footer">
+      احتفظ بهذه التذكرة — تعرضها عند الدخول للصالون<br>
+      <span style="opacity:.7;">{{ booking.created_at|date:"Y-m-d H:i" }}</span>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-top:20px;">
+    <button onclick="window.print()" class="btn btn-primary" style="flex:1;">🖨️ طباعة التذكرة</button>
+    <a href="{% url 'cinema:my_bookings' %}" class="btn btn-secondary" style="flex:1; text-align:center;">← حجوزاتي</a>
+  </div>
+</div>
+
+<style>
+  .ticket {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,.12);
+    border: 1px solid var(--border);
+  }
+  .ticket-header {
+    background: linear-gradient(135deg, #ff6600, #ff9f1c);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ticket-brand { font-weight: 800; font-size: 1.1rem; }
+  .ticket-status { background: rgba(255,255,255,.25); padding: 4px 14px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+  .ticket-status.cancelled { background: #dc2626; }
+  .ticket-movie { display: flex; gap: 14px; padding: 20px 24px; align-items: center; border-bottom: 2px dashed var(--border); }
+  .ticket-movie img { width: 64px; height: 90px; object-fit: cover; border-radius: 10px; }
+  .ticket-title { font-size: 1.15rem; font-weight: 800; }
+  .ticket-sub { color: var(--text-muted); font-size: .85rem; }
+  .ticket-info { padding: 8px 24px; }
+  .trow { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .95rem; }
+  .trow span { color: var(--text-muted); }
+  .trow.seats b { color: #ff6600; letter-spacing: 1px; }
+  .trow.total { border-bottom: none; font-size: 1.1rem; }
+  .trow.total b { color: #ff6600; }
+  .ticket-code { text-align: center; padding: 18px 24px; border-top: 2px dashed var(--border); border-bottom: 2px dashed var(--border); }
+  .barcode {
+    font-family: 'Courier New', monospace;
+    font-size: 1.6rem;
+    letter-spacing: 6px;
+    font-weight: 700;
+    color: #1f2937;
+    background: repeating-linear-gradient(90deg, #1f2937 0 3px, transparent 3px 6px);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .barcode-num { font-weight: 800; font-size: 1.3rem; margin-top: 6px; letter-spacing: 2px; }
+  .barcode-user { color: var(--text-muted); font-size: .85rem; margin-top: 4px; }
+  .ticket-footer { padding: 14px 24px; text-align: center; color: var(--text-muted); font-size: .82rem; }
+  @media print {
+    nav, footer, .btn, form, a.btn { display: none !important; }
+    body { background: #fff !important; }
+    .ticket { box-shadow: none; border: 2px solid #000; }
+  }
+</style>
+{% endblock %}

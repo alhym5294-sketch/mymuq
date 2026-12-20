@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+إضافة متدرب - IRAQ GYM v2.0
+{% endblock %}
+
+{% block extra_css %}
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=20240501">
+<style>
+/* VERSION 2.0 - FORCED UPDATE */
+    body {
+        background: #1a0033 !important;
+        min-height: 100vh !important;
+        font-family: 'Cairo', sans-serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .container {
+        max-width: 450px;
+        margin: 50px auto;
+        padding: 0 20px;
+    }
+    
+    .form-card {
+        background: #2d1b69 !important;
+        border: 2px solid #6b46c1 !important;
+        border-radius: 8px !important;
+        padding: 35px !important;
+        box-shadow: 0 8px 32px rgba(107, 70, 193, 0.4) !important;
+    }
+    
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-header h1 {
+        color: #e8e8e8;
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+    
+    .form-header p {
+        color: #ccc;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        color: #fff;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #555;
+        border-radius: 8px;
+        background: #3a3a3a;
+        color: #fff;
+        font-size: 0.95rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #e8e8e8;
+        background: #404040;
+    }
+    
+    .form-control::placeholder {
+        color: #888;
+    }
+    
+    .btn-submit {
+        width: 100% !important;
+        padding: 16px !important;
+        background: #6b46c1 !important;
+        border: 2px solid #8b5cf6 !important;
+        border-radius: 6px !important;
+        color: #fff !important;
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
+        cursor: pointer !important;
+        transition: all 0.3s !important;
+        margin-top: 15px !important;
+        text-transform: uppercase !important;
+    }
+    
+    .btn-submit:hover {
+        background: #8b5cf6 !important;
+        border-color: #a78bfa !important;
+        transform: translateY(-2px) !important;
+    }
+    
+    .back-link {
+        text-align: center;
+        margin-top: 25px;
+    }
+    
+    .back-link a {
+        color: #e8e8e8;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+    }
+    
+    .back-link a:hover {
+        color: #e55a2b;
+    }
+    
+    .alert {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .alert-success {
+        background: #2a5434;
+        border: 1px solid #3a6b44;
+        color: #81c784;
+    }
+    
+    .alert-error, .alert-danger {
+        background: #5a2a2a;
+        border: 1px solid #6b3a3a;
+        color: #dcdcdc;
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .container {
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        
+        .form-card {
+            padding: 25px 20px;
+        }
+        
+        .form-header h1 {
+            font-size: 1.6rem;
+        }
+        
+        .form-control {
+            padding: 14px;
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+        
+        .btn-submit {
+            padding: 16px;
+            font-size: 1rem;
+        }
+    }
+    
+    /* Tabs Styling */
+    .tabs {
+        display: flex;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #555;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        color: #888;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        border-bottom: 3px solid transparent;
+    }
+    
+    .tab-btn.active {
+        color: #e8e8e8;
+        border-bottom-color: #e8e8e8;
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .tab-btn:hover {
+        color: #e8e8e8;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 0 10px;
+        }
+        
+        .form-card {
+            padding: 20px 15px;
+        }
+        
+        .form-header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .form-control {
+            padding: 12px;
+        }
+        
+        .btn-submit {
+            padding: 14px;
+            font-size: 0.95rem;
+        }
+        
+        .tabs {
+            flex-direction: column;
+        }
+        
+        .tab-btn {
+            border-bottom: 1px solid #555;
+            border-right: none;
+        }
+        
+        .tab-btn.active {
+            border-bottom-color: #e8e8e8;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1>إضافة متدرب جديد</h1>
+            <p>أدخل اسم المستخدم للمتدرب المراد إضافته</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="showTab('existing')">
+                <i class="fas fa-user-plus"></i> إضافة متدرب موجود
+            </button>
+            <button type="button" class="tab-btn" onclick="showTab('new')">
+                <i class="fas fa-user-plus"></i> إنشاء حساب جديد
+            </button>
+        </div>
+
+        <!-- Existing Trainee Tab -->
+        <div id="existing-tab" class="tab-content active">
+            <form method="post" id="existingForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="username">اسم المستخدم</label>
+                    <input type="text" 
+                           name="username" 
+                           id="username" 
+                           class="form-control" 
+                           required 
+                           placeholder="أدخل اسم المستخدم للمتدرب">
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-plus"></i> إضافة المتدرب
+                </button>
+            </form>
+        </div>
+
+        <!-- New Trainee Tab -->
+        <div id="new-tab" class="tab-content">
+            <form method="post" id="newForm">
+                {% csrf_token %}
+                <input type="hidden" name="create_new" value="1">
+                
+                <div class="form-group">
+                    <label class="form-label" for="new_username">اسم المستخدم</label>
+                    <input type="text" 
+                           name="new_username" 
+                           id="new_username" 
+                           class="form-control" 
+                           required 
+                           placeholder="اختر اسم مستخدم فريد">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="full_name">الاسم الكامل</label>
+                    <input type="text" 
+                           name="full_name" 
+                           id="full_name" 
+                           class="form-control" 
+                           required 
+                           placeholder="الاسم الكامل للمتدرب">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="new_password">كلمة المرور</label>
+                    <input type="password" 
+                           name="new_password" 
+                           id="new_password" 
+                           class="form-control" 
+                           required 
+                           placeholder="اختر كلمة مرور">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">تأكيد كلمة المرور</label>
+                    <input type="password" 
+                           name="confirm_password" 
+                           id="confirm_password" 
+                           class="form-control" 
+                           required 
+                           placeholder="أعد إدخال كلمة المرور">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="age">العمر</label>
+                    <input type="number" 
+                           name="age" 
+                           id="age" 
+                           class="form-control" 
+                           required 
+                           placeholder="العمر">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="weight">الوزن (كغم)</label>
+                    <input type="number" 
+                           name="weight" 
+                           id="weight" 
+                           class="form-control" 
+                           step="0.1"
+                           required 
+                           placeholder="الوزن بالكيلوجرام">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="height">الطول (سم)</label>
+                    <input type="number" 
+                           name="height" 
+                           id="height" 
+                           class="form-control" 
+                           step="0.1"
+                           required 
+                           placeholder="الطول بالسنتيمتر">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="goal">الهدف</label>
+                    <select name="goal" id="goal" class="form-control" required>
+                        <option value="">اختر الهدف</option>
+                        <option value="lose_weight">إنقاص الوزن</option>
+                        <option value="gain_muscle">زيادة العضلات</option>
+                        <option value="fitness">اللياقة البدنية</option>
+                        <option value="strength">زيادة القوة</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-plus"></i> إنشاء حساب وإضافة المتدرب
+                </button>
+            </form>
+        </div>
+
+        <div class="back-link">
+            <a href="{% url 'coaches:dashboard' %}">العودة للوحة التحكم</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName + '-tab').classList.add('active');
+    
+    // Activate corresponding button
+    event.target.classList.add('active');
+}
+
+// Password confirmation validation
+document.getElementById('newForm')?.addEventListener('submit', function(e) {
+    const password = document.getElementById('new_password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('كلمتا المرور غير متطابقتين');
+        return false;
+    }
+    
+    if (password.length < 6) {
+        e.preventDefault();
+        alert('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+        return false;
+    }
+});
+</script>
+
+{% endblock %}

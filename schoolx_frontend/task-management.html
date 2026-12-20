@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المهام والتذكيرات - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/task-management.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="task-management-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1><i class="fas fa-tasks"></i> إدارة المهام والتذكيرات</h1>
+                <p class="header-description">إدارة ومتابعة المهام والمواعيد والتذكيرات</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal('addTaskModal')">
+                    <i class="fas fa-plus"></i> إضافة مهمة جديدة
+                </button>
+                <button class="btn btn-secondary" onclick="openModal('addReminderModal')">
+                    <i class="fas fa-bell"></i> إضافة تذكير
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalTasks">0</h3>
+                    <p>إجمالي المهام</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="pendingTasks">0</h3>
+                    <p>قيد الانتظار</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="completedTasks">0</h3>
+                    <p>مكتملة</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon overdue">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="overdueTasks">0</h3>
+                    <p>متأخرة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>الأولوية:</label>
+                <select id="priorityFilter" onchange="filterTasks()">
+                    <option value="">الكل</option>
+                    <option value="عالية">عالية</option>
+                    <option value="متوسطة">متوسطة</option>
+                    <option value="منخفضة">منخفضة</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الحالة:</label>
+                <select id="statusFilter" onchange="filterTasks()">
+                    <option value="">الكل</option>
+                    <option value="قيد الانتظار">قيد الانتظار</option>
+                    <option value="جاري">جاري</option>
+                    <option value="مكتمل">مكتمل</option>
+                    <option value="ملغي">ملغي</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الفئة:</label>
+                <select id="categoryFilter" onchange="filterTasks()">
+                    <option value="">الكل</option>
+                    <option value="أكاديمي">أكاديمي</option>
+                    <option value="إداري">إداري</option>
+                    <option value="مالي">مالي</option>
+                    <option value="صحي">صحي</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>المسؤول:</label>
+                <select id="assigneeFilter" onchange="filterTasks()">
+                    <option value="">الكل</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchInput" placeholder="ابحث عن مهمة..." onkeyup="filterTasks()">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('tasks')">
+                <i class="fas fa-tasks"></i> المهام
+            </button>
+            <button class="tab-btn" onclick="switchTab('reminders')">
+                <i class="fas fa-bell"></i> التذكيرات
+            </button>
+            <button class="tab-btn" onclick="switchTab('calendar')">
+                <i class="fas fa-calendar"></i> التقويم
+            </button>
+            <button class="tab-btn" onclick="switchTab('kanban')">
+                <i class="fas fa-columns"></i> كانبان
+            </button>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasksTab" class="tab-content active">
+            <div class="tasks-section">
+                <div class="tasks-list" id="tasksList">
+                    <!-- Tasks will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Tab -->
+        <div id="remindersTab" class="tab-content">
+            <div class="reminders-section">
+                <div class="reminders-list" id="remindersList">
+                    <!-- Reminders will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendarTab" class="tab-content">
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <button class="btn btn-secondary" onclick="changeMonth(-1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <h3 id="currentMonth"></h3>
+                    <button class="btn btn-secondary" onclick="changeMonth(1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Tab -->
+        <div id="kanbanTab" class="tab-content">
+            <div class="kanban-board">
+                <div class="kanban-column" id="pendingColumn">
+                    <div class="column-header">
+                        <h3>قيد الانتظار</h3>
+                        <span class="task-count" id="pendingCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="pendingTasksColumn">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+                <div class="kanban-column" id="inProgressColumn">
+                    <div class="column-header">
+                        <h3>جاري</h3>
+                        <span class="task-count" id="inProgressCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="inProgressTasksColumn">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+                <div class="kanban-column" id="completedColumn">
+                    <div class="column-header">
+                        <h3>مكتمل</h3>
+                        <span class="task-count" id="completedCount">0</span>
+                    </div>
+                    <div class="column-tasks" id="completedTasksColumn">
+                        <!-- Tasks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة مهمة جديدة</h2>
+                <button class="close-btn" onclick="closeModal('addTaskModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addTaskForm" onsubmit="handleAddTask(event)">
+                <div class="form-group">
+                    <label>عنوان المهمة *</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الأولوية *</label>
+                        <select name="priority" required>
+                            <option value="عالية">عالية</option>
+                            <option value="متوسطة">متوسطة</option>
+                            <option value="منخفضة">منخفضة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الفئة *</label>
+                        <select name="category" required>
+                            <option value="أكاديمي">أكاديمي</option>
+                            <option value="إداري">إداري</option>
+                            <option value="مالي">مالي</option>
+                            <option value="صحي">صحي</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>تاريخ الاستحقاق *</label>
+                        <input type="date" name="dueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>وقت الاستحقاق</label>
+                        <input type="time" name="dueTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>المسؤول *</label>
+                    <select name="assignee" id="taskAssigneeSelect" required>
+                        <!-- Assignees will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المرفقات</label>
+                    <input type="file" name="attachments" multiple>
+                </div>
+                <div class="form-group">
+                    <label>التذكير قبل (دقائق)</label>
+                    <input type="number" name="reminderMinutes" min="0" placeholder="مثال: 30">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addTaskModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ المهمة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Reminder Modal -->
+    <div id="addReminderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة تذكير جديد</h2>
+                <button class="close-btn" onclick="closeModal('addReminderModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addReminderForm" onsubmit="handleAddReminder(event)">
+                <div class="form-group">
+                    <label>عنوان التذكير *</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التاريخ *</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوقت *</label>
+                        <input type="time" name="time" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>التكرار</label>
+                    <select name="repeat">
+                        <option value="بدون تكرار">بدون تكرار</option>
+                        <option value="يومي">يومي</option>
+                        <option value="أسبوعي">أسبوعي</option>
+                        <option value="شهري">شهري</option>
+                        <option value="سنوي">سنوي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>نوع الإشعار</label>
+                    <select name="notificationType">
+                        <option value="بريد إلكتروني">بريد إلكتروني</option>
+                        <option value="رسالة نصية">رسالة نصية</option>
+                        <option value="إشعار التطبيق">إشعار التطبيق</option>
+                        <option value="الكل">الكل</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addReminderModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التذكير</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Details Modal -->
+    <div id="taskDetailsModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>تفاصيل المهمة</h2>
+                <button class="close-btn" onclick="closeModal('taskDetailsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="taskDetailsContent">
+                <!-- Task details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/pages/task-management.js"></script>
+</body>
+</html>

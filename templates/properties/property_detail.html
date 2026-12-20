@@ -3286,6 +3286,43 @@
               <span>📩 إرسال الرسالة</span>
             </button>
           </form>
+
+          {% if guest_chat_available %}
+          <div style="margin-top:16px;border-top:1px dashed rgba(255,255,255,.18);padding-top:14px;">
+            <h3 style="margin:0 0 6px;font-size:1.05rem;">💬 محادثة فورية مع الدلال</h3>
+            <p style="margin:0 0 10px;font-size:.85rem;color:#9b9a94;">
+              بدون تسجيل دخول: اكتب اسمك وستفتح صفحة محادثة يرد عليها الدلال مباشرة.
+            </p>
+            <form method="post" action="{% url 'guest_chat_start' property.slug %}">
+              {% csrf_token %}
+              <input type="hidden" name="source" value="page">
+              <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                     style="position:absolute;right:-9999px;width:1px;height:1px;overflow:hidden;">
+              <div class="form-group">
+                <label>الاسم</label>
+                <input type="text" name="guest_name" class="form-control" maxlength="80" minlength="2"
+                       placeholder="اسمك" required>
+              </div>
+              <div class="form-group">
+                <label>رقم الهاتف (اختياري)</label>
+                <input type="tel" name="guest_phone" class="form-control" maxlength="30" placeholder="07xxxxxxxxx">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <span>💬 بدء المحادثة</span>
+              </button>
+            </form>
+          </div>
+          {% endif %}
+
+          {% if can_manage_property %}
+          <div style="margin-top:14px;text-align:center;">
+            <img src="{% url 'property_qr' property.slug %}" alt="رمز QR للعقار" width="150" height="150"
+                 style="background:#fff;padding:6px;border-radius:8px;">
+            <div style="font-size:.8rem;color:#9b9a94;margin-top:6px;">
+              امسح الرمز للتواصل مع الدلال بدون تسجيل
+            </div>
+          </div>
+          {% endif %}
         </div>
 
         <!-- Quick Actions Card -->

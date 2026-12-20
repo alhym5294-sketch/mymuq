@@ -64,7 +64,7 @@ class MultimodalMemory:
     
     def __init__(self):
         self.semantic_memory = SemanticMemory()
-        self.asset_references: Dict[str, AssetReference] = []
+        self.asset_references: Dict[str, AssetReference] = {}
         self.conversation_assets: Dict[str, List[str]] = {}  # conversation_id -> [reference_ids]
     
     def store_image_reference(self,

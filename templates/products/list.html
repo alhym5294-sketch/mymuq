@@ -1,0 +1,103 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}المنتجات - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:30px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">المنتجات</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">تصفح {{ total_products }} منتج من المتاجر المعتمدة في {{ home_country_name|default:'بلدك' }}</p>
+  </div>
+
+  <!-- الفلاتر -->
+  <form method="get" action="{% url 'products:products_list' %}" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:20px;">
+    <input type="text" name="search" value="{{ search }}" placeholder="🔍 ابحث عن منتج أو متجر..." style="padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); min-width:220px;">
+    <select name="category" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);">
+      <option value="">كل التصنيفات</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);">
+      <option value="default" {% if selected_sort == 'default' %}selected{% endif %}>الأحدث</option>
+      <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>السعر: من الأقل</option>
+      <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>السعر: من الأعلى</option>
+      <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>الأكثر مشاهدة</option>
+      <option value="featured" {% if selected_sort == 'featured' %}selected{% endif %}>المميزة أولاً</option>
+    </select>
+    <input type="number" name="price_min" value="{{ price_min }}" placeholder="السعر من" min="0" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); width:110px;">
+    <input type="number" name="price_max" value="{{ price_max }}" placeholder="السعر إلى" min="0" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); width:110px;">
+    <label style="display:flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); cursor:pointer; font-size:.9em;">
+      <input type="checkbox" name="on_sale" value="1" {% if on_sale %}checked{% endif %}> 🏷️ عروض
+    </label>
+    <label style="display:flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); cursor:pointer; font-size:.9em;">
+      <input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> 📦 متوفر
+    </label>
+    <button type="submit" class="btn btn-primary">بحث</button>
+    {% if search or request.GET.category or price_min or price_max or on_sale or in_stock or selected_sort != 'default' %}
+    <a href="{% url 'products:products_list' %}" class="btn btn-secondary">مسح الفلاتر</a>
+    {% endif %}
+  </form>
+
+  {% if products %}
+    <div class="platforms-grid">
+      {% for p in products %}
+        {% with img=p.images.all|first %}
+        <a href="{% url 'products:product_detail' p.id %}" class="platform-card card reveal visible" style="text-decoration:none; color:inherit; display:block;">
+          <div style="position:relative;">
+            {% if img %}
+            <img src="{{ img.image.url }}" alt="{{ p.name }}" loading="lazy" style="width:100%; height:160px; object-fit:cover; border-radius:12px 12px 0 0;">
+            {% else %}
+            <div style="width:100%; height:160px; display:flex; align-items:center; justify-content:center; font-size:3rem; background:var(--bg); border-radius:12px 12px 0 0;">📦</div>
+            {% endif %}
+            {% if p.is_featured %}<span style="position:absolute; top:8px; right:8px; background:#f59e0b; color:#fff; font-size:.7rem; padding:3px 8px; border-radius:8px; font-weight:700;">⭐ مميز</span>{% endif %}
+            {% if p.discount_price %}<span style="position:absolute; top:8px; left:8px; background:#dc3545; color:#fff; font-size:.7rem; padding:3px 8px; border-radius:8px; font-weight:700;">{{ p.get_discount_percentage }}% خصم</span>{% endif %}
+          </div>
+          <div style="padding:14px;">
+            <h3 style="font-size:1rem; margin-bottom:6px;">{{ p.name }}</h3>
+            <div style="margin:8px 0;">
+              <span style="color:#ff6600; font-weight:800; font-size:1.15rem;">{{ p.get_final_price }} د.ع</span>
+              {% if p.discount_price %}
+              <span style="color:var(--text-muted); text-decoration:line-through; margin-right:6px; font-size:.85em;">{{ p.price }} د.ع</span>
+              {% endif %}
+            </div>
+            <div style="font-size:.8em; color:var(--text-muted);">
+              🏪 <a href="{% url 'products:store_detail' p.store.id %}" style="color:var(--primary); text-decoration:none;" onclick="event.stopPropagation();">{{ p.store.name }}</a>
+              {% if p.category %} | 📂 {{ p.category.name }}{% endif %}
+            </div>
+            <div style="margin-top:6px; font-size:.78em;">
+              {% if p.stock <= 0 %}
+              <span style="color:#dc3545; font-weight:700;">نفدت الكمية</span>
+              {% elif p.stock < 10 %}
+              <span style="color:#d97706; font-weight:700;">باقي {{ p.stock }} فقط</span>
+              {% else %}
+              <span style="color:#16a34a;">📦 {{ p.stock }} متوفر</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endwith %}
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <div style="display:flex; justify-content:center; gap:8px; margin:30px 0; flex-wrap:wrap;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" style="padding:10px 18px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; color:var(--text); text-decoration:none;">→ السابق</a>
+      {% endif %}
+      <span style="padding:10px 18px; background:#ff6600; border-radius:8px; color:#fff; font-weight:700;">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" style="padding:10px 18px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; color:var(--text); text-decoration:none;">التالي ←</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state" style="text-align:center; padding:60px; color:var(--text-muted);">
+      <div style="font-size:3rem; margin-bottom:10px;">🛍️</div>
+      <p style="font-size:1.2rem;">لا توجد منتجات مطابقة</p>
+      <p>جرّب تغيير معايير البحث أو تصفح <a href="{% url 'products:stores_list' %}" style="color:var(--primary);">المتاجر</a></p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

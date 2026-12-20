@@ -1,0 +1,53 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📊 التحليلات الذكية</h1>
+        <p class="subtitle">عرض تحليلات النادي والتوقعات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ analytics.count }}</div>
+                <div class="stat-label">إجمالي التحليلات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>النادي</th>
+                    <th>التاريخ</th>
+                    <th>اتجاه الحضور</th>
+                    <th>اتجاه الإيرادات</th>
+                    <th>نسبة التسرب</th>
+                    <th>رضا الأعضاء</th>
+                    <th>النمو المتوقع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for analytic in analytics %}
+                <tr>
+                    <td>{{ analytic.gym.get_full_name|default:analytic.gym.username }}</td>
+                    <td>{{ analytic.date|date:"Y-m-d" }}</td>
+                    <td>{{ analytic.attendance_trend|length }} نقاط بيانات</td>
+                    <td>{{ analytic.revenue_trend|length }} نقاط بيانات</td>
+                    <td>{{ analytic.churn_rate }}%</td>
+                    <td>{{ analytic.member_satisfaction }}%</td>
+                    <td>{{ analytic.predicted_growth }}%</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد تحليلات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

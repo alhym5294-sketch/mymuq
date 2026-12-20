@@ -1,0 +1,673 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% block title %}الانضمام كامتلاك فندق - دلال{% endblock %}
+
+{% block content %}
+<div class="hotel-owner-join-page">
+  <div class="page-header">
+    <h1><i class="fas fa-hotel"></i> الانضمام كامتلاك فندق</h1>
+    <p>انضم كامتلاك فندق وابدأ عرض خدماتك على منصة دلال</p>
+  </div>
+
+  <div class="hotel-owner-form-container">
+    <div class="hotel-info">
+      <i class="fas fa-info-circle"></i>
+      <p>انضم كامتلاك فندق وابدأ عرض خدماتك على منصة دلال. اعرض غرفك وخدماتك وصل بآلاف النزلاء.</p>
+    </div>
+
+    <form id="hotelOwnerForm" onsubmit="event.preventDefault(); processHotelOwnerJoin();">
+      <div class="form-section">
+        <h2 class="section-title">معلومات الفندق الأساسية</h2>
+        
+        <div class="form-group">
+          <label for="hotelName">
+            <i class="fas fa-hotel"></i>
+            اسم الفندق
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="أدخل اسم فندقك..." id="hotelName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="hotelDescription">
+            <i class="fas fa-align-left"></i>
+            وصف الفندق
+            <span class="required">*</span>
+          </label>
+          <textarea class="form-textarea" placeholder="وصف مختصر لفندقك..." rows="3" id="hotelDescription" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="hotelCategory">
+            <i class="fas fa-folder"></i>
+            تصنيف الفندق
+            <span class="required">*</span>
+          </label>
+          <select class="form-select" id="hotelCategory" required>
+            <option value="">اختر التصنيف...</option>
+            <option value="5-star">5 نجوم</option>
+            <option value="4-star">4 نجوم</option>
+            <option value="3-star">3 نجوم</option>
+            <option value="2-star">نجمتان</option>
+            <option value="1-star">نجمة</option>
+            <option value="resort">منتجع</option>
+            <option value="motel">موتيل</option>
+            <option value="apartment">شقق فندقية</option>
+            <option value="boutique">فندق بوتيك</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">معلومات الاتصال</h2>
+        
+        <div class="form-group">
+          <label for="hotelLocation">
+            <i class="fas fa-map-marker-alt"></i>
+            الموقع
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="المدينة..." id="hotelLocation" required>
+        </div>
+
+        <div class="form-group">
+          <label for="hotelPhone">
+            <i class="fas fa-phone"></i>
+            رقم الهاتف
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="07XXXXXXXXX" id="hotelPhone" required>
+        </div>
+
+        <div class="form-group">
+          <label for="hotelEmail">
+            <i class="fas fa-envelope"></i>
+            البريد الإلكتروني
+            <span class="required">*</span>
+          </label>
+          <input type="email" class="form-input" placeholder="example@hotel.com" id="hotelEmail" required>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">الشعار والفندق</h2>
+        
+        <div class="form-group">
+          <label for="hotelLogoUpload">
+            <i class="fas fa-image"></i>
+            شعار الفندق
+            <span class="optional">(اختياري)</span>
+          </label>
+          <div class="upload-container">
+            <input type="file" accept="image/*" class="upload-input" id="hotelLogoUpload">
+            <button type="button" class="upload-btn" onclick="document.getElementById('hotelLogoUpload').click()">
+              <i class="fas fa-upload"></i>
+              رفع الشعار
+            </button>
+            <span class="upload-hint">PNG, JPG حتى 5MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <h3 class="summary-title">الانضمام مجاني بالكامل</h3>
+        <div class="free-join-info">
+          <i class="fas fa-gift"></i>
+          <p>الانضمام إلى منصة دلال مجاني بالكامل. يمكنك البدء فوراً بدون أي رسوم.</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="window.location.href='/my-dashboards/'">
+          <i class="fas fa-times"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn-confirm" id="submitBtn">
+          <i class="fas fa-check"></i>
+          تأكيد الانضمام
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* CSS Variables - DALAL Identity */
+:root {
+  --primary-purple: #8B5CF6;
+  --dark-purple: #7C3AED;
+  --dark-black: #202124;
+  --text-gray: #62666D;
+  --bg-general: #F5F6F8;
+  --bg-card: #FFFFFF;
+  --border-color: #D9DDE3;
+  --bg-field: #FFFFFF;
+  --success-green: #198754;
+  --error-red: #DC3545;
+  --border-radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --transition: all 0.2s ease;
+}
+
+/* General Page Styles */
+.hotel-owner-join-page {
+  min-height: calc(100vh - 200px);
+  padding: 40px 20px;
+  background-color: var(--bg-general);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.page-header h1 i {
+  color: var(--primary-purple);
+  font-size: 1.8rem;
+}
+
+.page-header p {
+  font-size: 1rem;
+  color: var(--text-gray);
+  line-height: 1.5;
+}
+
+/* Form Container */
+.hotel-owner-form-container {
+  background: var(--bg-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+  border: 1px solid var(--border-color);
+}
+
+/* Info Box */
+.hotel-info {
+  background: #F3E8FF;
+  border: 1px solid #E9D5FF;
+  border-radius: var(--border-radius);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.hotel-info i {
+  font-size: 1.5rem;
+  color: var(--primary-purple);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hotel-info p {
+  font-size: 0.95rem;
+  color: var(--text-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section:last-of-type {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* Form Groups */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Labels */
+.form-group label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label i {
+  color: var(--primary-purple);
+  font-size: 1rem;
+}
+
+.required {
+  color: var(--error-red);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.optional {
+  color: var(--text-gray);
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* Form Inputs */
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 12px 16px;
+  font-size: 1rem;
+  color: var(--dark-black);
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9CA3AF;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary-purple);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+  border-color: #B0B8C4;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236266D'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 20px;
+  padding-left: 40px;
+}
+
+/* Upload Container */
+.upload-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--dark-black);
+  padding: 10px 20px;
+  border-radius: var(--border-radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-btn:hover {
+  background: var(--primary-purple);
+  border-color: var(--primary-purple);
+  color: #fff;
+}
+
+.upload-btn i {
+  color: var(--primary-purple);
+  transition: var(--transition);
+}
+
+.upload-btn:hover i {
+  color: #fff;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  color: var(--text-gray);
+}
+
+/* Summary Section */
+.summary-section {
+  background: #F8F9FA;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.summary-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+}
+
+/* Free Join Info */
+.free-join-info {
+  background: #E8F5E9;
+  border: 1px solid #C8E6C9;
+  border-radius: var(--border-radius);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.free-join-info i {
+  font-size: 2rem;
+  color: var(--success-green);
+  flex-shrink: 0;
+}
+
+.free-join-info p {
+  font-size: 1rem;
+  color: var(--text-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.btn-cancel,
+.btn-confirm {
+  flex: 1;
+  padding: 14px 24px;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-cancel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-gray);
+}
+
+.btn-cancel:hover {
+  background: #F8F9FA;
+  border-color: #B0B8C4;
+  color: var(--dark-black);
+}
+
+.btn-confirm {
+  background: var(--primary-purple);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-confirm:hover {
+  background: var(--dark-purple);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.btn-confirm:active {
+  transform: translateY(0);
+}
+
+.btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hotel-owner-join-page {
+    padding: 24px 16px;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .hotel-owner-form-container {
+    padding: 24px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hotel-owner-join-page {
+    padding: 20px 12px;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .page-header h1 i {
+    font-size: 2rem;
+  }
+
+  .hotel-owner-form-container {
+    padding: 20px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    font-size: 0.95rem;
+    padding: 10px 14px;
+  }
+
+  .form-select {
+    background-size: 18px;
+    padding-left: 36px;
+  }
+
+  .upload-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .upload-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .hotel-owner-form-container {
+    padding: 16px;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    padding: 10px 12px;
+  }
+}
+
+/* Large Screens */
+@media (min-width: 1440px) {
+  .hotel-owner-join-page {
+    max-width: 900px;
+  }
+
+  .hotel-owner-form-container {
+    padding: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .hotel-owner-join-page {
+    max-width: 1000px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .hotel-owner-join-page {
+    max-width: 1200px;
+  }
+
+  .page-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .hotel-owner-form-container {
+    padding: 60px;
+  }
+}
+</style>
+
+<script>
+function processHotelOwnerJoin() {
+  var hotelName = document.getElementById('hotelName').value.trim();
+  if (!hotelName) {
+    alert('يرجى إدخال اسم الفندق');
+    return;
+  }
+
+  var hotelDescription = document.getElementById('hotelDescription').value.trim();
+  if (!hotelDescription) {
+    alert('يرجى إدخال وصف الفندق');
+    return;
+  }
+
+  var hotelCategory = document.getElementById('hotelCategory').value;
+  if (!hotelCategory) {
+    alert('يرجى اختيار تصنيف الفندق');
+    return;
+  }
+
+  var hotelLocation = document.getElementById('hotelLocation').value.trim();
+  if (!hotelLocation) {
+    alert('يرجى إدخال الموقع');
+    return;
+  }
+
+  var hotelPhone = document.getElementById('hotelPhone').value.trim();
+  if (!hotelPhone) {
+    alert('يرجى إدخال رقم الهاتف');
+    return;
+  }
+
+  var hotelEmail = document.getElementById('hotelEmail').value.trim();
+  if (!hotelEmail) {
+    alert('يرجى إدخال البريد الإلكتروني');
+    return;
+  }
+
+  // Simulate processing
+  var btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+  btn.disabled = true;
+
+  setTimeout(function() {
+    // Get existing array or create new one
+    var userHotels = JSON.parse(localStorage.getItem('userHotels') || '[]');
+
+    // Add new item to array
+    var newHotel = {
+      id: Date.now(),
+      name: hotelName,
+      description: hotelDescription,
+      category: hotelCategory,
+      location: hotelLocation,
+      phone: hotelPhone,
+      email: hotelEmail,
+      createdAt: new Date().toLocaleDateString('ar-SA'),
+      status: 'نشط'
+    };
+
+    userHotels.push(newHotel);
+    localStorage.setItem('userHotels', JSON.stringify(userHotels));
+
+    btn.innerHTML = '<i class="fas fa-check"></i> تأكيد الانضمام';
+    btn.disabled = false;
+
+    var message = 'تم التسجيل كامتلاك فندق بنجاح!\n\n';
+    message += 'الانضمام مجاني بالكامل\n\n';
+    message += 'يمكنك الآن إدارة فندقك من صفحة لوحاتي.';
+
+    alert(message);
+
+    // Redirect to my dashboards
+    window.location.href = '/my-dashboards/';
+  }, 2000);
+}
+</script>
+{% endblock %}

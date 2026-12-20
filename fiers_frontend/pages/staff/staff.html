@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | صفحه الكوادر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/modern-design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/animations-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-staff-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/page-staff.css" />
+  <meta name="theme-color" content="#6366f1">
+</head>
+<body class="staff-theme" data-page="staff">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل | صفحه الكوادر</div>
+    <nav>
+      <a href="../../index.html">الرئيسية</a>
+      <button id="staffLogout" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="staffAuthGrid" class="auth-grid" style="display:block;">
+      <section id="staffAuth" class="panel glass animate-in motion-pop">
+        <h2>👨‍⚕️ دخول الكادر</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px; text-align: center;">
+          منصة آمنة للكوادر لإدارة المرضى والطلبات الطبية
+        </p>
+        
+        <!-- Unified Login Form -->
+        <form id="staffLoginForm" class="form">
+          <div class="field">
+            <label data-i18n="user">👤 اسم المستخدم</label>
+            <input type="text" id="staffUser" placeholder="أدخل اسم المستخدم" required />
+          </div>
+          <div class="field">
+            <label data-i18n="pass">🔐 كلمة المرور</label>
+            <input type="password" id="staffPass" placeholder="أدخل كلمة المرور" required />
+          </div>
+          <div class="field">
+            <label>🔐 رمز PIN</label>
+            <input type="text" id="staffPin" placeholder="أدخل رمز PIN الخاص بك" required maxlength="6" />
+          </div>
+          <button type="submit" class="btn info" data-i18n="signIn">🚀 دخول</button>
+          <p class="note" id="staffLoginNote"></p>
+        </form>
+      </section>
+      <aside class="auth-visual">
+        <img src="../../assets/img/staff-hero-improved.svg" alt="واجهة حديثة للكوادر الطبية في منصة المستقبل" />
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 32px; border-radius: 16px; color: white; text-align: center; margin-top: 16px;">
+          <h3 style="font-size: 22px; margin-bottom: 12px;">مرحباً بك في صفحة الكادر الطبي</h3>
+          <p style="font-size: 14px; line-height: 1.6; margin-bottom: 18px;">
+            منصة آمنة وموثوقة لإدارة طلبات المرضى والسجلات الطبية بكفاءة عالية وبواجهة أنيقة
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+            <div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 10px;">
+              <div style="font-size: 24px; margin-bottom: 6px;">🔒</div>
+              <div style="font-size: 12px;">آمن وموثوق</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 10px;">
+              <div style="font-size: 24px; margin-bottom: 6px;">⚡</div>
+              <div style="font-size: 12px;">سريع وفعال</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 10px;">
+              <div style="font-size: 24px; margin-bottom: 6px;">📊</div>
+              <div style="font-size: 12px;">تقارير دقيقة</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 10px;">
+              <div style="font-size: 24px; margin-bottom: 6px;">🎯</div>
+              <div style="font-size: 12px;">سهل الاستخدام</div>
+            </div>
+          </div>
+        </div>
+        <div class="auth-caption" style="margin-top: 16px;">إدارة احترافية للطلبات الطبية والسجلات بواجهة حديثة وآمنة</div>
+      </aside>
+    </div>
+
+    <section id="staffDash" class="grid two animate-in" style="display:none">
+      <div class="card clean">
+        <h2>📥 الطلبات الواردة من المرضى</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          جميع طلبات المرضى والأعراض المبلغ عنها تنتظر تقييمك
+        </p>
+        <table class="table" id="requestsTable">
+          <thead>
+            <tr>
+              <th>📅 التاريخ</th>
+              <th>👤 المريض</th>
+              <th>📋 نوع الطلب</th>
+              <th>🏥 التفاصيل</th>
+              <th>⚡ الحالة</th>
+              <th>⚙️ إجراءات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card clean">
+        <h2>🆕 تسجيل مريض جديد</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          للمرضى الذين لا يملكون حسابًا — أنشئ لهم ملفًا ليتمكنوا من الحجز ومتابعة سجلهم الصحي
+        </p>
+        <form id="addPatientForm" class="form">
+          <div class="field">
+            <label>الرقم الوطني</label>
+            <input type="text" id="apIdNumber" placeholder="11 رقم" maxlength="11" required />
+          </div>
+          <div class="grid two">
+            <div class="field"><label>الاسم</label><input type="text" id="apFirst" required /></div>
+            <div class="field"><label>اسم الأب</label><input type="text" id="apSecond" required /></div>
+            <div class="field"><label>اسم الجد</label><input type="text" id="apThird" /></div>
+            <div class="field"><label>اللقب</label><input type="text" id="apFourth" /></div>
+          </div>
+          <div class="grid two">
+            <div class="field">
+              <label>الدولة</label>
+              <select id="apCountry">
+                <option value="Iraq">العراق</option>
+                <option value="Kuwait">الكويت</option>
+                <option value="Qatar">قطر</option>
+                <option value="Saudi Arabia">السعودية</option>
+                <option value="Iran">إيران</option>
+              </select>
+            </div>
+            <div class="field"><label>اسم المستخدم</label><input type="text" id="apUser" required /></div>
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" id="apPass" required minlength="4" />
+          </div>
+          <button type="submit" class="btn primary">💾 حفظ المريض</button>
+          <p class="note" id="apNote"></p>
+        </form>
+      </div>
+
+    </section>
+
+    <section id="patientProcessingSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>معالجة طلب المريض</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          تفاصيل الطلب والمريض
+        </p>
+        <div id="patientDetails" class="details-section">
+          <!-- Patient and request details will be loaded here by JS -->
+        </div>
+
+        <form id="patientProcessingForm" class="form">
+          <h3>مراحل المعالجة</h3>
+          <div class="field-group">
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toClinic" name="toClinic">
+              <label for="toClinic">تحويل إلى مستوصف</label>
+              <input type="text" id="pinClinic" name="pinClinic" placeholder="PIN المستوصف" class="pin-field" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toHospital" name="toHospital">
+              <label for="toHospital">تحويل إلى مستشفى</label>
+              <input type="text" id="pinHospital" name="pinHospital" placeholder="PIN المستشفى" class="pin-field" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toLab" name="toLab">
+              <label for="toLab">تحويل إلى مختبر طبي</label>
+              <input type="text" id="pinLab" name="pinLab" placeholder="PIN المختبر" class="pin-field" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toRadiology" name="toRadiology">
+              <label for="toRadiology">تحويل إلى الأشعة والسونار</label>
+              <input type="text" id="pinRadiology" name="pinRadiology" placeholder="PIN الأشعة" class="pin-field" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toNurse" name="toNurse">
+              <label for="toNurse">تحويل إلى ممرض</label>
+              <input type="text" id="pinNurse" name="pinNurse" placeholder="PIN الممرض" class="pin-field" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="toPhysio" name="toPhysio">
+              <label for="toPhysio">تحويل إلى العلاج الطبيعي</label>
+              <input type="text" id="pinPhysio" name="pinPhysio" placeholder="PIN العلاج الطبيعي" class="pin-field" style="display:none;">
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary">إتمام المعالجة</button>
+          <button type="button" class="btn secondary" id="cancelProcessing">إلغاء</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="viewResultsSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>الاطلاع على النتائج</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          هنا يمكنك عرض نتائج التحاليل أو الأشعة قبل التشخيص.
+        </p>
+        <div id="resultsDisplay" class="details-section">
+          <!-- Results will be loaded here by JS -->
+          <p>لا توجد نتائج لعرضها حاليًا.</p>
+        </div>
+        <button type="button" class="btn primary" id="proceedToDiagnosis">الانتقال للتشخيص</button>
+        <button type="button" class="btn secondary" id="cancelViewResults">إلغاء</button>
+      </div>
+    </section>
+
+    <section id="postProcessingSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>ملاحظات التشخيص والصيدلة</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          أدخل ملاحظات التشخيص والصيدلة بعد إتمام مراحل المعالجة الأولية.
+        </p>
+        <form id="postProcessingForm" class="form">
+          <div class="field">
+            <label for="pharmacyNotes">ملاحظات الصيدلة</label>
+            <textarea id="pharmacyNotes" name="pharmacyNotes" placeholder="أدخل ملاحظات الصيدلة هنا..."></textarea>
+          </div>
+          <div class="field">
+            <label for="diagnosis">تشخيص المرض</label>
+            <textarea id="diagnosis" name="diagnosis" placeholder="أدخل تشخيص المرض هنا..."></textarea>
+          </div>
+          <button type="submit" class="btn primary">إتمام التشخيص</button>
+          <button type="button" class="btn secondary" id="cancelPostProcessing">إلغاء</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/staff.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  
+  </body>
+  </html>

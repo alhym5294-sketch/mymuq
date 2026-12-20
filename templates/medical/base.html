@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}منصة المستقبل الطبية{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/icon-system.css' %}">
+    <link rel="stylesheet" href="{% static 'css/global-responsive-guard.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; background: #faf6ef; color: #1f2937; }
+        .med-topbar { background: linear-gradient(135deg, #ff6600, #ff9f1c); color: #fff; padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; box-shadow: 0 4px 18px rgba(255,102,0,.25); }
+        .med-topbar .brand { font-size: 1.15rem; font-weight: 700; }
+        .med-topbar a { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.9; }
+        .med-topbar a:hover { opacity: 1; }
+        .med-nav { background: #fff; border-bottom: 1px solid #f0e2cd; padding: 0.5rem 1.5rem; display: flex; gap: 0.25rem; flex-wrap: wrap; overflow-x: auto; }
+        .med-nav a { padding: 0.45rem 0.8rem; border-radius: 8px; color: #6b7280; text-decoration: none; font-size: 0.88rem; white-space: nowrap; }
+        .med-nav a:hover, .med-nav a.active { background: #fff3e6; color: #ff6600; font-weight: 600; }
+        .med-main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+        .med-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(180,120,40,.08); padding: 1.25rem; margin-bottom: 1.25rem; border: 1px solid #f0e2cd; }
+        .med-card h2 { margin: 0 0 1rem; font-size: 1.1rem; color: #1f2937; }
+        .med-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+        .med-stat { background: #fff; border-radius: 12px; padding: 1rem; box-shadow: 0 1px 3px rgba(180,120,40,.08); text-align: center; border: 1px solid #f0e2cd; }
+        .med-stat .num { font-size: 1.8rem; font-weight: 700; color: #ff6600; }
+        .med-stat .lbl { color: #6b7280; font-size: 0.85rem; }
+        table.med-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        table.med-table th, table.med-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #f0e2cd; text-align: right; }
+        table.med-table th { background: #fff7ed; color: #9a3412; font-weight: 600; }
+        table.med-table tr:hover td { background: #fffaf3; }
+        .btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.88rem; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #ff6600, #ff9f1c); color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-outline { background: #fff; color: #ff6600; border: 1px solid #ff6600; }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #ffedd5; color: #9a3412; }
+        .badge-gray { background: #f5f5f4; color: #57534e; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+        .form-grid label { display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 0.25rem; }
+        .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 0.5rem; border: 1px solid #e5d9c5; border-radius: 8px; font-size: 0.9rem; }
+        .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { outline: none; border-color: #ff9f1c; box-shadow: 0 0 0 3px rgba(255,159,28,.15); }
+        .form-grid textarea { min-height: 80px; }
+        .med-messages { margin-bottom: 1rem; }
+        .med-messages .message { padding: 0.6rem 0.9rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .med-messages .success { background: #dcfce7; color: #166534; }
+        .med-messages .error { background: #fee2e2; color: #991b1b; }
+        .med-messages .warning { background: #fef3c7; color: #92400e; }
+        .med-messages .info { background: #ffedd5; color: #9a3412; }
+        .empty { text-align: center; color: #a8a29e; padding: 2rem; }
+        @media (max-width: 640px) { .med-nav { padding: 0.5rem; } table.med-table { font-size: 0.8rem; } }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/dalal-large-screens.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+    <header class="med-topbar">
+        <div class="brand">🏥 منصة المستقبل الطبية</div>
+        <div>
+            {% if user.is_authenticated %}
+                <span style="margin-left:0.75rem; font-size:0.85rem;">{{ user.get_full_name|default:user.username }}</span>
+                <a href="{% url 'medical:logout' %}">تسجيل الخروج</a>
+            {% else %}
+                <a href="/login/">تسجيل الدخول</a>
+                <a href="/register/" style="margin-right:0.75rem;">إنشاء حساب</a>
+            {% endif %}
+            <a href="/" style="margin-right:0.75rem;">← دلال</a>
+        </div>
+    </header>
+
+    {% if user.is_authenticated %}
+    <nav class="med-nav">
+        <a href="{% url 'medical:index' %}">الرئيسية</a>
+        <a href="{% url 'medical:doctors' %}">الأطباء</a>
+        <a href="{% url 'medical:clinic_list' %}">المؤسسات</a>
+        <a href="{% url 'medical:specialty_list' %}">التخصصات</a>
+        <a href="{% url 'medical:appointment_list' %}">المواعيد</a>
+        {% if user.doctor_profile %}<a href="{% url 'medical:doctor_slots' %}">أوقاتي</a>{% endif %}
+        <a href="{% url 'medical:waitlist_add' %}">قائمة الانتظار</a>
+        <a href="{% url 'medical:prescription_list' %}">الوصفات</a>
+        <a href="{% url 'medical:test_list' %}">الفحوصات</a>
+        <a href="{% url 'medical:lab_requests' %}">المختبر</a>
+        <a href="{% url 'medical:radiology' %}">الأشعة</a>
+        <a href="{% url 'medical:medical_records' %}">السجلات</a>
+        <a href="{% url 'medical:insurance' %}">التأمين</a>
+        <a href="{% url 'medical:billing' %}">الفواتير</a>
+        <a href="{% url 'medical:pharmacy' %}">الصيدلية</a>
+        <a href="{% url 'medical:icu_er' %}">ICU/طوارئ</a>
+        <a href="{% url 'medical:staff_list' %}">الكوادر</a>
+        <a href="{% url 'medical:report_list' %}">التقارير</a>
+        <a href="{% url 'medical:messages' %}">الرسائل</a>
+        <a href="{% url 'medical:notifications' %}">الإشعارات{% if medical_unread_count %} <span class="badge badge-danger">{{ medical_unread_count }}</span>{% endif %}</a>
+        <a href="{% url 'medical:user_settings' %}">الإعدادات</a>
+        <a href="{% url 'medical:backup' %}">النسخ الاحتياطي</a>
+        {% if user.is_superuser %}<a href="{% url 'medical:analytics' %}">التحليلات</a><a href="{% url 'medical:audit_log' %}">التدقيق</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    <main class="med-main">
+        {% if messages %}
+        <div class="med-messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+<link rel="stylesheet" href="{% static 'css/ui-safety.css' %}">
+<script src="{% static 'js/ui-safety.js' %}" defer></script>
+<script src="{% static 'js/icon-emoji.js' %}" defer></script>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

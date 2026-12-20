@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}محادثة مع {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <a href="/users/chat/" class="btn btn-sm btn-outline-secondary me-2">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <h5 class="mb-0">{{ other_user.username }}</h5>
+                    </div>
+                    <span class="badge badge-success" id="connection-status">متصل</span>
+                </div>
+                <div class="card-body">
+                    <div id="messages-container" class="messages-container mb-3" style="height: 400px; overflow-y: auto;">
+                        {% for message in messages %}
+                        <div class="message mb-2 {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                            <div class="message-bubble p-2 rounded">
+                                <strong>{{ message.sender.username }}</strong>
+                                <p class="mb-0">{{ message.message }}</p>
+                                <small class="text-muted">{{ message.timestamp|date:"H:i" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="message-input" class="form-control" placeholder="اكتب رسالتك..."
+                               onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const roomName = "{{ room.room_name }}";
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const ws = new WebSocket(`${protocol}//${window.location.host}/ws/chat/${roomName}/`);
+
+ws.onopen = function() {
+    document.getElementById('connection-status').textContent = 'متصل';
+    document.getElementById('connection-status').className = 'badge badge-success';
+};
+
+ws.onclose = function() {
+    document.getElementById('connection-status').textContent = 'غير متصل';
+    document.getElementById('connection-status').className = 'badge badge-danger';
+};
+
+ws.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    if (data.type === 'chat_message') {
+        addMessage(data.message);
+    }
+};
+
+function addMessage(message) {
+    const container = document.getElementById('messages-container');
+    const isMine = message.sender_id === {{ request.user.id }};
+    const messageHtml = `
+        <div class="message mb-2 ${isMine ? 'sent' : 'received'}">
+            <div class="message-bubble p-2 rounded">
+                <strong>${message.sender_name}</strong>
+                <p class="mb-0">${message.message}</p>
+                <small class="text-muted">${new Date(message.timestamp).toLocaleTimeString('ar-IQ')}</small>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', messageHtml);
+    container.scrollTop = container.scrollHeight;
+}
+
+function sendMessage() {
+    const input = document.getElementById('message-input');
+    const message = input.value.trim();
+
+    if (message) {
+        fetch('/users/api/chat/send/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                room_name: roomName,
+                message: message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                input.value = '';
+                addMessage(data.message);
+            }
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Scroll to bottom on load
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('messages-container');
+    container.scrollTop = container.scrollHeight;
+});
+</script>
+
+<style>
+.messages-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.message.sent .message-bubble {
+    background-color: #007bff;
+    color: white;
+    margin-left: auto;
+    max-width: 70%;
+}
+
+.message.received .message-bubble {
+    background-color: #e9ecef;
+    color: #333;
+    margin-right: auto;
+    max-width: 70%;
+}
+
+.message-bubble {
+    display: inline-block;
+    word-wrap: break-word;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+إضافة دفعة - {{ subscription.trainee.username }} - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+    .input-field {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    .input-field:focus {
+        border-color: #e8e8e8;
+        outline: none;
+    }
+    .btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #e8e8e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        width: 100%;
+        transition: background 0.3s;
+    }
+    .btn:hover {
+        background: #d8d8d8;
+    }
+    .btn-secondary {
+        background: #6c757d;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    .info-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-right: 4px solid #e8e8e8;
+    }
+    .info-box p {
+        margin: 5px 0;
+        color: #666;
+    }
+    .amount-display {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #e8e8e8;
+    }
+    .success-message {
+        background: #d4edda;
+        color: #155724;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+    }
+    .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-money-bill-wave"></i> إضافة دفعة</h1>
+        <p>تسجيل دفعة جديدة للاشتراك</p>
+    </div>
+
+    <div class="success-message" id="successMsg"></div>
+    <div class="error-message" id="errorMsg"></div>
+
+    <div class="card">
+        <div class="info-box">
+            <p><strong>المتدرب:</strong> {{ subscription.trainee.full_name|default:subscription.trainee.username }}</p>
+            <p><strong>نوع الاشتراك:</strong> {{ subscription.get_plan_type_display }}</p>
+            <p><strong>المبلغ الكلي:</strong> <span class="amount-display">{{ subscription.price|stringformat:'f' }} د.ع</span></p>
+            <p><strong>المبلغ المتبقي:</strong> <span class="amount-display" style="color: #dcdcdc;">{{ remaining_amount|stringformat:'f' }} د.ع</span></p>
+        </div>
+
+        <form id="paymentForm" method="post" action="{% url 'users:add_payment' subscription.id %}">
+            {% csrf_token %}
+            
+            <!-- مبلغ الدفعة = المبلغ المتبقي تلقائياً -->
+            <input type="hidden" name="amount" value="{{ remaining_amount|stringformat:'f' }}">
+
+            <!-- طريقة الدفع نقدي فقط -->
+            <input type="hidden" name="payment_method" value="cash">
+
+            <div class="payment-summary" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; padding: 15px; margin-bottom: 20px; text-align: center;">
+                <p style="font-size: 1.1rem; margin: 0;">
+                    <i class="fas fa-money-bill-wave" style="color: #e8e8e8;"></i>
+                    سيتم دفع المبلغ المتبقي: <strong style="color: #e8e8e8; font-size: 1.3rem;">{{ remaining_amount|stringformat:'f' }} د.ع</strong>
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">ملاحظات (اختياري)</label>
+                <textarea id="notes" name="notes" class="input-field" rows="2" 
+                          placeholder="أي ملاحظات إضافية..."></textarea>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-check"></i> تأكيد الدفع النقدي
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'users:subscription_management' %}" class="btn btn-secondary" style="width: auto; display: inline-block;">
+                <i class="fas fa-arrow-right"></i> العودة لإدارة الاشتراكات
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const submitBtn = document.getElementById('submitBtn');
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    // إخفاء الرسائل السابقة
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+    
+    // تعطيل الزر
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+    
+    const formData = new FormData(form);
+    
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            successMsg.textContent = data.message || 'تم إضافة الدفعة بنجاح!';
+            successMsg.style.display = 'block';
+            
+            // إعادة توجيه بعد 2 ثانية
+            setTimeout(() => {
+                window.location.href = "{% url 'users:subscription_management' %}";
+            }, 2000);
+        } else {
+            errorMsg.textContent = data.error || 'حدث خطأ أثناء معالجة الدفعة';
+            errorMsg.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-check"></i> تأكيد الدفع';
+        }
+    })
+    .catch(error => {
+        errorMsg.textContent = 'حدث خطأ في الاتصال: ' + error.message;
+        errorMsg.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-check"></i> تأكيد الدفع';
+    });
+});
+</script>
+{% endblock %}

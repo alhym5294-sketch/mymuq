@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز الذكاء الاصطناعي — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header"><div><h1 class="page-header__title" data-i18n="nav.aiCenter"></h1>
+      <p class="page-header__subtitle" data-i18n="ai.sub"></p></div></div>
+      <div class="card" data-tabs><div class="card__body"><div class="tabs">
+        <div class="tabs__list">
+          <button class="tabs__tab tabs__tab--active" data-tab="chat" data-i18n="ai.chat"></button>
+          <button class="tabs__tab" data-tab="exam" data-i18n="ai.examGen"></button>
+          <button class="tabs__tab" data-tab="perf" data-i18n="ai.perf"></button>
+          <button class="tabs__tab" data-tab="rep" data-i18n="ai.reportGen"></button>
+        </div>
+        <div class="tabs__panel tabs__panel--active" data-panel="chat">
+          <div class="card card--flat border"><div class="card__body" id="ai-chat-log" style="min-height:240px;max-height:360px;overflow:auto"></div>
+          <div class="card__footer gap-2"><input id="ai-chat-input" class="form-input flex-1" data-i18n-placeholder="ai.ask" placeholder="" />
+          <button class="btn btn--primary" id="ai-chat-send" data-i18n="messages.send"></button></div></div>
+        </div>
+        <div class="tabs__panel" data-panel="exam">
+          <form id="ai-exam-form" class="card card--flat border"><div class="card__body">
+            <div class="form-group"><label class="form-label" data-i18n="profile.subject"></label>
+            <select class="form-select"><option data-i18n="subjects.math"></option><option data-i18n="subjects.arabic"></option><option data-i18n="subjects.science"></option></select></div>
+            <div class="form-group"><label class="form-label" data-i18n="students.grade"></label>
+            <select class="form-select"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+            <div class="form-group"><label class="form-label" data-i18n="ai.questions"></label>
+            <input type="number" class="form-input" value="10" min="5" max="50" /></div>
+            <button class="btn btn--primary" type="submit" data-i18n="ai.generate"></button>
+          </div></form>
+        </div>
+        <div class="tabs__panel" data-panel="perf">
+          <div class="ai-insight"><div class="ai-insight__icon">ذ.إ</div><div><div class="ai-insight__text" data-i18n="dashboard.insight1"></div><span class="ai-insight__tag" data-i18n="dashboard.tagRecommend"></span></div></div>
+          <div class="ai-insight"><div class="ai-insight__icon">ذ.إ</div><div><div class="ai-insight__text" data-i18n="dashboard.insight2"></div><span class="ai-insight__tag" data-i18n="dashboard.tagAlert"></span></div></div>
+        </div>
+        <div class="tabs__panel" data-panel="rep">
+          <form id="ai-report-form" class="card card--flat border"><div class="card__body">
+            <div class="form-group"><label class="form-label" data-i18n="reports.type"></label>
+            <select class="form-select"><option data-i18n="reports.students"></option><option data-i18n="reports.finance"></option><option data-i18n="reports.attendance"></option></select></div>
+            <button class="btn btn--primary" type="submit" data-i18n="ai.generate"></button>
+          </div></form>
+        </div>
+      </div></div></div>
+
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/list-helper.js"></script>
+  <script src="js/components/shell.js"></script>
+
+  <script src="js/pages/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'aiCenter', requireAuth: true, shell: true, activeNav: 'ai-center', breadcrumbs: [{"label":"nav.aiCenter"}] });
+    });
+  </script>
+</body>
+</html>

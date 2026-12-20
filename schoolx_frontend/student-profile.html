@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملف الطالب — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="profile-hero">
+        <div class="profile-hero__avatar" id="profile-avatar">ط</div>
+        <div class="profile-hero__info">
+          <h1 class="profile-hero__name" id="profile-name">—</h1>
+          <div class="profile-hero__meta">
+            <span id="profile-id">—</span>
+            <span id="profile-grade">—</span>
+            <span id="profile-status" class="table__status table__status--active" data-i18n="common.active"></span>
+          </div>
+        </div>
+        <div class="profile-hero__actions">
+          <a href="students.html" class="btn btn--secondary" data-i18n="common.back"></a>
+          <button id="btn-edit-student" class="btn btn--primary" data-i18n="profile.editStudent"></button>
+        </div>
+      </div>
+
+      <div class="card" data-tabs>
+        <div class="card__body">
+          <div class="tabs">
+            <div class="tabs__list" role="tablist">
+              <button class="tabs__tab tabs__tab--active" data-tab="overview" role="tab" aria-selected="true" data-i18n="profile.overview"></button>
+              <button class="tabs__tab" data-tab="parents" role="tab" data-i18n="profile.parents"></button>
+              <button class="tabs__tab" data-tab="attendance" role="tab" data-i18n="profile.attendance"></button>
+              <button class="tabs__tab" data-tab="academics" role="tab" data-i18n="profile.academics"></button>
+              <button class="tabs__tab" data-tab="behavior" role="tab" data-i18n="profile.behavior"></button>
+              <button class="tabs__tab" data-tab="medical" role="tab" data-i18n="profile.medical"></button>
+              <button class="tabs__tab" data-tab="documents" role="tab" data-i18n="profile.documents"></button>
+              <button class="tabs__tab" data-tab="idcard" role="tab" data-i18n="profile.idCard"></button>
+            </div>
+
+            <div class="tabs__panel tabs__panel--active" data-panel="overview">
+              <div class="info-grid" id="overview-grid"></div>
+            </div>
+            <div class="tabs__panel" data-panel="parents" id="parents-content"></div>
+            <div class="tabs__panel" data-panel="attendance" id="attendance-content"></div>
+            <div class="tabs__panel" data-panel="academics" id="academics-content"></div>
+            <div class="tabs__panel" data-panel="behavior" id="behavior-content"></div>
+            <div class="tabs__panel" data-panel="medical" id="medical-content"></div>
+            <div class="tabs__panel" data-panel="documents" id="documents-content"></div>
+            <div class="tabs__panel" data-panel="idcard" id="idcard-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/components/entity-forms.js"></script>
+  <script src="js/data/students.js"></script>
+  <script src="js/pages/student-profile.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'studentProfile',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'students',
+        breadcrumbs: [
+          { label: 'students.title', href: 'students.html' },
+          { label: 'students.profile' }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

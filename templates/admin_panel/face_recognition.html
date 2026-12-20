@@ -1,0 +1,82 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}التعرف على الوجه - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-face-smile"></i> التعرف على الوجه</h2>
+    <a href="{% url 'admin_panel:smart_attendance' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right"></i> العودة
+    </a>
+</div>
+
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>تنبيه:</strong> نظام التعرف على الوجه قيد التطوير. استخدم ماسح QR Code مؤقتاً.
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body text-center">
+                <div style="min-height: 400px; background: #f0f0f0; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <div>
+                        <i class="fas fa-face-smile fa-5x text-muted mb-3"></i>
+                        <h4 class="text-muted">نظام التعرف على الوجه</h4>
+                        <p class="text-muted">قيد التطوير...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ملفات الوجه المسجلة -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> ملفات الوجه المسجلة</h5>
+            </div>
+            <div class="card-body">
+                {% if face_profiles %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>المستخدم</th>
+                                <th>الحالة</th>
+                                <th>آخر تحديث</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for profile in face_profiles %}
+                            <tr>
+                                <td>{{ profile.user.username }}</td>
+                                <td>
+                                    <span class="badge {% if profile.is_enabled %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {% if profile.is_enabled %}مفعل{% else %}غير مفعل{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ profile.last_updated|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">تعديل</button>
+                                    <button class="btn btn-sm btn-outline-danger">حذف</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-user-slash fa-3x mb-3"></i>
+                    <p>لا توجد ملفات وجه مسجلة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

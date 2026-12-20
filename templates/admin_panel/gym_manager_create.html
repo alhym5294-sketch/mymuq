@@ -1,0 +1,69 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}إنشاء مدير نادي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">👔 إنشاء مدير نادي: {{ gym.gym_name }}</h3>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="">
+            {% csrf_token %}
+
+            <h4 class="mb-3">معلومات الحساب</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>اسم المستخدم *</label>
+                  <input type="text" name="username" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>كلمة المرور *</label>
+                  <input type="password" name="password" class="form-control" required>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input type="email" name="email" class="form-control">
+            </div>
+
+            <hr>
+
+            <h4 class="mb-3">معلومات المدير</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>الاسم الكامل *</label>
+                  <input type="text" name="full_name" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>رقم الهاتف *</label>
+                  <input type="text" name="phone" class="form-control" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> إنشاء المدير
+              </button>
+              <a href="{% url 'admin_panel:gym_account_detail' gym.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> عودة
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}وضع الطوارئ - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 24px auto; padding: 0 15px;">
+    <a href="{% url 'users:gate_list' %}" style="color: #8a8a8a;">&larr; رجوع إلى البوابات</a>
+    <h2 style="margin: 12px 0;"><i class="fas fa-exclamation-triangle"></i> وضع الطوارئ</h2>
+
+    <form method="post" style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px; margin-bottom: 22px;">
+        {% csrf_token %}
+        <h3 style="margin-top: 0;">تفعيل وضع طوارئ على كل البوابات النشطة</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+            <div>
+                <label style="display: block; color: #8a8a8a; font-size: .85rem; margin-bottom: 6px;">نوع الطوارئ</label>
+                <select name="emergency_type" required style="width: 100%; background: #1b1b1b; color: #e6e6e6; border: 1px solid #333; border-radius: 8px; padding: 9px;">
+                    {% for value, label in emergency_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="display: block; color: #8a8a8a; font-size: .85rem; margin-bottom: 6px;">الإجراء</label>
+                <select name="action" style="width: 100%; background: #1b1b1b; color: #e6e6e6; border: 1px solid #333; border-radius: 8px; padding: 9px;">
+                    <option value="open_all">فتح الكل</option>
+                    <option value="lock_all">قفل الكل</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" style="background: #ffffff; color: #000000; border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; font-weight: bold;">تفعيل الطوارئ</button>
+    </form>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px;">
+        <h3 style="margin-top: 0;">حالات الطوارئ النشطة</h3>
+        {% if active_emergencies %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #cfcfcf;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #2a2a2a; color: #8a8a8a;">
+                        <th style="padding: 10px; text-align: right;">البوابة</th>
+                        <th style="padding: 10px; text-align: right;">النوع</th>
+                        <th style="padding: 10px; text-align: right;">الإجراء</th>
+                        <th style="padding: 10px; text-align: right;">المفعّل</th>
+                        <th style="padding: 10px; text-align: right;">الوقت</th>
+                        <th style="padding: 10px; text-align: right;">إلغاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emergency in active_emergencies %}
+                    <tr style="border-bottom: 1px solid #1d1d1d;">
+                        <td style="padding: 10px;">{{ emergency.gate.name }}</td>
+                        <td style="padding: 10px;">{{ emergency.get_emergency_type_display }}</td>
+                        <td style="padding: 10px;">{{ emergency.get_action_display }}</td>
+                        <td style="padding: 10px;">{{ emergency.activated_by.username|default:'-' }}</td>
+                        <td style="padding: 10px;">{{ emergency.activated_at|date:"Y-m-d H:i" }}</td>
+                        <td style="padding: 10px;">
+                            <form method="post" action="{% url 'users:resolve_emergency' emergency.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" style="background: #1b1b1b; border: 1px solid #333; color: #e6e6e6; border-radius: 6px; padding: 6px 12px; cursor: pointer;">إلغاء</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: #8a8a8a; text-align: center; padding: 20px 0;">لا توجد حالات طوارئ نشطة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}كوبونات الخصم - {{ salon.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.coupons-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+.coupon-form-card, .coupon-list-card {
+  background: var(--card-bg); padding: 30px; border-radius: 20px;
+  border: 1px solid var(--border); margin-bottom: 30px;
+}
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text); }
+.form-control { width: 100%; padding: 12px 15px; border: 2px solid var(--border); border-radius: 10px; background: var(--bg-input); color: var(--text); font-size: 1em; }
+.coupon-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+.coupon-code { font-size: 1.2em; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
+.coupon-meta { color: var(--text-muted); font-size: 0.9em; margin-top: 4px; }
+.badge-status { padding: 6px 14px; border-radius: 20px; font-size: 0.85em; font-weight: 700; }
+.badge-active { background: #dcfce7; color: #166534; }
+.badge-inactive { background: #fee2e2; color: #991b1b; }
+.badge-expired { background: #f3f4f6; color: #6b7280; }
+.btn-sm { padding: 8px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: 0.9em; }
+.btn-toggle { background: var(--bg-alt); color: var(--text); }
+.btn-delete { background: #fee2e2; color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="coupons-container">
+  <h1 style="margin-bottom:10px;"><i class="fas fa-ticket-alt"></i> كوبونات الخصم — {{ salon.name }}</h1>
+  <p style="color:var(--text-muted); margin-bottom:30px;">أنشئ أكواد خصم لزبائن الصالون وشاركها معهم</p>
+
+  <div class="coupon-form-card">
+    <h3 style="margin-bottom:20px;"><i class="fas fa-plus-circle"></i> كوبون جديد</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>رمز الكوبون *</label>
+          <input type="text" name="code" required class="form-control" placeholder="مثال: SAVE20" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+          <label>نوع الخصم</label>
+          <select name="discount_type" class="form-control">
+            <option value="PERCENT">نسبة مئوية %</option>
+            <option value="FIXED">مبلغ ثابت (د.ع)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>قيمة الخصم *</label>
+          <input type="number" name="discount_value" required min="1" class="form-control" placeholder="20">
+        </div>
+        <div class="form-group">
+          <label>الحد الأدنى للطلب (د.ع)</label>
+          <input type="number" name="min_order_amount" min="0" value="0" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>الحد الأقصى للاستخدام (0 = غير محدود)</label>
+          <input type="number" name="max_uses" min="0" value="0" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>صالح من *</label>
+          <input type="date" name="valid_from" required min="{{ today }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>صالح حتى *</label>
+          <input type="date" name="valid_until" required min="{{ today }}" class="form-control">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:20px; padding:12px 30px;"><i class="fas fa-plus"></i> إنشاء الكوبون</button>
+    </form>
+  </div>
+
+  <div class="coupon-list-card">
+    <h3 style="margin-bottom:20px;"><i class="fas fa-list"></i> الكوبونات الحالية</h3>
+    {% for coupon in coupons %}
+    <div class="coupon-row">
+      <div>
+        <div class="coupon-code">{{ coupon.code }}</div>
+        <div class="coupon-meta">
+          {% if coupon.discount_type == 'PERCENT' %}خصم {{ coupon.discount_value }}%{% else %}خصم {{ coupon.discount_value }} د.ع{% endif %}
+          — الاستخدام: {{ coupon.used_count }}{% if coupon.max_uses > 0 %}/{{ coupon.max_uses }}{% endif %}
+          — من {{ coupon.valid_from }} إلى {{ coupon.valid_until }}
+          {% if coupon.min_order_amount > 0 %}— حد أدنى {{ coupon.min_order_amount }} د.ع{% endif %}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        {% if coupon.is_active %}
+          <span class="badge-status badge-active">نشط</span>
+        {% else %}
+          <span class="badge-status badge-inactive">موقوف</span>
+        {% endif %}
+        <form method="post" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle">
+          <input type="hidden" name="coupon_id" value="{{ coupon.id }}">
+          <button type="submit" class="btn-sm btn-toggle">{{ coupon.is_active|yesno:"إيقاف,تفعيل" }}</button>
+        </form>
+        <form method="post" style="display:inline;" onsubmit="return confirm('حذف هذا الكوبون؟');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="coupon_id" value="{{ coupon.id }}">
+          <button type="submit" class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted); text-align:center; padding:20px;">لا توجد كوبونات بعد — أنشئ أول كوبون من النموذج أعلاه</p>
+    {% endfor %}
+  </div>
+
+  <a href="{% url 'salons:detail' salon.id %}" class="btn btn-outline" style="display:inline-block;">← العودة للصالون</a>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}كشف حساب - IRAQ GYM{% endblock %}
+{% block content %}
+<style>
+    .statement-wrap {
+        max-width: 860px;
+        margin: 30px auto;
+        color: #f2f2f2;
+    }
+    .statement-card {
+        background: rgba(30,30,30,0.85);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+    .totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .total-box {
+        flex: 1;
+        min-width: 160px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+    }
+    .total-box .num {
+        font-size: 1.5rem;
+        font-weight: 800;
+        display: block;
+        margin-top: 6px;
+    }
+    .statement-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+    }
+    .statement-table th {
+        text-align: start;
+        color: #a0a0a0;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding: 10px 8px;
+    }
+    .statement-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    @media print {
+        body { background: #fff !important; color: #000 !important; }
+        .navbar, .notif-bell, .no-print { display: none !important; }
+        .statement-card, .total-box {
+            background: #fff !important;
+            color: #000 !important;
+            border-color: #999 !important;
+            box-shadow: none !important;
+        }
+        .statement-table th { color: #333 !important; border-color: #666 !important; }
+        .statement-table td { color: #000 !important; border-color: #ccc !important; }
+    }
+</style>
+
+<div class="statement-wrap">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+        <h2 style="margin: 0;"><i class="fas fa-file-invoice-dollar"></i> كشف الحساب</h2>
+        <div class="no-print" style="display: flex; gap: 10px;">
+            <a href="{% url 'users:subscriptions' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-right"></i> اشتراكاتي
+            </a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                <i class="fas fa-print"></i> طباعة
+            </button>
+        </div>
+    </div>
+
+    <div class="totals">
+        <div class="total-box">
+            <span style="color: #a0a0a0;">إجمالي الاشتراكات</span>
+            <span class="num">{{ total_price|floatformat:0 }}</span>
+        </div>
+        <div class="total-box">
+            <span style="color: #a0a0a0;">إجمالي المدفوع</span>
+            <span class="num">{{ total_paid|floatformat:0 }}</span>
+        </div>
+        <div class="total-box">
+            <span style="color: #a0a0a0;">المتبقي</span>
+            <span class="num">{{ total_remaining|floatformat:0 }}</span>
+        </div>
+    </div>
+
+    <div class="statement-card">
+        <h4><i class="fas fa-credit-card"></i> الاشتراكات</h4>
+        <table class="statement-table">
+            <thead>
+                <tr>
+                    <th>النوع</th>
+                    <th>الفترة</th>
+                    <th>السعر</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subscription in subscriptions %}
+                <tr>
+                    <td>{{ subscription.get_plan_type_display }}</td>
+                    <td>{{ subscription.start_date|date:"Y/m/d" }} — {{ subscription.end_date|date:"Y/m/d"|default:"-" }}</td>
+                    <td>{{ subscription.price|floatformat:0 }}</td>
+                    <td>{{ subscription.paid_amount|floatformat:0 }}</td>
+                    <td>{{ subscription.remaining|floatformat:0 }}</td>
+                    <td>
+                        {% if subscription.is_paid %}مدفوع
+                        {% elif subscription.remaining > 0 %}غير مكتمل
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; color: #888;">لا توجد اشتراكات</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="statement-card">
+        <h4><i class="fas fa-receipt"></i> الدفعات</h4>
+        <table class="statement-table">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>المبلغ</th>
+                    <th>الطريقة</th>
+                    <th>الاشتراك</th>
+                    <th>استلمها</th>
+                    <th class="no-print">إيصال</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date|date:"Y/m/d H:i" }}</td>
+                    <td>{{ payment.amount|floatformat:0 }} د.ع</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>{% if payment.subscription %}{{ payment.subscription.get_plan_type_display }}{% else %}-{% endif %}</td>
+                    <td>{% if payment.received_by %}{{ payment.received_by.full_name|default:payment.received_by.username }}{% else %}-{% endif %}</td>
+                    <td class="no-print">
+                        <a href="{% url 'users:payment_receipt' payment.id %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-print"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; color: #888;">لا توجد دفعات</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

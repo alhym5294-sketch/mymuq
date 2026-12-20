@@ -265,3 +265,21 @@ class CDNMiddleware(MiddlewareMixin):
             response['Cache-Control'] = 'public, max-age=31536000, immutable'
             response['X-Content-Type-Options'] = 'nosniff'
         return response
+
+
+class GymUserCompatMiddleware(MiddlewareMixin):
+    """توافق حسابات auth.User مع شاشات نظام الأندية (gym).
+
+    شاشات /gym/ مصممة لمستخدمي accounts.User الذين يملكون account_type.
+    عند دخول مستخدم دلال (auth.User) إلى هذه الشاشات كان request.user.account_type
+    يرمي AttributeError → 500. نضبط السمة على None فتعمل فحوصات الصلاحية
+    كرفض نظيف (redirect) بدل الانهيار.
+    """
+
+    def process_request(self, request):
+        user = getattr(request, 'user', None)
+        if user is not None and user.is_authenticated and not hasattr(user, 'account_type'):
+            try:
+                user.account_type = None
+            except Exception:
+                pass

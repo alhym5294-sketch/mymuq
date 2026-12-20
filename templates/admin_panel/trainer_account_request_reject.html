@@ -1,0 +1,65 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}رفض طلب حساب مدرب - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-times-circle"></i> رفض طلب حساب مدرب</h2>
+    <a href="{% url 'admin_panel:trainer_account_requests_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> العودة
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            هل أنت متأكد من رفض هذا الطلب؟
+        </div>
+
+        <div class="mb-4">
+            <h5>معلومات الطلب:</h5>
+            <table class="table table-sm">
+                <tr>
+                    <th>الاسم الكامل:</th>
+                    <td>{{ request.full_name }}</td>
+                </tr>
+                <tr>
+                    <th>البريد الإلكتروني:</th>
+                    <td>{{ request.email }}</td>
+                </tr>
+                <tr>
+                    <th>الهاتف:</th>
+                    <td>{{ request.phone }}</td>
+                </tr>
+                <tr>
+                    <th>اسم المستخدم:</th>
+                    <td>{{ request.username }}</td>
+                </tr>
+                <tr>
+                    <th>التخصص:</th>
+                    <td>{{ request.specialty }}</td>
+                </tr>
+                <tr>
+                    <th>سنوات الخبرة:</th>
+                    <td>{{ request.experience_years }} سنة</td>
+                </tr>
+            </table>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="rejection_reason" class="form-label">سبب الرفض (اختياري)</label>
+                <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" placeholder="اكتب سبب الرفض..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-times"></i> تأكيد الرفض
+            </button>
+            <a href="{% url 'admin_panel:trainer_account_requests_list' %}" class="btn btn-secondary">
+                إلغاء
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

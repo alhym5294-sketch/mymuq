@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستندات الرقمية - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/document-management.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="document-management-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1><i class="fas fa-folder-open"></i> إدارة المستندات الرقمية</h1>
+                <p class="header-description">إدارة وحفظ المستندات والملفات بشكل رقمي</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal('uploadModal')">
+                    <i class="fas fa-upload"></i> رفع مستند جديد
+                </button>
+                <button class="btn btn-secondary" onclick="openModal('createFolderModal')">
+                    <i class="fas fa-folder-plus"></i> إنشاء مجلد
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon documents">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalDocuments">0</h3>
+                    <p>إجمالي المستندات</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon folders">
+                    <i class="fas fa-folder"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalFolders">0</h3>
+                    <p>المجلدات</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon storage">
+                    <i class="fas fa-hdd"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalStorage">0 MB</h3>
+                    <p>مساحة التخزين</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon shared">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="sharedDocuments">0</h3>
+                    <p>المستندات المشتركة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>التصنيف:</label>
+                <select id="categoryFilter" onchange="filterDocuments()">
+                    <option value="">الكل</option>
+                    <option value="أكاديمي">أكاديمي</option>
+                    <option value="إداري">إداري</option>
+                    <option value="مالي">مالي</option>
+                    <option value="طبي">طبي</option>
+                    <option value="قانوني">قانوني</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>نوع الملف:</label>
+                <select id="typeFilter" onchange="filterDocuments()">
+                    <option value="">الكل</option>
+                    <option value="PDF">PDF</option>
+                    <option value="Word">Word</option>
+                    <option value="Excel">Excel</option>
+                    <option value="PowerPoint">PowerPoint</option>
+                    <option value="صورة">صورة</option>
+                    <option value="فيديو">فيديو</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>المجلد:</label>
+                <select id="folderFilter" onchange="filterDocuments()">
+                    <option value="">الكل</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchInput" placeholder="ابحث عن مستند..." onkeyup="filterDocuments()">
+            </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" id="breadcrumb">
+            <span class="breadcrumb-item" onclick="goToFolder(null)">
+                <i class="fas fa-home"></i> الرئيسية
+            </span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('all')">
+                <i class="fas fa-th-large"></i> الكل
+            </button>
+            <button class="tab-btn" onclick="switchTab('recent')">
+                <i class="fas fa-clock"></i> الأخيرة
+            </button>
+            <button class="tab-btn" onclick="switchTab('shared')">
+                <i class="fas fa-share-alt"></i> المشتركة
+            </button>
+            <button class="tab-btn" onclick="switchTab('starred')">
+                <i class="fas fa-star"></i> المميزة
+            </button>
+            <button class="tab-btn" onclick="switchTab('trash')">
+                <i class="fas fa-trash"></i> المحذوفات
+            </button>
+        </div>
+
+        <!-- Documents Grid -->
+        <div id="allTab" class="tab-content active">
+            <div class="documents-view">
+                <div class="folders-section" id="foldersSection">
+                    <h3>المجلدات</h3>
+                    <div class="folders-grid" id="foldersGrid">
+                        <!-- Folders will be loaded here -->
+                    </div>
+                </div>
+                <div class="documents-section" id="documentsSection">
+                    <h3>المستندات</h3>
+                    <div class="documents-grid" id="documentsGrid">
+                        <!-- Documents will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tab -->
+        <div id="recentTab" class="tab-content">
+            <div class="documents-list" id="recentDocuments">
+                <!-- Recent documents will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Shared Tab -->
+        <div id="sharedTab" class="tab-content">
+            <div class="documents-list" id="sharedDocuments">
+                <!-- Shared documents will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Starred Tab -->
+        <div id="starredTab" class="tab-content">
+            <div class="documents-list" id="starredDocuments">
+                <!-- Starred documents will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Trash Tab -->
+        <div id="trashTab" class="tab-content">
+            <div class="documents-list" id="trashDocuments">
+                <!-- Deleted documents will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>رفع مستند جديد</h2>
+                <button class="close-btn" onclick="closeModal('uploadModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="uploadForm" onsubmit="handleUpload(event)">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>اسحب الملفات هنا أو انقر للاختيار</p>
+                    <input type="file" id="fileInput" name="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4">
+                </div>
+                <div class="form-group">
+                    <label>اسم المستند *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف *</label>
+                    <select name="category" required>
+                        <option value="أكاديمي">أكاديمي</option>
+                        <option value="إداري">إداري</option>
+                        <option value="مالي">مالي</option>
+                        <option value="طبي">طبي</option>
+                        <option value="قانوني">قانوني</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المجلد</label>
+                    <select name="folderId" id="uploadFolderSelect">
+                        <option value="">بدون مجلد</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>الوسوم (مفصولة بفاصلة)</label>
+                    <input type="text" name="tags" placeholder="مثال: درجات, 2024, فصل أول">
+                </div>
+                <div class="form-group">
+                    <label>مشاركة مع:</label>
+                    <select name="shareWith">
+                        <option value="خاص">خاص فقط</option>
+                        <option value="المعلمين">المعلمين</option>
+                        <option value="الطلاب">الطلاب</option>
+                        <option value="الإدارة">الإدارة</option>
+                        <option value="الكل">الكل</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('uploadModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">رفع المستند</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Folder Modal -->
+    <div id="createFolderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إنشاء مجلد جديد</h2>
+                <button class="close-btn" onclick="closeModal('createFolderModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="createFolderForm" onsubmit="handleCreateFolder(event)">
+                <div class="form-group">
+                    <label>اسم المجلد *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>المجلد الأب</label>
+                    <select name="parentId" id="parentFolderSelect">
+                        <option value="">بدون مجلد أب</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>اللون</label>
+                    <input type="color" name="color" value="#3498db">
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createFolderModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إنشاء المجلد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Document Details Modal -->
+    <div id="documentDetailsModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>تفاصيل المستند</h2>
+                <button class="close-btn" onclick="closeModal('documentDetailsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="documentDetailsContent">
+                <!-- Document details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>مشاركة المستند</h2>
+                <button class="close-btn" onclick="closeModal('shareModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="shareForm" onsubmit="handleShare(event)">
+                <input type="hidden" name="documentId" id="shareDocumentId">
+                <div class="form-group">
+                    <label>مشاركة مع:</label>
+                    <select name="shareWith" required>
+                        <option value="المعلمين">المعلمين</option>
+                        <option value="الطلاب">الطلاب</option>
+                        <option value="الإدارة">الإدارة</option>
+                        <option value="الكل">الكل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الصلاحيات:</label>
+                    <select name="permission">
+                        <option value="عرض">عرض فقط</option>
+                        <option value="تعديل">تعديل</option>
+                        <option value="تحكم كامل">تحكم كامل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ انتهاء المشاركة (اختياري)</label>
+                    <input type="date" name="expiryDate">
+                </div>
+                <div class="form-group">
+                    <label>رسالة</label>
+                    <textarea name="message" rows="2" placeholder="أضف رسالة للمستلمين"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('shareModal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">مشاركة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/pages/document-management.js"></script>
+</body>
+</html>

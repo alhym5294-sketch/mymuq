@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}البوابات الإلكترونية - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 24px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+        <h2 style="margin: 0;"><i class="fas fa-door-open"></i> البوابات الإلكترونية</h2>
+        <div style="display: flex; gap: 8px;">
+            <a href="{% url 'users:gate_logs' %}" style="background: #1b1b1b; border: 1px solid #2a2a2a; color: #e6e6e6; padding: 8px 14px; border-radius: 8px;">سجل العمليات</a>
+            <a href="{% url 'users:emergency_mode' %}" style="background: #1b1b1b; border: 1px solid #2a2a2a; color: #e6e6e6; padding: 8px 14px; border-radius: 8px;">وضع الطوارئ</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px;">
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; text-align: center;">
+            <strong style="font-size: 1.5rem;">{{ total_gates }}</strong>
+            <p style="color: #8a8a8a; margin: 4px 0 0;">إجمالي البوابات</p>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; text-align: center;">
+            <strong style="font-size: 1.5rem;">{{ online_gates }}</strong>
+            <p style="color: #8a8a8a; margin: 4px 0 0;">متصلة</p>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; text-align: center;">
+            <strong style="font-size: 1.5rem;">{{ offline_gates }}</strong>
+            <p style="color: #8a8a8a; margin: 4px 0 0;">غير متصلة</p>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; text-align: center;">
+            <strong style="font-size: 1.5rem;">{{ maintenance_gates }}</strong>
+            <p style="color: #8a8a8a; margin: 4px 0 0;">قيد الصيانة</p>
+        </div>
+    </div>
+
+    {% if gates %}
+    <div style="overflow-x: auto; background: #111; border: 1px solid #2a2a2a; border-radius: 12px;">
+        <table style="width: 100%; border-collapse: collapse; color: #cfcfcf;">
+            <thead>
+                <tr style="border-bottom: 2px solid #2a2a2a; color: #8a8a8a;">
+                    <th style="padding: 12px; text-align: right;">البوابة</th>
+                    <th style="padding: 12px; text-align: right;">النوع</th>
+                    <th style="padding: 12px; text-align: right;">الموقع</th>
+                    <th style="padding: 12px; text-align: right;">الحالة</th>
+                    <th style="padding: 12px; text-align: right;">الفتحات</th>
+                    <th style="padding: 12px; text-align: right;">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gate in gates %}
+                <tr style="border-bottom: 1px solid #1d1d1d;">
+                    <td style="padding: 12px;">
+                        <a href="{% url 'users:gate_detail' gate.gate_id %}" style="color: #ffffff;">{{ gate.name }}</a>
+                        <div style="color: #7a7a7a; font-size: .8rem;">{{ gate.gate_id }}</div>
+                    </td>
+                    <td style="padding: 12px;">{{ gate.get_gate_type_display }}</td>
+                    <td style="padding: 12px;">{{ gate.location }}</td>
+                    <td style="padding: 12px;">{{ gate.get_status_display }}</td>
+                    <td style="padding: 12px;">{{ gate.total_openings }}</td>
+                    <td style="padding: 12px; white-space: nowrap;">
+                        <button type="button" class="gate-control" data-url="{% url 'users:gate_control' gate.gate_id %}" data-action="open"
+                                style="background: #1b1b1b; border: 1px solid #333; color: #e6e6e6; padding: 6px 10px; border-radius: 6px; cursor: pointer; margin-left: 4px;">فتح</button>
+                        <button type="button" class="gate-control" data-url="{% url 'users:gate_control' gate.gate_id %}" data-action="close"
+                                style="background: #1b1b1b; border: 1px solid #333; color: #e6e6e6; padding: 6px 10px; border-radius: 6px; cursor: pointer;">إغلاق</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: #8a8a8a; text-align: center; padding: 30px;">لا توجد بوابات مسجلة بعد</p>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('.gate-control').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var body = new URLSearchParams();
+        body.append('action', btn.dataset.action);
+        fetch(btn.dataset.url, {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            body: body
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            alert(d.message || 'تم');
+            location.reload();
+        });
+    });
+});
+</script>
+{% endblock %}

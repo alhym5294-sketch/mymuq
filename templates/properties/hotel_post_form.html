@@ -1,4 +1,4 @@
-{% extends 'properties/dashboard_base.html' %}
+﻿{% extends 'properties/dashboard_base.html' %}
 
 {% block title %}إنشاء منشور فندق{% endblock %}
 
@@ -588,21 +588,6 @@ document.getElementById('postForm').addEventListener('submit', function(e) {
   if (!document.getElementById('postTypeInput').value) {
     e.preventDefault();
     alert('يرجى اختيار نوع المنشور أولاً');
-  }
-});
-</script>
-{% endblock %}
-  document.getElementById('room-offer-fields').style.display = 'none';
-  document.getElementById('discount-fields').style.display = 'none';
-  document.getElementById('hall-fields').style.display = 'none';
-  
-  // إظهار الحقول المناسبة
-  if (postType === 'listing') {
-    document.getElementById('room-offer-fields').style.display = 'block';
-  } else if (postType === 'discount') {
-    document.getElementById('discount-fields').style.display = 'block';
-  } else if (postType === 'hall' || postType === 'conference' || postType === 'event') {
-    document.getElementById('hall-fields').style.display = 'block';
   }
 });
 </script>

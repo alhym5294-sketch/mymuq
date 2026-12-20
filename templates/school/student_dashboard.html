@@ -1,0 +1,78 @@
+{% extends 'school/base.html' %}
+{% block title %}لوحة الطالب{% endblock %}
+{% block content %}
+<div class="sch-grid" style="margin-bottom:1.5rem;">
+    <div class="sch-stat"><div class="num">{{ present_count }}</div><div class="lbl">حضور هذا الشهر</div></div>
+    <div class="sch-stat"><div class="num">{{ absent_count }}</div><div class="lbl">غياب</div></div>
+    <div class="sch-stat"><div class="num">{{ late_count }}</div><div class="lbl">تأخير</div></div>
+    <div class="sch-stat"><div class="num">{{ my_certificates|length }}</div><div class="lbl">شهاداتي</div></div>
+</div>
+
+<div class="sch-card">
+    <h2>مرحباً {{ student.school_user.user.get_full_name|default:student.school_user.user.username }} — {{ student.grade }}-{{ student.class_name }}</h2>
+</div>
+
+<div class="sch-card">
+    <h2>أحدث الدرجات</h2>
+    <table class="sch-table">
+        <thead><tr><th>المادة</th><th>الامتحان</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        {% for r in recent_results %}
+        <tr>
+            <td>{{ r.exam.subject.name }}</td>
+            <td>{{ r.exam.title }}</td>
+            <td>{{ r.score }} / {{ r.exam.max_score }}</td>
+            <td>{% if r.percentage >= 50 %}<span class="badge badge-success">{{ r.percentage }}%</span>{% else %}<span class="badge badge-danger">{{ r.percentage }}%</span>{% endif %}</td>
+            <td>{{ r.exam.exam_date|date:'Y-m-d' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا توجد نتائج بعد</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="sch-card">
+    <h2>الواجبات</h2>
+    {% for h in homeworks %}
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid #e2e8f0;">
+        <div>
+            <strong>{{ h.title }}</strong>
+            <span style="color:#64748b; font-size:0.85rem;"> — {{ h.subject.name }} | يسلّم {{ h.due_date|date:'Y-m-d' }}</span>
+        </div>
+        {% if h.id in my_submissions %}<span class="badge badge-success">مُسلّم</span>{% else %}<span class="badge badge-warning">معلق</span>{% endif %}
+    </div>
+    {% empty %}
+    <p class="empty">لا توجد واجبات</p>
+    {% endfor %}
+</div>
+
+<div class="sch-grid">
+    <div class="sch-card">
+        <h2>استعارات المكتبة</h2>
+        {% for l in my_loans %}
+        <p style="margin:0.3rem 0; font-size:0.9rem;">📖 {{ l.book.title }} <small style="color:#94a3b8;">(استحقاق {{ l.due_date|date:'Y-m-d' }})</small></p>
+        {% empty %}
+        <p class="empty" style="padding:1rem;">لا توجد استعارات</p>
+        {% endfor %}
+        <a href="{% url 'school:library' %}" class="btn btn-outline btn-sm">المكتبة</a>
+    </div>
+    <div class="sch-card">
+        <h2>نشاطاتي</h2>
+        {% for r in my_activities %}
+        <p style="margin:0.3rem 0; font-size:0.9rem;">🎯 {{ r.activity.title }} <small style="color:#94a3b8;">{{ r.activity.start_date|date:'Y-m-d' }}</small></p>
+        {% empty %}
+        <p class="empty" style="padding:1rem;">لا توجد أنشطة</p>
+        {% endfor %}
+        <a href="{% url 'school:activities' %}" class="btn btn-outline btn-sm">الأنشطة</a>
+    </div>
+    <div class="sch-card">
+        <h2>شهاداتي</h2>
+        {% for c in my_certificates %}
+        <p style="margin:0.3rem 0; font-size:0.9rem;">🏆 {{ c.title }} <small style="color:#94a3b8;">{{ c.issue_date|date:'Y-m-d' }}</small></p>
+        {% empty %}
+        <p class="empty" style="padding:1rem;">لا توجد شهادات</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

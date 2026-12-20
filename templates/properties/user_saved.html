@@ -1,0 +1,146 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}المحفوظات — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .saved-page{max-width:680px;margin:0 auto;padding:16px 14px 60px}
+  .saved-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .saved-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0}
+  .sv-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+  .sv-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--bg-alt,#eee);flex-shrink:0}
+  .sv-body{flex:1;min-width:0}
+  .sv-content{font-size:14px;color:var(--text,#222);white-space:pre-wrap;word-break:break-word}
+  .sv-meta{font-size:12px;color:var(--text-muted,#888);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .sv-badge{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#fff7ed;color:#c2410c}
+  .sv-del{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:14px;flex-shrink:0}
+  .sv-del:hover{color:#dc2626}
+  .sv-user{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#eee)}
+  .sv-user:last-child{border-bottom:none}
+  .sv-av{width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--text-muted,#888);flex-shrink:0}
+  .sv-av img{width:100%;height:100%;object-fit:cover}
+  .sv-empty{text-align:center;color:var(--text-muted,#999);padding:60px 20px;font-size:14px}
+  .section-title{font-size:17px;font-weight:800;color:var(--text,#222);margin:24px 0 10px}
+</style>
+
+<div class="saved-page">
+  <div class="saved-head">
+    <h1>⭐ المحفوظات</h1>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="svSearch" placeholder="🔍 بحث..." style="padding:7px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:13px;width:140px;background:var(--bg,#fff);color:var(--text,#222)">
+      <span id="svCount" style="font-size:13px;color:var(--text-muted,#888)"></span>
+    </div>
+  </div>
+  <div id="svPosts"></div>
+  <div id="svUsersWrap" style="display:none">
+    <div class="section-title">👤 مستخدمون محفوظون</div>
+    <div id="svUsers"></div>
+  </div>
+  <div id="svEmpty" class="sv-empty" style="display:none">لا توجد عناصر محفوظة بعد — اضغط ⭐ على أي منشور أو مستخدم لحفظه هنا.</div>
+  <div id="svHistoryWrap" style="display:none">
+    <div class="section-title">🕘 شاهدت مؤخراً</div>
+    <div id="svHistory"></div>
+  </div>
+  <div id="svLikedWrap" style="display:none">
+    <div class="section-title">❤️ منشوراتي المُعجَبة بها</div>
+    <div id="svLiked"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function timeAgo(iso){
+    var t=new Date(iso),d=(Date.now()-t)/1000;
+    if(d<60)return 'الآن';if(d<3600)return Math.floor(d/60)+' د';
+    if(d<86400)return Math.floor(d/3600)+' س';if(d<604800)return Math.floor(d/86400)+' يوم';
+    return t.toLocaleDateString('ar');
+  }
+  fetch('/api/me/favorites/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.items||!d.items.length){
+      document.getElementById('svEmpty').style.display='block';return;
+    }
+    var posts=[],users=[];
+    d.items.forEach(function(it){(it.type==='post'?posts:users).push(it);});
+    document.getElementById('svCount').textContent=d.items.length+' عنصر';
+    var pb=document.getElementById('svPosts');
+    pb.innerHTML=posts.map(function(p){
+      return '<div class="sv-card">'
+        +(p.image_url?'<img class="sv-thumb" src="'+esc(p.image_url)+'">':'<div class="sv-thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px">📝</div>')
+        +'<div class="sv-body"><a href="'+esc(p.post_url)+'" style="text-decoration:none;color:inherit"><div class="sv-content">'+esc(p.content||'منشور')+'</div></a>'
+        +'<div class="sv-meta"><a href="'+esc(p.author.profile_url)+'" style="color:var(--text-muted,#888);text-decoration:none;font-weight:700">'+esc(p.author.display_name||p.author.username)+'</a>'
+        +'<span>·</span><span>'+timeAgo(p.created_at)+'</span></div></div>'
+        +'<button type="button" class="sv-del" data-fid="'+p.id+'" title="إزالة من المحفوظات">✕</button></div>';
+    }).join('');
+    pb.querySelectorAll('.sv-del').forEach(function(btn){
+      btn.onclick=function(){
+        var fd=new URLSearchParams();
+        fd.append('type','post');fd.append('target_id',btn.closest('.sv-card').querySelector('a').href.split('/').filter(Boolean).pop());
+        fetch('/api/favorites/toggle/',{method:'POST',credentials:'same-origin',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRFToken':(document.querySelector('meta[name="csrf-token"]')||{}).content||''}})
+          .then(function(r){return r.json();}).then(function(){btn.closest('.sv-card').remove();});
+      };
+    });
+    if(users.length){
+      document.getElementById('svUsersWrap').style.display='block';
+      document.getElementById('svUsers').innerHTML='<div class="sv-card" style="flex-direction:column;padding:8px">'+users.map(function(u){
+        return '<div class="sv-user"><span class="sv-av">'+(u.user.avatar_url?'<img src="'+esc(u.user.avatar_url)+'">':esc((u.user.display_name||'?')[0]))+'</span>'
+          +'<span style="flex:1"><a href="'+esc(u.user.profile_url)+'" style="color:var(--text,#222);font-weight:700;text-decoration:none">'+esc(u.user.display_name||u.user.username)+'</a>'
+          +'<br><span style="font-size:12px;color:var(--text-muted,#888)">@'+esc(u.user.username)+'</span></span>'
+          +'<span class="sv-badge">محفوظ</span>'
+          +'<button type="button" class="sv-del" data-uid="'+u.user.id+'" title="إزالة">✕</button></div>';
+      }).join('')+'</div>';
+      document.getElementById('svUsers').querySelectorAll('.sv-del').forEach(function(btn){
+        btn.onclick=function(){
+          var fd=new URLSearchParams();
+          fd.append('type','user');fd.append('target_id',btn.dataset.uid);
+          fetch('/api/favorites/toggle/',{method:'POST',credentials:'same-origin',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRFToken':(document.querySelector('meta[name="csrf-token"]')||{}).content||''}})
+            .then(function(r){return r.json();}).then(function(){btn.closest('.sv-user').remove();});
+        };
+      });
+    }
+  }).catch(function(){
+    document.getElementById('svEmpty').style.display='block';
+    document.getElementById('svEmpty').textContent='تعذر تحميل المحفوظات';
+  });
+
+  // سجل المشاهدة — آخر المنشورات التي شاهدتها
+  fetch('/api/me/history/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.items||!d.items.length)return;
+    document.getElementById('svHistoryWrap').style.display='block';
+    document.getElementById('svHistory').innerHTML=d.items.slice(0,12).map(function(h){
+      var u=h.author||{};
+      return '<a href="'+esc(h.post_url||'#')+'" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border,#eee);text-decoration:none;color:inherit">'
+        +'<span style="width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc(((u.display_name)||'?')[0]))+'</span>'
+        +'<span style="flex:1;min-width:0"><b style="font-size:12.5px;color:var(--text,#333);display:block">'+esc(u.display_name||'')+'</b>'
+        +'<span style="font-size:12.5px;color:var(--text,#555);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(h.content||'(منشور بصور)')+'</span></span>'
+        +(h.image_url?'<img src="'+esc(h.image_url)+'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0">':'')
+        +'<span style="font-size:11px;color:var(--text-muted,#999);white-space:nowrap">'+timeAgo(h.viewed_at)+'</span></a>';
+    }).join('');
+  }).catch(function(){});
+
+  // المنشورات التي أعجبتني
+  fetch('/api/me/liked-posts/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.items||!d.items.length)return;
+    document.getElementById('svLikedWrap').style.display='block';
+    document.getElementById('svLiked').innerHTML=d.items.slice(0,15).map(function(p){
+      var u=p.author||{};
+      return '<a href="'+esc(p.post_url||'#')+'" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border,#eee);text-decoration:none;color:inherit">'
+        +'<span style="width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc(((u.display_name)||'?')[0]))+'</span>'
+        +'<span style="flex:1;min-width:0"><b style="font-size:12.5px;color:var(--text,#333);display:block">'+esc(u.display_name||'')+'</b>'
+        +'<span style="font-size:12.5px;color:var(--text,#555);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(p.content||'(منشور بصور)')+'</span></span>'
+        +(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0">':'')
+        +'<span style="font-size:11px;color:#e11d48;font-weight:700;white-space:nowrap">❤️ '+timeAgo(p.liked_at)+'</span></a>';
+    }).join('');
+  }).catch(function(){});
+
+  // بحث فوري داخل المحفوظات
+  document.getElementById('svSearch').addEventListener('input',function(){
+    var q=this.value.trim().toLowerCase();
+    document.querySelectorAll('#svPosts .sv-card, #svUsers .sv-user').forEach(function(el){
+      el.style.display=(!q||el.textContent.toLowerCase().indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+{% endblock %}

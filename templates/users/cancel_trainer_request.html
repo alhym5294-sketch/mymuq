@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}إلغاء طلب المدرب - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-times-circle"></i> إلغاء الطلب</h2>
+
+    <div class="card" style="background: rgba(220,53,69,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(220,53,69,0.3);">
+        <p style="color: #dcdcdc; font-size: 1.1rem;"><i class="fas fa-exclamation-triangle"></i> هل أنت متأكد من إلغاء طلبك؟</p>
+        <p><strong>حالة الطلب:</strong> {{ request.get_status_display }}</p>
+        <p><strong>تاريخ التقديم:</strong> {{ request.created_at|date:"Y/m/d" }}</p>
+        <form method="post" style="margin-top: 20px;">
+            {% csrf_token %}
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'users:trainer_request_status' %}" class="btn btn-secondary" style="flex: 1;">تراجع</a>
+                <button type="submit" class="btn btn-danger" style="flex: 1; background: #6e6e6e;"><i class="fas fa-trash"></i> تأكيد الإلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

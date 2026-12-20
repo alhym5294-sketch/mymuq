@@ -1,0 +1,51 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% if item %}{% url 'inventory:inventory_item_detail' item.id %}{% else %}{% url 'inventory:inventory_items_list' %}{% endif %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">{% if item %}تعديل العنصر: {{ item.name }}{% else %}عنصر مخزون جديد{% endif %}</h5>
+        {% if item %}
+        <p class="text-muted">الكمية الحالية: {{ item.quantity }} — لتغييرها استخدم تسجيل حركة مخزون في صفحة العنصر.</p>
+        {% endif %}
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_name">اسم العنصر *</label>
+                <input type="text" class="form-control" id="f_name" name="name" value="{{ values.name }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_code">كود العنصر *</label>
+                <input type="text" class="form-control" id="f_code" name="code" value="{{ values.code }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_category">الفئة *</label>
+                <select class="form-select" id="f_category" name="category" required>
+                    <option value="">— اختر —</option>
+                    {% for value, label in categories %}
+                    <option value="{{ value }}" {% if values.category == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="f_min">الحد الأدنى</label>
+                <input type="number" class="form-control" id="f_min" name="minimum_quantity" min="0" value="{{ values.minimum_quantity }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="f_price">سعر الوحدة (د.ع) *</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="f_price" name="unit_price" value="{{ values.unit_price }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-muted" for="f_location">الموقع</label>
+                <input type="text" class="form-control" id="f_location" name="location" value="{{ values.location }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label text-muted" for="f_desc">الوصف</label>
+                <textarea class="form-control" id="f_desc" name="description" rows="3">{{ values.description }}</textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-light">{% if item %}حفظ التعديلات{% else %}إنشاء العنصر{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

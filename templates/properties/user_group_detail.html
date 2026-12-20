@@ -1,0 +1,223 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}{{ group_name }} — المجموعات{% endblock %}
+
+{% block content %}
+<style>
+  .gd-page{max-width:680px;margin:0 auto;padding:16px 14px 60px}
+  .gd-cover{height:160px;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(135deg,#FF7A00,#FF9F1C);margin-bottom:16px}
+  .gd-cover img{width:100%;height:100%;object-fit:cover}
+  .gd-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+  .gd-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0 0 4px}
+  .gd-head p{margin:0;font-size:13.5px;color:var(--text-muted,#888);line-height:1.7}
+  .gd-meta{display:flex;gap:14px;font-size:12.5px;color:var(--text-muted,#888);margin-top:8px}
+  .gd-join{padding:9px 20px;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13.5px;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;flex-shrink:0}
+  .gd-join.member{background:var(--bg-alt,#eee);color:var(--text,#555)}
+  .gd-post{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .gd-post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .gd-post-head a{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .gd-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;overflow:hidden;flex-shrink:0}
+  .gd-av img{width:100%;height:100%;object-fit:cover}
+  .gd-post-head b{font-size:13.5px;color:var(--text,#222)}
+  .gd-post-head small{font-size:11.5px;color:var(--text-muted,#999);display:block}
+  .gd-post-text{font-size:14.5px;color:var(--text,#333);line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .gd-post-img{width:100%;max-height:380px;object-fit:cover;border-radius:10px;margin-top:8px;display:block}
+  .gd-post-del{background:none;border:none;color:#dc2626;cursor:pointer;font-size:13px;margin-right:auto}
+  .gd-composer{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:12px;margin-bottom:16px}
+  .gd-composer textarea{width:100%;box-sizing:border-box;border:1px solid var(--border,#ddd);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;resize:vertical;background:var(--bg,#fff);color:var(--text,#222)}
+  .gd-composer .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .gd-empty{text-align:center;color:var(--text-muted,#999);padding:40px 20px;font-size:14px}
+</style>
+
+<div class="gd-page">
+  <div class="gd-cover" id="gdCover"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px">👥</span></div>
+  <div class="gd-head">
+    <div style="flex:1">
+      <h1 id="gdName">{{ group_name }}</h1>
+      <p id="gdDesc"></p>
+      <div class="gd-meta"><span id="gdMembers"></span><span id="gdPostsCount"></span><span id="gdOwner"></span></div>
+    </div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:6px">
+        <button class="gd-join" id="gdJoinBtn">انضم</button>
+        <button class="gd-join member" id="gdShareBtn" style="font-size:12px;padding:9px 12px" title="مشاركة المجموعة">↗️</button>
+      </div>
+      <div id="gdOwnerTools" style="display:none;gap:6px">
+        <button class="gd-join member" id="gdEditBtn" style="font-size:12px;padding:7px 12px">✏️ تعديل</button>
+        <button class="gd-join member" id="gdMembersBtn" style="font-size:12px;padding:7px 12px">👥 الأعضاء</button>
+        <button class="gd-join member" id="gdDeleteBtn" style="font-size:12px;padding:7px 12px;color:#dc2626">🗑️ حذف</button>
+      </div>
+    </div>
+  </div>
+  <div id="gdMembersRow" style="display:none;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;align-items:center"></div>
+
+  <div class="gd-composer" id="gdComposer" style="display:none">
+    <textarea id="gdPostText" rows="3" maxlength="5000" placeholder="اكتب في المجموعة..."></textarea>
+    <div class="row">
+      <input type="file" id="gdPostImg" accept="image/*" style="font-size:12px">
+      <button class="gd-join" id="gdPostBtn" style="margin-right:auto">نشر</button>
+    </div>
+  </div>
+
+  <div id="gdPosts"><div class="gd-empty">جارٍ التحميل...</div></div>
+</div>
+
+<script>
+(function(){
+  var GID={{ group_id }};
+  var CSRF='{{ csrf_token }}';
+  var IS_MEMBER=false,IS_OWNER=false;
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function timeAgo(iso){
+    var diff=(Date.now()-new Date(iso).getTime())/1000;
+    if(diff<60)return'الآن';if(diff<3600)return Math.floor(diff/60)+' د';
+    if(diff<86400)return Math.floor(diff/3600)+' س';if(diff<604800)return Math.floor(diff/86400)+' يوم';
+    return new Date(iso).toLocaleDateString('ar');
+  }
+  function renderPosts(posts){
+    var box=document.getElementById('gdPosts');
+    if(!posts.length){box.innerHTML='<div class="gd-empty">لا منشورات بعد — كن أول من ينشر 📝</div>';return;}
+    box.innerHTML=posts.map(function(p){
+      return '<div class="gd-post">'
+        +'<div class="gd-post-head"><a href="'+esc(p.author.profile_url)+'">'
+        +'<span class="gd-av">'+(p.author.avatar_url?'<img src="'+esc(p.author.avatar_url)+'" alt="">':esc((p.author.display_name||'?')[0]))+'</span>'
+        +'<span><b>'+esc(p.author.display_name)+'</b><small>'+timeAgo(p.created_at)+'</small></span></a>'
+        +(p.is_pinned?'<span title="مثبت" style="margin-right:auto;font-size:14px">📌</span>':'')
+        +(p.can_pin?'<button class="gd-post-pin" data-pid="'+p.id+'" title="تثبيت" style="background:none;border:none;cursor:pointer;font-size:13px;padding:4px 6px;margin-right:auto">'+(p.is_pinned?'📌':'📍')+'</button>':'')
+        +(p.can_delete?'<button class="gd-post-del" onclick="delPost('+p.id+')">🗑 حذف</button>':'')
+        +'</div>'
+        +(p.content?'<div class="gd-post-text">'+esc(p.content)+'</div>':'')
+        +(p.image_url?'<img class="gd-post-img" src="'+esc(p.image_url)+'" loading="lazy">':'')
+        +'<div style="display:flex;align-items:center;gap:8px;margin-top:8px">'
+        +'<button class="gd-like" data-pid="'+p.id+'" style="background:none;border:none;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:8px;color:'+(p.liked?'#e0245e':'var(--text-muted,#777)')+'">❤️ <span>'+p.likes_count+'</span></button>'
+        +'</div>'
+        +'</div>';
+    }).join('');
+  }
+  function load(){
+    fetch('/api/groups/'+GID+'/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var g=d.group;
+      document.getElementById('gdName').textContent=g.name;
+      document.getElementById('gdDesc').textContent=g.description||'';
+      document.getElementById('gdMembers').textContent='👤 '+g.members_count+' عضو';
+      document.getElementById('gdPostsCount').textContent='📝 '+g.posts_count+' منشور';
+      document.getElementById('gdOwner').textContent='👑 '+g.owner.display_name;
+      if(g.cover_url)document.getElementById('gdCover').innerHTML='<img src="'+esc(g.cover_url)+'" alt="">';
+      IS_MEMBER=g.is_member;IS_OWNER=g.is_owner;
+      var mrow=document.getElementById('gdMembersRow');
+      if(g.members&&g.members.length){
+        mrow.style.display='flex';
+        mrow.innerHTML='<span style="font-size:12px;color:var(--text-muted,#888);white-space:nowrap">👥 الأعضاء:</span>'
+          +g.members.map(function(m){
+            return '<a href="'+esc(m.profile_url)+'" title="'+esc(m.display_name||m.username)+'" style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;text-decoration:none;color:inherit;flex-shrink:0">'+(m.avatar_url?'<img src="'+esc(m.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc((m.display_name||'?')[0]))+'</a>';
+          }).join('')
+          +(g.members_count>g.members.length?'<span style="font-size:12px;color:var(--text-muted,#888)">+ '+(g.members_count-g.members.length)+'</span>':'');
+      }
+      document.getElementById('gdOwnerTools').style.display=IS_OWNER?'flex':'none';
+      var btn=document.getElementById('gdJoinBtn');
+      if(IS_OWNER){btn.textContent='👑 المالك';btn.className='gd-join member';btn.disabled=true;}
+      else if(IS_MEMBER){btn.textContent='✓ عضو — مغادرة';btn.className='gd-join member';}
+      else{btn.textContent='＋ انضم للمجموعة';}
+      document.getElementById('gdComposer').style.display=IS_MEMBER?'block':'none';
+      renderPosts(g.posts||[]);
+    }).catch(function(){document.getElementById('gdPosts').innerHTML='<div class="gd-empty">تعذّر التحميل</div>';});
+  }
+  document.getElementById('gdJoinBtn').onclick=function(){
+    if(IS_OWNER)return;
+    fetch('/api/groups/'+GID+'/join/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();}).then(function(d){if(d.success)load();}).catch(function(){});
+  };
+  document.getElementById('gdPostBtn').onclick=function(){
+    var content=document.getElementById('gdPostText').value.trim();
+    var img=document.getElementById('gdPostImg').files[0];
+    if(!content&&!img){alert('أضف نصاً أو صورة');return;}
+    var fd=new FormData();fd.append('content',content);if(img)fd.append('image',img);
+    this.disabled=true;
+    fetch('/api/groups/'+GID+'/posts/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+      .then(function(r){return r.json();}).then(function(d){
+        this.disabled=false;
+        if(d.success){document.getElementById('gdPostText').value='';document.getElementById('gdPostImg').value='';load();}
+        else{alert(d.error||'فشل النشر');}
+      }.bind(this)).catch(function(){this.disabled=false;}.bind(this));
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.gd-like'):null;
+    if(!b)return;
+    fetch('/api/group-posts/'+b.dataset.pid+'/like/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){b.style.color=d.liked?'#e0245e':'var(--text-muted,#777)';b.querySelector('span').textContent=d.likes_count;}
+      }).catch(function(){});
+  });
+  window.delPost=function(pid){
+    if(!confirm('حذف المنشور؟'))return;
+    fetch('/api/group-posts/'+pid+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(){load();}).catch(function(){});
+  };
+  // تثبيت منشور مجموعة
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.gd-post-pin'):null;
+    if(!b)return;
+    fetch('/api/group-posts/'+b.dataset.pid+'/pin/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();}).then(function(d){if(d.success)load();}).catch(function(){});
+  });
+  // مشاركة المجموعة
+  document.getElementById('gdShareBtn').onclick=function(){
+    var url=location.href;
+    if(navigator.share){navigator.share({title:document.getElementById('gdName').textContent,url:url}).catch(function(){});}
+    else{navigator.clipboard.writeText(url).then(function(){alert('تم نسخ رابط المجموعة');});}
+  };
+  // تعديل المجموعة
+  document.getElementById('gdEditBtn').onclick=function(){
+    var name=prompt('اسم المجموعة:',document.getElementById('gdName').textContent);
+    if(name===null)return;
+    var desc=prompt('وصف المجموعة:',document.getElementById('gdDesc').textContent);
+    if(desc===null)return;
+    var fd=new URLSearchParams();fd.append('name',name.trim());fd.append('description',desc.trim());
+    fetch('/api/groups/'+GID+'/update/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+      .then(function(r){return r.json();}).then(function(d){if(d.success)load();else alert(d.error||'فشل');}).catch(function(){});
+  };
+  // حذف المجموعة
+  document.getElementById('gdDeleteBtn').onclick=function(){
+    if(!confirm('حذف المجموعة نهائياً؟ كل المنشورات والأعضاء سيُحذفون!'))return;
+    var fd=new URLSearchParams();fd.append('confirm','DELETE');
+    fetch('/api/groups/'+GID+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+      .then(function(r){return r.json();}).then(function(d){if(d.success)location.href='/groups/';else alert(d.error||'فشل');}).catch(function(){});
+  };
+  // نافذة الأعضاء + طرد
+  document.getElementById('gdMembersBtn').onclick=function(){
+    fetch('/api/groups/'+GID+'/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var g=d.group;
+      var modal=document.createElement('div');
+      modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+      modal.innerHTML='<div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(400px,94vw);max-height:75vh;overflow-y:auto;direction:rtl">'
+        +'<h3 style="margin:0 0 12px;font-size:16px;color:var(--text,#222)">👥 أعضاء '+esc(g.name)+'</h3>'
+        +'<div id="gdMemList"></div>'
+        +'<button onclick="this.closest(\'[style*=fixed]\').remove()" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button></div>';
+      modal.onclick=function(e){if(e.target===modal)modal.remove();};
+      document.body.appendChild(modal);
+      var list=document.getElementById('gdMemList');
+      list.innerHTML=(g.members||[]).map(function(m){
+        var canKick=IS_OWNER&&m.id!==g.owner.id;
+        return '<div style="display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--border,#eee)">'
+          +'<a href="'+esc(m.profile_url)+'" style="width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;text-decoration:none;color:inherit">'+(m.avatar_url?'<img src="'+esc(m.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc((m.display_name||'?')[0]))+'</a>'
+          +'<a href="'+esc(m.profile_url)+'" style="flex:1;font-size:13.5px;font-weight:700;color:var(--text,#222);text-decoration:none">'+esc(m.display_name||m.username)+'</a>'
+          +(m.id===g.owner.id?'<span style="font-size:11px;color:#f59e0b">👑 مالك</span>':'')
+          +(canKick?'<button class="gd-kick" data-uid="'+m.id+'" style="background:none;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">طرد</button>':'')
+          +'</div>';
+      }).join('')||'<div style="text-align:center;color:var(--text-muted,#888);padding:20px">لا أعضاء</div>';
+      list.querySelectorAll('.gd-kick').forEach(function(b){
+        b.onclick=function(){
+          if(!confirm('طرد هذا العضو من المجموعة؟'))return;
+          fetch('/api/groups/'+GID+'/members/'+b.dataset.uid+'/remove/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(r){return r.json();}).then(function(d){if(d.success){b.closest('div').remove();load();}}).catch(function(){});
+        };
+      });
+    }).catch(function(){});
+  };
+  load();
+})();
+</script>
+{% endblock %}

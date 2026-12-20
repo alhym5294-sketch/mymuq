@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+الخطط الغذائية - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRAQ GYM - الخطط الغذائية</title>
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'users/users.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+        .page-header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        .diet-plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .diet-plan-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .diet-plan-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 255, 255, 0.2);
+        }
+        .diet-plan-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .diet-plan-title {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .diet-plan-trainer {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .diet-plan-content {
+            color: var(--text-main);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .diet-plan-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-light);
+        }
+        .diet-plan-date {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .diet-plan-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-active {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .empty-state h3 {
+            color: var(--text-main);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'users:dashboard' %}" class="back-btn">
+            <i class="fas fa-arrow-right"></i>
+            العودة للوحة التحكم
+        </a>
+
+        <div class="page-header">
+            <h1><i class="fas fa-utensils"></i> الخطط الغذائية</h1>
+            <p>خططك الغذائية المخصصة من المدربين</p>
+        </div>
+
+        {% if diet_plans %}
+        <div class="diet-plans-grid">
+            {% for plan in diet_plans %}
+            <div class="diet-plan-card">
+                <div class="diet-plan-header">
+                    <div>
+                        <div class="diet-plan-title">{{ plan.name|default:"خطة غذائية" }}</div>
+                        <div class="diet-plan-trainer">المدرب: {{ plan.trainer.username }}</div>
+                    </div>
+                    <div class="diet-plan-status status-active">نشط</div>
+                </div>
+                
+                <div class="diet-plan-content">
+                    {% if plan.description %}
+                        {{ plan.description }}
+                    {% else %}
+                        خطة غذائية مخصصة لك من قبل المدرب {{ plan.trainer.username }}. هذه الخطة مصممة لتلبية أهدافك اللياقنية والتغذية الصحية.
+                    {% endif %}
+                </div>
+                
+                <div class="diet-plan-meta">
+                    <div class="diet-plan-date">
+                        {% if plan.created_date %}
+                            {{ plan.created_date|date:"Y/m/d" }}
+                        {% else %}
+                            تاريخ غير محدد
+                        {% endif %}
+                    </div>
+                    <div>
+                        <i class="fas fa-utensils" style="color: var(--primary-color);"></i>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-utensils"></i>
+            <h3>لا توجد خطط غذائية حالياً</h3>
+            <p>سيقوم مدربك بإضافة خطط غذائية مخصصة لك قريباً</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,376 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>IRAQ GYM - إنشاء حساب</title>
+    <!-- Unified Theme CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/unified-theme.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            margin: 0;
+            padding: 20px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .register-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .register-box {
+            background: rgba(30, 30, 30, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+        .header h2 {
+            color: #e0e0e0;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-label {
+            display: block;
+            color: #ffffff;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .input-field {
+            position: relative;
+            background: rgba(40, 40, 40, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus-within {
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            background: rgba(50, 50, 50, 0.9);
+        }
+        .input-field i {
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+        .input-field input,
+        .input-field select {
+            background: none;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.95rem;
+            width: 100%;
+            font-family: 'Cairo', sans-serif;
+        }
+        .input-field select {
+            cursor: pointer;
+        }
+        .input-field select option {
+            background: #2a2a2a;
+            color: #ffffff;
+        }
+        .input-field input::placeholder {
+            color: #888;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 50%, #a0a0a0 100%);
+            border: none;
+            height: 50px;
+            border-radius: 12px;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+            margin-top: 10px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 255, 255, 0.4);
+        }
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #aaa;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-back:hover {
+            color: #ffffff;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .alert-error, .alert-danger {
+            background: rgba(80, 80, 80, 0.2);
+            border: 1px solid rgba(80, 80, 80, 0.4);
+            color: #808080;
+        }
+        .field-errors {
+            margin-top: 5px;
+        }
+        .error-message {
+            color: #808080;
+            font-size: 0.8rem;
+            margin: 0;
+            padding: 2px 0;
+        }
+        .non-field-errors {
+            background: rgba(80, 80, 80, 0.2);
+            border: 1px solid rgba(80, 80, 80, 0.4);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+        }
+        .non-field-errors .error-message {
+            color: #808080;
+            font-size: 0.9rem;
+            margin: 0;
+            padding: 0;
+        }
+        .alert-success {
+            background: rgba(200, 200, 200, 0.2);
+            border: 1px solid rgba(200, 200, 200, 0.4);
+            color: #e0e0e0;
+        }
+    </style>
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <div class="register-container">
+        <div class="register-box">
+            <div class="header">
+                <h1>IRAQ GYM</h1>
+                <h2>إنشاء حساب متدرب جديد</h2>
+            </div>
+
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="non-field-errors">
+                {% for error in form.non_field_errors %}
+                <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'accounts:register' %}" id="registerForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <div class="input-field">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="full_name" placeholder="أدخل الاسم الكامل" required>
+                    </div>
+                    {% if form.full_name.errors %}
+                    <div class="field-errors">
+                        {% for error in form.full_name.errors %}
+                        <p class="error-message">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">العمر</label>
+                        <div class="input-field">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="number" name="age" placeholder="العمر" required min="10" max="100">
+                        </div>
+                        {% if form.age.errors %}
+                        <div class="field-errors">
+                            {% for error in form.age.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">عدد أيام التمرين</label>
+                        <div class="input-field">
+                            <i class="fas fa-calendar-check"></i>
+                            <input type="number" name="workout_days_per_week" placeholder="الأيام/أسبوع" required min="1" max="7">
+                        </div>
+                        {% if form.workout_days_per_week.errors %}
+                        <div class="field-errors">
+                            {% for error in form.workout_days_per_week.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">الوزن (كغم)</label>
+                        <div class="input-field">
+                            <i class="fas fa-weight-hanging"></i>
+                            <input type="number" step="0.1" name="weight" placeholder="الوزن" required min="20">
+                        </div>
+                        {% if form.weight.errors %}
+                        <div class="field-errors">
+                            {% for error in form.weight.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الطول (سم)</label>
+                        <div class="input-field">
+                            <i class="fas fa-ruler-vertical"></i>
+                            <input type="number" step="0.1" name="height" placeholder="الطول" required min="50">
+                        </div>
+                        {% if form.height.errors %}
+                        <div class="field-errors">
+                            {% for error in form.height.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الهدف</label>
+                    <div class="input-field">
+                        <i class="fas fa-bullseye"></i>
+                        <select name="goal" required>
+                            <option value="">اختر الهدف</option>
+                            <option value="cutting">تنشيف</option>
+                            <option value="bulking">تضخيم</option>
+                            <option value="fitness">لياقة</option>
+                        </select>
+                    </div>
+                    {% if form.goal.errors %}
+                    <div class="field-errors">
+                        {% for error in form.goal.errors %}
+                        <p class="error-message">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">اسم المستخدم</label>
+                    <div class="input-field">
+                        <i class="fas fa-at"></i>
+                        <input type="text" name="username" placeholder="اختر اسم مستخدم" required>
+                    </div>
+                    {% if form.username.errors %}
+                    <div class="field-errors">
+                        {% for error in form.username.errors %}
+                        <p class="error-message">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور</label>
+                        <div class="input-field">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" name="password1" placeholder="كلمة المرور" required>
+                        </div>
+                        {% if form.password1.errors %}
+                        <div class="field-errors">
+                            {% for error in form.password1.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">تأكيد كلمة المرور</label>
+                        <div class="input-field">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" name="password2" placeholder="أعد الإدخال" required>
+                        </div>
+                        {% if form.password2.errors %}
+                        <div class="field-errors">
+                            {% for error in form.password2.errors %}
+                            <p class="error-message">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">إنشاء الحساب</button>
+                <a href="{% url 'accounts:index' %}" class="btn-back">
+                    <i class="fas fa-arrow-right"></i> العودة لتسجيل الدخول
+                </a>
+            </form>
+        </div>
+    </div>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

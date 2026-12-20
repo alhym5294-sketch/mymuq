@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — التقارير الذكية" />
+  <title>التقارير الذكية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">التقارير الذكية</h1>
+          <p class="page-header__subtitle">تنبؤات الأداء وتحليلات الأنماط والتنبيهات الذكية</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-generate-predictions">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+            <span>توليد تنبؤات</span>
+          </button>
+          <button class="btn btn--primary" id="btn-create-report">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>تقرير جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات التنبؤات -->
+      <div class="analytics-kpis">
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--primary">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">تنبؤات الدرجات</div>
+          <div class="kpi-card__value">156</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +12%
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--warning">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">تنبيهات نشطة</div>
+          <div class="kpi-card__value">23</div>
+          <div class="kpi-card__change kpi-card__change--down">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+            -5
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--success">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">تحليلات الأنماط</div>
+          <div class="kpi-card__value">89</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +8%
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--info">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">تقارير مخصصة</div>
+          <div class="kpi-card__value">45</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +3
+          </div>
+        </div>
+      </div>
+
+      <!-- التنبيهات الذكية -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">التنبيهات الذكية</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="تحديث">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="alert-list">
+            <div class="alert-item alert-item--critical">
+              <div class="alert-item__icon">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="alert-item__content">
+                <div class="alert-item__title">غياب متكرر - أحمد محمد</div>
+                <div class="alert-item__description">الطالب غائب 5 أيام في آخر أسبوعين</div>
+                <div class="alert-item__meta">
+                  <span class="badge badge--critical">حرج</span>
+                  <span class="alert-item__time">منذ ساعة</span>
+                </div>
+              </div>
+              <div class="alert-item__actions">
+                <button class="btn btn--primary btn--sm">اتخاذ إجراء</button>
+              </div>
+            </div>
+
+            <div class="alert-item alert-item--warning">
+              <div class="alert-item__icon">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div class="alert-item__content">
+                <div class="alert-item__title">انخفاض في الدرجات - سارة علي</div>
+                <div class="alert-item__description">انخفاض 15% في متوسط الدرجات مقارنة بالشهر الماضي</div>
+                <div class="alert-item__meta">
+                  <span class="badge badge--warning">تحذير</span>
+                  <span class="alert-item__time">منذ 3 ساعات</span>
+                </div>
+              </div>
+              <div class="alert-item__actions">
+                <button class="btn btn--secondary btn--sm">عرض التفاصيل</button>
+              </div>
+            </div>
+
+            <div class="alert-item alert-item--success">
+              <div class="alert-item__icon">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="alert-item__content">
+                <div class="alert-item__title">تحسن ملحوظ - محمد كريم</div>
+                <div class="alert-item__description">تحسن 20% في أداء الرياضيات</div>
+                <div class="alert-item__meta">
+                  <span class="badge badge--success">إيجابي</span>
+                  <span class="alert-item__time">منذ يوم</span>
+                </div>
+              </div>
+              <div class="alert-item__actions">
+                <button class="btn btn--ghost btn--sm">متابعة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- التنبؤات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">تنبؤات الأداء</h2>
+        </div>
+        <div class="card__body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>نوع التنبؤ</th>
+                  <th>القيمة المتوقعة</th>
+                  <th>الثقة</th>
+                  <th>التاريخ</th>
+                  <th>الإجراء</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>أحمد محمد</td>
+                  <td>الدرجات</td>
+                  <td>82%</td>
+                  <td>75%</td>
+                  <td>2026-10-29</td>
+                  <td><button class="btn btn--ghost btn--sm">عرض</button></td>
+                </tr>
+                <tr>
+                  <td>سارة علي</td>
+                  <td>الحضور</td>
+                  <td>88%</td>
+                  <td>80%</td>
+                  <td>2026-10-29</td>
+                  <td><button class="btn btn--ghost btn--sm">عرض</button></td>
+                </tr>
+                <tr>
+                  <td>محمد كريم</td>
+                  <td>خطر الانسحاب</td>
+                  <td>15%</td>
+                  <td>70%</td>
+                  <td>2026-10-29</td>
+                  <td><button class="btn btn--ghost btn--sm">عرض</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'smart_reports',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'analytics',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'التقارير الذكية' }]
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="/admin/">{}</a> &rsaquo; <a href="/admin/ai/">AI</a> &rsaquo; لوحة تحكم AI</div>
+{% endblock %}
+
+{% block content %}
+<h1>لوحة تحكم AI — {{ page_title }}</h1>
+
+{% if stats %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0;">
+  {% for key, value in stats.items %}
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;text-align:center;">
+    <div style="font-size:22px;font-weight:700;color:#417690;">{{ value }}</div>
+    <div style="color:#666;font-size:13px;">{{ key }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;">
+    <h3>أحدث الاستعلامات غير المعروفة</h3>
+    <ul>{% for q in unknown_queries %}<li>{{ q.query|default:q }}</li>{% empty %}<li class="text-muted">لا يوجد</li>{% endfor %}</ul>
+    <p><a href="/admin/ai/unknown-queries/">عرض الكل</a></p>
+  </div>
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;">
+    <h3>أحدث إصدارات النموذج</h3>
+    <ul>{% for v in model_versions %}<li>{{ v.name|default:v }}</li>{% empty %}<li class="text-muted">لا يوجد</li>{% endfor %}</ul>
+    <p><a href="/admin/ai/model-versions/">عرض الكل</a></p>
+  </div>
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;">
+    <h3>أحدث آراء المستخدمين</h3>
+    <ul>{% for f in recent_feedback %}<li>{{ f.comment|default:f }}</li>{% empty %}<li class="text-muted">لا يوجد</li>{% endfor %}</ul>
+  </div>
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;">
+    <h3>تحليلات البحث (حسب النية)</h3>
+    <table class="table table-sm">{% for row in search_analytics %}<tr><td>{{ row.detected_intent }}</td><td>{{ row.count }}</td></tr>{% empty %}<tr><td class="text-muted">لا توجد بيانات</td></tr>{% endfor %}</table>
+  </div>
+</div>
+{% endblock %}

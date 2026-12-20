@@ -1,0 +1,672 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% block title %}الانضمام كامتلاك مؤسسة صحية - دلال{% endblock %}
+
+{% block content %}
+<div class="medical-owner-join-page">
+  <div class="page-header">
+    <h1><i class="fas fa-hospital"></i> الانضمام كامتلاك مؤسسة صحية</h1>
+    <p>انضم كامتلاك مؤسسة صحية وابدأ عرض خدماتك الطبية على منصة دلال</p>
+  </div>
+
+  <div class="medical-owner-form-container">
+    <div class="medical-info">
+      <i class="fas fa-info-circle"></i>
+      <p>انضم كامتلاك مؤسسة صحية وابدأ عرض خدماتك الطبية على منصة دلال. اعرض خدماتك وصل بآلاف المرضى.</p>
+    </div>
+
+    <form id="medicalOwnerForm" onsubmit="event.preventDefault(); processMedicalOwnerJoin();">
+      <div class="form-section">
+        <h2 class="section-title">معلومات المؤسسة الأساسية</h2>
+        
+        <div class="form-group">
+          <label for="medicalName">
+            <i class="fas fa-hospital"></i>
+            اسم المؤسسة
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="أدخل اسم مؤسستك..." id="medicalName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="medicalDescription">
+            <i class="fas fa-align-left"></i>
+            وصف المؤسسة
+            <span class="required">*</span>
+          </label>
+          <textarea class="form-textarea" placeholder="وصف مختصر لمؤسستك..." rows="3" id="medicalDescription" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="medicalCategory">
+            <i class="fas fa-folder"></i>
+            تصنيف المؤسسة
+            <span class="required">*</span>
+          </label>
+          <select class="form-select" id="medicalCategory" required>
+            <option value="">اختر التصنيف...</option>
+            <option value="hospital">مستشفى</option>
+            <option value="clinic">عيادة</option>
+            <option value="pharmacy">صيدلية</option>
+            <option value="laboratory">مختبر</option>
+            <option value="radiology">أشعة</option>
+            <option value="dental">عيادة أسنان</option>
+            <option value="optical">بصريات</option>
+            <option value="physiotherapy">علاج طبيعي</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">معلومات الاتصال</h2>
+        
+        <div class="form-group">
+          <label for="medicalLocation">
+            <i class="fas fa-map-marker-alt"></i>
+            الموقع
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="المدينة..." id="medicalLocation" required>
+        </div>
+
+        <div class="form-group">
+          <label for="medicalPhone">
+            <i class="fas fa-phone"></i>
+            رقم الهاتف
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="07XXXXXXXXX" id="medicalPhone" required>
+        </div>
+
+        <div class="form-group">
+          <label for="medicalEmail">
+            <i class="fas fa-envelope"></i>
+            البريد الإلكتروني
+            <span class="required">*</span>
+          </label>
+          <input type="email" class="form-input" placeholder="example@medical.com" id="medicalEmail" required>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">الشعار والمؤسسة</h2>
+        
+        <div class="form-group">
+          <label for="medicalLogoUpload">
+            <i class="fas fa-image"></i>
+            شعار المؤسسة
+            <span class="optional">(اختياري)</span>
+          </label>
+          <div class="upload-container">
+            <input type="file" accept="image/*" class="upload-input" id="medicalLogoUpload">
+            <button type="button" class="upload-btn" onclick="document.getElementById('medicalLogoUpload').click()">
+              <i class="fas fa-upload"></i>
+              رفع الشعار
+            </button>
+            <span class="upload-hint">PNG, JPG حتى 5MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <h3 class="summary-title">الانضمام مجاني بالكامل</h3>
+        <div class="free-join-info">
+          <i class="fas fa-gift"></i>
+          <p>الانضمام إلى منصة دلال مجاني بالكامل. يمكنك البدء فوراً بدون أي رسوم.</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="window.location.href='/my-dashboards/'">
+          <i class="fas fa-times"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn-confirm" id="submitBtn">
+          <i class="fas fa-check"></i>
+          تأكيد الانضمام
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* CSS Variables - DALAL Identity */
+:root {
+  --primary-red: #DC3545;
+  --dark-red: #C82333;
+  --dark-black: #202124;
+  --text-gray: #62666D;
+  --bg-general: #F5F6F8;
+  --bg-card: #FFFFFF;
+  --border-color: #D9DDE3;
+  --bg-field: #FFFFFF;
+  --success-green: #198754;
+  --error-red: #DC3545;
+  --border-radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --transition: all 0.2s ease;
+}
+
+/* General Page Styles */
+.medical-owner-join-page {
+  min-height: calc(100vh - 200px);
+  padding: 40px 20px;
+  background-color: var(--bg-general);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.page-header h1 i {
+  color: var(--primary-red);
+  font-size: 1.8rem;
+}
+
+.page-header p {
+  font-size: 1rem;
+  color: var(--text-gray);
+  line-height: 1.5;
+}
+
+/* Form Container */
+.medical-owner-form-container {
+  background: var(--bg-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+  border: 1px solid var(--border-color);
+}
+
+/* Info Box */
+.medical-info {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: var(--border-radius);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.medical-info i {
+  font-size: 1.5rem;
+  color: var(--primary-red);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.medical-info p {
+  font-size: 0.95rem;
+  color: var(--text-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section:last-of-type {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* Form Groups */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Labels */
+.form-group label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label i {
+  color: var(--primary-red);
+  font-size: 1rem;
+}
+
+.required {
+  color: var(--error-red);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.optional {
+  color: var(--text-gray);
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* Form Inputs */
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 12px 16px;
+  font-size: 1rem;
+  color: var(--dark-black);
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9CA3AF;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary-red);
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+  border-color: #B0B8C4;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236266D'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 20px;
+  padding-left: 40px;
+}
+
+/* Upload Container */
+.upload-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--dark-black);
+  padding: 10px 20px;
+  border-radius: var(--border-radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-btn:hover {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+  color: #fff;
+}
+
+.upload-btn i {
+  color: var(--primary-red);
+  transition: var(--transition);
+}
+
+.upload-btn:hover i {
+  color: #fff;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  color: var(--text-gray);
+}
+
+/* Summary Section */
+.summary-section {
+  background: #F8F9FA;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.summary-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+}
+
+/* Free Join Info */
+.free-join-info {
+  background: #E8F5E9;
+  border: 1px solid #C8E6C9;
+  border-radius: var(--border-radius);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.free-join-info i {
+  font-size: 2rem;
+  color: var(--success-green);
+  flex-shrink: 0;
+}
+
+.free-join-info p {
+  font-size: 1rem;
+  color: var(--text-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.btn-cancel,
+.btn-confirm {
+  flex: 1;
+  padding: 14px 24px;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-cancel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-gray);
+}
+
+.btn-cancel:hover {
+  background: #F8F9FA;
+  border-color: #B0B8C4;
+  color: var(--dark-black);
+}
+
+.btn-confirm {
+  background: var(--primary-red);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-confirm:hover {
+  background: var(--dark-red);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.btn-confirm:active {
+  transform: translateY(0);
+}
+
+.btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .medical-owner-join-page {
+    padding: 24px 16px;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .medical-owner-form-container {
+    padding: 24px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .medical-owner-join-page {
+    padding: 20px 12px;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .page-header h1 i {
+    font-size: 2rem;
+  }
+
+  .medical-owner-form-container {
+    padding: 20px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    font-size: 0.95rem;
+    padding: 10px 14px;
+  }
+
+  .form-select {
+    background-size: 18px;
+    padding-left: 36px;
+  }
+
+  .upload-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .upload-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .medical-owner-form-container {
+    padding: 16px;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    padding: 10px 12px;
+  }
+}
+
+/* Large Screens */
+@media (min-width: 1440px) {
+  .medical-owner-join-page {
+    max-width: 900px;
+  }
+
+  .medical-owner-form-container {
+    padding: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .medical-owner-join-page {
+    max-width: 1000px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .medical-owner-join-page {
+    max-width: 1200px;
+  }
+
+  .page-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .medical-owner-form-container {
+    padding: 60px;
+  }
+}
+</style>
+
+<script>
+function processMedicalOwnerJoin() {
+  var medicalName = document.getElementById('medicalName').value.trim();
+  if (!medicalName) {
+    alert('يرجى إدخال اسم المؤسسة');
+    return;
+  }
+
+  var medicalDescription = document.getElementById('medicalDescription').value.trim();
+  if (!medicalDescription) {
+    alert('يرجى إدخال وصف المؤسسة');
+    return;
+  }
+
+  var medicalCategory = document.getElementById('medicalCategory').value;
+  if (!medicalCategory) {
+    alert('يرجى اختيار تصنيف المؤسسة');
+    return;
+  }
+
+  var medicalLocation = document.getElementById('medicalLocation').value.trim();
+  if (!medicalLocation) {
+    alert('يرجى إدخال الموقع');
+    return;
+  }
+
+  var medicalPhone = document.getElementById('medicalPhone').value.trim();
+  if (!medicalPhone) {
+    alert('يرجى إدخال رقم الهاتف');
+    return;
+  }
+
+  var medicalEmail = document.getElementById('medicalEmail').value.trim();
+  if (!medicalEmail) {
+    alert('يرجى إدخال البريد الإلكتروني');
+    return;
+  }
+
+  // Simulate processing
+  var btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+  btn.disabled = true;
+
+  setTimeout(function() {
+    // Get existing array or create new one
+    var userMedical = JSON.parse(localStorage.getItem('userMedical') || '[]');
+
+    // Add new item to array
+    var newMedical = {
+      id: Date.now(),
+      name: medicalName,
+      description: medicalDescription,
+      category: medicalCategory,
+      location: medicalLocation,
+      phone: medicalPhone,
+      email: medicalEmail,
+      createdAt: new Date().toLocaleDateString('ar-SA'),
+      status: 'نشط'
+    };
+
+    userMedical.push(newMedical);
+    localStorage.setItem('userMedical', JSON.stringify(userMedical));
+
+    btn.innerHTML = '<i class="fas fa-check"></i> تأكيد الانضمام';
+    btn.disabled = false;
+
+    var message = 'تم التسجيل كامتلاك مؤسسة صحية بنجاح!\n\n';
+    message += 'الانضمام مجاني بالكامل\n\n';
+    message += 'يمكنك الآن إدارة مؤسستك من صفحة لوحاتي.';
+
+    alert(message);
+
+    // Redirect to my dashboards
+    window.location.href = '/my-dashboards/';
+  }, 2000);
+}
+</script>
+{% endblock %}

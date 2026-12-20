@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المرافق والصيانة — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages/facilities-maintenance.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">إدارة المرافق والصيانة</h1>
+          <p class="page-header__subtitle">تتبع حالة المرافق وإدارة طلبات الصيانة وجدولتها</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">تصدير التقرير</button>
+          <button class="btn btn--primary" id="btn-create-request">طلب صيانة جديد</button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي المرافق</div>
+          <div class="kpi-card__value" id="stat-total-facilities">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">طلبات الصيانة</div>
+          <div class="kpi-card__value" id="stat-requests">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">قيد التنفيذ</div>
+          <div class="kpi-card__value" id="stat-in-progress">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">مكتملة</div>
+          <div class="kpi-card__value" id="stat-completed">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">عالية الأولوية</div>
+          <div class="kpi-card__value" id="stat-high-priority">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">مخزون منخفض</div>
+          <div class="kpi-card__value" id="stat-low-stock">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="facilities-list">قائمة المرافق</button>
+        <button class="tab__button" data-tab="maintenance-requests">طلبات الصيانة</button>
+        <button class="tab__button" data-tab="maintenance-schedule">جدول الصيانة</button>
+        <button class="tab__button" data-tab="inventory">المخزون</button>
+      </div>
+
+      <!-- قائمة المرافق -->
+      <div class="tab-content tab-content--active" id="facilities-list">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="facility-search" class="form-input" placeholder="بحث في المرافق..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-facility-type" class="form-select">
+              <option value="">الكل</option>
+              <option value="classroom">فصل دراسي</option>
+              <option value="lab">مختبر</option>
+              <option value="office">مكتب</option>
+              <option value="bathroom">دورة مياه</option>
+              <option value="gym">صالة رياضية</option>
+              <option value="cafeteria">مطعم</option>
+              <option value="library">مكتبة</option>
+            </select>
+            <select id="filter-condition" class="form-select">
+              <option value="">الكل</option>
+              <option value="excellent">ممتاز</option>
+              <option value="good">جيد</option>
+              <option value="fair">متوسط</option>
+              <option value="poor">ضعيف</option>
+              <option value="critical">حرج</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>اسم المرفق</th>
+                <th>النوع</th>
+                <th>الموقع</th>
+                <th>الحالة</th>
+                <th>آخر صيانة</th>
+                <th>الصيانة القادمة</th>
+                <th>المسؤول</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="facilities-table-body">
+              <!-- سيتم تعبئة البيانات بواسطة JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- طلبات الصيانة -->
+      <div class="tab-content" id="maintenance-requests">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="request-search" class="form-input" placeholder="بحث في الطلبات..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-request-status" class="form-select">
+              <option value="">الكل</option>
+              <option value="pending">قيد الانتظار</option>
+              <option value="in-progress">قيد التنفيذ</option>
+              <option value="completed">مكتمل</option>
+              <option value="cancelled">ملغي</option>
+            </select>
+            <select id="filter-priority" class="form-select">
+              <option value="">الكل</option>
+              <option value="high">عالية</option>
+              <option value="medium">متوسطة</option>
+              <option value="low">منخفضة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>المرفق</th>
+                <th>نوع المشكلة</th>
+                <th>الأولوية</th>
+                <th>الحالة</th>
+                <th>تاريخ الطلب</th>
+                <th>الفني المسؤول</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="requests-table-body">
+              <!-- سيتم تعبئة البيانات بواسطة JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- جدول الصيانة -->
+      <div class="tab-content" id="maintenance-schedule">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="schedule-search" class="form-input" placeholder="بحث في الجدول..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-schedule-status" class="form-select">
+              <option value="">الكل</option>
+              <option value="upcoming">قادمة</option>
+              <option value="today">اليوم</option>
+              <option value="overdue">متأخرة</option>
+              <option value="completed">مكتملة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>المرفق</th>
+                <th>نوع الصيانة</th>
+                <th>الفني</th>
+                <th>التاريخ</th>
+                <th>الوقت</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body">
+              <!-- سيتم تعبئة البيانات بواسطة JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- المخزون -->
+      <div class="tab-content" id="inventory">
+        <div class="page-toolbar">
+          <div class="page-toolbar__actions">
+            <button class="btn btn--primary" id="btn-add-inventory">إضافة مادة</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__body" id="inventory-list">
+            <!-- سيتم تعبئة البيانات بواسطة JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/facilities-maintenance.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof FacilitiesMaintenance !== 'undefined') {
+        FacilitiesMaintenance.init();
+      }
+    });
+  </script>
+</body>
+</html>
+

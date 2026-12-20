@@ -1,0 +1,262 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}إحصائيات متقدمة - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-bar"></i> إحصائيات متقدمة</h2>
+    <span class="text-muted">{{ this_month|date:"F Y" }}</span>
+</div>
+
+<!-- إحصائيات المستخدمين -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-user"></i> إحصائيات العمر</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ user_age_stats.avg_age|floatformat:1 }}</h3>
+                            <small class="text-muted">المتوسط</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ user_age_stats.max_age }}</h3>
+                            <small class="text-muted">الأقصى</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-warning">{{ user_age_stats.min_age }}</h3>
+                            <small class="text-muted">الأدنى</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-weight"></i> إحصائيات الوزن</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ user_weight_stats.avg_weight|floatformat:1 }}</h3>
+                            <small class="text-muted">المتوسط (كجم)</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ user_weight_stats.max_weight }}</h3>
+                            <small class="text-muted">الأقصى (كجم)</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h3 class="text-warning">{{ user_weight_stats.min_weight }}</h3>
+                            <small class="text-muted">الأدنى (كجم)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أفضل المتدربين والمدربين -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-trophy"></i> أفضل 5 متدربين بالحضور</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for user in top_attendees %}
+                    <li class="list-group-item bg-dark text-white border-secondary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>{{ user.username }}</span>
+                            <span class="badge bg-primary">{{ user.attendance_count }} حضور</span>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-dark text-white border-secondary">لا توجد بيانات</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-star"></i> أفضل 5 مدربين بالتقييم</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for trainer in top_trainers %}
+                    <li class="list-group-item bg-dark text-white border-secondary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>{{ trainer.user.username }}</span>
+                            <span class="badge bg-warning text-dark">{{ trainer.rating|floatformat:1 }} <i class="fas fa-star"></i></span>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-dark text-white border-secondary">لا توجد بيانات</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- الأنشطة الرياضية الأكثر شعبية -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-running"></i> الأنشطة الرياضية الأكثر شعبية</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for sport in popular_sports %}
+                    <li class="list-group-item bg-dark text-white border-secondary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas {{ sport.icon }}"></i> {{ sport.name_ar }}</span>
+                            <span class="badge bg-info">{{ sport.user_count }} مستخدم</span>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-dark text-white border-secondary">لا توجد بيانات</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-coins"></i> إحصائيات الاشتراكات</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="text-center p-3">
+                            <h3 class="text-success">{{ total_active_subscriptions }}</h3>
+                            <small class="text-muted">اشتراكات نشطة</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3">
+                            <h3 class="text-primary">{{ avg_payment_amount|floatformat:0 }}</h3>
+                            <small class="text-muted">متوسط الدفعة (د.ع)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- رسوم بيانية -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> الحضور الشهري</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-dark mb-3">
+            <div class="card-header bg-dark">
+                <h5 class="mb-0"><i class="fas fa-chart-area"></i> الإيرادات الشهرية</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// رسم بياني للحضور
+const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+new Chart(attendanceCtx, {
+    type: 'line',
+    data: {
+        labels: [{% for item in monthly_attendance %}'{{ item.date|date:"d/m" }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'عدد الحضور',
+            data: [{% for item in monthly_attendance %}{{ item.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#fff' }
+            }
+        },
+        scales: {
+            y: {
+                ticks: { color: '#fff' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#fff' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+
+// رسم بياني للإيرادات
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revenueCtx, {
+    type: 'bar',
+    data: {
+        labels: [{% for item in monthly_revenue %}'{{ item.payment_date|date:"d/m" }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'الإيرادات (د.ع)',
+            data: [{% for item in monthly_revenue %}{{ item.total }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+            borderColor: 'rgb(54, 162, 235)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: { color: '#fff' }
+            }
+        },
+        scales: {
+            y: {
+                ticks: { color: '#fff' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#fff' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

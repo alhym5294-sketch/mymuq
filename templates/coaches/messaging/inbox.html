@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+صندوق الوارد - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        margin: 5px;
+        background: #e8e8e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+    }
+    .btn:hover {
+        background: #d8d8d8;
+    }
+    .message-list {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .message-item {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+    }
+    .message-item:hover {
+        background: #f8f9fa;
+    }
+    .message-item.unread {
+        background: #fff3cd;
+        border-right: 4px solid #e8e8e8;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-inbox"></i> صندوق الوارد</h1>
+        {% if unread_count > 0 %}
+            <p>{{ unread_count }} رسالة غير مقروءة</p>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <a href="{% url 'coaches:compose_message' %}" class="btn">
+            <i class="fas fa-plus"></i> رسالة جديدة
+        </a>
+        <a href="{% url 'coaches:sent_messages' %}" class="btn">
+            <i class="fas fa-paper-plane"></i> الرسائل المرسلة
+        </a>
+        <a href="{% url 'coaches:dashboard' %}" class="btn">
+            <i class="fas fa-arrow-right"></i> العودة للوحة التحكم
+        </a>
+    </div>
+
+    <div class="message-list">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="message-item {% if not message.is_read %}unread{% endif %}" onclick="window.location.href='/coaches/messages/{{ message.id }}/'">
+                <h4>{{ message.subject }}</h4>
+                <p><strong>من:</strong> {{ message.sender.username }}</p>
+                <p>{{ message.content|truncatewords:15 }}</p>
+                <small><i class="fas fa-clock"></i> {{ message.created_at|date:"Y-m-d H:i" }}</small>
+                {% if not message.is_read %}
+                    <span style="background: #e8e8e8; color: white; padding: 2px 8px; border-radius: 3px; font-size: 0.8rem;">غير مقروءة</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h3>لا توجد رسائل في صندوق الوارد</h3>
+                <p>لم تتلق أي رسائل بعد.</p>
+                <a href="{% url 'coaches:compose_message' %}" class="btn">
+                    <i class="fas fa-plus"></i> إرسال رسالة جديدة
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if messages.has_other_pages %}
+    <div style="text-align: center; margin-top: 30px;">
+        {% if messages.has_previous %}
+            <a href="?page={{ messages.previous_page_number }}" class="btn">
+                <i class="fas fa-chevron-right"></i> السابق
+            </a>
+        {% endif %}
+        
+        <span style="margin: 0 15px;">
+            الصفحة {{ messages.number }} من {{ messages.paginator.num_pages }}
+        </span>
+        
+        {% if messages.has_next %}
+            <a href="?page={{ messages.next_page_number }}" class="btn">
+                التالي <i class="fas fa-chevron-left"></i>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

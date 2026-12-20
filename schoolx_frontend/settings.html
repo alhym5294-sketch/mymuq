@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإعدادات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header"><div><h1 class="page-header__title" data-i18n="nav.settings"></h1>
+      <p class="page-header__subtitle" data-i18n="settings.sub"></p></div></div>
+      <div class="card" data-tabs><div class="card__body"><div class="tabs">
+        <div class="tabs__list">
+          <button class="tabs__tab tabs__tab--active" data-tab="school" data-i18n="settings.school"></button>
+          <button class="tabs__tab" data-tab="loc" data-i18n="settings.localization"></button>
+          <button class="tabs__tab" data-tab="notif" data-i18n="settings.notifications"></button>
+        </div>
+        <div class="tabs__panel tabs__panel--active" data-panel="school">
+          <form id="settings-form">
+            <div class="form-group"><label class="form-label" for="set-school-name" data-i18n="settings.schoolName"></label>
+            <input class="form-input" id="set-school-name" name="schoolName" value="مدرسة بغداد الدولية" /></div>
+            <div class="form-group"><label class="form-label" for="set-address" data-i18n="profile.address"></label>
+            <input class="form-input" id="set-address" name="address" value="الكرادة، بغداد، العراق" /></div>
+            <div class="form-group"><label class="form-label" for="set-phone" data-i18n="students.phone"></label>
+            <input class="form-input" id="set-phone" name="phone" dir="rtl" value="0770 000 1111" /></div>
+            <button class="btn btn--primary" type="submit" data-i18n="common.save"></button>
+          </form>
+        </div>
+        <div class="tabs__panel" data-panel="loc">
+          <div class="form-group"><label class="form-label" for="set-language" data-i18n="settings.defaultLang"></label>
+          <select class="form-select" id="set-language" name="language"><option value="ar" data-i18n="common.arabic" selected></option><option value="en" data-i18n="settings.english"></option></select></div>
+          <div class="form-group"><label class="form-label" data-i18n="settings.currency"></label>
+          <input class="form-input" value="د.ع" readonly /></div>
+        </div>
+        <div class="tabs__panel" data-panel="notif">
+          <label class="form-switch mb-4"><input type="checkbox" id="set-email-notif" class="form-switch__input" checked /><span class="form-switch__track"></span>
+          <span data-i18n="settings.emailNotif"></span></label>
+          <label class="form-switch"><input type="checkbox" id="set-sms-notif" class="form-switch__input" checked /><span class="form-switch__track"></span>
+          <span data-i18n="settings.smsNotif"></span></label>
+        </div>
+      </div></div></div>
+
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/list-helper.js"></script>
+  <script src="js/components/shell.js"></script>
+
+  <script src="js/pages/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'settings', requireAuth: true, shell: true, activeNav: 'settings', breadcrumbs: [{"label":"nav.settings"}] });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}رسائلي — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .chats-page{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+  .chats-page h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0 0 16px}
+  .conv-card{display:flex;align-items:center;gap:12px;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:inherit;transition:box-shadow .15s}
+  .conv-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.07)}
+  .conv-card.pinned{border-color:#FF7A00;background:#FFF8F0}
+  .conv-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0;overflow:hidden;position:relative}
+  .conv-av img{width:100%;height:100%;object-fit:cover}
+  .conv-av .dot{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--card-bg,#fff)}
+  .conv-body{flex:1;min-width:0}
+  .conv-body b{font-size:14.5px;color:var(--text,#222);display:block}
+  .conv-body small{font-size:12px;color:var(--text-muted,#888);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .conv-side{text-align:left;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .conv-side time{font-size:11px;color:var(--text-muted,#aaa);display:block}
+  .conv-unread{background:#e0245e;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+  .conv-flags{display:flex;gap:4px}
+  .conv-flag{background:none;border:1px solid var(--border,#ddd);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0}
+  .conv-flag:hover{background:var(--bg-alt,#eee)}
+  .conv-flag.on{border-color:#FF7A00;color:#FF7A00}
+  .chats-empty{text-align:center;color:var(--text-muted,#999);padding:60px 20px;font-size:15px}
+  .chats-archived-btn{display:block;margin:18px auto 0;background:none;border:1px dashed var(--border,#ccc);border-radius:10px;padding:8px 18px;font-size:13px;color:var(--text-muted,#888);cursor:pointer;font-family:inherit}
+  .arch-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}
+  .arch-modal.open{display:flex}
+  .arch-card{background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(420px,94vw);max-height:70vh;overflow-y:auto}
+  .arch-card h3{margin:0 0 12px;font-size:16px;color:var(--text,#222)}
+  .arch-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border,#eee)}
+  .arch-item b{flex:1;font-size:14px;color:var(--text,#333)}
+  .arch-item button{background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;color:#FF7A00}
+</style>
+
+<div class="chats-page">
+  <h1>💬 رسائلي</h1>
+  <input type="text" id="chatSearch" placeholder="🔍 ابحث في الرسائل..." style="width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid var(--border,#ddd);border-radius:12px;font-family:inherit;font-size:14px;margin-bottom:14px;background:var(--card-bg,#fff);color:var(--text,#222)">
+  <div id="searchResults" style="display:none"></div>
+  <div id="convsList"><div class="chats-empty">جارٍ التحميل...</div></div>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+    <button type="button" class="chats-archived-btn" id="archivedBtn" style="margin:0">📦 المحادثات المؤرشفة</button>
+    <button type="button" class="chats-archived-btn" id="readAllBtn" style="margin:0">✓ تعليم الكل كمقروء</button>
+  </div>
+</div>
+
+<div class="arch-modal" id="archModal">
+  <div class="arch-card">
+    <h3>📦 المحادثات المؤرشفة</h3>
+    <div id="archList"><div style="text-align:center;color:var(--text-muted,#999);padding:20px">جارٍ التحميل...</div></div>
+    <div style="text-align:left;margin-top:14px"><button type="button" onclick="document.getElementById('archModal').classList.remove('open')" style="background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:7px 16px;cursor:pointer;font-family:inherit">إغلاق</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CSRF=(document.querySelector('meta[name="csrf-token"]')||{}).content||'';
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function timeAgo(iso){
+    var diff=(Date.now()-new Date(iso).getTime())/1000;
+    if(diff<60)return'الآن';if(diff<3600)return Math.floor(diff/60)+' د';
+    if(diff<86400)return Math.floor(diff/3600)+' س';if(diff<604800)return Math.floor(diff/86400)+' يوم';
+    return new Date(iso).toLocaleDateString('ar');
+  }
+  function flag(uid,flag,val){
+    return fetch('/api/chat/'+uid+'/'+flag+'/',{method:'POST',credentials:'same-origin',
+      headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json'},
+      body:JSON.stringify({value:val})});
+  }
+  function load(){
+    fetch('/api/chat/inbox/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      var box=document.getElementById('convsList');
+      if(!d.success||!d.conversations.length){box.innerHTML='<div class="chats-empty">لا محادثات بعد — ابدأ بمراسلة أحد من ملفه الشخصي 💬</div>';return;}
+      box.innerHTML=d.conversations.map(function(c){
+        var u=c.partner;
+        return '<div class="conv-card'+(c.is_pinned?' pinned':'')+'">'
+          +'<a href="/chat/'+u.id+'/' style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit">'
+          +'<div class="conv-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc((u.display_name||'?')[0]))+(u.is_online?'<span class="dot"></span>':'')+'</div>'
+          +'<div class="conv-body"><b>'+(c.is_pinned?'📌 ':'')+(c.notify_muted?'🔇 ':'')+esc(u.display_name)+'</b><small>'+(c.is_mine?'أنت: ':'')+esc(c.last_message)+'</small></div></a>'
+          +'<div class="conv-side"><time>'+timeAgo(c.last_at)+'</time>'
+          +(c.unread_count?'<span class="conv-unread">'+c.unread_count+'</span>':'')
+          +'<div class="conv-flags">'
+          +'<button type="button" class="conv-flag'+(c.is_pinned?' on':'')+'" data-uid="'+u.id+'" data-flag="pin" data-val="'+(c.is_pinned?'0':'1')+'" title="تثبيت">📌</button>'
+          +'<button type="button" class="conv-flag" data-uid="'+u.id+'" data-flag="archive" data-val="1" title="أرشفة">📦</button>'
+          +'<button type="button" class="conv-flag conv-unread-btn" data-uid="'+u.id+'" title="وضع غير مقروء">✉️</button>'
+          +'<button type="button" class="conv-flag conv-mute-btn'+(c.notify_muted?' on':'')+'" data-uid="'+u.id+'" title="كتم إشعارات المحادثة">🔇</button>'
+          +'</div></div></div>';
+      }).join('');
+      box.querySelectorAll('.conv-flag').forEach(function(b){
+        b.onclick=function(){flag(b.dataset.uid,b.dataset.flag,b.dataset.val==='1').then(load);};
+      });
+      box.querySelectorAll('.conv-unread-btn').forEach(function(b){
+        b.onclick=function(e){
+          e.preventDefault();e.stopPropagation();
+          fetch('/api/chat/'+b.dataset.uid+'/unread/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(r){return r.json();}).then(function(d){if(d.success)load();}).catch(function(){});
+        };
+      });
+      box.querySelectorAll('.conv-mute-btn').forEach(function(b){
+        b.onclick=function(e){
+          e.preventDefault();e.stopPropagation();
+          fetch('/api/chat/'+b.dataset.uid+'/notify-mute/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(r){return r.json();}).then(function(d){if(d.success)load();}).catch(function(){});
+        };
+      });
+    }).catch(function(){
+      document.getElementById('convsList').innerHTML='<div class="chats-empty">تعذّر التحميل</div>';
+    });
+  }
+  document.getElementById('archivedBtn').onclick=function(){
+    document.getElementById('archModal').classList.add('open');
+    var list=document.getElementById('archList');
+    list.innerHTML='<div style="text-align:center;color:var(--text-muted,#999);padding:20px">جارٍ التحميل...</div>';
+    // نجلب المحادثات المؤرشفة عبر inbox مؤقت — نستخدم نفس الـ API مع ?archived=1
+    fetch('/api/chat/inbox/?archived=1',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      var items=(d.conversations||[]);
+      if(!items.length){list.innerHTML='<div style="text-align:center;color:var(--text-muted,#999);padding:20px">لا محادثات مؤرشفة</div>';return;}
+      list.innerHTML=items.map(function(c){
+        var u=c.partner;
+        return '<div class="arch-item"><b>'+esc(u.display_name)+'</b><span style="font-size:12px;color:var(--text-muted,#888)">'+esc((c.last_message||'').slice(0,40))+'</span>'
+          +'<button type="button" data-uid="'+u.id+'">إلغاء الأرشفة</button></div>';
+      }).join('');
+      list.querySelectorAll('button[data-uid]').forEach(function(b){
+        b.onclick=function(){flag(b.dataset.uid,'archive',false).then(function(){document.getElementById('archModal').classList.remove('open');load();});};
+      });
+    }).catch(function(){list.innerHTML='<div style="text-align:center;color:var(--text-muted,#999);padding:20px">تعذّر التحميل</div>';});
+  };
+  // البحث في كل المحادثات
+  var sInput=document.getElementById('chatSearch');
+  var sTimer=null;
+  sInput.addEventListener('input',function(){
+    clearTimeout(sTimer);
+    var q=this.value.trim();
+    if(q.length<2){document.getElementById('searchResults').style.display='none';document.getElementById('convsList').style.display='';return;}
+    sTimer=setTimeout(function(){
+      fetch('/api/chat/search/?q='+encodeURIComponent(q),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+        var box=document.getElementById('searchResults');
+        if(!d.success||!d.conversations.length){box.style.display='';box.innerHTML='<div class="chats-empty">لا نتائج لـ «'+esc(q)+'»</div>';document.getElementById('convsList').style.display='none';return;}
+        document.getElementById('convsList').style.display='none';
+        box.style.display='';
+        box.innerHTML='<div style="font-size:12px;color:var(--text-muted,#888);margin-bottom:8px">'+d.conversations.length+' محادثة تطابق «'+esc(q)+'»</div>'+d.conversations.map(function(c){
+          var u=c.partner;
+          return '<a class="conv-card" href="/chat/'+u.id+'/" style="text-decoration:none;color:inherit">'
+            +'<div class="conv-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'">':esc((u.display_name||'?')[0]))+'</div>'
+            +'<div class="conv-body"><b>'+esc(u.display_name)+'</b><small>'+esc(c.snippet)+'</small></div>'
+            +'<div class="conv-side"><span class="conv-unread" style="background:var(--bg-alt,#eee);color:var(--text-muted,#888)">'+c.match_count+'</span></div></a>';
+        }).join('');
+      }).catch(function(){});
+    },400);
+  });
+  document.getElementById('readAllBtn').onclick=function(){
+    fetch('/api/chat/read-all/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){load();}
+      }).catch(function(){});
+  };
+  load();
+  setInterval(load,15000);
+})();
+</script>
+{% endblock %}

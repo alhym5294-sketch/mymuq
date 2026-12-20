@@ -1,0 +1,191 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}تفاصيل المستخدم - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user"></i> تفاصيل المستخدم</h2>
+    <a href="{% url 'admin_panel:users_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> العودة
+    </a>
+</div>
+
+<!-- User Info -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> المعلومات الأساسية</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>اسم المستخدم:</th>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>الاسم الكامل:</th>
+                        <td>{{ user.full_name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>البريد الإلكتروني:</th>
+                        <td>{{ user.email|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>الهاتف:</th>
+                        <td>{{ user.phone|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>نوع الحساب:</th>
+                        <td>
+                            <span class="badge {% if user.account_type == 'trainer' %}bg-success{% else %}bg-primary{% endif %}">
+                                {{ user.get_account_type_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>الحالة:</th>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                            {% else %}
+                            <span class="badge bg-danger">غير نشط</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>الجنسية:</th>
+                        <td>{{ user.get_country_display }}</td>
+                    </tr>
+                    <tr>
+                        <th>المحافظة:</th>
+                        <td>{{ user.governorate|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>تاريخ الإنشاء:</th>
+                        <td>{{ user.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-id-card"></i> معلومات إضافية</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>رقم المتدرب:</th>
+                        <td>{{ user.trainee_id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>رقم العضوية:</th>
+                        <td>{{ user.membership_number|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>العضو نشط:</th>
+                        <td>
+                            {% if user.is_active_member %}
+                            <span class="badge bg-success">نعم</span>
+                            {% else %}
+                            <span class="badge bg-danger">لا</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>العمر:</th>
+                        <td>{{ user.age|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>الوزن:</th>
+                        <td>{{ user.weight|default:"-" }} كجم</td>
+                    </tr>
+                    <tr>
+                        <th>الطول:</th>
+                        <td>{{ user.height|default:"-" }} سم</td>
+                    </tr>
+                    <tr>
+                        <th>الهدف:</th>
+                        <td>{{ user.get_goal_display|default:"-" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.account_type == 'trainee' %}
+<!-- Subscriptions -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-id-card"></i> الاشتراكات</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>نوع الاشتراك</th>
+                        <th>السعر</th>
+                        <th>المدفوع</th>
+                        <th>الحالة</th>
+                        <th>تاريخ البدء</th>
+                        <th>تاريخ الانتهاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subscription in subscriptions %}
+                    <tr>
+                        <td>{{ subscription.get_plan_type_display }}</td>
+                        <td>{{ subscription.price|floatformat:0 }} د.ع</td>
+                        <td>{{ subscription.paid_amount|floatformat:0 }} د.ع</td>
+                        <td>
+                            {% if subscription.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                            {% else %}
+                            <span class="badge bg-danger">منتهي</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ subscription.start_date|date:"Y-m-d" }}</td>
+                        <td>{{ subscription.end_date|date:"Y-m-d"|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">لا يوجد اشتراكات</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user.account_type == 'trainer' and trainer_profile %}
+<!-- Trainer Profile -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-chalkboard-teacher"></i> ملف المدرب</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <tr>
+                <th>التخصص:</th>
+                <td>{{ trainer_profile.specialty }}</td>
+            </tr>
+            <tr>
+                <th>سنوات الخبرة:</th>
+                <td>{{ trainer_profile.experience_years }}</td>
+            </tr>
+            <tr>
+                <th>النبذة:</th>
+                <td>{{ trainer_profile.bio|default:"-" }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

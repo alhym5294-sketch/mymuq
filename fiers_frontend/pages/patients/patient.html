@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | المريض</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/modern-design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/animations-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-patient-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/page-patient.css" />
+  <link rel="stylesheet" href="../../assets/css/page-patient-modern.css" />
+</head>
+<body class="patient-theme" data-page="patient">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل | المريض</div>
+    <nav>
+      <a href="../../index.html">الرئيسية</a>
+      <button id="logout" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+  <main class="container animate-in">
+    <!-- Modern Dashboard Header with Hero -->
+    <section class="dashboard-hero">
+      <div class="hero-content">
+        <h1 class="dashboard-title">مرحباً بك في منصة المستقبل الطبية</h1>
+        <p class="dashboard-subtitle">إدارة صحتك وحجز مواعيدك الطبية بكل سهولة وأمان</p>
+      </div>
+      <div class="hero-image">
+        <img src="../../assets/img/patient-dashboard-hero.svg" alt="لوحة تحكم المريض الحديثة" />
+      </div>
+    </section>
+
+    <!-- Stats band -->
+    <section class="stats-band" id="patientStats">
+      <div class="stat-item"><div class="stat-val" id="stBookings">0</div><div class="stat-label">الحجوزات</div></div>
+      <div class="stat-item"><div class="stat-val" id="stRequests">0</div><div class="stat-label">الطلبات</div></div>
+      <div class="stat-item"><div class="stat-val" id="stCompleted">0</div><div class="stat-label">مكتملة</div></div>
+      <div class="stat-item"><div class="stat-val" id="stUpcoming">0</div><div class="stat-label">مواعيد قادمة</div></div>
+      <div class="stat-item"><div class="stat-val" id="stFees">0</div><div class="stat-label">مستحقات (د.ع)</div></div>
+    </section>
+
+    <!-- Notifications -->
+    <section class="card premium-card" id="notificationsCard" style="margin-bottom:24px; display:none;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">🔔 إشعارات <span id="notifCount" class="badge new"></span></h2>
+          <p class="card-subtitle">طلبات ومواعيد تم إنجازها من الكوادر</p>
+        </div>
+      </div>
+      <ul id="notificationsList" style="list-style:none; padding:0; margin:16px 0 0; display:grid; gap:10px;"></ul>
+    </section>
+
+    <!-- Personal Info Card -->
+    <section class="card premium-card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">👤 ملفك الشخصي</h2>
+          <p class="card-subtitle">معلوماتك الأساسية والآمنة</p>
+        </div>
+        <button type="button" id="togglePersonalInfo" class="btn small primary">عرض التفاصيل</button>
+      </div>
+      <div id="personalInfoCard" data-hidden="true" style="display:none; margin-top:16px;">
+        <div class="info-grid">
+          <div class="info-item">
+            <label class="info-label">الاسم الكامل</label>
+            <input type="text" id="piName" readonly class="info-input" />
+          </div>
+          <div class="info-item">
+            <label class="info-label">الرقم الوطني</label>
+            <input type="text" id="piIdNumber" readonly class="info-input" />
+          </div>
+          <div class="info-item">
+            <label class="info-label">اسم المستخدم</label>
+            <input type="text" id="piUsername" readonly class="info-input" />
+          </div>
+          <div class="info-item">
+            <label class="info-label">الدولة</label>
+            <input type="text" id="piCountry" readonly class="info-input" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cadre Selection Section -->
+    <section class="card premium-card" style="margin-bottom:24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+      <div class="card-header" style="color: white;">
+        <div class="header-content">
+          <h2 class="card-title" style="color: white;">🏥 اختر النقابة المتخصصة</h2>
+          <p class="card-subtitle" style="color: rgba(255,255,255,0.9);">تصفح جميع النقابات واختر الموظف المناسب</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <p style="color: rgba(255,255,255,0.95); font-size: 14px; margin-bottom: 16px;">
+          انتقل إلى صفحة النقابة المتخصصة لاختيار موظف وإرسال طلبك الطبي مباشرة
+        </p>
+        <a href="cadre-selector.html" class="btn primary" style="display: inline-block; background: white; color: #667eea; font-weight: 600; padding: 12px 32px; text-decoration: none;">🔍 تصفح النقابات</a>
+      </div>
+    </section>
+
+    <!-- Bookings Section with Image -->
+    <section class="card premium-card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">📅 حجز موعد طبي</h2>
+          <p class="card-subtitle">اختر التخصص والموعد المناسب لك</p>
+        </div>
+        <img src="../../assets/img/booking-illustration.svg" alt="حجز موعد" class="card-icon-large" />
+      </div>
+      <div style="margin-top:16px;">
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+        اختر نوع الكادر وأدخل تفاصيل الحجز ورقم الطبيب السري (PIN) ليصل الحجز مباشرة إلى الكادر المختص
+      </p>
+      <form id="bookingForm" class="form">
+        <div class="field">
+          <label>نوع الكادر</label>
+          <select id="bookingUnion" required>
+            <option value="doctors">كادر الأطباء</option>
+            <option value="pharmacy">كادر الصيدلة</option>
+            <option value="radiology">كادر الأشعة</option>
+            <option value="nursing">كادر التمريض</option>
+            <option value="physio">كادر العلاج الطبيعي</option>
+            <option value="ambulance">كادر الإسعاف</option>
+            <option value="labs">كادر التحليلات</option>
+            <option value="clinics">كادر المستوصفات</option>
+            <option value="hospitals">كادر المستشفيات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>تفاصيل الحجز / الحالة</label>
+          <textarea id="bookingDetails" rows="3" placeholder="اكتب سبب الحجز أو تفاصيل الحالة..." required></textarea>
+        </div>
+        <div id="medicationsSection" class="field-group" style="display:none;">
+          <label>أسماء الأدوية</label>
+          <div id="medicationsContainer" style="display:grid; gap:8px; margin-top:8px;"></div>
+          <button type="button" class="btn secondary" id="addMedication">إضافة دواء</button>
+        </div>
+        <div id="locationSection" class="field-group" style="display:none;">
+          <label>موقع المريض عبر GPS</label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn info" id="captureLocation">تحديد موقع المريض</button>
+            <button type="button" class="btn primary" id="submitAmbulanceAfterLocation" style="display:none;">إرسال الطلب الآن</button>
+            <span id="locationStatus" style="color: var(--muted);"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>رقم الطبيب السري (PIN)</label>
+          <input type="text" id="bookingPin" placeholder="أدخل رقم الطبيب السري (PIN)" required />
+        </div>
+        <div class="field">
+          <label>⚡ أولوية الطلب</label>
+          <select id="bookingPriority">
+            <option value="normal" selected>عادية</option>
+            <option value="high">عالية</option>
+            <option value="urgent">طارئة — حالة طوارئ قصوى</option>
+          </select>
+        </div>
+        <div class="grid two">
+          <div class="field">
+            <label>📅 تاريخ الموعد (اختياري)</label>
+            <input type="date" id="bookingDate" />
+          </div>
+          <div class="field">
+            <label>🕐 وقت الموعد (اختياري)</label>
+            <input type="time" id="bookingTime" />
+          </div>
+        </div>
+        <button type="submit" class="btn primary">📅 حجز الموعد</button>
+        <p class="note" id="bookingNote"></p>
+      </form>
+      <div style="margin-top:16px;">
+        <h3 class="section-subtitle">قائمة الحجوزات النشطة</h3>
+        <p id="bookingsEmpty" style="color: var(--muted); font-size: 14px;">لا توجد حجوزات مسجلة حتى الآن</p>
+        <ul id="bookingsList" style="list-style:none; padding:0; margin:0; display:grid; gap:12px;"></ul>
+      </div>
+      </div>
+    </section>
+
+    <!-- Symptom report to a specific specialist -->
+    <section class="card premium-card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">🩺 أرسل حالتك الطبية</h2>
+          <p class="card-subtitle">وصف الأعراض يصل مباشرة للكادر المتخصص برقمه السري، بدون انتظار موعد</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <form id="symptomForm" class="form">
+          <div class="grid two">
+            <div class="field">
+              <label>رقم الكادر السري (PIN)</label>
+              <input type="text" id="symPin" placeholder="6 أرقام" maxlength="6" required />
+            </div>
+            <div class="field">
+              <label>درجة الخطورة</label>
+              <select id="symSeverity">
+                <option value="normal">عادية</option>
+                <option value="high">عالية ⚡</option>
+                <option value="urgent">طارئة 🚨</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>وصف الأعراض</label>
+            <textarea id="symText" rows="3" placeholder="متى بدأت؟ أين الألم؟ هل هناك حرارة أو أدوية تُستخدم؟" required></textarea>
+          </div>
+          <button type="submit" class="btn primary">📨 إرسال الحالة</button>
+          <p class="note" id="symNote"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- All requests tracker: symptoms, bookings, referrals -->
+    <section class="card premium-card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">🧾 طلباتي وإحالاتي</h2>
+          <p class="card-subtitle">متابعة كل ما أرسلته: طلبات الأعراض، الحجوزات، والإحالات بين النقابات</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <p id="myRequestsEmpty" style="color: var(--muted); font-size: 14px;">لم ترسل أي طلبات بعد</p>
+        <ul id="myRequestsList" style="list-style:none; padding:0; margin:0; display:grid; gap:12px;"></ul>
+      </div>
+    </section>
+
+    <!-- Appointments Calendar -->
+    <section class="card premium-card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">🗓️ تقويم مواعيدي</h2>
+          <p class="card-subtitle">المواعيد القادمة حسب التاريخ المحدد في الحجز</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="calPrev" class="btn small dark">→</button>
+          <button type="button" id="calNext" class="btn small dark">←</button>
+        </div>
+      </div>
+      <div id="calMonthLabel" style="text-align:center;font-weight:700;margin:12px 0;"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="calDayDetail" style="margin-top:14px;color:var(--muted);font-size:14px;"></div>
+    </section>
+
+    <!-- Health Records Section with Image -->
+    <section class="card premium-card">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">📋 السجل الصحي الشامل</h2>
+          <p class="card-subtitle">جميع تقاريرك الطبية في مكان واحد آمن</p>
+        </div>
+        <a href="patient-health.html" class="btn small primary">عرض صحة المريض</a>
+        <img src="../../assets/img/health-records-illustration.svg" alt="السجل الصحي" class="card-icon-large" />
+      </div>
+      <div style="margin-top:16px;">
+        <div class="records-controls">
+          <label class="sort-label" data-i18n="sortLabel">ترتيب حسب:</label>
+          <select id="recordSort" class="sort-select">
+            <option value="desc" data-i18n="newest">الأحدث أولاً</option>
+            <option value="asc" data-i18n="oldest">الأقدم أولاً</option>
+          </select>
+          <button type="button" id="exportRecordsCsv" class="btn small primary">⬇️ تصدير CSV</button>
+          <button type="button" id="printReportBtn" class="btn small info">🖨️ طباعة / PDF</button>
+        </div>
+      </div>
+      <table class="table" id="recordsTable">
+        <thead>
+          <tr>
+            <th>📅 التاريخ</th>
+            <th>🔍 التشخيص</th>
+            <th>💊 العلاج</th>
+            <th>🧪 الفحوصات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/patient.js"></script>
+  <script src="../../assets/js/patient-appointments.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+</body>
+</html>

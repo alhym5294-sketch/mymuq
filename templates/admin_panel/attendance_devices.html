@@ -1,0 +1,78 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}أجهزة الحضور - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-server"></i> أجهزة الحضور</h2>
+    <div>
+        <a href="{% url 'admin_panel:smart_attendance' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right"></i> العودة
+        </a>
+        <a href="{% url 'admin_panel:attendance_device_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> إضافة جهاز
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if devices %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>النوع</th>
+                        <th>الرقم التسلسلي</th>
+                        <th>الموقع</th>
+                        <th>عنوان IP</th>
+                        <th>الحالة</th>
+                        <th>آخر نبض</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for device in devices %}
+                    <tr>
+                        <td>{{ device.name }}</td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="fas {% if device.device_type == 'qr_scanner' %}fa-qrcode{% elif device.device_type == 'face_recognition' %}fa-face-smile{% elif device.device_type == 'fingerprint' %}fa-fingerprint{% elif device.device_type == 'nfc' %}fa-wifi{% else %}fa-mobile-alt{% endif %}"></i>
+                                {{ device.get_device_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ device.serial_number|default:"-" }}</td>
+                        <td>{{ device.location|default:"-" }}</td>
+                        <td>{{ device.ip_address|default:"-" }}</td>
+                        <td>
+                            <span class="badge {% if device.status == 'active' %}bg-success{% elif device.status == 'offline' %}bg-danger{% elif device.status == 'maintenance' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ device.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ device.last_heartbeat|date:"Y-m-d H:i"|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'admin_panel:attendance_device_edit' device.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'admin_panel:attendance_device_delete' device.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('هل أنت متأكد من حذف هذا الجهاز؟')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-server fa-3x mb-3"></i>
+            <p>لا توجد أجهزة مسجلة</p>
+            <a href="{% url 'admin_panel:attendance_device_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إضافة جهاز جديد
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

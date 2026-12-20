@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="/admin/">{}</a> &rsaquo; <a href="/admin/ai/">AI</a> &rsaquo; أمثلة التدريب</div>
+{% endblock %}
+
+{% block content %}
+<h1>أمثلة التدريب — {{ page_title }}</h1>
+
+<form method="get" style="margin:12px 0;">
+  <label>الحالة: <input type="text" name="status" value="{{ status_filter }}"></label>
+  <label>النية: <input type="text" name="intent" value="{{ intent_filter }}"></label>
+  <button type="submit">تصفية</button>
+</form>
+
+<table class="table table-striped">
+  <thead><tr><th>النص</th><th>النية</th><th>الحالة</th></tr></thead>
+  <tbody>
+  {% for ex in examples %}
+  <tr><td>{{ ex.text|truncatechars:120 }}</td><td>{{ ex.detected_intent|default:ex.intent|default:'-' }}</td><td>{{ ex.status|default:'-' }}</td></tr>
+  {% empty %}
+  <tr><td colspan="3" class="text-muted">لا توجد أمثلة</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if examples.has_other_pages %}
+<div class="pagination">{% if examples.has_previous %}<a href="?page={{ examples.previous_page_number }}">السابق</a>{% endif %} صفحة {{ examples.number }} / {{ examples.paginator.num_pages }} {% if examples.has_next %}<a href="?page={{ examples.next_page_number }}">التالي</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

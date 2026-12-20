@@ -1,0 +1,52 @@
+{% extends 'properties/base.html' %}
+{% block title %}طلب تركيب حوض سمكي{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 760px; margin: 40px auto;">
+  <div class="form-card" style="padding: 30px;">
+    <h1 style="text-align:center; margin-bottom: 25px;">🐠 طلب تركيب حوض سمكي</h1>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div><label>الاسم الكامل *</label><input name="full_name" class="form-control" value="{{ request.user.get_full_name }}" required></div>
+        <div><label>رقم الهاتف *</label><input name="phone" class="form-control" required></div>
+        <div><label>البريد الإلكتروني</label><input type="email" name="email" class="form-control" value="{{ request.user.email }}"></div>
+        <div><label>المحافظة</label>
+          <select name="governorate" class="form-control">
+            <option value="">اختر</option>
+            {% for code, name in governorates %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div><label>المدينة / المنطقة</label><input name="city" class="form-control"></div>
+        <div><label>العنوان التفصيلي</label><input name="address" class="form-control"></div>
+        <div><label>نوع الحوض</label>
+          <select name="aquarium_type" class="form-control">
+            <option value="freshwater">ماء عذب</option><option value="saltwater">ماء مالح</option>
+            <option value="planted">حوض نباتات</option><option value="mixed">مختلط</option>
+          </select>
+        </div>
+        <div><label>الحجم</label>
+          <select name="size" class="form-control">
+            <option value="small">صغير (حتى 100 لتر)</option><option value="medium" selected>متوسط (100-300 لتر)</option>
+            <option value="large">كبير (300-700 لتر)</option><option value="xl">ضخم (+700 لتر)</option>
+          </select>
+        </div>
+        <div><label>التصميم</label>
+          <select name="style" class="form-control">
+            <option value="wall_mounted">حائطي</option><option value="floor_standing">أرضي</option>
+            <option value="tabletop">طاولة</option><option value="custom">حسب الطلب</option>
+          </select>
+        </div>
+        <div><label>الباقة</label>
+          <select name="package" class="form-control">
+            {% for pkg in packages %}<option value="{{ pkg.key }}">{{ pkg.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div><label>الميزانية المتوقعة (د.ع)</label><input type="number" name="budget" class="form-control" min="0"></div>
+        <div><label>التاريخ المفضل</label><input type="date" name="preferred_date" class="form-control" min="{{ today|date:'Y-m-d' }}"></div>
+      </div>
+      <div style="margin-top:14px;"><label>ملاحظات</label><textarea name="notes" class="form-control" rows="4" placeholder="صف المساحة أو أي تفاصيل إضافية..."></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px; padding:12px;">إرسال الطلب</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

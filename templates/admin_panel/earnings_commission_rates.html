@@ -1,0 +1,89 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}نسب العمولة - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-percent"></i> نسب عمولة المدربين</h2>
+    <a href="{% url 'admin_panel:earnings_records' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-coins"></i> سجل الأرباح
+    </a>
+</div>
+
+<div class="alert alert-warning">
+    <i class="fas fa-circle-exclamation"></i>
+    عمولة المدرب لا تُحسب إلا إذا كانت نسبة هذا النوع من الاشتراك معرّفة ومفعّلة —
+    المدفوعات السابقة لا تُعاد حسابها تلقائياً.
+</div>
+
+{% if missing_plans %}
+<div class="alert alert-secondary">
+    <i class="fas fa-info-circle"></i> أنواع بلا نسبة مفعّلة:
+    {% for value, label in missing_plans %}<span class="badge bg-secondary ms-1">{{ label }}</span>{% endfor %}
+</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">إضافة / تحديث نسبة</h5>
+        <form method="post" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-md-4">
+                <label class="form-label">نوع الاشتراك</label>
+                <select name="subscription_type" class="form-select" required>
+                    {% for value, label in plan_choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">النسبة (%)</label>
+                <input type="number" name="commission_rate" class="form-control" step="0.01"
+                       min="0.01" max="100" required placeholder="مثال: 20">
+            </div>
+            <div class="col-md-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="rate_active" checked>
+                    <label class="form-check-label" for="rate_active">مفعّل</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>النوع</th>
+                <th>النسبة</th>
+                <th>الحالة</th>
+                <th>آخر تحديث</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rate in rates %}
+            <tr>
+                <td>{{ rate.get_subscription_type_display }}</td>
+                <td>{{ rate.commission_rate }}%</td>
+                <td>
+                    {% if rate.is_active %}
+                    <span class="badge bg-success">مفعّل</span>
+                    {% else %}
+                    <span class="badge bg-secondary">معطّل</span>
+                    {% endif %}
+                </td>
+                <td>{{ rate.updated_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">لا توجد نسب عمولة معرّفة بعد</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاستبيانات والتصويت — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .survey-card {
+      background: var(--color-bg-subtle);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .survey-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .survey-card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .survey-card__title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .survey-card__meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .progress-bar__fill {
+      height: 100%;
+      background: var(--color-primary);
+      transition: width 0.3s ease;
+    }
+
+    .question-item {
+      background: var(--color-bg);
+      border-radius: 4px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .question-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: var(--color-bg-subtle);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+    }
+
+    .poll-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--color-bg-subtle);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    .poll-option:hover {
+      background: var(--color-bg);
+    }
+
+    .poll-option__bar {
+      flex: 1;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .poll-option__fill {
+      height: 100%;
+      background: var(--color-primary);
+      transition: width 0.3s ease;
+    }
+
+    .poll-option__percentage {
+      min-width: 50px;
+      text-align: left;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">الاستبيانات والتصويت</h1>
+          <p class="page-header__subtitle">نظام شامل لإنشاء وإدارة الاستبيانات والتصويت</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            تصدير
+          </button>
+          <button class="btn btn--primary" id="btn-create-survey">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            استبيان جديد
+          </button>
+          <button class="btn btn--primary" id="btn-create-poll">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            تصويت جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- الإحصائيات السريعة -->
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي الاستبيانات</div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">النشطة</div>
+          <div class="kpi-card__value" id="stat-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">الردود</div>
+          <div class="kpi-card__value" id="stat-responses">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">معدل الإكمال</div>
+          <div class="kpi-card__value" id="stat-completion">0%</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="surveys">الاستبيانات</button>
+        <button class="tab__button" data-tab="polls">التصويتات</button>
+        <button class="tab__button" data-tab="responses">الردود</button>
+        <button class="tab__button" data-tab="analytics">التحليلات</button>
+      </div>
+
+      <!-- الاستبيانات -->
+      <div class="tab-content tab-content--active" id="surveys">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="survey-search" class="form-input" placeholder="ابحث عن استبيان..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-target" class="form-select">
+              <option value="">جميع الفئات</option>
+              <option value="students">الطلاب</option>
+              <option value="teachers">المعلمون</option>
+              <option value="parents">أولياء الأمور</option>
+              <option value="staff">الموظفون</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="">جميع الحالات</option>
+              <option value="active">نشط</option>
+              <option value="closed">مغلق</option>
+              <option value="draft">مسودة</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="surveys-list"></div>
+      </div>
+
+      <!-- التصويتات -->
+      <div class="tab-content" id="polls">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="poll-search" class="form-input" placeholder="ابحث عن تصويت..." />
+          </div>
+        </div>
+
+        <div id="polls-list"></div>
+      </div>
+
+      <!-- الردود -->
+      <div class="tab-content" id="responses">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">سجل الردود</h2>
+          </div>
+          <div class="card__body">
+            <div class="table-wrapper" style="border:none">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>الاستبيان/التصويت</th>
+                    <th>المستجيب</th>
+                    <th>التاريخ</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="responses-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- التحليلات -->
+      <div class="tab-content" id="analytics">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">تحليلات الاستبيانات</h2>
+          </div>
+          <div class="card__body">
+            <div class="stat-strip">
+              <div class="kpi-card">
+                <div class="kpi-card__label">معدل الرضا</div>
+                <div class="kpi-card__value" id="analytics-satisfaction">0%</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__label">أعلى استبيان</div>
+                <div class="kpi-card__value" id="analytics-top" style="font-size: 1rem;">-</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__label">الردود اليومية</div>
+                <div class="kpi-card__value" id="analytics-daily">0</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <h3>توزيع الردود حسب الفئة</h3>
+              <div id="analytics-charts" style="height: 300px; margin-top: 1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: استبيان جديد -->
+  <div id="modal-new-survey" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__container modal__container--lg">
+      <div class="modal__header">
+        <h3 class="modal__title">استبيان جديد</h3>
+        <button class="modal__close" data-close-modal>
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="form-new-survey" class="form">
+          <div class="form-group">
+            <label class="form-label">عنوان الاستبيان</label>
+            <input type="text" id="survey-title" class="form-input" required placeholder="عنوان الاستبيان" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الوصف</label>
+            <textarea id="survey-description" class="form-textarea" rows="2" placeholder="وصف الاستبيان..."></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">الفئة المستهدفة</label>
+              <select id="survey-target" class="form-select" required>
+                <option value="">اختر الفئة</option>
+                <option value="students">الطلاب</option>
+                <option value="teachers">المعلمون</option>
+                <option value="parents">أولياء الأمور</option>
+                <option value="staff">الموظفون</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">تاريخ الانتهاء</label>
+              <input type="date" id="survey-expiry" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الأسئلة</label>
+            <div id="questions-list"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+              <select id="question-type" class="form-select">
+                <option value="text">نص</option>
+                <option value="multiple-choice">اختيار متعدد</option>
+                <option value="rating">تقييم</option>
+                <option value="yes-no">نعم/لا</option>
+              </select>
+              <input type="text" id="question-text" class="form-input" placeholder="نص السؤال" />
+              <button type="button" class="btn btn--secondary" id="btn-add-question">إضافة</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">نشر الاستبيان</button>
+            <button type="button" class="btn btn--secondary" id="btn-save-draft">حفظ كمسودة</button>
+            <button type="button" class="btn btn--secondary" data-close-modal>إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: تصويت جديد -->
+  <div id="modal-new-poll" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__container modal__container--md">
+      <div class="modal__header">
+        <h3 class="modal__title">تصويت جديد</h3>
+        <button class="modal__close" data-close-modal>
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="form-new-poll" class="form">
+          <div class="form-group">
+            <label class="form-label">سؤال التصويت</label>
+            <input type="text" id="poll-question" class="form-input" required placeholder="مثال: ما هو أفضل يوم للمسابقة؟" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الخيارات</label>
+            <div id="poll-options-list"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+              <input type="text" id="poll-option-input" class="form-input" placeholder="خيار جديدة" />
+              <button type="button" class="btn btn--secondary" id="btn-add-poll-option">إضافة</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاريخ الانتهاء</label>
+            <input type="date" id="poll-expiry" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">السماح بخيارات متعددة</label>
+            <label style="display: flex; align-items: center; gap: 0.25rem;">
+              <input type="checkbox" id="poll-multiple">
+              السماح للمستخدمين باختيار أكثر من خيار
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">نشر التصويت</button>
+            <button type="button" class="btn btn--secondary" data-close-modal>إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/ops.js"></script>
+  <script src="js/data/surveys.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/pages/surveys-enhanced.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'surveys-enhanced', requireAuth: true, shell: true, activeNav: 'surveys', breadcrumbs: [{"label":"الاستبيانات والتصويت"}] });
+    });
+  </script>
+</body>
+</html>

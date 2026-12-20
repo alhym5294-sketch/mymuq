@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🚨 تنبيهات الأمان</h1>
+        <p class="subtitle">عرض وإدارة تنبيهات الأمان</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🚨</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ alerts.count }}</div>
+                <div class="stat-label">إجمالي التنبيهات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>النادي</th>
+                    <th>نوع التنبيه</th>
+                    <th>الخطورة</th>
+                    <th>الوصف</th>
+                    <th>عنوان IP</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.gym.get_full_name|default:alert.gym.username }}</td>
+                    <td>{{ alert.get_alert_type_display }}</td>
+                    <td>
+                        <span class="badge {% if alert.severity == 'critical' %}badge-danger{% elif alert.severity == 'high' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ alert.get_severity_display }}
+                        </span>
+                    </td>
+                    <td>{{ alert.description|truncatewords:10 }}</td>
+                    <td>{{ alert.ip_address|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if alert.is_resolved %}badge-success{% else %}badge-danger{% endif %}">
+                            {% if alert.is_resolved %}تم الحل{% else %}قيد المعالجة{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد تنبيهات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

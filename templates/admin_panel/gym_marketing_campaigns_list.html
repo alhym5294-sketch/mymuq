@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📢 حملات التسويق</h1>
+        <p class="subtitle">عرض وإدارة حملات التسويق الرقمي</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📢</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ campaigns.count }}</div>
+                <div class="stat-label">إجمالي الحملات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الحملة</th>
+                    <th>النادي</th>
+                    <th>القناة</th>
+                    <th>الحالة</th>
+                    <th>الميزانية</th>
+                    <th>المصروف</th>
+                    <th>الظهورات</th>
+                    <th>النقرات</th>
+                    <th>التحويلات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                <tr>
+                    <td>{{ campaign.name }}</td>
+                    <td>{{ campaign.gym.get_full_name|default:campaign.gym.username }}</td>
+                    <td>{{ campaign.get_channel_display }}</td>
+                    <td>
+                        <span class="badge {% if campaign.status == 'active' %}badge-success{% elif campaign.status == 'paused' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ campaign.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ campaign.budget }} د.ع</td>
+                    <td>{{ campaign.spent }} د.ع</td>
+                    <td>{{ campaign.impressions }}</td>
+                    <td>{{ campaign.clicks }}</td>
+                    <td>{{ campaign.conversions }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد حملات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

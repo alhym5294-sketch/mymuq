@@ -1,0 +1,53 @@
+﻿{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}#{{ tag }} — استكشاف{% endblock %}
+
+{% block content %}
+<style>
+  .ext-page{max-width:680px;margin:0 auto;padding:16px 14px 60px}
+  .ext-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .ext-head h1{font-size:22px;font-weight:800;color:#FF7A00;margin:0}
+  .ext-head a{font-size:13px;color:var(--text-muted,#888);text-decoration:none;font-weight:700}
+  .ext-posts{display:flex;flex-direction:column;gap:12px}
+  .ext-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:16px;padding:14px}
+  .ext-author{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .ext-author img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+  .ext-author .ph{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .ext-author a{font-weight:700;color:var(--text,#222);text-decoration:none;font-size:14px}
+  .ext-author .u{font-size:12px;color:var(--text-muted,#999)}
+  .ext-content{font-size:14.5px;line-height:1.7;color:var(--text,#333);white-space:pre-wrap;word-break:break-word;margin-bottom:8px}
+  .ext-imgs img{width:100%;border-radius:12px;object-fit:cover;max-height:420px}
+  .ext-meta{display:flex;gap:16px;font-size:12.5px;color:var(--text-muted,#999);margin-top:8px}
+  .ext-meta b{color:var(--text,#555)}
+  .ext-empty{text-align:center;color:var(--text-muted,#999);padding:50px 20px}
+</style>
+
+<div class="ext-page">
+  <div class="ext-head">
+    <h1>#{{ tag }}</h1>
+    <a href="/discover/">← كل الاستكشاف</a>
+  </div>
+  <div class="ext-posts" id="extPosts"><div class="ext-empty">جارٍ التحميل...</div></div>
+</div>
+
+<script>
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  fetch('/api/discover/tag/{{ tag }}/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var box=document.getElementById('extPosts');
+    if(!d.success||!d.posts.length){box.innerHTML='<div class="ext-empty">لا منشورات بهذا الهاشتاق بعد</div>';return;}
+    box.innerHTML=d.posts.map(function(p){
+      var img=(p.images&&p.images.length)?p.images[0]:(p.image_url||null);
+      return '<div class="ext-card">'
+        +'<div class="ext-author"><a href="'+p.user.profile_url+'">'+(p.user.avatar_url?'<img src="'+esc(p.user.avatar_url)+'" alt="">':'<span class="ph">'+esc((p.user.display_name||'?')[0])+'</span>')+'</a>'
+        +'<div><a href="'+p.user.profile_url+'">'+esc(p.user.display_name||p.user.username)+'</a><div class="u">@'+esc(p.user.username)+'</div></div></div>'
+        +'<div class="ext-content">'+esc(p.content)+'</div>'
+        +(img?'<div class="ext-imgs"><img src="'+esc(img)+'" alt=""></div>':'')
+        +'<div class="ext-meta"><span>❤️ <b>'+p.likes_count+'</b></span><span>💬 <b>'+p.comments_count+'</b></span><span>👁 <b>'+p.views_count+'</b></span><a href="/post/'+p.id+'/" style="margin-right:auto;color:#FF7A00;text-decoration:none;font-weight:700">عرض ←</a></div>'
+        +'</div>';
+    }).join('');
+  }).catch(function(){document.getElementById('extPosts').innerHTML='<div class="ext-empty">تعذّر الاتصال</div>';});
+})();
+</script>
+{% endblock %}

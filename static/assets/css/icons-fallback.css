@@ -1,0 +1,124 @@
+/* Font Awesome Fallback Icons - SVG Icons for IRAQ GYM */
+
+/* Home Icon */
+.icon-home::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M12 2.1L1 12h3v8h6v-6h4v6h6v-8h3L12 2.1z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Users Icon */
+.icon-users::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Chart Icon */
+.icon-chart::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* ID Card Icon */
+.icon-id-card::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM9 11H6v2h3v-2zm0-3H6v2h3V8zm0 6H6v2h3v-2zm9 0h-6v2h6v-2zm0-3h-6v2h6v-2zm0-3h-6v2h6V8z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* QR Code Icon */
+.icon-qr::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2zM17 17h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Plus Icon */
+.icon-plus::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Calendar Icon */
+.icon-calendar::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Bell Icon */
+.icon-bell::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h20v-1l-2-2z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* User Icon */
+.icon-user::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Sign Out Icon */
+.icon-signout::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='20' height='20'%3E%3Cpath d='M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Menu Icon */
+.icon-menu::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff' width='24' height='24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E");
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+}
+
+/* Fix for Font Awesome icons not loading */
+.fas.fa-home::before { content: "\f015"; }
+.fas.fa-users::before { content: "\f0c0"; }
+.fas.fa-id-card::before { content: "\f2c2"; }
+.fas.fa-qrcode::before { content: "\f029"; }
+.fas.fa-chart-line::before { content: "\f201"; }
+.fas.fa-bell::before { content: "\f0f3"; }
+.fas.fa-user::before { content: "\f007"; }
+.fas.fa-sign-out-alt::before { content: "\f2f5"; }
+.fas.fa-bars::before { content: "\f0c9"; }
+.fas.fa-plus::before { content: "\f067"; }
+.fas.fa-calendar::before { content: "\f133"; }
+.fas.fa-eye::before { content: "\f06e"; }
+.fas.fa-edit::before { content: "\f044"; }
+.fas.fa-trash::before { content: "\f2ed"; }
+.fas.fa-check::before { content: "\f00c"; }
+.fas.fa-times::before { content: "\f00d"; }
+.fas.fa-search::before { content: "\f002"; }
+.fas.fa-arrow-left::before { content: "\f060"; }
+.fas.fa-arrow-right::before { content: "\f061"; }
+.fas.fa-cog::before { content: "\f013"; }
+.fas.fa-dollar-sign::before { content: "\f155"; }
+.fas.fa-wallet::before { content: "\f555"; }
+.fas.fa-credit-card::before { content: "\f09d"; }
+.fas.fa-history::before { content: "\f1da"; }
+.fas.fa-info-circle::before { content: "\f05a"; }
+.fas.fa-exclamation-circle::before { content: "\f06a"; }
+.fas.fa-check-circle::before { content: "\f058"; }
+.fas.fa-times-circle::before { content: "\f057"; }
+.fas.fa-clock::before { content: "\f017"; }
+.fas.fa-calendar-alt::before { content: "\f073"; }
+.fas.fa-envelope::before { content: "\f0e0"; }
+.fas.fa-phone::before { content: "\f095"; }
+.fas.fa-map-marker::before { content: "\f041"; }

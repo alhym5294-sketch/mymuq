@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — الأمن والمراقبة" />
+  <title>نظام الأمن والمراقبة — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">نظام الأمن والمراقبة</h1>
+          <p class="page-header__subtitle">إدارة كاميرات المراقبة ونظام التحكم في الدخول</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-add-camera">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>إضافة كاميرا</span>
+          </button>
+          <button class="btn btn--primary" id="btn-add-user">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span>إضافة مستخدم</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- إحصائيات الأمن -->
+      <div class="security-stats">
+        <div class="stat-card">
+          <div class="stat-card__label">الكاميرات النشطة</div>
+          <div class="stat-card__value">32</div>
+          <div class="stat-card__trend stat-card__trend--up">متصلة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">تسجيلات اليوم</div>
+          <div class="stat-card__value">156</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">تنبيهات الأمن</div>
+          <div class="stat-card__value">3</div>
+          <div class="stat-card__trend stat-card__trend--warning">جديدة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">المستخدمين المسجلين</div>
+          <div class="stat-card__value">1,234</div>
+        </div>
+      </div>
+
+      <!-- شبكة الكاميرات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">كاميرات المراقبة المباشرة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="تحديث">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="cameras-grid">
+            <div class="camera-feed">
+              <div class="camera-feed__video">
+                <div class="camera-feed__status camera-feed__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="camera-feed__location">البوابة الرئيسية</div>
+              </div>
+              <div class="camera-feed__info">
+                <div class="camera-feed__name">كاميرا 1</div>
+                <div class="camera-feed__actions">
+                  <button class="btn btn--ghost btn--icon" aria-label="تكبير">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  </button>
+                  <button class="btn btn--ghost btn--icon" aria-label="تسجيل">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-feed">
+              <div class="camera-feed__video">
+                <div class="camera-feed__status camera-feed__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="camera-feed__location">الممر الرئيسي</div>
+              </div>
+              <div class="camera-feed__info">
+                <div class="camera-feed__name">كاميرا 2</div>
+                <div class="camera-feed__actions">
+                  <button class="btn btn--ghost btn--icon" aria-label="تكبير">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  </button>
+                  <button class="btn btn--ghost btn--icon" aria-label="تسجيل">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-feed">
+              <div class="camera-feed__video">
+                <div class="camera-feed__status camera-feed__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="camera-feed__location">ساحة المدرسة</div>
+              </div>
+              <div class="camera-feed__info">
+                <div class="camera-feed__name">كاميرا 3</div>
+                <div class="camera-feed__actions">
+                  <button class="btn btn--ghost btn--icon" aria-label="تكبير">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  </button>
+                  <button class="btn btn--ghost btn--icon" aria-label="تسجيل">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-feed">
+              <div class="camera-feed__video">
+                <div class="camera-feed__status camera-feed__status--offline">
+                  غير متصلة
+                </div>
+                <div class="camera-feed__location">المصفى</div>
+              </div>
+              <div class="camera-feed__info">
+                <div class="camera-feed__name">كاميرا 4</div>
+                <div class="camera-feed__actions">
+                  <button class="btn btn--ghost btn--icon" aria-label="تكبير">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  </button>
+                  <button class="btn btn--ghost btn--icon" aria-label="تسجيل">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- سجل الدخول -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">سجل الدخول</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="تصدير">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الشخص</th>
+                  <th>النوع</th>
+                  <th>الوقت</th>
+                  <th>البوابة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>أحمد محمد</td>
+                  <td>طالب</td>
+                  <td>8:15 ص</td>
+                  <td>البوابة الرئيسية</td>
+                  <td><span class="badge badge--success">دخول</span></td>
+                </tr>
+                <tr>
+                  <td>محمد علي</td>
+                  <td>معلم</td>
+                  <td>7:45 ص</td>
+                  <td>بوابة الموظفين</td>
+                  <td><span class="badge badge--success">دخول</span></td>
+                </tr>
+                <tr>
+                  <td>سارة أحمد</td>
+                  <td>زائر</td>
+                  <td>9:30 ص</td>
+                  <td>البوابة الرئيسية</td>
+                  <td><span class="badge badge--info">خروج</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/security-surveillance.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'security-surveillance',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'security-surveillance',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'نظام الأمن والمراقبة' }]
+      });
+    });
+  </script>
+</body>
+</html>

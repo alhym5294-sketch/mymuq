@@ -155,7 +155,7 @@
                         <a href="{% url 'broker_channel_detail' item.channel.id %}" class="btn btn-primary">عرض القناة</a>
                     {% endif %}
                     <a href="tel:{{ item.broker.phone }}" class="btn btn-outline">📞 اتصال</a>
-                    <a href="{% url 'broker_channel_detail' item.channel.id %}" class="btn btn-office">🏢 صفحة المكتب</a>
+                    <a href="{% url 'office_search' %}" class="btn btn-office">🏢 صفحة المكتب</a>
                     {% if request.user.is_authenticated %}
                     <a href="{% url 'broker_appointment_booking' item.broker.id %}" class="btn btn-appointment">📅 حجز موعد</a>
                     {% else %}
@@ -196,7 +196,7 @@
 <style>
 .public-broker-search-page {
     padding: 20px;
-    background: #0a0a0a;
+    background: var(--bg-primary);
     min-height: 100vh;
 }
 
@@ -208,21 +208,21 @@
 .page-header h1 {
     font-size: 2rem;
     margin-bottom: 10px;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .page-header p {
-    color: #a0a0a0;
+    color: var(--text-secondary);
     font-size: 1.1rem;
 }
 
 .search-form-container {
-    background: #1a1a1a;
+    background: var(--bg-secondary);
     padding: 25px;
     border-radius: 12px;
     margin-bottom: 30px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-    border: 1px solid rgba(255, 122, 0, 0.2);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
 }
 
 .search-form .form-row {
@@ -239,22 +239,22 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .search-form .form-control {
     width: 100%;
     padding: 12px;
-    border: 2px solid rgba(255, 122, 0, 0.2);
+    border: 2px solid var(--border-color);
     border-radius: 8px;
     font-size: 14px;
-    background: #0a0a0a;
-    color: #ffffff;
+    background: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .search-form .form-control:focus {
     outline: none;
-    border-color: #ff7a00;
+    border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
 }
 
@@ -268,7 +268,7 @@
 
 .results-header h2 {
     font-size: 1.5rem;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .brokers-grid {
@@ -278,25 +278,25 @@
 }
 
 .broker-card {
-    background: #1a1a1a;
+    background: var(--card-bg);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    box-shadow: var(--shadow);
     transition: transform 0.2s, box-shadow 0.2s;
-    border: 1px solid rgba(255, 122, 0, 0.1);
+    border: 1px solid var(--border-color);
 }
 
 .broker-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 16px rgba(255, 122, 0, 0.3);
-    border-color: rgba(255, 122, 0, 0.3);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
 }
 
 .broker-card-header {
     display: flex;
     gap: 15px;
     padding: 20px;
-    border-bottom: 1px solid rgba(255, 122, 0, 0.1);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .broker-avatar {
@@ -333,42 +333,42 @@
 .broker-card-info h3 {
     margin: 0 0 5px 0;
     font-size: 18px;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .company-name {
-    color: #a0a0a0;
+    color: var(--text-secondary);
     margin: 0 0 5px 0;
     font-size: 14px;
 }
 
 .broker-location {
-    color: #6a6a6a;
+    color: var(--text-muted);
     margin: 0 0 5px 0;
     font-size: 13px;
 }
 
 .broker-experience {
-    color: #a0a0a0;
+    color: var(--text-secondary);
     margin: 0 0 5px 0;
     font-size: 12px;
 }
 
 .broker-clients {
-    color: #a0a0a0;
+    color: var(--text-secondary);
     margin: 0 0 10px 0;
     font-size: 12px;
 }
 
 .broker-bio {
     padding: 15px 20px;
-    background: #0a0a0a;
-    border-top: 1px solid rgba(255, 122, 0, 0.1);
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border-color);
 }
 
 .broker-bio p {
     margin: 0;
-    color: #a0a0a0;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.5;
 }
@@ -377,13 +377,13 @@
 .broker-specialties,
 .broker-areas {
     padding: 12px 20px;
-    border-top: 1px solid rgba(255, 122, 0, 0.1);
+    border-top: 1px solid var(--border-color);
 }
 
 .section-title {
     font-size: 13px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text-primary);
     margin-bottom: 8px;
 }
 
@@ -429,7 +429,7 @@
 
 .badge-primary {
     background: rgba(255, 122, 0, 0.2);
-    color: #ff7a00;
+    color: var(--primary);
     border: 1px solid rgba(255, 122, 0, 0.3);
 }
 
@@ -444,7 +444,7 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 15px;
     padding: 20px;
-    background: #0a0a0a;
+    background: var(--bg-primary);
 }
 
 .broker-stats .stat {
@@ -455,26 +455,26 @@
     display: block;
     font-size: 20px;
     font-weight: bold;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .broker-stats .stat-label {
     display: block;
     font-size: 12px;
-    color: #a0a0a0;
+    color: var(--text-secondary);
     margin-top: 5px;
 }
 
 .broker-channel {
     padding: 15px 20px;
-    background: #1a1a1a;
-    border-top: 1px solid rgba(255, 122, 0, 0.1);
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
 }
 
 .channel-name {
     margin: 0;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--text-primary);
     font-weight: 600;
 }
 
@@ -482,15 +482,15 @@
     padding: 15px 20px;
     display: flex;
     gap: 10px;
-    border-top: 1px solid rgba(255, 122, 0, 0.1);
+    border-top: 1px solid var(--border-color);
 }
 
 .broker-card-footer .btn {
     flex: 1;
     text-align: center;
-    background: #0a0a0a;
-    color: #ffffff;
-    border: 2px solid rgba(255, 122, 0, 0.3);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
     padding: 10px 15px;
     border-radius: 8px;
     text-decoration: none;
@@ -507,12 +507,12 @@
 
 .broker-card-footer .btn.btn-outline {
     background: transparent;
-    border: 2px solid rgba(255, 122, 0, 0.3);
+    border: 2px solid var(--border-color);
 }
 
 .broker-card-footer .btn.btn-outline:hover {
     background: rgba(255, 122, 0, 0.1);
-    border-color: rgba(255, 122, 0, 0.5);
+    border-color: var(--border-strong);
 }
 
 .broker-card-footer .btn.btn-appointment {
@@ -542,7 +542,7 @@
 .no-results {
     text-align: center;
     padding: 60px 20px;
-    color: #a0a0a0;
+    color: var(--text-secondary);
     font-size: 18px;
 }
 
@@ -556,16 +556,16 @@
 .pagination a,
 .pagination span {
     padding: 8px 12px;
-    border: 1px solid rgba(255, 122, 0, 0.2);
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     text-decoration: none;
-    color: #ffffff;
-    background: #1a1a1a;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
 }
 
 .pagination a:hover {
-    background: #0a0a0a;
-    border-color: rgba(255, 122, 0, 0.3);
+    background: var(--bg-primary);
+    border-color: var(--border-strong);
 }
 
 .pagination .current {

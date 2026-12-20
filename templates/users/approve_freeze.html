@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}قبول طلب التجميد - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 24px auto; padding: 0 15px;">
+    <h2 style="margin-bottom: 16px;"><i class="fas fa-check"></i> قبول طلب تجميد الاشتراك</h2>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px; margin-bottom: 18px; color: #cfcfcf;">
+        <p style="margin: 0 0 8px;"><strong>المتدرب:</strong> {{ freeze.trainee.full_name|default:freeze.trainee.username }}</p>
+        <p style="margin: 0 0 8px;"><strong>عدد الأيام:</strong> {{ freeze.days }}</p>
+        <p style="margin: 0 0 8px;"><strong>الفترة:</strong> {{ freeze.start_date|date:"Y-m-d" }} &rlm;إلى&rlm; {{ freeze.end_date|date:"Y-m-d" }}</p>
+        <p style="margin: 0 0 8px;"><strong>السبب:</strong> {{ freeze.reason|default:'-' }}</p>
+        <p style="margin: 0; color: #8a8a8a;"><strong>الحالة:</strong> {{ freeze.get_status_display }}</p>
+    </div>
+
+    {% if freeze.status == 'pending' %}
+    <form method="post" style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px;">
+        {% csrf_token %}
+        <p style="color: #cfcfcf; margin-top: 0;">سيتم تحويل حالة الطلب إلى <strong>مقبول</strong>.</p>
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" style="background: #ffffff; color: #000000; border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer;">تأكيد القبول</button>
+            <a href="{% url 'users:manage_freeze_requests' %}" style="background: #1b1b1b; border: 1px solid #333; color: #e6e6e6; border-radius: 8px; padding: 10px 18px;">إلغاء</a>
+        </div>
+    </form>
+    {% else %}
+    <p style="color: #8a8a8a;">هذا الطلب تمت معالجته مسبقاً.</p>
+    <a href="{% url 'users:manage_freeze_requests' %}" style="color: #e6e6e6;">رجوع إلى الطلبات</a>
+    {% endif %}
+</div>
+{% endblock %}

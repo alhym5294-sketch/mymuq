@@ -204,7 +204,7 @@ class QueryOptimizer:
         """Optimize property search queries"""
         
         # Always use select_related and prefetch_related
-        queryset = queryset.select_related('broker', 'owner').prefetch_related('images')
+        queryset = queryset.select_related('broker', 'owner').prefetch_related('gallery_images')
         
         # Apply filters efficiently
         if filters.get('status'):

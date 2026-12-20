@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>💬 غرف الدردشة</h1>
+        <p class="subtitle">عرض وإدارة غرف الدردشة</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ rooms.count }}</div>
+                <div class="stat-label">إجمالي الغرف</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الغرفة</th>
+                    <th>النادي</th>
+                    <th>نوع الغرفة</th>
+                    <th>المشاركون</th>
+                    <th>أنشأه</th>
+                    <th>الحالة</th>
+                    <th>آخر تحديث</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>{{ room.name }}</td>
+                    <td>{{ room.gym.get_full_name|default:room.gym.username }}</td>
+                    <td>{{ room.get_room_type_display }}</td>
+                    <td>{{ room.participants.count }}</td>
+                    <td>{{ room.created_by.get_full_name|default:room.created_by.username }}</td>
+                    <td>
+                        <span class="badge {% if room.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if room.is_active %}نشط{% else %}غير نشط{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ room.updated_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد غرف دردشة حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

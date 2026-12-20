@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}أرباح المدرب - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-dollar-sign"></i> لوحة الأرباح</h2>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ total_earnings|stringformat:'f' }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">إجمالي الأرباح</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ this_month_earnings|stringformat:'f' }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">أرباح هذا الشهر</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #a0a0a0; font-size: 2rem; margin: 0;">{{ pending_commissions }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">العمولات المعلقة</p>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <a href="{% url 'users:trainer_earnings_details' %}" class="btn btn-primary">تفاصيل الأرباح</a>
+        <a href="{% url 'users:trainer_withdrawals' %}" class="btn btn-secondary">السحوبات</a>
+        <a href="{% url 'users:trainer_commission_report' %}" class="btn btn-secondary">تقرير العمولات</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2); margin-bottom: 20px;">
+        <h4><i class="fas fa-chart-column"></i> الأرباح الشهرية (مدفوعة/معلقة)</h4>
+        <div style="height: 300px;">
+            <canvas id="earningsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        <h4>ملخص شهري</h4>
+        {% if monthly_summaries %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255, 255, 255,0.3);">
+                        <th style="padding: 12px; text-align: right;">الشهر</th>
+                        <th style="padding: 12px; text-align: right;">الأرباح</th>
+                        <th style="padding: 12px; text-align: right;">الاشتراكات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for summary in monthly_summaries %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ summary.month }}</td>
+                        <td style="padding: 12px; color: #e8e8e8;">{{ summary.earnings|stringformat:'f' }} د.ع</td>
+                        <td style="padding: 12px;">{{ summary.subscriptions }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد بيانات</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script id="earningsChartData" type="application/json">{{ earnings_chart_json|safe }}</script>
+<script>
+(function () {
+    var el = document.getElementById('earningsChartData');
+    if (!el || !window.Chart) return;
+    var data = JSON.parse(el.textContent);
+    new Chart(document.getElementById('earningsChart'), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [
+                { label: 'مدفوعة', data: data.paid, backgroundColor: '#f0f0f0', borderRadius: 6 },
+                { label: 'معلقة', data: data.pending, backgroundColor: '#606060', borderRadius: 6 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#d0d0d0' } } },
+            scales: {
+                x: { stacked: true, ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { stacked: true, ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

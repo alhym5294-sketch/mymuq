@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل عمولة الاشتراك - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-file-invoice-dollar"></i> تفاصيل العمولة</h2>
+        <a href="{% url 'users:trainer_earnings' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4>إحصائيات الاشتراكات</h4>
+        {% if subscription_stats %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">الاشتراك</th>
+                        <th style="padding: 12px; text-align: right;">العدد</th>
+                        <th style="padding: 12px; text-align: right;">الإجمالي</th>
+                        <th style="padding: 12px; text-align: right;">العمولة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in subscription_stats %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ stat.plan_type }}</td>
+                        <td style="padding: 12px;">{{ stat.count }}</td>
+                        <td style="padding: 12px;">{{ stat.total|stringformat:'f' }} د.ع</td>
+                        <td style="padding: 12px; color: #dcdcdc;">{{ stat.commission|stringformat:'f' }} د.ع</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد بيانات</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

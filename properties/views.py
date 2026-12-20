@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import json
 import random
 import django
@@ -231,10 +231,16 @@ def property_detail(request, slug):
     except Exception:
         pass
 
+    from .guest_chat import _can_manage_property, resolve_property_broker
+    guest_broker = resolve_property_broker(prop)
+
     return render(request, 'properties/property_detail.html', {
         'property':          prop,
         'similar_properties': similar,
         'site_settings':     site_settings,
+        'guest_chat_available': guest_broker is not None,
+        'can_manage_property': (request.user.is_authenticated and not request.user.is_anonymous
+                                and _can_manage_property(request.user, prop)),
     })
 
 
@@ -901,7 +907,7 @@ def send_message_view(request):
             except Conversation.DoesNotExist:
                 messages.error(request, 'المحادثة غير موجودة')
             except Exception as e:
-                print(f"Error sending message: {e}")
+                logger.error("Error sending message: %s", e, exc_info=True)
                 messages.error(request, 'تعذر إرسال الرسالة')
     
     return redirect('/dashboard/messages/')
@@ -937,7 +943,7 @@ def create_conversation_view(request):
             except User.DoesNotExist:
                 messages.error(request, 'المستخدم غير موجود')
             except Exception as e:
-                print(f"Error creating conversation: {e}")
+                logger.error("Error creating conversation: %s", e, exc_info=True)
                 messages.error(request, 'تعذر إنشاء المحادثة')
     
     return redirect('/dashboard/messages/')
@@ -962,7 +968,11 @@ def broker_messages_list(request):
         for conv in conversations:
             # Get the other participant
             other_user = conv.participants.exclude(id=request.user.id).first()
-            if other_user:
+            # محادثة الضيف ليس لها طرف ثانٍ: الزائر بلا حساب، والدلال هو المشارك الوحيد
+            guest_session = (conv.guest_sessions.first()
+                             if conv.conversation_type == Conversation.TYPE_GUEST
+                             else None)
+            if other_user or guest_session:
                 # Get last message from ChatMessage system
                 last_message = None
                 if hasattr(conv, 'chat_messages') and conv.chat_messages.exists():
@@ -980,6 +990,12 @@ def broker_messages_list(request):
                 conversations_data.append({
                     'id': conv.conversation_id,  # Use conversation_id (UUID) instead of id
                     'other_user': other_user,
+                    'display_name': (f'زائر: {guest_session.guest_name}' if guest_session
+                                     else other_user.get_full_name() or other_user.username),
+                    'is_guest': guest_session is not None,
+                    'guest_phone': guest_session.guest_phone if guest_session else '',
+                    'property_slug': (guest_session.property.slug
+                                      if guest_session and guest_session.property else ''),
                     'last_message': last_message.content if last_message else '',
                     'last_message_time': last_message.created_at if last_message else conv.updated_at,
                     'last_message_is_from_me': last_message.sender == request.user if last_message else False,
@@ -987,7 +1003,7 @@ def broker_messages_list(request):
                     'is_online': getattr(other_user, 'is_online', False)
                 })
     except Exception as e:
-        print(f"Error loading conversations: {e}")
+        logger.error("Error loading conversations: %s", e, exc_info=True)
         conversations_data = []
     
     # Get active conversation
@@ -1004,7 +1020,9 @@ def broker_messages_list(request):
             
             # Mark messages as read using MessageReadStatus
             if hasattr(active_conversation, 'chat_messages'):
-                for msg in active_conversation.chat_messages.exclude(sender=request.user):
+                # exclude(sender=..) يستثني رسائل الضيف لأن sender_id = NULL لا تطابق NOT IN
+                not_from_me = Q(sender__isnull=True) | ~Q(sender=request.user)
+                for msg in active_conversation.chat_messages.filter(not_from_me):
                     MessageReadStatus.objects.get_or_create(
                         message=msg,
                         user=request.user,
@@ -1014,10 +1032,19 @@ def broker_messages_list(request):
             active_conversation = {
                 'id': active_conversation.conversation_id,  # Use conversation_id
                 'other_user': other_user,
+                'is_guest': active_conversation.conversation_type == Conversation.TYPE_GUEST,
+                'display_name': (f'زائر: {active_conversation.guest_sessions.first().guest_name}'
+                                 if active_conversation.conversation_type == Conversation.TYPE_GUEST
+                                 and active_conversation.guest_sessions.exists() else
+                                 (other_user.get_full_name() or other_user.username
+                                  if other_user else 'محادثة')),
+                'guest_phone': (active_conversation.guest_sessions.first().guest_phone
+                                if active_conversation.conversation_type == Conversation.TYPE_GUEST
+                                and active_conversation.guest_sessions.exists() else ''),
                 'is_online': getattr(other_user, 'is_online', False)
             }
         except Exception as e:
-            print(f"Error loading active conversation: {e}")
+            logger.error("Error loading active conversation: %s", e, exc_info=True)
             pass
     
     # Count statistics
@@ -1667,19 +1694,19 @@ def bulk_message_create(request):
         if target_type == 'all_users':
             recipients = User.objects.filter(is_active=True)
         elif target_type == 'all_brokers':
-            recipients = User.objects.filter(broker__isnull=False, is_active=True)
+            recipients = User.objects.filter(broker_profile__isnull=False, is_active=True)
         elif target_type == 'active_users':
             thirty_days_ago = timezone.now() - timezone.timedelta(days=30)
             recipients = User.objects.filter(is_active=True, last_login__gte=thirty_days_ago)
         elif target_type == 'active_brokers':
             thirty_days_ago = timezone.now() - timezone.timedelta(days=30)
-            recipients = User.objects.filter(broker__isnull=False, is_active=True, last_login__gte=thirty_days_ago)
+            recipients = User.objects.filter(broker_profile__isnull=False, is_active=True, last_login__gte=thirty_days_ago)
         elif target_type == 'specific_users':
             user_ids = request.POST.getlist('user_ids')
             recipients = User.objects.filter(id__in=user_ids, is_active=True)
         elif target_type == 'specific_brokers':
             broker_ids = request.POST.getlist('broker_ids')
-            recipients = User.objects.filter(broker__id__in=broker_ids, is_active=True)
+            recipients = User.objects.filter(broker_profile__id__in=broker_ids, is_active=True)
         
         bulk_msg.total_recipients = recipients.count()
         bulk_msg.save()
@@ -1741,7 +1768,7 @@ def bulk_message_create(request):
     
     # Get users and brokers for selection
     all_users = User.objects.filter(is_active=True).order_by('username')
-    all_brokers = User.objects.filter(broker__isnull=False, is_active=True).select_related('broker').order_by('username')
+    all_brokers = User.objects.filter(broker_profile__isnull=False, is_active=True).select_related('broker_profile').order_by('username')
     
     return render(request, 'properties/bulk_message_create.html', {
         'all_users': all_users,
@@ -1856,7 +1883,10 @@ def api_conversations_list(request):
             'time': conv.last_message_at.strftime('%H:%M') if conv.last_message_at else '',
             'unread': not participant_info.last_read_at or (conv.last_message_at and conv.last_message_at > participant_info.last_read_at),
             'starred': participant_info.is_starred if participant_info else False,
-            'type': 'مباشر' if conv.conversation_type == 'direct' else 'مجموعة',
+            'type': {'direct': 'مباشر', 'group': 'مجموعة', 'support': 'دعم',
+                     'guest': 'ضيف'}.get(conv.conversation_type, 'مباشر'),
+            'is_guest': conv.conversation_type == 'guest',
+            'conversation_id': str(conv.conversation_id),
         })
     
     # Calculate counts
@@ -1938,7 +1968,7 @@ def api_conversation_detail(request, conversation_id):
     messages = ChatMessage.objects.filter(
         conversation=conversation,
         is_deleted=False
-    ).select_related('sender', 'property', 'hotel', 'resort').prefetch_related('attachments').order_by('created_at')
+    ).select_related('sender', 'guest_session', 'property', 'hotel', 'resort').prefetch_related('attachments').order_by('created_at')
     
     # Serialize messages
     from .message_service import serialize_chat_message
@@ -2561,12 +2591,12 @@ def user_settings_account(request):
 @login_required
 def admin_panel_enhanced(request):
     """لوحة تحكم الإدارة الاحترافية - نسخة محسنة"""
+    from django.db.models import Sum, Count, Q, Avg
+    from datetime import timedelta, datetime
+
     if not request.user.is_staff:
         messages.error(request, 'ليس لديك صلاحية للوصول إلى لوحة الإدارة')
         return redirect('home')
-    
-        from django.db.models import Sum, Count, Q, Avg
-    from datetime import timedelta, datetime
     
     # إحصائيات أساسية
     total_properties = Property.objects.count()
@@ -2719,7 +2749,7 @@ def admin_panel(request):
     
     # إحصائيات الوظائف
     total_jobs = Job.objects.count()
-    active_jobs = Job.objects.filter(is_active=True).count()
+    active_jobs = Job.objects.filter(status='active').count()
     pending_jobs = Job.objects.filter(status='pending').count()
     
     # إحصائيات إعلانات الخدمات
@@ -3709,19 +3739,6 @@ def developer_restart_server(request):
 @permission_classes([IsAuthenticated])
 def api_create_conversation(request):
     """API endpoint to create new conversation"""
-    
-    # Debug logging
-    print(f"=== API Create Conversation Debug ===")
-    print(f"User: {request.user}")
-    print(f"Authenticated: {request.user.is_authenticated}")
-    print(f"Method: {request.method}")
-    print(f"Content-Type: {request.content_type}")
-    print(f"CSRF Token from header: {request.headers.get('X-CSRFToken', 'NOT_FOUND')}")
-    print(f"Origin: {request.headers.get('Origin', 'NOT_FOUND')}")
-    print(f"Referer: {request.headers.get('Referer', 'NOT_FOUND')}")
-    print(f"Body: {request.body}")
-    print(f"======================================")
-    
     try:
         # Handle both JSON and form data
         if request.content_type == 'application/json':
@@ -4043,6 +4060,20 @@ def api_submit_rating(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 
+def _appointment_accessible(user, appointment):
+    """فحص الملكية: صاحب الموعد أو الطرف المستهدف أو موظف فقط."""
+    if user.is_staff or user.is_superuser:
+        return True
+    if appointment.user_id == user.id:
+        return True
+    if appointment.target_type == 'user' and appointment.target_id == user.id:
+        return True
+    if appointment.target_type == 'broker':
+        broker = getattr(user, 'broker_profile', None)
+        return bool(broker and broker.id == appointment.target_id)
+    return False
+
+
 @login_required
 def api_create_appointment(request):
     """API endpoint to create appointment"""
@@ -4069,6 +4100,10 @@ def api_create_appointment(request):
 
         if not appointment_type or not user_id or not appointment_date or not appointment_time:
             return JsonResponse({'error': 'Missing required fields'}, status=400)
+
+        if not (request.user.is_staff or request.user.is_superuser):
+            # منع إنشاء مواعيد نيابة عن مستخدمين آخرين (IDOR)
+            user_id = request.user.id
 
         # Create appointment
         appointment = Appointment.objects.create(
@@ -4104,6 +4139,8 @@ def api_appointment_detail(request, appointment_id):
 
     try:
         appointment = Appointment.objects.get(id=appointment_id)
+        if not _appointment_accessible(request.user, appointment):
+            return JsonResponse({'error': 'Appointment not found'}, status=404)
 
         return JsonResponse({
             'success': True,
@@ -4140,6 +4177,8 @@ def api_appointment_confirm(request, appointment_id):
 
     try:
         appointment = Appointment.objects.get(id=appointment_id)
+        if not _appointment_accessible(request.user, appointment):
+            return JsonResponse({'error': 'Appointment not found'}, status=404)
         appointment.status = 'confirmed'
         appointment.save()
 
@@ -4162,6 +4201,8 @@ def api_appointment_cancel(request, appointment_id):
 
     try:
         appointment = Appointment.objects.get(id=appointment_id)
+        if not _appointment_accessible(request.user, appointment):
+            return JsonResponse({'error': 'Appointment not found'}, status=404)
         appointment.status = 'cancelled'
         appointment.save()
 
@@ -4191,6 +4232,8 @@ def api_appointment_reschedule(request, appointment_id):
             return JsonResponse({'error': 'Missing required fields'}, status=400)
 
         appointment = Appointment.objects.get(id=appointment_id)
+        if not _appointment_accessible(request.user, appointment):
+            return JsonResponse({'error': 'Appointment not found'}, status=404)
 
         # Create new appointment
         new_appointment = Appointment.objects.create(
@@ -4232,6 +4275,8 @@ def api_appointment_delete(request, appointment_id):
 
     try:
         appointment = Appointment.objects.get(id=appointment_id)
+        if not _appointment_accessible(request.user, appointment):
+            return JsonResponse({'error': 'Appointment not found'}, status=404)
         appointment.delete()
 
         return JsonResponse({
@@ -4252,15 +4297,18 @@ def api_users_list(request):
     try:
         users = User.objects.filter(is_active=True)
         users_data = []
+        include_email = request.user.is_staff or request.user.is_superuser
 
         for user in users:
-            users_data.append({
+            entry = {
                 'id': user.id,
                 'username': user.username,
-                'email': user.email,
                 'first_name': user.first_name,
                 'last_name': user.last_name,
-            })
+            }
+            if include_email:
+                entry['email'] = user.email
+            users_data.append(entry)
 
         return JsonResponse({
             'success': True,
@@ -4659,8 +4707,6 @@ def admin_properties_advanced(request):
 @login_required
 def admin_subscriptions_advanced(request):
     """Advanced subscription management panel"""
-    from .models import Subscription
-    
     if not request.user.is_staff:
         return redirect('dashboard')
     
@@ -4827,7 +4873,7 @@ def quick_search_users(request):
 @login_required
 def admin_analytics_panel(request):
     """Advanced analytics panel for admin"""
-    from .models import Property, Broker, UserProfile, Subscription
+    from .models import Property, Broker, UserProfile
     
     if not request.user.is_staff:
         return redirect('dashboard')
@@ -4849,7 +4895,7 @@ def admin_analytics_panel(request):
     ).order_by('-count')[:10]
     
     # Property type distribution
-    property_type_stats = Property.objects.values('property_type').annotate(
+    property_type_stats = Property.objects.values(property_type=F('type')).annotate(
         count=Count('id')
     ).order_by('-count')
     
@@ -4871,18 +4917,18 @@ def admin_analytics_panel(request):
 @login_required
 def admin_reports_panel(request):
     """Reports panel for admin"""
-    from .models import Property, Broker, UserProfile, Subscription, Message
-    
+    from .models import Property, Broker, UserProfile, Message, BrokerPlanSubscription
+
     if not request.user.is_staff:
         return redirect('dashboard')
-    
+
     # Generate report data
     report_type = request.GET.get('report_type', 'overview')
-    
+
     if report_type == 'properties':
         report_data = {
             'title': 'تقرير العقارات',
-            'properties': Property.objects.all().order_by('-created_at'),
+            'properties': Property.objects.all().order_by('-created_at')[:200],
             'total': Property.objects.count(),
             'active': Property.objects.filter(status='active').count(),
             'sold': Property.objects.filter(status='sold').count(),
@@ -4890,18 +4936,19 @@ def admin_reports_panel(request):
     elif report_type == 'users':
         report_data = {
             'title': 'تقرير المستخدمين',
-            'users': User.objects.all().order_by('-date_joined'),
+            'users': User.objects.all().order_by('-date_joined')[:200],
             'total': User.objects.count(),
             'active': User.objects.filter(is_active=True).count(),
             'brokers': Broker.objects.count(),
         }
     elif report_type == 'subscriptions':
+        today = timezone.localdate()
         report_data = {
             'title': 'تقرير الاشتراكات',
-            'subscriptions': BrokerPlanSubscription.objects.all().order_by('-created_at'),
-            'total': 0,
-            'active': BrokerPlanSubscription.objects.none().count(),
-            'expired': BrokerPlanSubscription.objects.none().count(),
+            'subscriptions': BrokerPlanSubscription.objects.select_related('broker__user', 'plan').order_by('-created_at')[:200],
+            'total': BrokerPlanSubscription.objects.count(),
+            'active': BrokerPlanSubscription.objects.filter(end_date__date__gte=today).count(),
+            'expired': BrokerPlanSubscription.objects.filter(end_date__date__lt=today).count(),
         }
     else:
         report_data = {
@@ -4909,14 +4956,14 @@ def admin_reports_panel(request):
             'properties_count': Property.objects.count(),
             'users_count': User.objects.count(),
             'brokers_count': Broker.objects.count(),
-            'subscriptions_count': 0,
+            'subscriptions_count': BrokerPlanSubscription.objects.count(),
         }
-    
+
     context = {
         'report_type': report_type,
         'report_data': report_data,
     }
-    
+
     return render(request, 'properties/admin_reports_panel.html', context)
     """بحث سريع عن المستخدمين للمحادثات"""
     
@@ -7181,7 +7228,7 @@ def dynamic_add_property(request):
         outside_iraq_form = None
         hotel_form = None
         resort_form = None
-        print(f"Form initialization error: {e}")
+        logger.error("Form initialization error: %s", e, exc_info=True)
 
     # Default form if no category selected
     if category == 'inside_iraq':
@@ -7207,7 +7254,7 @@ def dynamic_add_property(request):
         return render(request, template_name, context)
     except Exception as e:
         # If template rendering fails, return a simple error message
-        print(f"Template rendering error: {e}")
+        logger.error("Template rendering error: %s", e, exc_info=True)
         return HttpResponse(f"خطأ في تحميل الصفحة: {str(e)}", status=500)
 
 
@@ -7974,7 +8021,7 @@ def chart_property_distribution(request):
         
         
         if distribution_type == 'type':
-            data = Property.objects.values('property_type').annotate(
+            data = Property.objects.values(property_type=F('type')).annotate(
                 count=Count('id')
             ).order_by('-count')
             labels = [item['property_type'] or 'غير محدد' for item in data]
@@ -8037,9 +8084,9 @@ def chart_broker_performance(request):
     try:
         # حساب أداء الدلالين بناءً على عدة معايير
         brokers = Broker.objects.annotate(
-            property_count=Count('property', filter=Q(property__is_active=True)),
-            total_views=Sum('property__view_count', filter=Q(property__is_active=True), output_field=models.IntegerField(default=0)),
-            message_count=Count('property__messages', filter=Q(property__is_active=True), output_field=models.IntegerField(default=0))
+            property_count=Count('properties', filter=Q(properties__status='published')),
+            total_views=Sum('properties__views_count', filter=Q(properties__status='published'), output_field=models.IntegerField(default=0)),
+            message_count=models.Value(0, output_field=models.IntegerField())
         ).select_related('user')
         
         # حساب نقطة الأداء المتوسطة
@@ -8069,7 +8116,8 @@ def chart_broker_performance(request):
         
         for broker in brokers:
             # استخدام اسم الشركة أو اسم المستخدم
-            broker_name = broker.company_name if broker.company_name else (broker.user.username if broker.user else f'دلال {broker.id}')
+            company_name = getattr(broker, 'company_name', None) or getattr(broker, 'office_name', '')
+            broker_name = company_name or (broker.user.username if broker.user else f'دلال {broker.id}')
             labels.append(broker_name)
             values.append(broker.performance_score)
         
@@ -9017,7 +9065,7 @@ def broker_create_auction(request):
 
     if not has_active_subscription:
         messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-        return redirect('subscription_plans')
+        return redirect('subscription_renewal_request')
     try:
         subscription = BrokerPlanSubscription.objects.none().first()
         if not subscription or not subscription.is_active():
@@ -10295,8 +10343,8 @@ def user_monitoring_panel(request):
         subscription = None
         if broker:
             try:
-                subscription = BrokerPlanSubscription.objects.none().first()
-            except:
+                subscription = BrokerPlanSubscription.objects.filter(broker=broker).order_by('-start_date').first()
+            except Exception:
                 pass
         
         user_data = {
@@ -11637,7 +11685,7 @@ def job_post_view(request):
     if broker:
         if not broker.subscription_plan or not broker.subscription_end_date:
             messages.error(request, 'ليس لديك اشتراك حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
+            return redirect('subscription_renewal_request')
     available_days = 30  # Default for regular users
     
     if broker and broker.subscription_plan:
@@ -12183,14 +12231,14 @@ def resort_create_inside_iraq(request):
 
         if not has_active_subscription:
             messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
+            return redirect('subscription_renewal_request')
         if not broker.can_publish_property():
             if broker.is_suspended:
                 messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
-                return redirect('subscription_plans')
+                return redirect('subscription_renewal_request')
             elif not broker.is_subscription_active():
                 messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر المنتجعات.')
-                return redirect('subscription_plans')
+                return redirect('subscription_renewal_request')
             elif not broker.can_add_properties:
                 messages.error(request, 'ليس لديك صلاحية إضافة منتجعات.')
             else:
@@ -12258,14 +12306,14 @@ def resort_create_outside_iraq(request):
 
         if not has_active_subscription:
             messages.error(request, 'ليس لديك اشتراك نشط حالياً. يرجى الاشتراك لاستخدام هذه الخدمة.')
-            return redirect('subscription_plans')
+            return redirect('subscription_renewal_request')
         if not broker.can_publish_property():
             if broker.is_suspended:
                 messages.error(request, 'تم تعطيل حسابك مؤقتاً بسبب انتهاء الاشتراك. يرجى تجديد الاشتراك للاستمرار.')
-                return redirect('subscription_plans')
+                return redirect('subscription_renewal_request')
             elif not broker.is_subscription_active():
                 messages.error(request, 'انتهى اشتراكك. يرجى تجديد الاشتراك لنشر المنتجعات.')
-                return redirect('subscription_plans')
+                return redirect('subscription_renewal_request')
             elif not broker.can_add_properties:
                 messages.error(request, 'ليس لديك صلاحية إضافة منتجعات.')
             else:
@@ -12421,7 +12469,7 @@ def jobs_list(request):
     from properties.models import Job
     
     # Get active job postings
-    jobs = Job.objects.filter(is_active=True).select_related('user', 'country').order_by('-is_featured', '-is_urgent', '-created_at')
+    jobs = Job.objects.filter(status='active').select_related('posted_by', 'category').order_by('-is_featured', '-is_urgent', '-created_at')
     
     # Apply filters
     location_type = request.GET.get('location_type')
@@ -12484,7 +12532,7 @@ def jobs_list(request):
 def job_detail(request, pk):
     """صفحة تفاصيل فرصة العمل"""
     
-    job = get_object_or_404(Job, pk=pk, is_active=True)
+    job = get_object_or_404(Job, pk=pk, status='active')
     
     # Increment views count
     job.views_count += 1
@@ -13961,7 +14009,7 @@ def analytics_property_distribution(request):
         
         if distribution_type == 'type':
             # توزيع حسب النوع
-            data = Property.objects.values('property_type').annotate(
+            data = Property.objects.values(property_type=F('type')).annotate(
                 count=Count('id')
             ).order_by('-count')
             
@@ -14267,17 +14315,21 @@ def performance_monitoring(request):
         processes = []
         for proc in psutil.process_iter(['pid', 'name', 'cpu_percent', 'memory_percent']):
             try:
+                cpu_val = proc.info.get('cpu_percent')
+                mem_val = proc.info.get('memory_percent')
+                if cpu_val is None and mem_val is None:
+                    continue
                 processes.append({
                     'pid': proc.info['pid'],
                     'name': proc.info['name'],
-                    'cpu': proc.info['cpu_percent'],
-                    'memory': proc.info['memory_percent']
+                    'cpu': cpu_val or 0,
+                    'memory': mem_val or 0
                 })
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 pass
-        
+
         # ترتيب العمليات حسب استخدام المعالج
-        processes.sort(key=lambda x: x['cpu'], reverse=True)
+        processes.sort(key=lambda x: x['cpu'] or 0, reverse=True)
         processes = processes[:10]  # أفضل 10 عمليات
         
         return JsonResponse({
@@ -14301,10 +14353,10 @@ def performance_monitoring(request):
                     'percent': disk.percent
                 },
                 'network': {
-                    'bytes_sent': network.bytes_sent,
-                    'bytes_recv': network.bytes_recv,
-                    'packets_sent': network.packets_sent,
-                    'packets_recv': network.packets_recv
+                    'bytes_sent': network.bytes_sent if network else 0,
+                    'bytes_recv': network.bytes_recv if network else 0,
+                    'packets_sent': network.packets_sent if network else 0,
+                    'packets_recv': network.packets_recv if network else 0
                 },
                 'top_processes': processes
             },
@@ -14460,7 +14512,7 @@ def developer_tools(request):
             'debug_mode': settings.DEBUG,
             'database': {
                 'engine': settings.DATABASES['default']['ENGINE'],
-                'name': settings.DATABASES['default']['NAME']
+                'name': str(settings.DATABASES['default']['NAME'])
             },
             'installed_apps': settings.INSTALLED_APPS,
             'middleware': settings.MIDDLEWARE,
@@ -14775,13 +14827,14 @@ def database_management(request):
             # معلومات قاعدة البيانات
             db_info = []
             for alias in connections:
+                sd = connections[alias].settings_dict
                 db_info.append({
                     'alias': alias,
-                    'engine': connections[alias].settings_dict['ENGINE'],
-                    'name': connections[alias].settings_dict['NAME'],
-                    'host': connections[alias].settings_dict.get('HOST', 'localhost'),
-                    'port': connections[alias].settings_dict.get('PORT', ''),
-                    'options': connections[alias].settings_dict.get('OPTIONS', {})
+                    'engine': sd['ENGINE'],
+                    'name': str(sd['NAME']),
+                    'host': str(sd.get('HOST') or 'localhost'),
+                    'port': str(sd.get('PORT') or ''),
+                    'options': {str(k): str(v) for k, v in (sd.get('OPTIONS') or {}).items()}
                 })
             
             # فحص حجم قاعدة البيانات
@@ -15155,7 +15208,7 @@ def media_management(request):
             
             # الفيديوهات قيد المعالجة
             processing_videos = videos_qs.filter(processing_status='processing').count()
-            failed_videos = videos_qs.filter(status='failed').count()
+            failed_videos = videos_qs.filter(processing_status='failed').count()
             
             # المستندات منتهية الصلاحية
             expired_documents = documents_qs.filter(expiry_date__lt=timezone.now().date()).count()
@@ -16971,9 +17024,11 @@ def schedules_management(request):
 @login_required
 def contracts_real_estate(request):
     """نظام إدارة العقود والاتفاقيات العقارية"""
+    from .models import RealEstateContract
+
     if not request.user.is_superuser:
         return JsonResponse({'success': False, 'error': 'غير مصرح'}, status=403)
-    
+
     try:
         if request.method == 'GET':
             # Get all contracts with related data
@@ -17767,7 +17822,7 @@ def dashboard_stats(request):
             active_brokers = Broker.objects.filter(is_active=True).count()
             
             total_jobs = Job.objects.count()
-            active_jobs = Job.objects.filter(is_active=True).count()
+            active_jobs = Job.objects.filter(status='active').count()
             
             try:
                 total_backups = Backup.objects.count()
@@ -17970,7 +18025,7 @@ def admin_dashboard_api(request):
         
         # إحصائيات الوظائف
         total_jobs = Job.objects.count()
-        active_jobs = Job.objects.filter(is_active=True).count()
+        active_jobs = Job.objects.filter(status='active').count()
         
         # إحصائيات النسخ الاحتياطية
         try:
@@ -17986,7 +18041,7 @@ def admin_dashboard_api(request):
         ).order_by('-count')[:10]
         
         # توزيع أنواع العقارات
-        property_type_stats = Property.objects.values('property_type').annotate(
+        property_type_stats = Property.objects.values(property_type=F('type')).annotate(
             count=Count('id')
         ).order_by('-count')
         
@@ -20373,7 +20428,7 @@ def brokers_management_dashboard(request):
     
     # Get top performers
     top_performers = Broker.objects.annotate(
-        property_count=Count('property')
+        property_count=Count('properties')
     ).filter(
         is_active=True,
         property_count__gt=0
@@ -20555,7 +20610,7 @@ def contracts_dashboard(request):
     type_data = []
     type_labels = []
     for contract_type, label in RealEstateContract.CONTRACT_TYPE_CHOICES:
-        value = RealEstateContract.objects.filter(contract_type=contract).aggregate(
+        value = RealEstateContract.objects.filter(contract_type=contract_type).aggregate(
             total=Sum('amount')
         )['total'] or 0
         if value > 0:
@@ -21402,7 +21457,7 @@ def admin_brokers_management(request):
     status_filter = request.GET.get('status', '')
     verified_filter = request.GET.get('verified', '')
     role_filter = request.GET.get('role', '')
-    subscription_filter = []
+    subscription_filter = request.GET.get('subscription', '')
     governorate_filter = request.GET.get('governorate', '')
     sort_by = request.GET.get('sort', 'newest')
     
@@ -21419,8 +21474,13 @@ def admin_brokers_management(request):
             Q(phone__icontains=search_query)
         )
     
-    pass
-    
+    if status_filter == 'active':
+        brokers = brokers.filter(is_active=True, is_suspended=False)
+    elif status_filter == 'inactive':
+        brokers = brokers.filter(is_active=False)
+    elif status_filter == 'suspended':
+        brokers = brokers.filter(is_suspended=True)
+
     if verified_filter == 'verified':
         brokers = brokers.filter(is_verified=True)
     elif verified_filter == 'unverified':
@@ -21432,9 +21492,16 @@ def admin_brokers_management(request):
         brokers = brokers.filter(role=Broker.ROLE_MAIN)
     elif role_filter == 'sub':
         brokers = brokers.filter(role=Broker.ROLE_SUB)
-    
-    pass
-    
+
+    from django.utils import timezone
+    today = timezone.localdate()
+    if subscription_filter == 'active':
+        brokers = brokers.filter(subscription_end_date__gte=today)
+    elif subscription_filter == 'expired':
+        brokers = brokers.filter(subscription_end_date__lt=today)
+    elif subscription_filter == 'none':
+        brokers = brokers.filter(subscription_plan__isnull=True)
+
     if governorate_filter:
         brokers = brokers.filter(governorate=governorate_filter)
     
@@ -21447,7 +21514,7 @@ def admin_brokers_management(request):
         brokers = brokers.order_by('user__first_name', 'user__last_name')
     elif sort_by == 'properties':
         brokers = brokers.annotate(
-            property_count=Count('property')
+            property_count=Count('properties')
         ).order_by('-property_count')
     elif sort_by == 'performance':
         brokers = brokers.order_by('-performance_rating')
@@ -21484,9 +21551,27 @@ def admin_brokers_management(request):
             })
     
     governorate_stats.sort(key=lambda x: x['count'], reverse=True)
-    
-    context = []
-    
+
+    context = {
+        'brokers': brokers_page,
+        'page_obj': brokers_page,
+        'is_paginated': brokers_page.has_other_pages(),
+        'search_query': search_query,
+        'status_filter': status_filter,
+        'verified_filter': verified_filter,
+        'role_filter': role_filter,
+        'subscription_filter': subscription_filter,
+        'governorate_filter': governorate_filter,
+        'sort_by': sort_by,
+        'total_brokers': total_brokers,
+        'verified_brokers': verified_brokers,
+        'active_brokers': active_brokers,
+        'total_properties': total_properties,
+        'total_revenue': total_revenue,
+        'governorate_stats': governorate_stats,
+        'IRAQ_GOVERNORATES': IRAQ_GOVERNORATES,
+    }
+
     return render(request, 'properties/admin_brokers_management.html', context)
 
 
@@ -23144,148 +23229,122 @@ def delete_virtual_tour(request, tour_id):
     return redirect('edit_property', property_id=prop.id)
 
 
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
-def discover_api(request):
-    """API endpoint for discover feed"""
-    category = request.GET.get('category', 'all')
-    filter_type = request.GET.get('filter', 'featured')
-    page = int(request.GET.get('page', 1))
-    per_page = int(request.GET.get('per_page', 20))
-    
+def _discover_feed_items(category):
+    """Build the discover feed items for a category (shared by view + API)."""
     feed_items = []
-    
-    # Get items based on category and filter
+
     if category in ['all', 'properties']:
-        queryset = Property.objects.filter(status='published')
-        if filter_type == 'featured':
-            queryset = queryset.filter(is_featured=True)
-        elif filter_type == 'new':
-            queryset = queryset.filter(created_at__gte=timezone.now() - timedelta(days=7))
-        
-        properties = queryset.order_by('-created_at')[(page-1)*per_page:page*per_page]
+        properties = Property.objects.filter(status='published').select_related('country').order_by('-created_at')[:20]
         for prop in properties:
             feed_items.append({
                 'id': prop.id,
                 'type': 'property',
                 'title': prop.title,
-                'description': prop.description[:200] if prop.description else '',
+                'description': (prop.description or '')[:200],
                 'price': str(prop.price) if prop.price else 'غير محدد',
-                'location': prop.district or prop.city or 'غير محدد',
-                'image': prop.main_image.url if prop.main_image else '/static/img/placeholder-property.svg',
+                'location': getattr(prop, 'district', None) or getattr(prop, 'city', None) or 'غير محدد',
+                'image': prop.get_main_image(),
                 'url': prop.get_absolute_url(),
-                'is_featured': prop.is_featured,
-                'views_count': prop.views_count if hasattr(prop, 'views_count') else 0,
-                'country': prop.country.name if prop.country else 'غير محدد',
-                'property_type': prop.get_property_type_display() if prop.property_type else 'غير محدد',
+                'is_featured': getattr(prop, 'is_featured', False),
+                'views_count': getattr(prop, 'views_count', 0) or 0,
+                'country': (prop.country.name_ar or prop.country.name_en) if getattr(prop, 'country', None) else 'غير محدد',
+                'property_type': prop.get_type_display() if getattr(prop, 'type', None) else 'غير محدد',
                 'created_at': prop.created_at.isoformat() if prop.created_at else None
             })
-    
-    # Similar logic for hotels, resorts, jobs...
-    
-    return Response({
-        'items': feed_items,
-        'page': page,
-        'has_more': len(feed_items) == per_page
-    })
 
-
-@login_required
-def discover_view(request):
-    """صفحة الاكتشاف العالمية - تجربة مثل Instagram"""
-    category = request.GET.get('category', 'all')
-    
-    # Get all feed items based on category
-    feed_items = []
-    
-    if category in ['all', 'properties']:
-        # Get properties
-        properties = Property.objects.filter(status='published').order_by('-created_at')[:20]
-        for prop in properties:
-            feed_items.append({
-                'id': prop.id,
-                'type': 'property',
-                'title': prop.title,
-                'description': prop.description[:200] if prop.description else '',
-                'price': str(prop.price) if prop.price else 'غير محدد',
-                'location': prop.district or prop.city or 'غير محدد',
-                'image': prop.main_image.url if prop.main_image else '/static/img/placeholder-property.svg',
-                'url': prop.get_absolute_url(),
-                'is_featured': prop.is_featured,
-                'views_count': prop.views_count if hasattr(prop, 'views_count') else 0,
-                'country': prop.country.name if prop.country else 'غير محدد',
-                'property_type': prop.get_property_type_display() if prop.property_type else 'غير محدد',
-                'created_at': prop.created_at.isoformat() if prop.created_at else None
-            })
-    
     if category in ['all', 'hotels']:
-        # Get hotels
-        hotels = Hotel.objects.filter(status='active').order_by('-created_at')[:20]
+        hotels = Hotel.objects.filter(is_active=True).order_by('-created_at')[:20]
         for hotel in hotels:
             feed_items.append({
                 'id': hotel.id,
                 'type': 'hotel',
                 'title': hotel.name,
-                'description': hotel.description[:200] if hotel.description else '',
-                'price': str(hotel.price_per_night) if hotel.price_per_night else 'غير محدد',
+                'description': (hotel.description or '')[:200],
+                'price': str(hotel.price_range) if getattr(hotel, 'price_range', None) else 'غير محدد',
                 'location': hotel.city or 'غير محدد',
-                'image': hotel.main_image.url if hotel.main_image else '/static/img/placeholder-hotel.svg',
-                'url': hotel.get_absolute_url(),
-                'is_featured': hotel.is_featured if hasattr(hotel, 'is_featured') else False,
-                'views_count': hotel.views_count if hasattr(hotel, 'views_count') else 0,
-                'country': hotel.country.name if hotel.country else 'غير محدد',
-                'hotel_type': hotel.get_hotel_type_display() if hotel.hotel_type else 'غير محدد',
+                'image': hotel.image.url if getattr(hotel, 'image', None) else '/static/img/placeholder-hotel.svg',
+                'url': f'/hotels/{hotel.id}/',
+                'is_featured': getattr(hotel, 'is_featured', False),
+                'views_count': getattr(hotel, 'views_count', 0) or 0,
+                'country': 'غير محدد',
+                'hotel_type': f'{hotel.star_rating} نجوم' if getattr(hotel, 'star_rating', 0) else 'فندق',
                 'created_at': hotel.created_at.isoformat() if hotel.created_at else None
             })
-    
+
     if category in ['all', 'resorts']:
-        # Get resorts
         resorts = Resort.objects.filter(status='active').order_by('-created_at')[:20]
         for resort in resorts:
             feed_items.append({
                 'id': resort.id,
                 'type': 'resort',
                 'title': resort.name,
-                'description': resort.description[:200] if resort.description else '',
-                'price': str(resort.price_per_night) if resort.price_per_night else 'غير محدد',
+                'description': (resort.description or '')[:200],
+                'price': str(resort.min_price) if getattr(resort, 'min_price', None) else 'غير محدد',
                 'location': resort.city or 'غير محدد',
-                'image': resort.main_image.url if resort.main_image else '/static/img/placeholder-resort.svg',
+                'image': resort.cover_image.url if getattr(resort, 'cover_image', None) else '/static/img/placeholder-resort.svg',
                 'url': resort.get_absolute_url(),
-                'is_featured': resort.is_featured if hasattr(resort, 'is_featured') else False,
-                'views_count': resort.views_count if hasattr(resort, 'views_count') else 0,
-                'country': resort.country.name if resort.country else 'غير محدد',
-                'resort_type': resort.get_resort_type_display() if resort.resort_type else 'غير محدد',
+                'is_featured': getattr(resort, 'is_featured', False),
+                'views_count': getattr(resort, 'views_count', 0) or 0,
+                'country': 'غير محدد',
+                'resort_type': resort.get_resort_type_display() if getattr(resort, 'resort_type', None) else 'منتجع',
                 'created_at': resort.created_at.isoformat() if resort.created_at else None
             })
-    
+
     if category in ['all', 'jobs']:
-        # Get jobs
         jobs = Job.objects.filter(status='active').order_by('-created_at')[:20]
         for job in jobs:
             feed_items.append({
                 'id': job.id,
                 'type': 'job',
                 'title': job.title,
-                'description': job.description[:200] if job.description else '',
-                'price': str(job.salary) if job.salary else 'غير محدد',
+                'description': (job.description or '')[:200],
+                'price': str(job.salary) if getattr(job, 'salary', None) else 'غير محدد',
                 'location': job.location or 'غير محدد',
-                'image': job.company_logo.url if job.company_logo else '/static/img/placeholder-job.svg',
+                'image': job.company_logo.url if getattr(job, 'company_logo', None) else '/static/img/placeholder-job.svg',
                 'url': job.get_absolute_url(),
-                'is_featured': job.is_featured if hasattr(job, 'is_featured') else False,
-                'views_count': job.views_count if hasattr(job, 'views_count') else 0,
-                'country': job.country.name if job.country else 'غير محدد',
-                'job_type': job.get_job_type_display() if job.job_type else 'غير محدد',
+                'is_featured': getattr(job, 'is_featured', False),
+                'views_count': getattr(job, 'views_count', 0) or 0,
+                'country': (job.country.name_ar or job.country.name_en) if getattr(job, 'country', None) else 'غير محدد',
+                'job_type': job.get_job_type_display() if getattr(job, 'job_type', None) else 'وظيفة',
                 'created_at': job.created_at.isoformat() if job.created_at else None
             })
-    
-    # Sort by featured first, then by date
+
     feed_items.sort(key=lambda x: (not x['is_featured'], x['created_at'] or ''), reverse=True)
-    
+    return feed_items
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def discover_api(request):
+    """API endpoint for discover feed"""
+    category = request.GET.get('category', 'all')
+    page = int(request.GET.get('page', 1) or 1)
+    per_page = int(request.GET.get('per_page', 20) or 20)
+
+    feed_items = _discover_feed_items(category)
+    total = len(feed_items)
+    start_idx = (page - 1) * per_page
+    items = feed_items[start_idx:start_idx + per_page]
+
+    return JsonResponse({
+        'items': items,
+        'total': total,
+        'page': page,
+        'per_page': per_page,
+        'has_next': start_idx + per_page < total,
+    })
+
+
+def discover_view(request):
+    """صفحة الاكتشاف العالمية - تجربة مثل Instagram"""
+    category = request.GET.get('category', 'all')
+    feed_items = _discover_feed_items(category)
+
     context = {
-        'feed_data': json.dumps(feed_items),
+        'feed_data': json.dumps(feed_items, ensure_ascii=False),
         'category': category
     }
-    
+
     return render(request, 'properties/discover.html', context)
 
 
@@ -24287,6 +24346,7 @@ def hotels_list(request):
     return render(request, 'properties/hotels_list.html', {
         'hotels': hotels,
         'form': form,
+        'selected_star_ratings': request.GET.getlist('star_rating'),
     })
 
 
@@ -24401,6 +24461,81 @@ def like_property(request, property_id):
         return JsonResponse({'liked': False, 'count': property.likes.count()})
     
     return JsonResponse({'liked': True, 'count': property.likes.count()})
+
+
+def dalal_login_view(request):
+    """نظام تسجيل الدخول الموحد لمنصة دلال - يدعم جميع الأنظمة"""
+    from django.contrib.auth import authenticate, login
+    from django.contrib.auth.models import User
+    from django.shortcuts import render, redirect
+    from django.contrib import messages
+    import logging
+
+    logger = logging.getLogger(__name__)
+
+    # إذا كان المستخدم مسجلاً بالفعل، قم بتوجيهه حسب نوع الحساب
+    if request.user.is_authenticated:
+        if request.user.is_superuser:
+            return redirect('admin_panel:dashboard')
+        elif hasattr(request.user, 'account_type'):
+            if request.user.account_type == 'trainer':
+                return redirect('coaches:dashboard')
+            elif request.user.account_type == 'gym_manager':
+                return redirect('admin_panel:gym_dashboard')
+            elif request.user.account_type == 'store_owner':
+                return redirect('/products/owner-dashboard/')
+            elif request.user.account_type == 'trainee':
+                return redirect('users:dashboard')
+        return redirect('home')
+
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        logger.info(f"Login attempt for username: {username}")
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            logger.info(f"Authentication successful for: {username}")
+            try:
+                from dalal_id.services import record_login_event
+                record_login_event(user, username, True, request)
+            except Exception:
+                pass
+            login(request, user)
+
+            # التوجيه حسب نوع الحساب
+            if user.is_superuser:
+                messages.success(request, f'مرحباً بك السوبر أدمن {user.username}!')
+                return redirect('admin_panel:dashboard')
+            elif hasattr(user, 'account_type'):
+                if user.account_type == 'trainer':
+                    messages.success(request, f'مرحباً بك مدرب {user.username}!')
+                    return redirect('coaches:dashboard')
+                elif user.account_type == 'gym_manager':
+                    messages.success(request, f'مرحباً بك مدير النادي {user.username}!')
+                    return redirect('admin_panel:gym_dashboard')
+                elif user.account_type == 'store_owner':
+                    messages.success(request, f'مرحباً بك صاحب المتجر {user.username}!')
+                    return redirect('/products/owner-dashboard/')
+                elif user.account_type == 'trainee':
+                    messages.success(request, f'مرحباً بك متدرب {user.username}!')
+                    return redirect('users:dashboard')
+
+            # المستخدم العادي
+            messages.success(request, f'مرحباً بك {user.username}!')
+            return redirect('home')
+        else:
+            logger.warning(f"Authentication failed for: {username}")
+            try:
+                from dalal_id.services import record_login_event
+                record_login_event(None, username, False, request)
+            except Exception:
+                pass
+            messages.error(request, 'اسم المستخدم أو كلمة المرور غير صحيحة')
+
+    return render(request, 'properties/login.html')
 
 
 @csrf_exempt
@@ -24747,8 +24882,9 @@ def my_posts(request):
     
     # Apply status filter
     status_filter = request.GET.get('status', '')
-    pass
-    
+    if status_filter:
+        properties = properties.filter(status=status_filter)
+
     # Apply type filter
     type_filter = request.GET.get('type', '')
     if type_filter == 'featured':
@@ -24769,39 +24905,49 @@ def my_posts(request):
     elif sort_filter == 'price':
         properties = properties.order_by('-price')
     
-    # Calculate time remaining for each property
+    # Calculate time remaining for each property (in seconds)
     properties_with_time = []
+    now = timezone.now()
     for prop in properties:
-        time_remaining = None
-        is_featured = False
-        
-        # Calculate time based on subscription
-        pass
-        
-        # Check if property is featured (only if subscription allows)
-        if has_featured and prop.is_featured:
-            is_featured = True
-        
+        end_date = prop.publication_end_date or prop.expiry_date
+        time_remaining = 0
+        if end_date:
+            if timezone.is_naive(end_date):
+                end_date = timezone.make_aware(end_date)
+            delta = end_date - now
+            time_remaining = max(0, int(delta.total_seconds()))
+
         properties_with_time.append({
             'property': prop,
             'time_remaining': time_remaining,
-            'is_featured': is_featured,
-            'is_promoted': prop.is_promoted if has_featured else False,
+            'is_featured': bool(prop.is_featured),
+            'is_promoted': bool(prop.is_promoted),
         })
-    
+
     # Pagination
     from django.core.paginator import Paginator
     paginator = Paginator(properties_with_time, 20)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
-    
+
     # Calculate statistics
     total_properties = properties.count()
     featured_count = properties.filter(is_featured=True).count()
     promoted_count = properties.filter(is_promoted=True).count()
-    active_count = sum(1 for prop in properties_with_time if prop.get('time_remaining', 0) > 0)
-    
-    pass
+    active_count = sum(1 for item in properties_with_time if item['time_remaining'] > 0)
+
+    return render(request, 'properties/my_posts.html', {
+        'page_obj': page_obj,
+        'total_properties': total_properties,
+        'featured_count': featured_count,
+        'promoted_count': promoted_count,
+        'active_count': active_count,
+        'has_featured': featured_count > 0,
+        'search_query': search_query,
+        'status_filter': status_filter,
+        'type_filter': type_filter,
+        'sort_filter': sort_filter,
+    })
 
 
 def navigation_error_view(request):
@@ -25328,10 +25474,12 @@ def property_statistics(request):
     ).order_by('-count')
     
     # Broker performance
-    broker_stats = properties.values('broker__display_name').annotate(
+    broker_stats = list(properties.values('broker__user__username').annotate(
         property_count=Count('id'),
         avg_price=Avg('price')
-    ).order_by('-property_count')[:10]
+    ).order_by('-property_count')[:10])
+    for row in broker_stats:
+        row['broker__display_name'] = row.pop('broker__user__username', None) or 'غير محدد'
     
     # Office performance
     office_stats = properties.values('office__name').annotate(
@@ -25590,6 +25738,14 @@ def register_view(request):
                 if profile_image:
                     user_profile.profile_image = profile_image
                 user_profile.save()
+
+                # Link referral code if the visitor arrived via /r/<code>/
+                try:
+                    from . import referrals as _referrals
+                    _referrals.attach_referral_on_signup(
+                        user, request.session.pop('referral_code', ''))
+                except Exception:
+                    logger.exception('referral attach on signup failed')
 
                 # Create notification for admins
                 from .utils import create_notification

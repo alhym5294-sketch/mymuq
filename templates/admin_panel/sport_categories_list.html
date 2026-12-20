@@ -1,0 +1,66 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}الأنشطة الرياضية - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-running"></i> الأنشطة الرياضية</h2>
+    <a href="{% url 'admin_panel:sport_category_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> إضافة نشاط
+    </a>
+</div>
+
+<!-- Categories Grid -->
+<div class="row">
+    {% for category in categories %}
+    <div class="col-md-4 mb-4">
+        <div class="card stat-card" style="border-left: 5px solid {{ category.color }};">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title">
+                            <i class="fas {{ category.icon|default:'fa-trophy' }}"></i>
+                            {{ category.name_ar }}
+                        </h5>
+                        <small class="text-muted">{{ category.name }}</small>
+                    </div>
+                    <div>
+                        {% if category.is_active %}
+                        <span class="badge bg-success">نشط</span>
+                        {% else %}
+                        <span class="badge bg-secondary">غير نشط</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <p class="card-text">{{ category.description|default:"لا يوجد وصف"|truncatewords:10 }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-users"></i>
+                        {{ category.users.count }} مستخدم
+                    </small>
+                    <div>
+                        <a href="{% url 'admin_panel:sport_category_edit' category.id %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:sport_category_delete' category.id %}"
+                              style="display: inline;" onsubmit="return confirm('حذف هذه الفئة؟');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> لا يوجد أنشطة رياضية. ابدأ بإضافة نشاط جديد.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

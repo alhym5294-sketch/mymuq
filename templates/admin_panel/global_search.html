@@ -1,0 +1,137 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}نتائج البحث - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-search"></i> نتائج البحث</h2>
+</div>
+
+<!-- Search Box -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control" placeholder="اسم مستخدم، إيميل، هاتف، أو اسم متدرب..." value="{{ query }}" autofocus>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> بحث
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if query %}
+<p class="text-muted mb-4">عدد النتائج: {{ total_results }}</p>
+
+<!-- Users Results -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-users"></i> المستخدمين ({{ users_results|length }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>اسم المستخدم</th>
+                        <th>الاسم الكامل</th>
+                        <th>الإيميل</th>
+                        <th>الهاتف</th>
+                        <th>نوع الحساب</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_results %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.full_name|default:"-" }}</td>
+                        <td>{{ u.email|default:"-" }}</td>
+                        <td>{{ u.phone|default:"-" }}</td>
+                        <td><span class="badge bg-secondary">{{ u.get_account_type_display }}</span></td>
+                        <td><a href="{% url 'admin_panel:user_detail' u.id %}" class="btn btn-sm btn-outline-secondary">عرض</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center">لا توجد نتائج</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Subscriptions Results -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-id-card"></i> الاشتراكات ({{ subscriptions_results|length }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المتدرب</th>
+                        <th>نوع الباقة</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>نشط</th>
+                        <th>مدفوع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subscriptions_results %}
+                    <tr>
+                        <td>{{ sub.trainee.username }}</td>
+                        <td>{{ sub.get_plan_type_display }}</td>
+                        <td>{{ sub.end_date|date:"Y-m-d"|default:"-" }}</td>
+                        <td>{% if sub.is_active %}<span class="badge bg-secondary">نعم</span>{% else %}<span class="badge bg-dark">لا</span>{% endif %}</td>
+                        <td>{% if sub.is_paid %}<span class="badge bg-secondary">نعم</span>{% else %}<span class="badge bg-dark">لا</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center">لا توجد نتائج</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Results -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> المدفوعات ({{ payments_results|length }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المتدرب</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>تاريخ الدفع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments_results %}
+                    <tr>
+                        <td>{{ payment.trainee.username }}</td>
+                        <td>{{ payment.amount|floatformat:0 }} د.ع</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">لا توجد نتائج</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center text-muted py-5">
+        <i class="fas fa-search fa-2x mb-3"></i>
+        <p>اكتب اسم مستخدم أو إيميل أو هاتف للبحث</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

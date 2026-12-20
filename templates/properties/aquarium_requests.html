@@ -1,0 +1,80 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}طلباتي - الأحواض السمكية{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.aqr-wrap { max-width: 1000px; margin: 40px auto; padding: 0 20px 60px; }
+.aqr-header {
+  background: linear-gradient(135deg, #0b3d4f, #1284a8);
+  color: #fff; border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 35px;
+}
+.aqr-header h1 { font-size: 1.9rem; margin-bottom: 8px; }
+.aqr-header p { opacity: .9; }
+.aqr-card {
+  background: var(--card-bg, #fff); border: 1px solid var(--border, #e5e7eb);
+  border-radius: 18px; padding: 26px; margin-bottom: 22px;
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+  transition: box-shadow .25s ease;
+}
+.aqr-card:hover { box-shadow: 0 10px 30px rgba(18,132,168,.14); }
+.aqr-card-main { flex: 1; min-width: 260px; }
+.aqr-card-main h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--text, #1f2937); }
+.aqr-card-main .aqr-meta { color: var(--text-muted, #6b7280); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.aqr-card-main .aqr-meta span i { color: #1284a8; margin-left: 5px; }
+.aqr-status {
+  padding: 8px 20px; border-radius: 20px; font-size: .85rem; font-weight: 700; white-space: nowrap;
+}
+.st-new { background: #fef3c7; color: #92400e; }
+.st-contacted { background: #dbeafe; color: #1e40af; }
+.st-quoted { background: #ede9fe; color: #5b21b6; }
+.st-confirmed { background: #d1fae5; color: #065f46; }
+.st-in_progress { background: #cffafe; color: #155e75; }
+.st-completed { background: #dcfce7; color: #166534; }
+.st-cancelled { background: #fee2e2; color: #991b1b; }
+.aqr-empty { text-align: center; padding: 80px 20px; color: var(--text-muted, #6b7280); }
+.aqr-empty i { font-size: 4rem; color: #1284a8; margin-bottom: 18px; }
+.aqr-empty a {
+  display: inline-block; margin-top: 20px; padding: 13px 30px; border-radius: 12px;
+  background: linear-gradient(135deg, #1284a8, #1fb6d4); color: #fff; text-decoration: none; font-weight: 700;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aqr-wrap">
+  <div class="aqr-header">
+    <h1><i class="fas fa-fish"></i> طلبات الأحواض السمكية</h1>
+    <p>تابع حالة طلبات تركيب الأحواض الخاصة بك</p>
+  </div>
+
+  {% if requests_list %}
+    {% for req in requests_list %}
+    <div class="aqr-card">
+      <div class="aqr-card-main">
+        <h3>{{ req.get_aquarium_type_display }} — {{ req.get_size_display }}</h3>
+        <div class="aqr-meta">
+          <span><i class="fas fa-map-marker-alt"></i> {{ req.get_governorate_display }}{% if req.city %} - {{ req.city }}{% endif %}</span>
+          <span><i class="fas fa-layer-group"></i> {{ req.get_package_display }}</span>
+          <span><i class="fas fa-palette"></i> {{ req.get_style_display }}</span>
+          <span><i class="fas fa-calendar"></i> {{ req.created_at|date:"Y-m-d" }}</span>
+        </div>
+        {% if req.notes %}
+        <p style="margin-top:10px; color: var(--text-muted, #6b7280); font-size:.9rem;">{{ req.notes|truncatewords:30 }}</p>
+        {% endif %}
+      </div>
+      <span class="aqr-status st-{{ req.status }}">{{ req.get_status_display }}</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="aqr-empty">
+      <i class="fas fa-fish"></i>
+      <h3>لا توجد طلبات بعد</h3>
+      <p>اطلب تركيب حوض سمكي لمنزلك وستظهر طلباتك هنا</p>
+      <a href="{% url 'aquarium_service' %}">اطلب حوضك الآن</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

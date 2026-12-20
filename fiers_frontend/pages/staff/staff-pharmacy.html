@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | صفحة الكادر - الصيدلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-staff.css" />
+  <meta name="theme-color" content="#10b981">
+  <style>
+    :root {
+      --pharmacy-primary: #10b981;
+      --pharmacy-light: #d1fae5;
+      --pharmacy-dark: #047857;
+    }
+    .staff-theme { --primary: var(--pharmacy-primary); }
+    .topbar { background: linear-gradient(135deg, var(--pharmacy-primary) 0%, var(--pharmacy-dark) 100%); }
+    .card { border-left: 4px solid var(--pharmacy-primary); }
+    .btn.primary { background: var(--pharmacy-primary); }
+    .btn.primary:hover { background: var(--pharmacy-dark); }
+    .badge.new { background: var(--pharmacy-light); color: var(--pharmacy-dark); }
+  </style>
+</head>
+<body class="staff-theme" data-page="staff-pharmacy">
+  <header class="topbar">
+    <div class="brand" data-i18n="title">منصة المستقبل | صفحة الكادر - كادر الصيدلة 💊</div>
+    <nav>
+      <a href="staff.html">العودة للكادر</a>
+      <button id="staffLogout" class="btn danger small">خروج</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="staffDash" class="grid two animate-in" style="display:none">
+      <div class="card clean">
+        <h2>📥 الطلبات الواردة من المرضى</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          جميع طلبات المرضى والأعراض المبلغ عنها تنتظر تقييمك
+        </p>
+        <table class="table" id="requestsTable">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>اسم المريض</th>
+              <th>نوع الطلب</th>
+              <th>التفاصيل</th>
+              <th>الحالة</th>
+              <th>الإجراء</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card clean">
+        <h2>📊 إحصائيات الصيدلة</h2>
+        <div style="padding: 20px; text-align: center;">
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--pharmacy-primary);">0</div>
+            <div style="color: var(--muted);">طلبات جديدة</div>
+          </div>
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--pharmacy-dark);">0</div>
+            <div style="color: var(--muted);">طلبات قيد المعالجة</div>
+          </div>
+          <div style="margin: 15px 0;">
+            <div style="font-size: 32px; font-weight: bold; color: #059669;">0</div>
+            <div style="color: var(--muted);">طلبات مكتملة</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="patientProcessingSection" class="grid two animate-in" style="display:none;">
+      <div class="card clean">
+        <h2>معالجة طلب المريض</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+          تفاصيل الطلب والمريض
+        </p>
+        <div id="patientDetails" class="details-section">
+          <!-- Patient and request details will be loaded here by JS -->
+        </div>
+
+        <form id="patientProcessingForm" class="form">
+          <h3>أوقات أخذ الدواء</h3>
+          <div class="grid two">
+            <div class="field">
+              <label for="dosage">الجرعة</label>
+              <input type="text" id="dosage" name="dosage" placeholder="مثال: 500mg">
+            </div>
+            <div class="field">
+              <label for="durationDays">المدة (أيام)</label>
+              <input type="number" id="durationDays" name="durationDays" min="1" placeholder="مثال: 7">
+            </div>
+            <div class="field">
+              <label for="startDate">تاريخ البدء</label>
+              <input type="date" id="startDate" name="startDate">
+            </div>
+            <div class="field">
+              <label for="frequencyPerDay">عدد المرات يومياً</label>
+              <input type="number" id="frequencyPerDay" name="frequencyPerDay" min="1" max="6" placeholder="مثال: 3">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field checkbox-field">
+              <input type="checkbox" id="enableMorning" name="enableMorning">
+              <label for="enableMorning">صباحاً</label>
+              <input type="time" id="timeMorning" name="timeMorning" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="enableNoon" name="enableNoon">
+              <label for="enableNoon">ظهراً</label>
+              <input type="time" id="timeNoon" name="timeNoon" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="enableEvening" name="enableEvening">
+              <label for="enableEvening">مساءً</label>
+              <input type="time" id="timeEvening" name="timeEvening" style="display:none;">
+            </div>
+            <div class="field checkbox-field">
+              <input type="checkbox" id="enableNight" name="enableNight">
+              <label for="enableNight">ليلاً</label>
+              <input type="time" id="timeNight" name="timeNight" style="display:none;">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="instructions">تعليمات إضافية</label>
+            <textarea id="instructions" name="instructions" placeholder="مثل: يؤخذ بعد الطعام"></textarea>
+          </div>
+          <div class="field">
+            <label for="drugNotes">ملاحظات الدواء</label>
+            <textarea id="drugNotes" name="drugNotes" placeholder="أي ملاحظات حول الدواء"></textarea>
+          </div>
+
+          <button type="submit" class="btn primary">إتمام المعالجة الأولية</button>
+          <button type="button" class="btn secondary" id="cancelProcessing">إلغاء</button>
+        </form>
+      </div>
+
+      <div class="card clean">
+        <h2>اسم الدواء المرسل</h2>
+        <p id="medicationName" style="padding: 10px; border: 1px solid var(--border); border-radius: 8px; min-height: 50px;">سيتم عرض اسم الدواء هنا...</p>
+      </div>
+    </section>
+
+    <!-- قسم نتائج التحاليل محجوب في صفحة الصيدلة -->
+
+  </main>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/staff.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script>
+    window.STAFF_UNION = 'pharmacy';
+  </script>
+</body>
+</html>
+

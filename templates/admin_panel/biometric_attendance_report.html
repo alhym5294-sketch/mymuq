@@ -1,0 +1,97 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}تقرير الحضور البيومتري - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-bar"></i> تقرير الحضور البيومتري</h2>
+    <a href="{% url 'admin_panel:smart_attendance' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right"></i> العودة
+    </a>
+</div>
+
+<!-- فلاتر البحث -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="date_from" class="form-label">من تاريخ</label>
+                <input type="date" class="form-control" id="date_from" name="date_from" value="{% if date_from %}{{ date_from|date:'Y-m-d' }}{% endif %}">
+            </div>
+            <div class="col-md-3">
+                <label for="date_to" class="form-label">إلى تاريخ</label>
+                <input type="date" class="form-control" id="date_to" name="date_to" value="{% if date_to %}{{ date_to|date:'Y-m-d' }}{% endif %}">
+            </div>
+            <div class="col-md-3">
+                <label for="method" class="form-label">طريقة التحقق</label>
+                <select class="form-select" id="method" name="method">
+                    <option value="">الكل</option>
+                    <option value="qr_code" {% if method == 'qr_code' %}selected{% endif %}>QR Code</option>
+                    <option value="face_recognition" {% if method == 'face_recognition' %}selected{% endif %}>التعرف على الوجه</option>
+                    <option value="fingerprint" {% if method == 'fingerprint' %}selected{% endif %}>بصمة الإصبع</option>
+                    <option value="nfc" {% if method == 'nfc' %}selected{% endif %}>NFC</option>
+                    <option value="mobile_app" {% if method == 'mobile_app' %}selected{% endif %}>تطبيق موبايل</option>
+                    <option value="manual" {% if method == 'manual' %}selected{% endif %}>يدوي</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> بحث
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- السجلات -->
+<div class="card">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المستخدم</th>
+                        <th>طريقة التحقق</th>
+                        <th>الحالة</th>
+                        <th>درجة الثقة</th>
+                        <th>الجهاز</th>
+                        <th>الموقع</th>
+                        <th>IP الجهاز</th>
+                        <th>التاريخ والوقت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.user.username }}</td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="fas {% if record.method == 'qr_code' %}fa-qrcode{% elif record.method == 'face_recognition' %}fa-face-smile{% elif record.method == 'fingerprint' %}fa-fingerprint{% elif record.method == 'nfc' %}fa-wifi{% elif record.method == 'mobile_app' %}fa-mobile-alt{% else %}fa-hand-pointer{% endif %}"></i>
+                                {{ record.get_method_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if record.verification_status == 'verified' %}bg-success{% elif record.verification_status == 'failed' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ record.get_verification_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ record.confidence_score|default:"-" }}%</td>
+                        <td>{{ record.device.name|default:"-" }}</td>
+                        <td>{{ record.location|default:"-" }}</td>
+                        <td>{{ record.device_ip|default:"-" }}</td>
+                        <td>{{ record.created_at|date:"Y-m-d H:i:s" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p>لا توجد سجلات</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

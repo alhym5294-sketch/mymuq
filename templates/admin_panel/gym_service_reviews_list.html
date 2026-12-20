@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>⭐ تقييمات الخدمات</h1>
+        <p class="subtitle">عرض وإدارة تقييمات الخدمات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ reviews.count }}</div>
+                <div class="stat-label">إجمالي التقييمات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>النادي</th>
+                    <th>المدرب</th>
+                    <th>التقييم</th>
+                    <th>العنوان</th>
+                    <th>التعليق</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                <tr>
+                    <td>{{ review.user.get_full_name|default:review.user.username }}</td>
+                    <td>{{ review.gym.get_full_name|default:review.gym.username }}</td>
+                    <td>{{ review.trainer.get_full_name|default:review.trainer.username|default:"-" }}</td>
+                    <td>
+                        <span class="badge badge-warning">{{ review.rating }} ⭐</span>
+                    </td>
+                    <td>{{ review.title }}</td>
+                    <td>{{ review.comment|truncatewords:10 }}</td>
+                    <td>
+                        <span class="badge {% if review.is_approved %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if review.is_approved %}موافق{% else %}غير موافق{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ review.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد تقييمات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

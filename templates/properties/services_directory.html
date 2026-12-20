@@ -1,0 +1,245 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.services-hero {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    color: #fff;
+    padding: 48px 20px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+}
+.services-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.services-hero p { opacity: .85; max-width: 640px; margin: 0 auto; }
+.services-stats {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 24px;
+}
+.services-stat {
+    background: rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: 14px 28px;
+    min-width: 130px;
+}
+.services-stat .num { font-size: 1.6rem; font-weight: 700; }
+.services-stat .lbl { font-size: .85rem; opacity: .8; }
+.services-filters {
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+    margin-bottom: 28px; flex-wrap: wrap;
+}
+.services-filters select, .services-filters input {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd;
+}
+.services-filters input[type="text"] { min-width: 220px; }
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+}
+.services-card {
+    background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+}
+.services-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.services-card h3 { font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.services-badge {
+    display: inline-block; font-size: .75rem; padding: 3px 10px;
+    border-radius: 20px; background: #eef2ff; color: #3730a3;
+}
+.services-badge.verified { background: #ecfdf5; color: #065f46; }
+.services-badge.avail { background: #f0fdf4; color: #166534; }
+.services-rating { color: #f59e0b; font-weight: 700; }
+.services-meta { font-size: .85rem; color: #666; display: flex; flex-direction: column; gap: 4px; }
+.services-card .foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.services-card .foot a {
+    font-size: .82rem; padding: 6px 12px; border-radius: 8px;
+    background: #f1f5f9; color: #334155; text-decoration: none;
+}
+.services-card .foot a:hover { background: #e2e8f0; }
+.services-avatar {
+    width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+    background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+}
+.services-head { display: flex; gap: 12px; align-items: center; }
+.services-empty {
+    text-align: center; color: #888; padding: 40px 0; font-size: 1rem;
+}
+@media (max-width: 640px) {
+    .services-hero h1 { font-size: 1.5rem; }
+    .services-filters input[type="text"] { min-width: 100%; }
+    .services-grid { grid-template-columns: 1fr !important; }
+    .services-filters { gap: 8px; }
+    .services-filters select, .services-filters input { min-width: 0; flex: 1 1 100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="services-hero">
+    <h1>🔧 ابحث عن مقدمي الخدمات المحترفين</h1>
+    <p>دليل شامل للمقاولين والفنيين ومقدمي الخدمات المنزلية والمهنية — موثقون ومرتّبون حسب التقييم.</p>
+    <div class="services-stats">
+        <div class="services-stat"><div class="num">{{ stats.total }}</div><div class="lbl">مقدم خدمة</div></div>
+        <div class="services-stat"><div class="num">{{ stats.verified }}</div><div class="lbl">موثق</div></div>
+        <div class="services-stat"><div class="num">{{ stats.categories }}</div><div class="lbl">فئة</div></div>
+        <div class="services-stat"><div class="num">⭐ {{ stats.avg_rating }}</div><div class="lbl">متوسط التقييم</div></div>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 0 16px;">
+    <form method="get" class="services-filters">
+        <input type="text" name="q" value="{{ selected_q }}" placeholder="🔍 ابحث بالاسم أو المدينة...">
+        <select name="category" onchange="this.form.submit()">
+            <option value="">كل الفئات</option>
+            {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if c.category_id == selected_category %}selected{% endif %}>{{ c.icon }} {{ c.name_ar }}</option>
+            {% endfor %}
+        </select>
+        <select name="type" onchange="this.form.submit()">
+            <option value="">كل الأنواع</option>
+            <option value="individual" {% if selected_type == 'individual' %}selected{% endif %}>فرد</option>
+            <option value="company" {% if selected_type == 'company' %}selected{% endif %}>شركة</option>
+            <option value="freelancer" {% if selected_type == 'freelancer' %}selected{% endif %}>عمل حر</option>
+        </select>
+        <select name="city" onchange="this.form.submit()">
+            <option value="">كل المدن</option>
+            {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+            <option value="reviews" {% if selected_sort == 'reviews' %}selected{% endif %}>📝 الأكثر تقييماً</option>
+            <option value="projects" {% if selected_sort == 'projects' %}selected{% endif %}>📁 الأكثر مشاريع</option>
+            <option value="experience" {% if selected_sort == 'experience' %}selected{% endif %}>💼 الأكثر خبرة</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.9rem;">
+            <input type="checkbox" name="verified" value="1" {% if selected_verified %}checked{% endif %} onchange="this.form.submit()">
+            ✔ موثق فقط
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.9rem;">
+            <input type="checkbox" name="available" value="1" {% if selected_available %}checked{% endif %} onchange="this.form.submit()">
+            🟢 متاح الآن
+        </label>
+        <button type="submit" class="btn btn-primary">بحث</button>
+        <a href="{% url 'interactive_map' %}" class="btn btn-outline" style="text-decoration:none;">🗺️ عرض على الخريطة</a>
+        <button type="button" id="near-me-btn" class="btn btn-primary" style="border:none;cursor:pointer;">📍 الأقرب إليّ</button>
+    </form>
+
+    {% if providers %}
+    <div class="services-grid">
+        {% for p in providers %}
+        <div class="services-card" {% if p.latitude and p.longitude %}data-lat="{{ p.latitude }}" data-lng="{{ p.longitude }}"{% endif %}>
+            <div class="services-head">
+                {% if p.profile_image %}
+                <img src="{{ p.profile_image.url }}" alt="{{ p.name }}" class="services-avatar">
+                {% else %}
+                <div class="services-avatar">{{ p.category.icon|default:'🔧' }}</div>
+                {% endif %}
+                <div style="flex:1;">
+                    <h3>{{ p.name }}</h3>
+                    <div>
+                        {% if p.is_verified %}<span class="services-badge verified">✔ موثق</span>{% endif %}
+                        {% if p.category %}<span class="services-badge">{{ p.category.icon }} {{ p.category.name_ar }}</span>{% endif %}
+                        {% if p.availability == 'available' %}<span class="services-badge avail">متاح الآن</span>{% endif %}
+                    </div>
+                </div>
+                <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                    {% if p.rating %}<span class="services-rating">⭐ {{ p.rating }}</span>{% endif %}
+                    <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                </span>
+            </div>
+            <div class="services-meta">
+                {% if p.years_of_experience %}<span>💼 {{ p.years_of_experience }} سنة خبرة</span>{% endif %}
+                {% if p.projects_count %}<span>📁 {{ p.projects_count }} مشروع</span>{% endif %}
+                {% if p.clients_count %}<span>👥 {{ p.clients_count }} عميل</span>{% endif %}
+                {% if p.city or p.governorate %}<span>📍 {{ p.city }}{% if p.city and p.governorate %} - {% endif %}{{ p.governorate }}</span>{% endif %}
+                {% if p.reviews_count %}<span>📝 {{ p.reviews_count }} تقييم</span>{% endif %}
+                {% if p.phone %}<span>📞 {{ p.phone }}</span>{% endif %}
+            </div>
+            {% if p.description %}<p style="font-size:.85rem;color:#555;margin:0;">{{ p.description|truncatewords:22 }}</p>{% endif %}
+            <div class="foot">
+                {% if p.slug %}<a href="{% url 'service_provider_detail' slug=p.slug %}">عرض الصفحة</a>{% endif %}
+                {% if p.latitude and p.longitude %}<a href="{% url 'interactive_map' %}">📍 على الخريطة</a>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="services-empty">لا يوجد مقدمو خدمات مطابقون للفلاتر الحالية.</p>
+    {% endif %}
+
+    {% if paginator.num_pages > 1 %}
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ selected_q }}&category={{ selected_category }}&type={{ selected_type }}&city={{ selected_city }}&sort={{ selected_sort }}{% if selected_verified %}&verified=1{% endif %}{% if selected_available %}&available=1{% endif %}"
+           style="padding:8px 16px;border-radius:8px;background:#f1f5f9;color:#334155;text-decoration:none;">→ السابق</a>
+        {% endif %}
+        <span style="padding:8px 16px;color:#666;">صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ selected_q }}&category={{ selected_category }}&type={{ selected_type }}&city={{ selected_city }}&sort={{ selected_sort }}{% if selected_verified %}&verified=1{% endif %}{% if selected_available %}&available=1{% endif %}"
+           style="padding:8px 16px;border-radius:8px;background:#f1f5f9;color:#334155;text-decoration:none;">التالي ←</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+    function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) { alert('المتصفح لا يدعم تحديد الموقع'); return; }
+        btn.disabled = true;
+        btn.textContent = '⏳ جارٍ تحديد موقعك...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var myLat = pos.coords.latitude, myLng = pos.coords.longitude;
+            document.querySelectorAll('.services-grid').forEach(function (grid) {
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('.services-card'));
+                var located = [], unlocated = [];
+                cards.forEach(function (card) {
+                    var lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+                    var badge = card.querySelector('.store-distance');
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        var d = distKm(myLat, myLng, lat, lng);
+                        card.dataset.distance = d;
+                        if (badge) {
+                            badge.hidden = false;
+                            badge.textContent = '📍 ' + (d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم');
+                        }
+                        located.push(card);
+                    } else {
+                        if (badge) badge.hidden = true;
+                        unlocated.push(card);
+                    }
+                });
+                located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+                located.concat(unlocated).forEach(function (c) { grid.appendChild(c); });
+            });
+            btn.textContent = '✅ تم الترتيب حسب الأقرب';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك — تأكد من السماح بالوصول للموقع');
+            btn.disabled = false;
+            btn.textContent = '📍 الأقرب إليّ';
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

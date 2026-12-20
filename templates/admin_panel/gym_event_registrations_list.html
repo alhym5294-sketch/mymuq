@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📋 تسجيلات الأحداث</h1>
+        <p class="subtitle">عرض وإدارة تسجيلات الأحداث</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ registrations.count }}</div>
+                <div class="stat-label">إجمالي التسجيلات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>الحدث</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>حالة الدفع</th>
+                    <th>المبلغ المدفوع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>{{ reg.user.get_full_name|default:reg.user.username }}</td>
+                    <td>{{ reg.event.title }}</td>
+                    <td>
+                        <span class="badge {% if reg.status == 'attended' %}badge-success{% elif reg.status == 'confirmed' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ reg.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ reg.registration_date|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="badge {% if reg.payment_status %}badge-success{% else %}badge-danger{% endif %}">
+                            {% if reg.payment_status %}مدفوع{% else %}غير مدفوع{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ reg.payment_amount }} د.ع</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">لا توجد تسجيلات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

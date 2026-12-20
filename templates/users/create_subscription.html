@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}إنشاء اشتراك - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-plus-circle"></i> إنشاء اشتراك جديد</h2>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>المتدرب</label>
+                <select name="trainee" class="input-field" required>
+                    <option value="">اختر المتدرب</option>
+                    {% for trainee in trainees %}
+                    <option value="{{ trainee.id }}" {% if selected_trainee_id == trainee.id|stringformat:"s" %}selected{% endif %}>
+                        {{ trainee.full_name|default:trainee.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>نوع الاشتراك</label>
+                <select name="plan_type" class="input-field" required>
+                    {% for value, label in plan_choices %}
+                    <option value="{{ value }}" {% if selected_plan_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>تاريخ البدء</label>
+                <input type="date" name="start_date" class="input-field" value="{{ start_date }}" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>تاريخ الانتهاء</label>
+                <input type="date" name="end_date" class="input-field" value="{{ end_date }}">
+                <small style="color:#a0a0a0; display:block; margin-top:6px;">
+                    اتركه فارغاً ليُحسب تلقائياً حسب مدة الباقة (يومي 1، شهري 30، ربع سنوي 90، نصف سنوي 180، سنوي 365 يوم).
+                </small>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-check"></i> إنشاء الاشتراك</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends "properties/base.html" %}
+﻿{% extends "properties/base.html" %}
 {% load static %}
 {% load humanize %}
 
@@ -239,7 +239,7 @@
                     {% if task.is_overdue %}<span class="overdue">متأخرة</span>{% endif %}
                 </div>
                 <div class="task-meta">
-                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                    👤 {{ task.assigned_to.username|default:'غير معين' }}
                 </div>
                 <div class="task-progress">
                     <div class="progress-fill" style="width: {{ task.get_progress }}%"></div>
@@ -264,7 +264,7 @@
                     {% if task.is_overdue %}<span class="overdue">متأخرة</span>{% endif %}
                 </div>
                 <div class="task-meta">
-                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                    👤 {{ task.assigned_to.username|default:'غير معين' }}
                 </div>
                 <div class="task-progress">
                     <div class="progress-fill" style="width: {{ task.get_progress }}%"></div>
@@ -288,7 +288,7 @@
                     ✅ {{ task.completed_at|date:"Y-m-d" }}
                 </div>
                 <div class="task-meta">
-                    👤 {{ task.assigned_to.username if task.assigned_to else 'غير معين' }}
+                    👤 {{ task.assigned_to.username|default:'غير معين' }}
                 </div>
                 <div class="task-progress">
                     <div class="progress-fill" style="width: 100%"></div>

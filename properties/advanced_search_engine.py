@@ -44,7 +44,7 @@ class SmartSearchEngine:
         # Start with published properties with optimization
         queryset = Property.objects.filter(status='published').select_related(
             'owner', 'broker', 'office'
-        ).prefetch_related('images')
+        ).prefetch_related('gallery_images')
         
         # Apply text search
         if self.query_text:
@@ -75,7 +75,7 @@ class SmartSearchEngine:
             logger.warning(f"Slow search: {self.query_text[:50]} took {duration:.3f}s")
         
         # Log search
-        self._log_search()
+        self._log_search(results_count=queryset.count())
         
         return queryset
     
@@ -106,7 +106,7 @@ class SmartSearchEngine:
                     Q(governorate__icontains=keyword) |
                     Q(city__icontains=keyword) |
                     Q(district__icontains=keyword) |
-                    Q(address__icontains=keyword)
+                    Q(location__icontains=keyword)
                 )
             q_objects &= location_q
         
@@ -114,7 +114,7 @@ class SmartSearchEngine:
         if type_keywords:
             type_q = Q()
             for keyword in type_keywords:
-                type_q |= Q(property_type__icontains=keyword)
+                type_q |= Q(type__icontains=keyword)
             q_objects &= type_q
         
         # Price range filter
@@ -126,7 +126,7 @@ class SmartSearchEngine:
         
         # Rooms filter
         if rooms:
-            q_objects &= Q(rooms=rooms)
+            q_objects &= Q(bedrooms=rooms)
         
         # General text search if no specific patterns found
         if not (location_keywords or type_keywords or price_range or rooms):
@@ -247,11 +247,12 @@ class SmartSearchEngine:
         
         # Property type filter
         if self.filters.get('property_type'):
-            queryset = queryset.filter(property_type=self.filters['property_type'])
+            queryset = queryset.filter(type=self.filters["property_type"])
         
-        # Transaction type filter
+        # Transaction type filter — Property has no transaction_type field;
+        # the facet codes exposed by get_available_filters are purpose values.
         if self.filters.get('transaction_type'):
-            queryset = queryset.filter(transaction_type=self.filters['transaction_type'])
+            queryset = queryset.filter(purpose=self.filters['transaction_type'])
         
         # Price range filter
         if self.filters.get('min_price'):
@@ -267,7 +268,7 @@ class SmartSearchEngine:
         
         # Rooms filter
         if self.filters.get('rooms'):
-            queryset = queryset.filter(rooms=self.filters['rooms'])
+            queryset = queryset.filter(bedrooms=self.filters["rooms"])
         
         # Bathrooms filter
         if self.filters.get('bathrooms'):
@@ -403,12 +404,12 @@ class SmartSearchEngine:
             viewed_properties = [s.property for s in recent_searches if s.property]
             if viewed_properties:
                 # Boost similar property types
-                common_types = Counter([p.property_type for p in viewed_properties]).most_common(1)
+                common_types = Counter([p.type for p in viewed_properties]).most_common(1)
                 if common_types:
                     preferred_type = common_types[0][0]
                     queryset = queryset.annotate(
                         preferred_type=Case(
-                            When(property_type=preferred_type, then=Value(1)),
+                            When(type=preferred_type, then=Value(1)),
                             default=Value(0),
                             output_field=IntegerField()
                         )
@@ -462,7 +463,7 @@ class SmartSearchEngine:
         
         return queryset
     
-    def _log_search(self):
+    def _log_search(self, results_count=None):
         """تسجيل البحث للتحليلات"""
         if not self.user or not self.user.is_authenticated:
             return
@@ -474,20 +475,24 @@ class SmartSearchEngine:
                 user=self.user,
                 query=self.query_text,
                 filters=json.dumps(self.filters),
-                results_count=0  # Will be updated after getting results
+                results_count=(results_count if results_count is not None else 0)
             )
         except Exception as e:
             logger.error(f"Error logging search: {e}")
     
     def get_suggestions(self):
         """الحصول على اقتراحات البحث"""
-        from .models import Property, SearchHistory
+        from .models import Property
+        try:
+            from .models import SearchHistory
+        except ImportError:
+            SearchHistory = None
         
         suggestions = []
         
         if not self.query_text:
             # Popular searches
-            if self.user and self.user.is_authenticated:
+            if SearchHistory and self.user and self.user.is_authenticated:
                 recent = SearchHistory.objects.filter(
                     user=self.user
                 ).order_by('-created_at')[:5]
@@ -536,7 +541,7 @@ class FilterBuilder:
         if governorate:
             queryset = queryset.filter(governorate=governorate)
         if property_type:
-            queryset = queryset.filter(property_type=property_type)
+            queryset = queryset.filter(type=property_type)
         
         if not queryset.exists():
             return []
@@ -581,7 +586,7 @@ class FilterBuilder:
     def get_available_filters():
         """الحصول على الفلاتر المتاحة"""
         from .models import Property
-        from .constants import IRAQ_GOVERNORATES, PROPERTY_TYPES, TRANSACTION_TYPES
+        from .constants import IRAQ_GOVERNORATES, PROPERTY_TYPES
         
         cache_key = 'available_filters'
         cached_data = cache.get(cache_key)
@@ -597,19 +602,26 @@ class FilterBuilder:
             if count > 0:
                 governorate_counts[code] = {'name': name, 'count': count}
         
-        # Count by property type
+        # Count by property type (PROPERTY_TYPES is {category: [(code, name)]})
         type_counts = {}
-        for code, name in PROPERTY_TYPES:
-            count = published_properties.filter(property_type=code).count()
-            if count > 0:
-                type_counts[code] = {'name': name, 'count': count}
+        for _category, _types in PROPERTY_TYPES.items():
+            for code, name in _types:
+                count = published_properties.filter(type=code).count()
+                if count > 0:
+                    type_counts[code] = {'name': name, 'count': count}
         
-        # Count by transaction type
+        # Count by transaction (purpose) — Property has no transaction_type field;
+        # purpose (sale/rent/investment/auction) is the real transaction facet.
         transaction_counts = {}
-        for code, name in TRANSACTION_TYPES:
-            count = published_properties.filter(transaction_type=code).count()
-            if count > 0:
-                transaction_counts[code] = {'name': name, 'count': count}
+        purpose_labels = dict(Property.PURPOSE_CHOICES)
+        purpose_counts = published_properties.exclude(purpose__isnull=True).values('purpose').annotate(count=Count('id'))
+        for row in purpose_counts:
+            code = row['purpose']
+            if row['count'] > 0:
+                transaction_counts[code] = {
+                    'name': purpose_labels.get(code, code),
+                    'count': row['count'],
+                }
         
         # Price statistics
         price_stats = published_properties.filter(
@@ -631,8 +643,8 @@ class FilterBuilder:
         
         # Room options
         room_options = published_properties.filter(
-            rooms__isnull=False
-        ).values('rooms').distinct().order_by('rooms')
+            bedrooms__isnull=False
+        ).values("bedrooms").distinct().order_by("bedrooms")
         
         filters = {
             'governorates': governorate_counts,
@@ -640,7 +652,7 @@ class FilterBuilder:
             'transaction_types': transaction_counts,
             'price_stats': price_stats,
             'area_stats': area_stats,
-            'room_options': [r['rooms'] for r in room_options],
+            'room_options': [r["bedrooms"] for r in room_options],
             'features': {
                 'has_garden': published_properties.filter(has_garden=True).count(),
                 'has_parking': published_properties.filter(has_parking=True).count(),

@@ -1,0 +1,151 @@
+/* إزالة جميع العلامات والمربعات الصغيرة نهائياً */
+
+/* إخفاء كل العناصر الفارغة */
+*:empty {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* إخفاء كل pseudo-elements */
+*::before,
+*::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* إخفاء أيقونات Font Awesome الفارغة */
+.fas:empty,
+.far:empty,
+.fab:empty,
+i[class*="fa-"]:empty {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* إخفاء مربعات التصميم */
+[class*="square"],
+[class*="box"],
+[class*="placeholder"],
+[class*="icon-box"],
+[class*="icon-container"],
+[class*="icon-wrapper"],
+[class*="badge"],
+[class*="dot"],
+[class*="bullet"],
+[class*="marker"] {
+    display: none !important;
+}
+
+/* إخفاء العناصر الصغيرة جداً */
+div[style*="width: 0"],
+div[style*="height: 0"],
+div[style*="width:1"],
+div[style*="height:1"],
+div[style*="width:2"],
+div[style*="height:2"],
+div[style*="width:3"],
+div[style*="height:3"],
+div[style*="width:4"],
+div[style*="height:4"],
+div[style*="width:5"],
+div[style*="height:5"] {
+    display: none !important;
+}
+
+/* إخفاء العناصر التي قد تكون مربعات */
+.square-icon,
+.box-icon,
+.icon-square,
+.placeholder-box,
+.dot-icon,
+.bullet-point,
+.marker-icon,
+.badge-icon {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بدون محتوى مفيد */
+div:not(:has(img)):not(:has(svg)):not(:has(i)):not(:has(span)):not(:has(h1)):not(:has(h2)):not(:has(h3)):not(:has(h4)):not(:has(h5)):not(:has(h6)):not(:has(p)):not(:has(a)):not(:has(button)):not(:has(input)):not(:has(textarea)):not(:has(select)) {
+    display: none !important;
+}
+
+/* إخفاء العناصر التي تحتوي فقط على مسافات */
+div:has(> :only-child:empty),
+span:has(> :only-child:empty),
+i:has(> :only-child:empty) {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بحدود صغيرة */
+div[style*="border: 1"],
+div[style*="border:1"],
+div[style*="border: 2"],
+div[style*="border:2"],
+div[style*="border: 3"],
+div[style*="border:3"] {
+    display: none !important;
+}
+
+/* إخفاء العناصر التي قد تكون مربعات من Bootstrap */
+.badge,
+.btn-sm,
+.btn-xs,
+.pagination li,
+.breadcrumb-item::before {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ class تحتوي على كلمات مربعات */
+[class*="mini"],
+[class*="small"],
+[class*="tiny"],
+[class*="micro"] {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ background صغير */
+div[style*="background"]:empty,
+span[style*="background"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ list-style */
+li::marker,
+li::before {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ cursor: pointer بدون محتوى */
+[style*="cursor: pointer"]:empty,
+[style*="cursor:pointer"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ position: absolute صغيرة */
+[style*="position: absolute"]:empty,
+[style*="position:absolute"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ z-index عالي بدون محتوى */
+[style*="z-index"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ transform بدون محتوى */
+[style*="transform"]:empty,
+[style*="transform"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر بـ animation بدون محتوى */
+[style*="animation"]:empty,
+[style*="animation"]:empty {
+    display: none !important;
+}

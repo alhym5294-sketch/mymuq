@@ -1,0 +1,142 @@
+/* Dalal look overrides for university-activities login */
+
+body.theme-dalal {
+  --primary-color: #ff6600;
+  --primary-light: #ff9f1c;
+  --accent-color: #e65a00;
+  --bg-color: #faf6ef;
+  --card-bg: #ffffff;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --border-color: #f0e2cd;
+  --shadow: 0 12px 40px rgba(180, 120, 40, 0.10);
+  --shadow-hover: 0 18px 50px rgba(255, 102, 0, 0.18);
+}
+
+/* Dalal topbar */
+.theme-selector-dropdown { top: 72px !important; }
+
+.dalal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #ff6600 0%, #ff9f1c 100%);
+  box-shadow: 0 4px 18px rgba(255, 102, 0, 0.25);
+}
+.dalal-topbar .brand {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dalal-topbar .brand i { font-size: 22px; }
+.dalal-topbar a.back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0.92;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dalal-topbar a.back:hover { opacity: 1; }
+
+.container {
+  min-height: calc(100vh - 57px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+}
+
+.auth-card {
+  max-width: 520px;
+  padding: 44px 40px;
+  border-radius: 20px;
+  border: 1px solid #f0e2cd;
+  box-shadow: 0 15px 50px rgba(180, 120, 40, 0.10);
+  position: relative;
+  overflow: hidden;
+}
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #ff6600, #ff9f1c);
+}
+
+.logo-circle {
+  background: linear-gradient(135deg, #ff6600, #ff9f1c) !important;
+  box-shadow: 0 12px 30px rgba(255, 102, 0, 0.35) !important;
+}
+
+.university-name {
+  background: linear-gradient(135deg, #ff6600, #ff9f1c) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.form-title { color: #1f2937 !important; }
+.form-title i { color: #ff6600 !important; }
+
+.input-group input, .input-group select, .input-group textarea {
+  border: 1.5px solid #f0e2cd !important;
+  background: #fffdf8 !important;
+  border-radius: 12px !important;
+  transition: border-color .25s ease, box-shadow .25s ease !important;
+}
+.input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+  border-color: #ff9f1c !important;
+  box-shadow: 0 0 0 4px rgba(255, 159, 28, 0.15) !important;
+}
+.input-group i { color: #ff6600 !important; }
+
+.role-selector label {
+  border: 1.5px solid #f0e2cd !important;
+  border-radius: 12px !important;
+  background: #fffdf8 !important;
+  color: #6b7280 !important;
+  transition: all .25s ease;
+}
+.role-selector label:hover { border-color: #ff9f1c !important; transform: translateY(-2px); }
+.role-selector input[type="radio"]:checked + span { color: #ff6600 !important; }
+.role-selector input[type="radio"]:checked ~ * { border-color: #ff6600 !important; }
+.role-selector label:has(input:checked) {
+  border-color: #ff6600 !important;
+  background: #fff3e6 !important;
+  box-shadow: 0 6px 18px rgba(255, 102, 0, 0.15);
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #ff6600 0%, #ff9f1c 100%) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 28px rgba(255, 102, 0, 0.30) !important;
+  font-size: 17px !important;
+  padding: 16px !important;
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255, 102, 0, 0.4) !important; }
+
+.switch-form a { color: #ff6600 !important; font-weight: 700; }
+.switch-form a:hover { color: #e65a00 !important; }
+
+.role-selector { flex-wrap: wrap; }
+.role-selector label { min-width: 0; }
+
+@media (max-width: 600px) {
+  .auth-card { padding: 32px 22px; }
+  .logo-circle { width: 84px; height: 84px; }
+  .logo-circle i { font-size: 40px; }
+  .university-name { font-size: 24px; }
+  .role-selector { gap: 8px; }
+  .role-selector label { flex: 1 1 40%; padding: 10px 8px; font-size: 13px; }
+}

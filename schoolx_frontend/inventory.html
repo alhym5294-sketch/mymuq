@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المخزون — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="inventory.title"></h1>
+          <p class="page-header__subtitle" data-i18n="inventory.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export-inventory" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-item" data-i18n="inventory.addItem"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="inventory.totalItems"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="inventory.lowStock"></div>
+          <div class="kpi-card__value" id="stat-low">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="inventory.outOfStock"></div>
+          <div class="kpi-card__value" id="stat-out">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="inventory.totalValue"></div>
+          <div class="kpi-card__value" id="stat-value">0 د.ع</div>
+        </div>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="inventory-search" class="form-input" data-i18n-placeholder="inventory.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="filter-category" class="form-select">
+            <option value="" data-i18n="inventory.allCategories"></option>
+            <option value="supplies" data-i18n="inventory.categorySupplies"></option>
+            <option value="tools" data-i18n="inventory.categoryTools"></option>
+            <option value="books" data-i18n="inventory.categoryBooks"></option>
+            <option value="equipment" data-i18n="inventory.categoryEquipment"></option>
+            <option value="sports" data-i18n="inventory.categorySports"></option>
+            <option value="cleaning" data-i18n="inventory.categoryCleaning"></option>
+          </select>
+          <select id="filter-stock" class="form-select">
+            <option value="" data-i18n="inventory.allStock"></option>
+            <option value="low" data-i18n="inventory.lowStock"></option>
+            <option value="out" data-i18n="inventory.outOfStock"></option>
+            <option value="normal" data-i18n="inventory.normalStock"></option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper" style="border:none;border-radius:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="inventory.itemName"></th>
+                <th data-i18n="inventory.category"></th>
+                <th data-i18n="inventory.quantity"></th>
+                <th data-i18n="inventory.minStock"></th>
+                <th data-i18n="inventory.unitPrice"></th>
+                <th data-i18n="inventory.location"></th>
+                <th data-i18n="common.status"></th>
+                <th data-i18n="common.actions"></th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+        <div id="inventory-empty" class="empty-state" hidden>
+          <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+          <div class="empty-state__title" data-i18n="inventory.empty"></div>
+          <p class="empty-state__description" data-i18n="inventory.emptyDesc"></p>
+        </div>
+        <div class="card__footer" id="inventory-pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/inventory.js"></script>
+  <script src="js/pages/inventory.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'inventory',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'inventory',
+        breadcrumbs: [{ label: 'inventory.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

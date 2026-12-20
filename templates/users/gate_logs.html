@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}سجل البوابات - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 24px auto; padding: 0 15px;">
+    <a href="{% url 'users:gate_list' %}" style="color: #8a8a8a;">&larr; رجوع إلى البوابات</a>
+    <h2 style="margin: 12px 0;"><i class="fas fa-history"></i> سجل عمليات البوابات</h2>
+
+    <form method="get" style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
+        <div>
+            <label style="display: block; color: #8a8a8a; font-size: .85rem; margin-bottom: 6px;">البوابة</label>
+            <select name="gate" style="background: #1b1b1b; color: #e6e6e6; border: 1px solid #333; border-radius: 8px; padding: 8px;">
+                <option value="">كل البوابات</option>
+                {% for gate in gates %}
+                <option value="{{ gate.gate_id }}" {% if selected_gate == gate.gate_id %}selected{% endif %}>{{ gate.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="display: block; color: #8a8a8a; font-size: .85rem; margin-bottom: 6px;">الحالة</label>
+            <select name="status" style="background: #1b1b1b; color: #e6e6e6; border: 1px solid #333; border-radius: 8px; padding: 8px;">
+                <option value="">كل الحالات</option>
+                <option value="success" {% if selected_status == 'success' %}selected{% endif %}>نجاح</option>
+                <option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>فشل</option>
+                <option value="timeout" {% if selected_status == 'timeout' %}selected{% endif %}>انتهاء وقت</option>
+                <option value="blocked" {% if selected_status == 'blocked' %}selected{% endif %}>محظور</option>
+            </select>
+        </div>
+        <button type="submit" style="background: #ffffff; color: #000000; border: none; border-radius: 8px; padding: 9px 18px; cursor: pointer;">تصفية</button>
+    </form>
+
+    {% if logs %}
+    <div style="overflow-x: auto; background: #111; border: 1px solid #2a2a2a; border-radius: 12px;">
+        <table style="width: 100%; border-collapse: collapse; color: #cfcfcf;">
+            <thead>
+                <tr style="border-bottom: 2px solid #2a2a2a; color: #8a8a8a;">
+                    <th style="padding: 12px; text-align: right;">الوقت</th>
+                    <th style="padding: 12px; text-align: right;">البوابة</th>
+                    <th style="padding: 12px; text-align: right;">العملية</th>
+                    <th style="padding: 12px; text-align: right;">التفعيل</th>
+                    <th style="padding: 12px; text-align: right;">المتدرب</th>
+                    <th style="padding: 12px; text-align: right;">الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom: 1px solid #1d1d1d;">
+                    <td style="padding: 12px;">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                    <td style="padding: 12px;">
+                        <a href="{% url 'users:gate_detail' log.gate.gate_id %}" style="color: #ffffff;">{{ log.gate.name }}</a>
+                    </td>
+                    <td style="padding: 12px;">{{ log.get_action_display }}</td>
+                    <td style="padding: 12px;">{{ log.get_triggered_by_display }}</td>
+                    <td style="padding: 12px;">{{ log.trainee.username|default:'-' }}</td>
+                    <td style="padding: 12px;">{{ log.get_status_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: #8a8a8a; text-align: center; padding: 30px;">لا توجد سجلات مطابقة</p>
+    {% endif %}
+</div>
+{% endblock %}

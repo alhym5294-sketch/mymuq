@@ -416,7 +416,7 @@ def api_site_settings(request):
         'mission': settings.mission,
         'facebook_url': settings.facebook_url,
         'instagram_url': settings.instagram_url,
-        'meta_description': settings.meta_description,
+        'meta_description': settings.seo_description,
     })
 
 
@@ -548,18 +548,21 @@ def api_statistics(request):
     from django.db.models import Count, Sum
     
     properties = get_public_properties()
-    
+
+    by_type = {}
+    by_district = {}
+    for p in properties:
+        by_type[p.type] = by_type.get(p.type, 0) + 1
+        if p.district:
+            by_district[p.district] = by_district.get(p.district, 0) + 1
+
     stats = {
-        'total_properties': properties.count(),
-        'featured_properties': properties.filter(is_featured=True).count(),
-        'promoted_properties': properties.filter(is_promoted=True).count(),
-        'total_views': properties.aggregate(total=Sum('views_count'))['total'] or 0,
-        'properties_by_type': dict(
-            properties.values('type').annotate(count=Count('id')).values_list('type', 'count')
-        ),
-        'properties_by_district': dict(
-            properties.values('district').annotate(count=Count('id')).values_list('district', 'count')
-        ),
+        'total_properties': len(properties),
+        'featured_properties': sum(1 for p in properties if p.is_featured),
+        'promoted_properties': sum(1 for p in properties if getattr(p, 'is_promoted', False)),
+        'total_views': sum(p.views_count or 0 for p in properties),
+        'properties_by_type': by_type,
+        'properties_by_district': by_district,
     }
-    
+
     return JsonResponse(stats)

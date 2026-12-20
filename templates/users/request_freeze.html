@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}طلب تجميد الاشتراك - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-pause-circle"></i> طلب تجميد الاشتراك</h2>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <div style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+            <p><strong>الاشتراك الحالي:</strong> {{ subscription.get_plan_type_display }}</p>
+            <p><strong>تاريخ الانتهاء:</strong> {{ subscription.end_date }}</p>
+            <p><strong>الأيام المتبقية:</strong> {{ max_days }} يوم</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>عدد أيام التجميد *</label>
+                <input type="number" name="days" class="input-field" required min="1" max="30" placeholder="مثال: 7">
+                <small style="color: #888;">الحد الأقصى: 30 يوم. ستمدد فترة الاشتراك تلقائياً.</small>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>تاريخ بدء التجميد *</label>
+                <input type="date" name="start_date" class="input-field" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>سبب التجميد *</label>
+                <select name="reason" class="input-field" required>
+                    <option value="medical">سبب طبي/صحي</option>
+                    <option value="travel">سفر/خارج المدينة</option>
+                    <option value="personal">ظروف شخصية</option>
+                    <option value="holiday">إجازة/عطلة</option>
+                    <option value="other">أخرى</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>تفاصيل إضافية</label>
+                <textarea name="reason_details" class="input-field" rows="3" placeholder="أضف أي تفاصيل إضافية هنا..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-paper-plane"></i> تقديم الطلب</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelector('input[name="start_date"]').valueAsDate = new Date();
+</script>
+{% endblock %}

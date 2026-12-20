@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلاما - نظام سينمتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: 2px solid #e94560;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            color: #b0b0b0;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #e94560;
+        }
+
+        .message-box {
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid #e94560;
+        }
+
+        .message-icon {
+            font-size: 64px;
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        .message-text {
+            font-size: 20px;
+            color: #b0b0b0;
+            margin-bottom: 20px;
+        }
+
+        .note {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #e94560;
+        }
+
+        .note p {
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <h1 class="hero-title">فلاما - نظام سينمتي</h1>
+        <p class="hero-description">منصة الأفلام والمسلسلات المتقدمة</p>
+        <a href="http://localhost:8083/" class="btn">
+            <i class="fas fa-arrow-right"></i> العودة للبوابة الرئيسية
+        </a>
+    </div>
+
+    <div class="section">
+        <div class="message-box">
+            <div class="message-icon">
+                <i class="fas fa-film"></i>
+            </div>
+            <h2 class="section-title">نظام سينمتي يعمل على المنفذ 8080</h2>
+            <p class="message-text">
+                نظام سينمتي (flma) يعمل الآن ضمن سيرفر نظام النشاطات الطلابية على المنفذ 8080.
+            </p>
+            <div class="note">
+                <p>
+                    <strong>الحالة:</strong> النظام متاح على نفس المنفذ 8080<br>
+                    <strong>العنوان:</strong> http://localhost:8080/static/flma_home.html
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

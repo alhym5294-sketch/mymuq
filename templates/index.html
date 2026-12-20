@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRAQ GYM - أكبر صالة ألعاب قوة في العراق</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="container">
+        <div class="forms-container">
+            <div class="signin-signup">
+                <form method="post" action="{% url 'accounts:login_submit' %}" class="sign-in-form" id="loginForm">
+                    {% csrf_token %}
+                    <h2 class="title">مرحباً بك في IRAQ GYM</h2>
+                    <p class="subtitle">اختر نوع حسابك وسجل دخولك للبدء</p>
+                    <div class="account-type">
+                        <label>
+                            <input type="radio" name="account_type" value="trainer" checked>
+                            <span>مدرب</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="account_type" value="trainee">
+                            <span>متدرب</span>
+                        </label>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" placeholder="اسم المستخدم" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" placeholder="كلمة المرور" required>
+                    </div>
+                    <input type="submit" value="دخول" class="btn solid">
+                    <p class="social-text">أو سجل الدخول بواسطة</p>
+                    <div class="social-media">
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-google"></i>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                    </div>
+                </form>
+                
+                <form method="post" action="{% url 'accounts:register' %}" class="sign-up-form" id="registerForm" style="display: none;">
+                    {% csrf_token %}
+                    <h2 class="title">إنشاء حساب جديد</h2>
+                    <p class="subtitle">انضم إلى IRAQ GYM اليوم</p>
+                    <div class="account-type">
+                        <label>
+                            <input type="radio" name="account_type" value="trainer">
+                            <span>مدرب</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="account_type" value="trainee" checked>
+                            <span>متدرب</span>
+                        </label>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" placeholder="اسم المستخدم" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-phone"></i>
+                        <input type="text" name="phone" placeholder="رقم الهاتف" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password1" placeholder="كلمة المرور" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password2" placeholder="تأكيد كلمة المرور" required>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-globe"></i>
+                        <select name="country" required>
+                            <option value="">الجنسية</option>
+                            <option value="iraqi">عراقي</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select name="governorate" required>
+                            <option value="">المحافظة</option>
+                            <option value="baghdad">بغداد</option>
+                            <option value="basra">البصرة</option>
+                            <option value="mosul">الموصل</option>
+                            <option value="erbil">أربيل</option>
+                            <option value="sulaymaniyah">السليمانية</option>
+                            <option value="najaf">النجف</option>
+                            <option value="karbala">كربلاء</option>
+                            <option value="dhiqar">ذي قار</option>
+                            <option value="wasit">واسط</option>
+                            <option value="maysan">ميسان</option>
+                            <option value="muthanna">المثنى</option>
+                            <option value="qadisiyah">القادسية</option>
+                            <option value="babylon">بابل</option>
+                            <option value="anbar">الأنبار</option>
+                            <option value="kirkuk">كركوك</option>
+                            <option value="duhok">دهوك</option>
+                            <option value="halabja">حلبجة</option>
+                        </select>
+                    </div>
+                    <input type="submit" value="إنشاء حساب" class="btn solid">
+                </form>
+            </div>
+        </div>
+        
+        <div class="panels-container">
+            <div class="panel left-panel">
+                <div class="content">
+                    <h3>جديد في IRAQ GYM؟</h3>
+                    <p>انضم إلى أكبر صالة ألعاب قوة في العراق وابدأ رحلتك نحو اللياقة</p>
+                    <button class="btn transparent" id="sign-up-btn">إنشاء حساب</button>
+                </div>
+                <img src="{% static 'images/gym.svg' %}" alt="Gym" class="image">
+            </div>
+            <div class="panel right-panel">
+                <div class="content">
+                    <h3>لديك حساب بالفعل؟</h3>
+                    <p>سجل دخولك واستمر في تقدمك الرياضي</p>
+                    <button class="btn transparent" id="sign-in-btn">تسجيل الدخول</button>
+                </div>
+                <img src="{% static 'images/gym.svg' %}" alt="Gym" class="image">
+            </div>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/app.js' %}"></script>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

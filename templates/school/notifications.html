@@ -1,0 +1,26 @@
+{% extends 'school/base.html' %}
+{% block title %}الإشعارات{% endblock %}
+{% block content %}
+<div class="sch-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 style="margin:0;">الإشعارات {% if unread_count %}<span class="badge badge-warning">{{ unread_count }} جديدة</span>{% endif %}</h2>
+        {% if unread_count %}
+        <form method="post"><input type="hidden" name="id" value="all"><button type="submit" class="btn btn-outline btn-sm">تحديد الكل كمقروء</button></form>
+        {% endif %}
+    </div>
+    {% for n in notifications %}
+    <div style="padding:0.75rem; border-bottom:1px solid #e2e8f0; {% if not n.is_read %}background:#f0fdf4;{% endif %}">
+        <div style="display:flex; justify-content:space-between;">
+            <strong>{{ n.title }}</strong>
+            <span style="font-size:0.78rem; color:#94a3b8;">{{ n.created_at|date:'Y-m-d H:i' }}</span>
+        </div>
+        <p style="margin:0.25rem 0; color:#475569; font-size:0.9rem;">{{ n.message }}</p>
+        {% if not n.is_read %}
+        <form method="post" style="display:inline;"><input type="hidden" name="id" value="{{ n.id }}"><button type="submit" class="btn btn-outline btn-sm">تحديد كمقروء</button></form>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="empty">لا توجد إشعارات</p>
+    {% endfor %}
+</div>
+{% endblock %}

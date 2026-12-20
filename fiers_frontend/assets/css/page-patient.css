@@ -1,0 +1,191 @@
+.card.glass{animation:fadeUp .6s ease}
+.table tbody tr{transition:background .2s ease}
+.table tbody tr:hover{background:#f8fafc}
+[data-theme="dark"] .table tbody tr:hover{background:#122041}
+.badge{animation:beat 3s ease-in-out infinite}
+@keyframes beat{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+/* Patient Page - Modern 2052 Design */
+
+body.patient-theme {
+  background: var(--dark);
+}
+
+.container {
+  animation: slideUp 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(29,209,161,0.08), transparent);
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card h2 {
+  color: var(--green);
+  font-size: clamp(18px, 3vw, 24px);
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.card:nth-child(1) {
+  animation: slideUp 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;
+}
+
+.card:nth-child(2) {
+  animation: slideUp 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+}
+
+.form {
+  position: relative;
+  z-index: 1;
+}
+
+.field {
+  animation: slideUp 0.5s ease;
+}
+
+.field:nth-child(1) { animation-delay: 0.2s; }
+.field:nth-child(2) { animation-delay: 0.3s; }
+.field:nth-child(3) { animation-delay: 0.4s; }
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 8px;
+  animation: pop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.5s both;
+}
+
+.note {
+  animation: slideUp 0.4s ease 0.6s both;
+}
+
+.flex-between {
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.flex-between h2 {
+  flex: 1;
+  min-width: 200px;
+}
+
+.sort-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sort-row select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(120,160,255,0.2);
+  background: rgba(25,30,50,0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.table {
+  animation: slideUp 0.6s ease 0.2s both;
+}
+
+.table tbody tr {
+  transition: all 0.3s ease;
+  animation: slideUp 0.5s ease;
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.3s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.4s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.5s; }
+
+.table tbody tr:hover {
+  background: rgba(29,209,161,0.08);
+  transform: translateX(-5px);
+}
+
+.table th {
+  background: linear-gradient(135deg, rgba(29,209,161,0.08), rgba(0,180,216,0.08));
+  color: var(--green);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.table td {
+  color: var(--text);
+  transition: color 0.3s ease;
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.table tbody tr:hover td {
+  color: var(--green);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+  
+  .card {
+    padding: 16px;
+  }
+  
+  .flex-between {
+    flex-direction: column;
+  }
+  
+  .sort-row {
+    width: 100%;
+  }
+  
+  .table {
+    font-size: 12px;
+  }
+  
+  .table th, .table td {
+    padding: 8px;
+  }
+}
+/* Appointments calendar + stats (patient.html) */
+.stats-band{margin:0;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(29,209,161,0.08),rgba(0,180,216,0.08));border:1px solid var(--glass-border)}
+.stat-item{text-align:center;min-width:120px}
+.stat-val{font-size:26px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-label{color:var(--muted);font-size:12px;margin-top:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:6px 0}
+.cal-cell{position:relative;text-align:center;padding:10px 4px;border-radius:10px;border:1px solid var(--glass-border);background:var(--glass-bg);font-size:14px;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.cal-cell:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.cal-cell.empty{visibility:hidden;cursor:default}
+.cal-cell.today{border-color:var(--green);font-weight:800}
+.cal-cell.has-appt{background:linear-gradient(135deg,rgba(29,209,161,0.18),rgba(0,180,216,0.14))}
+.cal-dot{position:absolute;top:2px;left:4px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--green);border-radius:999px;padding:1px 6px}
+#calDayDetail .booking-item{padding:10px 12px;border:1px solid var(--glass-border);border-radius:12px;margin-bottom:8px;background:var(--glass-bg)}

@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز موعد | منصة المستقبل الطبية</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <header class="topbar">
+        <div class="brand">منصة المستقبل الطبية</div>
+        <a href="/" style="color: white; text-decoration: none;">← العودة لمنصة دلال</a>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>حجز موعد جديد</h1>
+        </div>
+
+        <form method="post" class="form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>الطبيب:</label>
+                <select name="doctor" required>
+                    <option value="">اختر الطبيب</option>
+                    {% for doctor in doctors %}
+                    <option value="{{ doctor.id }}">{{ doctor.user.username }} - {{ doctor.specialty }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>تاريخ الموعد:</label>
+                <input type="datetime-local" name="appointment_date" required>
+            </div>
+            <div class="form-group">
+                <label>سبب الزيارة:</label>
+                <textarea name="reason" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>الأعراض:</label>
+                <textarea name="symptoms"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">حجز الموعد</button>
+        </form>
+    </main>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

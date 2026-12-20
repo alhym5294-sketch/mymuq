@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📒 القيود المحاسبية</h1>
+        <p class="subtitle">عرض وإدارة القيود المحاسبية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📒</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ entries.count }}</div>
+                <div class="stat-label">إجمالي القيود</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>رقم القيد</th>
+                    <th>النادي</th>
+                    <th>تاريخ القيد</th>
+                    <th>الوصف</th>
+                    <th>الحالة</th>
+                    <th>إجمالي المدين</th>
+                    <th>إجمالي الدائن</th>
+                    <th>أنشأه</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.entry_number }}</td>
+                    <td>{{ entry.gym.get_full_name|default:entry.gym.username }}</td>
+                    <td>{{ entry.entry_date|date:"Y-m-d" }}</td>
+                    <td>{{ entry.description|truncatewords:10 }}</td>
+                    <td>
+                        <span class="badge {% if entry.status == 'posted' %}badge-success{% else %}badge-secondary{% endif %}">
+                            {{ entry.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ entry.total_debit }} د.ع</td>
+                    <td>{{ entry.total_credit }} د.ع</td>
+                    <td>{{ entry.created_by.get_full_name|default:entry.created_by.username|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد قيود حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

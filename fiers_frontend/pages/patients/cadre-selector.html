@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | اختيار النقابة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <style>
+    .cadre-selector {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    }
+    .selector-container {
+      max-width: 1200px;
+      width: 100%;
+    }
+    .selector-header {
+      text-align: center;
+      margin-bottom: 60px;
+      color: white;
+    }
+    .selector-header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .selector-header p {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+    .cadres-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .cadre-card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: 2px solid transparent;
+    }
+    .cadre-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+      border-color: var(--primary);
+    }
+    .cadre-meta {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted, #64748b);
+    }
+    .cadre-empty { opacity: 0.62; }
+    .cadre-empty .cadre-meta { color: #b91c1c; }
+    .cadre-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .cadre-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .cadre-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .cadre-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .cadre-btn:hover {
+      background: var(--secondary);
+      transform: scale(1.02);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 40px;
+    }
+    .back-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="cadre-selector">
+    <div class="selector-container">
+      <button class="back-btn" onclick="window.location.href='patient.html'">← العودة للصفحة الرئيسية</button>
+      
+      <div class="selector-header">
+        <h1>اختر النقابة المطلوبة</h1>
+        <p>اختر النقابة المتخصصة التي تحتاج إلى خدماتها</p>
+      </div>
+
+      <div class="cadres-grid">
+        <div class="cadre-card">
+          <span class="cadre-icon">👨‍⚕️</span>
+          <div class="cadre-name">نقابة الأطباء</div>
+          <div class="cadre-desc">استشارات طبية متخصصة وفحوصات شاملة</div>
+          <button class="cadre-btn" onclick="selectCadre('doctors')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">💊</span>
+          <div class="cadre-name">نقابة الصيدلة</div>
+          <div class="cadre-desc">الأدوية والوصفات الطبية والاستشارات الدوائية</div>
+          <button class="cadre-btn" onclick="selectCadre('pharmacy')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🧪</span>
+          <div class="cadre-name">نقابة التحليلات</div>
+          <div class="cadre-desc">التحاليل الطبية والفحوصات المخبرية</div>
+          <button class="cadre-btn" onclick="selectCadre('labs')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🏥</span>
+          <div class="cadre-name">نقابة المستشفيات</div>
+          <div class="cadre-desc">الخدمات الاستشفائية والعمليات الجراحية</div>
+          <button class="cadre-btn" onclick="selectCadre('hospitals')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🧘‍♂️</span>
+          <div class="cadre-name">نقابة العلاج الطبيعي</div>
+          <div class="cadre-desc">العلاج الطبيعي وإعادة التأهيل</div>
+          <button class="cadre-btn" onclick="selectCadre('physio')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🚑</span>
+          <div class="cadre-name">نقابة الإسعاف</div>
+          <div class="cadre-desc">خدمات الإسعاف والطوارئ الطبية</div>
+          <button class="cadre-btn" onclick="selectCadre('ambulance')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🩺</span>
+          <div class="cadre-name">نقابة الأشعة</div>
+          <div class="cadre-desc">الأشعات والتصوير الطبي</div>
+          <button class="cadre-btn" onclick="selectCadre('radiology')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">⚕️</span>
+          <div class="cadre-name">نقابة التمريض</div>
+          <div class="cadre-desc">الرعاية التمريضية والعناية الطبية</div>
+          <button class="cadre-btn" onclick="selectCadre('nursing')">اختيار</button>
+        </div>
+
+        <div class="cadre-card">
+          <span class="cadre-icon">🏥</span>
+          <div class="cadre-name">نقابة المستوصفات</div>
+          <div class="cadre-desc">الخدمات الطبية الأولية والعيادات</div>
+          <button class="cadre-btn" onclick="selectCadre('clinics')">اختيار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script>
+    const session = JSON.parse(localStorage.getItem('sessionPatient')||'null');
+    if(!session){ window.location.href = '../../register.html'; }
+
+    function selectCadre(cadreKey) {
+      localStorage.setItem('selectedCadre', cadreKey);
+      window.location.href = `cadre-page.html?cadre=${cadreKey}`;
+    }
+
+    // Live availability per union so the patient doesn't pick an empty syndicate
+    (function(){
+      const S = window.StorageLayer;
+      document.querySelectorAll('.cadre-card').forEach(card => {
+        const btn = card.querySelector('button[data-cadre], button[onclick]');
+        const raw = btn ? (btn.getAttribute('data-cadre') || btn.getAttribute('onclick') || '') : '';
+        const m = /selectCadre\(['"]([a-z]+)['"]\)/.exec(raw);
+        if(!m) return;
+        const list = (S.get('staff') || []).filter(s => s.union === m[1] && s.active !== false);
+        const rated = list.map(s => S.avgRatingByPin(s.pin)).filter(v => v !== null);
+        const avg = rated.length ? rated.reduce((a,b) => a + b, 0) / rated.length : null;
+        const meta = document.createElement('div');
+        meta.className = 'cadre-meta';
+        meta.textContent = list.length
+          ? `${list.length} كادر متاح${avg !== null ? ' — ⭐ ' + avg.toFixed(1) : ''}`
+          : 'لا يوجد كادر متاح حالياً';
+        card.appendChild(meta);
+        if(!list.length) card.classList.add('cadre-empty');
+      });
+    })();
+  </script>
+</body>
+</html>

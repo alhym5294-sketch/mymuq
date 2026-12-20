@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}اشتراكاتي - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <h2 style="margin: 0;"><i class="fas fa-credit-card"></i> اشتراكاتي</h2>
+        <a href="{% url 'users:statement' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-file-invoice-dollar"></i> كشف الحساب
+        </a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        {% if active_subscription %}
+        <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 20px; border: 1px solid rgba(255,255,255,0.25);">
+            <h4 style="color: #f0f0f0;"><i class="fas fa-check-circle"></i> اشتراك نشط</h4>
+            <p><strong>النوع:</strong> {{ active_subscription.get_plan_type_display }}</p>
+            <p><strong>تاريخ البدء:</strong> {{ active_subscription.start_date }}</p>
+            <p><strong>تاريخ الانتهاء:</strong> {{ active_subscription.end_date }}</p>
+            <p><strong>السعر:</strong> {{ active_subscription.price|stringformat:'f' }} د.ع</p>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 30px;">
+            <p style="color: #888;">لا يوجد اشتراك نشط</p>
+            <div style="margin-top: 15px;">
+                <h4>الأسعار:</h4>
+                {% for plan, price in prices.items %}
+                <p style="color: #e8e8e8;">{{ plan }}: {{ price|stringformat:'f' }} د.ع</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- المدفوعات -->
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2); margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h4 style="margin: 0;"><i class="fas fa-money-bill-wave"></i> المدفوعات</h4>
+            <span style="color: #a0a0a0;">الإجمالي: <strong style="color: #f0f0f0;">{{ total_paid|floatformat:0 }}</strong> د.ع</span>
+        </div>
+        {% if recent_payments %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">المبلغ</th>
+                        <th style="padding: 12px; text-align: right;">طريقة الدفع</th>
+                        <th style="padding: 12px; text-align: right;">التاريخ</th>
+                        <th style="padding: 12px; text-align: right;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in recent_payments %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ payment.amount|floatformat:0 }} د.ع</td>
+                        <td style="padding: 12px;">{{ payment.get_payment_method_display }}</td>
+                        <td style="padding: 12px;">{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                        <td style="padding: 12px;">
+                            <a href="{% url 'users:payment_receipt' payment.id %}" class="btn btn-sm btn-outline-light" style="border-radius: 999px;">
+                                <i class="fas fa-receipt"></i> إيصال
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 20px;">لا توجد مدفوعات مسجلة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "documentation/base.html" %}
+{% block documentation_content %}
+<a href="{% url "documentation:certificates_list" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تفاصيل الشهادة</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">المتدرب</dt>
+            <dd class="col-sm-8">{{ certificate.trainee.username }}</dd>
+            <dt class="col-sm-4 text-muted">العنوان</dt>
+            <dd class="col-sm-8">{{ certificate.title }}</dd>
+            <dt class="col-sm-4 text-muted">نوع الشهادة</dt>
+            <dd class="col-sm-8">{{ certificate.get_certificate_type_display }}</dd>
+            <dt class="col-sm-4 text-muted">رقم الشهادة</dt>
+            <dd class="col-sm-8">{{ certificate.certificate_number|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الإصدار</dt>
+            <dd class="col-sm-8">{{ certificate.issue_date|date:"Y-m-d H:i" }}</dd>
+            <dt class="col-sm-4 text-muted">موثقة</dt>
+            <dd class="col-sm-8">{{ certificate.is_verified|yesno:"نعم,لا" }}</dd>
+            <dt class="col-sm-4 text-muted">الرابط</dt>
+            <dd class="col-sm-8">{{ certificate.certificate_url|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">أصدرها</dt>
+            <dd class="col-sm-8">{{ certificate.issued_by.username|default:"-" }}</dd>
+        </dl>
+    </div>
+</div>
+<div class="card"><div class="card-body"><h5 class="card-title">الوصف</h5><p class="card-text" style="white-space: pre-wrap;">{{ certificate.description|default:"-" }}</p></div></div>
+{% endblock %}

@@ -72,9 +72,31 @@ td {
                     <h3 class="mb-0">👥 مراقبة المستخدمين</h3>
                     <a href="{% url 'dashboard' %}" class="btn btn-light btn-sm">عودة للوحة التحكم</a>
                 </div>
-                <div class="card-body">
-                    
-                                        {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>المستخدم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الدلال / الاشتراك</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>آخر دخول</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in users_data %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong>{{ data.user.username }}</strong>
+                                        {% if data.is_superuser %}<span class="badge bg-danger">سوبر يوزر</span>{% endif %}
+                                        {% if data.is_staff %}<span class="badge bg-warning text-dark">ستاف</span>{% endif %}
+                                    </td>
+                                    <td>{{ data.email|default:'-' }}</td>
+                                    <td>{% if data.broker %}<span class="badge bg-success">دلال</span>{% if data.subscription %} — اشتراك: {{ data.subscription.plan.name|default:'نشط' }}{% else %} — بدون اشتراك{% endif %}                                        {% else %}
                                             <span class="badge bg-secondary">لا يوجد</span>
                                         {% endif %}
                                     </td>

@@ -4,20 +4,70 @@
 {% block dashboard_title %}تفاصيل المستخدم - {{ user.username }}{% endblock %}
 
 {% block dashboard_content %}
-
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                        {% else %}
-                        <p class="text-muted">لا توجد اشتراكات</p>
-                        {% endif %}
+<div class="container-fluid">
+    <!-- معلومات المستخدم -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">👤 معلومات المستخدم — {{ user.username }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2"><strong>اسم المستخدم:</strong><br>{{ user.username }}</div>
+                        <div class="col-md-3 mb-2"><strong>البريد الإلكتروني:</strong><br>{{ user.email|default:'-' }}</div>
+                        <div class="col-md-3 mb-2"><strong>الاسم الكامل:</strong><br>{{ user.get_full_name|default:'-' }}</div>
+                        <div class="col-md-3 mb-2"><strong>الحالة:</strong><br>
+                            {% if user.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-danger">معطل</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-2"><strong>تاريخ التسجيل:</strong><br>{{ user.date_joined|date:"Y-m-d"|default:'-' }}</div>
+                        <div class="col-md-3 mb-2"><strong>آخر تسجيل دخول:</strong><br>{{ user.last_login|date:"Y-m-d H:i"|default:'-' }}</div>
+                        <div class="col-md-3 mb-2"><strong>دلال:</strong><br>{% if broker %}نعم{% else %}لا{% endif %}</div>
+                        <div class="col-md-3 mb-2"><strong>موثق:</strong><br>{% if broker and broker.is_verified %}نعم{% else %}لا{% endif %}</div>
                     </div>
                 </div>
             </div>
         </div>
-        {% endif %}
+    </div>
+
+    <!-- الاشتراكات -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">📋 الاشتراكات ({{ subscriptions|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if subscriptions %}
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>الخطة</th>
+                                <th>تاريخ البداية</th>
+                                <th>تاريخ النهاية</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in subscriptions %}
+                            <tr>
+                                <td>{{ sub.plan.name|default:'-' }}</td>
+                                <td>{{ sub.start_date|date:"Y-m-d" }}</td>
+                                <td>{{ sub.end_date|date:"Y-m-d" }}</td>
+                                <td>{{ sub.get_status_display|default:sub.status }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted">لا توجد اشتراكات</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
 
         <!-- العقارات -->
         {% if broker %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ announcement.title }} - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #e8e8e8, #d8d8d8); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }
+    .detail-card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .btn { display: inline-block; padding: 10px 20px; margin: 5px; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .btn-warning { background: #c8c8c8; color: #333; }
+    .btn-danger { background: #6e6e6e; color: white; }
+    .content { background: #f8f9fa; padding: 20px; border-radius: 10px; line-height: 1.8; white-space: pre-wrap; }
+    .meta { margin-top: 20px; color: #666; }
+    .actions { text-align: center; margin-top: 30px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-bullhorn"></i> تفاصيل الإعلان</h1>
+    </div>
+    <div class="detail-card">
+        <h2 style="text-align: center;">{{ announcement.title }}</h2>
+        <div class="content">{{ announcement.content }}</div>
+        <div class="meta">
+            <p><i class="fas fa-calendar"></i> {{ announcement.created_at|date:"Y-m-d H:i" }}</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'coaches:announcements_list' %}" class="btn btn-secondary">عودة</a>
+            <a href="{% url 'coaches:edit_announcement' announcement.id %}" class="btn btn-warning">تعديل</a>
+            <a href="{% url 'coaches:delete_announcement' announcement.id %}" class="btn btn-danger" onclick="return confirm('حذف؟');">حذف</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

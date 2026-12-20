@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — إدارة الفعاليات والأنشطة" />
+  <title>إدارة الفعاليات والأنشطة — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">إدارة الفعاليات والأنشطة</h1>
+          <p class="page-header__subtitle">تنظيم وإدارة الفعاليات المدرسية والأنشطة الطلابية</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-calendar">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>التقويم</span>
+          </button>
+          <button class="btn btn--primary" id="btn-create-event">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>إنشاء فعالية</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- إحصائيات الفعاليات -->
+      <div class="events-stats">
+        <div class="stat-card">
+          <div class="stat-card__label">الفعاليات النشطة</div>
+          <div class="stat-card__value">24</div>
+          <div class="stat-card__trend stat-card__trend--up">هذا الشهر</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">المشاركين</div>
+          <div class="stat-card__value">1,234</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">الأنشطة الطلابية</div>
+          <div class="stat-card__value">45</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">الفعاليات القادمة</div>
+          <div class="stat-card__value">8</div>
+        </div>
+      </div>
+
+      <!-- التقويم الشهري -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">التقويم الشهري</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="الشهر السابق">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="card__actions__current">تشرين الثاني 2024</span>
+            <button class="btn btn--ghost btn--icon" aria-label="الشهر التالي">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="events-calendar">
+            <div class="events-calendar__header">
+              <div class="events-calendar__day-name">الأحد</div>
+              <div class="events-calendar__day-name">الإثنين</div>
+              <div class="events-calendar__day-name">الثلاثاء</div>
+              <div class="events-calendar__day-name">الأربعاء</div>
+              <div class="events-calendar__day-name">الخميس</div>
+              <div class="events-calendar__day-name">الجمعة</div>
+              <div class="events-calendar__day-name">السبت</div>
+            </div>
+            <div class="events-calendar__grid">
+              <div class="events-calendar__day events-calendar__day--other">27</div>
+              <div class="events-calendar__day events-calendar__day--other">28</div>
+              <div class="events-calendar__day events-calendar__day--other">29</div>
+              <div class="events-calendar__day events-calendar__day--other">30</div>
+              <div class="events-calendar__day events-calendar__day--other">31</div>
+              <div class="events-calendar__day">1</div>
+              <div class="events-calendar__day">2</div>
+              <div class="events-calendar__day">3</div>
+              <div class="events-calendar__day">4</div>
+              <div class="events-calendar__day events-calendar__day--event">5</div>
+              <div class="events-calendar__day">6</div>
+              <div class="events-calendar__day">7</div>
+              <div class="events-calendar__day">8</div>
+              <div class="events-calendar__day events-calendar__day--event">9</div>
+              <div class="events-calendar__day">10</div>
+              <div class="events-calendar__day">11</div>
+              <div class="events-calendar__day">12</div>
+              <div class="events-calendar__day">13</div>
+              <div class="events-calendar__day">14</div>
+              <div class="events-calendar__day events-calendar__day--today">15</div>
+              <div class="events-calendar__day">16</div>
+              <div class="events-calendar__day">17</div>
+              <div class="events-calendar__day events-calendar__day--event">18</div>
+              <div class="events-calendar__day">19</div>
+              <div class="events-calendar__day">20</div>
+              <div class="events-calendar__day">21</div>
+              <div class="events-calendar__day">22</div>
+              <div class="events-calendar__day">23</div>
+              <div class="events-calendar__day">24</div>
+              <div class="events-calendar__day">25</div>
+              <div class="events-calendar__day">26</div>
+              <div class="events-calendar__day">27</div>
+              <div class="events-calendar__day">28</div>
+              <div class="events-calendar__day">29</div>
+              <div class="events-calendar__day">30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الفعاليات القادمة -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الفعاليات القادمة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض الكل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="events-list">
+            <div class="event-card">
+              <div class="event-card__date">
+                <div class="event-card__day">18</div>
+                <div class="event-card__month">تشرين الثاني</div>
+              </div>
+              <div class="event-card__content">
+                <div class="event-card__title">مسابقة الرياضيات</div>
+                <div class="event-card__type">مسابقة أكاديمية</div>
+                <div class="event-card__location">قاعة المحاضرات</div>
+                <div class="event-card__participants">120 مشارك</div>
+              </div>
+              <div class="event-card__status">
+                <span class="badge badge--success">مجدولة</span>
+              </div>
+              <div class="event-card__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="event-card">
+              <div class="event-card__date">
+                <div class="event-card__day">20</div>
+                <div class="event-card__month">تشرين الثاني</div>
+              </div>
+              <div class="event-card__content">
+                <div class="event-card__title">يوم الرياضة</div>
+                <div class="event-card__type">نشاط رياضي</div>
+                <div class="event-card__location">ساحة المدرسة</div>
+                <div class="event-card__participants">جميع الطلاب</div>
+              </div>
+              <div class="event-card__status">
+                <span class="badge badge--warning">قيد التحضير</span>
+              </div>
+              <div class="event-card__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="event-card">
+              <div class="event-card__date">
+                <div class="event-card__day">25</div>
+                <div class="event-card__month">تشرين الثاني</div>
+              </div>
+              <div class="event-card__content">
+                <div class="event-card__title">حفل ختام الفصل</div>
+                <div class="event-card__type">فعالية ترفيهية</div>
+                <div class="event-card__location">قاعة الاحتفالات</div>
+                <div class="event-card__participants">500 شخص</div>
+              </div>
+              <div class="event-card__status">
+                <span class="badge badge--info">مخطط</span>
+              </div>
+              <div class="event-card__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الأنشطة الطلابية -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الأنشطة الطلابية</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="إضافة نشاط">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="activities-grid">
+            <div class="activity-card">
+              <div class="activity-card__icon activity-card__icon--sports">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              </div>
+              <div class="activity-card__name">نادي الرياضة</div>
+              <div class="activity-card__members">45 عضو</div>
+              <div class="activity-card__schedule">الأحد والثلاثاء</div>
+            </div>
+
+            <div class="activity-card">
+              <div class="activity-card__icon activity-card__icon--arts">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+              </div>
+              <div class="activity-card__name">نادي الفنون</div>
+              <div class="activity-card__members">32 عضو</div>
+              <div class="activity-card__schedule">الإثنين والأربعاء</div>
+            </div>
+
+            <div class="activity-card">
+              <div class="activity-card__icon activity-card__icon--science">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+              </div>
+              <div class="activity-card__name">نادي العلوم</div>
+              <div class="activity-card__members">28 عضو</div>
+              <div class="activity-card__schedule">الثلاثاء والخميس</div>
+            </div>
+
+            <div class="activity-card">
+              <div class="activity-card__icon activity-card__icon--music">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="activity-card__name">نادي الموسيقى</div>
+              <div class="activity-card__members">25 عضو</div>
+              <div class="activity-card__schedule">الخميس والجمعة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/events.js"></script>
+  <script src="js/pages/events-management.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'events-management',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'events-management',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'إدارة الفعاليات والأنشطة' }]
+      });
+    });
+  </script>
+</body>
+</html>

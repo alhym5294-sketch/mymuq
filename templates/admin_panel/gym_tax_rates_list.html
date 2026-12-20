@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🧾 معدلات الضرائب</h1>
+        <p class="subtitle">عرض وإدارة معدلات الضرائب</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🧾</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ tax_rates.count }}</div>
+                <div class="stat-label">إجمالي المعدلات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الضريبة</th>
+                    <th>النادي</th>
+                    <th>المعدل %</th>
+                    <th>الوصف</th>
+                    <th>ساري من</th>
+                    <th>ساري إلى</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tax in tax_rates %}
+                <tr>
+                    <td>{{ tax.name }}</td>
+                    <td>{{ tax.gym.get_full_name|default:tax.gym.username }}</td>
+                    <td>{{ tax.rate }}%</td>
+                    <td>{{ tax.description|truncatewords:10 }}</td>
+                    <td>{{ tax.effective_from|date:"Y-m-d" }}</td>
+                    <td>{{ tax.effective_to|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if tax.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if tax.is_active %}نشط{% else %}غير نشط{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد معدلات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

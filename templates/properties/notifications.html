@@ -15,8 +15,14 @@
   </div>
 
   <div class="notifications-container">
-    
-          </span>
+    {% if unread_count %}
+    <div class="unread-banner">لديك {{ unread_count }} إشعار غير مقروء</div>
+    {% endif %}
+    <div class="notifications-list">
+      {% for notification in notifications %}
+      <div class="notification-card{% if not notification.is_read %} unread{% endif %}">
+        <div class="notification-header">
+          <span class="notification-icon">🔔</span>
           <span class="notification-title">{{ notification.title }}</span>
           <span class="notification-date">{{ notification.created_at|date:"Y-m-d H:i" }}</span>
         </div>

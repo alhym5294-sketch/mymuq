@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نظام إدارة المدارس{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/icon-system.css' %}">
+    <link rel="stylesheet" href="{% static 'css/global-responsive-guard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+        .sch-topbar { background: linear-gradient(135deg, #059669, #047857); color: #fff; padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+        .sch-topbar .brand { font-size: 1.15rem; font-weight: 700; }
+        .sch-topbar a { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.9; }
+        .sch-nav { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.5rem 1.5rem; display: flex; gap: 0.25rem; flex-wrap: wrap; overflow-x: auto; }
+        .sch-nav a { padding: 0.45rem 0.8rem; border-radius: 8px; color: #475569; text-decoration: none; font-size: 0.88rem; white-space: nowrap; }
+        .sch-nav a:hover { background: #ecfdf5; color: #059669; font-weight: 600; }
+        .sch-main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+        .sch-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 1.25rem; margin-bottom: 1.25rem; }
+        .sch-card h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+        .sch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+        .sch-stat { background: #fff; border-radius: 12px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; }
+        .sch-stat .num { font-size: 1.7rem; font-weight: 700; color: #059669; }
+        .sch-stat .lbl { color: #64748b; font-size: 0.85rem; }
+        table.sch-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        table.sch-table th, table.sch-table td { padding: 0.55rem 0.7rem; border-bottom: 1px solid #e2e8f0; text-align: right; }
+        table.sch-table th { background: #f8fafc; color: #475569; font-weight: 600; }
+        .btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.88rem; text-decoration: none; }
+        .btn-primary { background: #059669; color: #fff; }
+        .btn-outline { background: #fff; color: #059669; border: 1px solid #059669; }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-gray { background: #f1f5f9; color: #475569; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+        .form-grid label { display: block; font-size: 0.85rem; color: #475569; margin-bottom: 0.25rem; }
+        .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; }
+        .form-grid textarea { min-height: 70px; }
+        .sch-messages .message { padding: 0.6rem 0.9rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .sch-messages .success { background: #d1fae5; color: #065f46; }
+        .sch-messages .error { background: #fee2e2; color: #991b1b; }
+        .sch-messages .warning { background: #fef3c7; color: #92400e; }
+        .sch-messages .info { background: #dbeafe; color: #1e40af; }
+        .empty { text-align: center; color: #94a3b8; padding: 2rem; }
+        details summary { cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/dalal-large-screens.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+    <header class="sch-topbar">
+        <div class="brand">🏫 نظام إدارة المدارس</div>
+        <div>
+            {% if user.is_authenticated %}
+                <span style="margin-left:0.75rem; font-size:0.85rem;">{{ user.get_full_name|default:user.username }}</span>
+                <a href="{% url 'school:auth_logout' %}">تسجيل الخروج</a>
+            {% else %}
+                <a href="{% url 'school:auth_login' %}">تسجيل الدخول</a>
+            {% endif %}
+            <a href="/" style="margin-right:0.75rem;">← دلال</a>
+        </div>
+    </header>
+
+    {% if user.is_authenticated %}
+    <nav class="sch-nav">
+        <a href="{% url 'school:dashboard' %}">لوحة التحكم</a>
+        <a href="{% url 'school:students' %}">الطلاب</a>
+        <a href="{% url 'school:teachers' %}">المعلمون</a>
+        <a href="{% url 'school:classes' %}">الفصول</a>
+        <a href="{% url 'school:subjects' %}">المواد</a>
+        <a href="{% url 'school:attendance' %}">الحضور</a>
+        <a href="{% url 'school:schedule' %}">الجدول</a>
+        <a href="{% url 'school:exams' %}">الامتحانات</a>
+        <a href="{% url 'school:grades' %}">الدرجات</a>
+        <a href="{% url 'school:homework' %}">الواجبات</a>
+        <a href="{% url 'school:messages' %}">الرسائل</a>
+        <a href="{% url 'school:notifications' %}">الإشعارات</a>
+        <a href="{% url 'school:library' %}">المكتبة</a>
+        <a href="{% url 'school:activities' %}">الأنشطة</a>
+        <a href="{% url 'school:certificates' %}">الشهادات</a>
+        <a href="{% url 'school:reports' %}">التقارير</a>
+        <a href="{% url 'school:finance' %}">المالية</a>
+        {% if user.school_profile.user_type == 'student' %}
+        <a href="{% url 'school:student_dashboard' %}" style="background:#059669; color:#fff;">لوحتي</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    <main class="sch-main">
+        {% if messages %}
+        <div class="sch-messages">
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+<link rel="stylesheet" href="{% static 'css/ui-safety.css' %}">
+<script src="{% static 'js/ui-safety.js' %}" defer></script>
+<script src="{% static 'js/icon-emoji.js' %}" defer></script>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

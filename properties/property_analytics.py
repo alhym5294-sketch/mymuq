@@ -29,9 +29,9 @@ class PropertyAnalytics:
         score = 0
         
         # Quality Score (30 points)
-        if self.property.images.count() >= 5:
+        if self.property.gallery_images.count() >= 5:
             score += 10
-        elif self.property.images.count() >= 3:
+        elif self.property.gallery_images.count() >= 3:
             score += 5
         
         if self.property.description and len(self.property.description) > 100:
@@ -91,7 +91,7 @@ class PropertyAnalytics:
         # Get similar properties
         similar_properties = Property.objects.filter(
             governorate=self.property.governorate,
-            property_type=self.property.property_type,
+            type=self.property.type,
             status='published'
         ).exclude(id=self.property.id)
         
@@ -111,11 +111,12 @@ class PropertyAnalytics:
             'demand_level': 'medium',
         }
         
-        # Calculate price position
+        # Calculate price position (Avg() returns float on SQLite, Decimal on PG)
         if analysis['avg_price'] and self.property.price:
-            if self.property.price < analysis['avg_price'] * Decimal('0.9'):
+            avg = Decimal(str(analysis['avg_price']))
+            if self.property.price < avg * Decimal('0.9'):
                 analysis['price_position'] = 'below_market'
-            elif self.property.price > analysis['avg_price'] * Decimal('1.1'):
+            elif self.property.price > avg * Decimal('1.1'):
                 analysis['price_position'] = 'above_market'
         
         # Calculate demand level
@@ -158,7 +159,7 @@ class PropertyAnalytics:
         recommendations = []
         
         # Image recommendations
-        image_count = self.property.images.count()
+        image_count = self.property.gallery_images.count()
         if image_count == 0:
             recommendations.append({
                 'type': 'critical',
@@ -254,7 +255,7 @@ class PropertyAnalytics:
         # Property type distribution
         type_distribution = Property.objects.filter(
             status='published'
-        ).values('property_type').annotate(
+        ).values('type').annotate(
             count=Count('id')
         ).order_by('-count')
         
@@ -293,7 +294,7 @@ class PropertyPricePredictor:
         # Get similar properties
         filters = {
             'governorate': governorate,
-            'property_type': property_type,
+            'type': property_type,
             'status': 'published',
             'price__isnull': False
         }
@@ -333,7 +334,7 @@ class PropertyPricePredictor:
         
         properties = Property.objects.filter(
             governorate=governorate,
-            property_type=property_type,
+            type=property_type,
             status='published',
             price__isnull=False,
             created_at__gte=start_date
@@ -391,7 +392,7 @@ class PropertyViewTracker:
     @staticmethod
     def track_view(property_obj, user=None, ip_address=None, user_agent=None):
         """تتبع مشاهدة عقار"""
-        from .models import PropertyView
+        from .analytics_utils import PropertyView
         
         view_data = {
             'property': property_obj,
@@ -412,13 +413,13 @@ class PropertyViewTracker:
     @staticmethod
     def get_view_analytics(property_obj, days=30):
         """تحليلات المشاهدات"""
-        from .models import PropertyView
+        from .analytics_utils import PropertyView
         
         start_date = timezone.now() - timedelta(days=days)
         
         views = PropertyView.objects.filter(
             property=property_obj,
-            viewed_at__gte=start_date
+            timestamp__gte=start_date
         )
         
         total_views = views.count()
@@ -430,7 +431,7 @@ class PropertyViewTracker:
         for i in range(days):
             day = timezone.now() - timedelta(days=i)
             day_views = views.filter(
-                viewed_at__date=day.date()
+                timestamp__date=day.date()
             ).count()
             views_by_day.append({
                 'date': day.strftime('%Y-%m-%d'),
@@ -470,10 +471,10 @@ class PropertyComparisonEngine:
                     'title': prop.title,
                     'price': float(prop.price) if prop.price else None,
                     'area': float(prop.area) if prop.area else None,
-                    'rooms': prop.rooms,
+                    'rooms': prop.bedrooms,
                     'bathrooms': prop.bathrooms,
                     'location': f"{prop.district}, {prop.governorate}",
-                    'image': prop.main_image.url if prop.main_image else None
+                    'image': prop.get_main_image()
                 },
                 'score': analytics.get_property_score(),
                 'metrics': analytics.get_performance_metrics(),

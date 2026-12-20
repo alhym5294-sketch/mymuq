@@ -1,0 +1,628 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجدول الدراسي - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--gradient-card);
+            border-left: 1px solid var(--border);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-xl);
+            margin-bottom: 30px;
+        }
+
+        .sidebar-logo-icon {
+            font-size: 2.5rem;
+        }
+
+        .sidebar-logo-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu-item {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .sidebar-menu-link:hover,
+        .sidebar-menu-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .sidebar-menu-icon {
+            font-size: 1.3rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-right: 280px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 14px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        .schedule-container {
+            background: var(--gradient-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .schedule-header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .schedule-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background: var(--bg-secondary);
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            border-left: 1px solid var(--border);
+        }
+
+        .schedule-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            border-left: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: top;
+        }
+
+        .schedule-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .class-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .class-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .class-subject {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .class-teacher {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .class-room {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .class-break {
+            background: rgba(255, 122, 0, 0.1);
+            border: 1px solid rgba(255, 122, 0, 0.3);
+            color: var(--primary);
+            text-align: center;
+            padding: 20px;
+            font-weight: 700;
+            border-radius: var(--radius);
+        }
+
+        .period-cell {
+            min-width: 120px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .main-content {
+                margin-right: 0;
+            }
+
+            .schedule-table {
+                font-size: 0.8rem;
+            }
+
+            .schedule-table th,
+            .schedule-table td {
+                padding: 8px;
+            }
+
+            .period-cell {
+                min-width: 80px;
+            }
+        }
+    </style>
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">🏫</div>
+                <div class="sidebar-logo-text">نظام إدارة المدارس</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/school/dashboard/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/students/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">👨‍🎓</span>
+                        <span>الطلاب</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/teachers/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">👨‍🏫</span>
+                        <span>المعلمون</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/classes/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📚</span>
+                        <span>الفصول الدراسية</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/subjects/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📖</span>
+                        <span>المواد الدراسية</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/attendance/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📅</span>
+                        <span>الحضور والغياب</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/grades/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📝</span>
+                        <span>الدرجات والنتائج</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/schedule/" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">🗓️</span>
+                        <span>الجدول الدراسي</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/finance/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">💰</span>
+                        <span>الرسوم المالية</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/homework/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📚</span>
+                        <span>الواجبات المنزلية</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/exams/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📝</span>
+                        <span>الامتحانات</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/certificates/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🎓</span>
+                        <span>الشهادات</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/messages/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">💬</span>
+                        <span>الرسائل</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/activities/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🎉</span>
+                        <span>الأنشطة اللاصفية</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/library/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📖</span>
+                        <span>المكتبة</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/reports/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📈</span>
+                        <span>التقارير</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/school/settings/" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>الإعدادات</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="header">
+                <h1 class="header-title">الجدول الدراسي</h1>
+            </div>
+
+            <div class="filters">
+                <select class="filter-select">
+                    <option value="">الصف الأول - أ</option>
+                    <option value="">الصف الأول - ب</option>
+                    <option value="">الصف الثاني - أ</option>
+                    <option value="">الصف الثاني - ب</option>
+                </select>
+
+                <select class="filter-select">
+                    <option value="">الفصل الأول</option>
+                    <option value="">الفصل الثاني</option>
+                    <option value="">الفصل الثالث</option>
+                </select>
+            </div>
+
+            <div class="schedule-container">
+                <div class="schedule-header">
+                    <div class="schedule-title">الجدول الدراسي - الصف الأول - أ</div>
+                </div>
+
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>اليوم / الحصة</th>
+                            <th class="period-cell">8:00 - 8:45</th>
+                            <th class="period-cell">8:45 - 9:30</th>
+                            <th class="period-cell">9:30 - 10:15</th>
+                            <th class="period-cell">10:15 - 10:30</th>
+                            <th class="period-cell">10:30 - 11:15</th>
+                            <th class="period-cell">11:15 - 12:00</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>الأحد</strong></td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الرياضيات</div>
+                                    <div class="class-teacher">أ. محمد أحمد</div>
+                                    <div class="class-room">غرفة 101</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة العربية</div>
+                                    <div class="class-teacher">أ. فاطمة علي</div>
+                                    <div class="class-room">غرفة 102</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">العلوم</div>
+                                    <div class="class-teacher">أ. عمر يوسف</div>
+                                    <div class="class-room">مختبر 1</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-break">استراحة</div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة الإنجليزية</div>
+                                    <div class="class-teacher">أ. زينب محمد</div>
+                                    <div class="class-room">غرفة 103</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">التربية الإسلامية</div>
+                                    <div class="class-teacher">أ. علي حسن</div>
+                                    <div class="class-room">غرفة 104</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>الاثنين</strong></td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة العربية</div>
+                                    <div class="class-teacher">أ. فاطمة علي</div>
+                                    <div class="class-room">غرفة 102</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الرياضيات</div>
+                                    <div class="class-teacher">أ. محمد أحمد</div>
+                                    <div class="class-room">غرفة 101</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">العلوم</div>
+                                    <div class="class-teacher">أ. عمر يوسف</div>
+                                    <div class="class-room">مختبر 1</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-break">استراحة</div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">التربية البدنية</div>
+                                    <div class="class-teacher">أ. كريم حسن</div>
+                                    <div class="class-room">الملاعب</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الفنون</div>
+                                    <div class="class-teacher">أ. سارة أحمد</div>
+                                    <div class="class-room">غرفة 105</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>الثلاثاء</strong></td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة الإنجليزية</div>
+                                    <div class="class-teacher">أ. زينب محمد</div>
+                                    <div class="class-room">غرفة 103</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الرياضيات</div>
+                                    <div class="class-teacher">أ. محمد أحمد</div>
+                                    <div class="class-room">غرفة 101</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة العربية</div>
+                                    <div class="class-teacher">أ. فاطمة علي</div>
+                                    <div class="class-room">غرفة 102</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-break">استراحة</div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">العلوم</div>
+                                    <div class="class-teacher">أ. عمر يوسف</div>
+                                    <div class="class-room">مختبر 1</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الموسيقى</div>
+                                    <div class="class-teacher">أ. ليلى كريم</div>
+                                    <div class="class-room">غرفة 106</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>الأربعاء</strong></td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">التربية الإسلامية</div>
+                                    <div class="class-teacher">أ. علي حسن</div>
+                                    <div class="class-room">غرفة 104</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة الإنجليزية</div>
+                                    <div class="class-teacher">أ. زينب محمد</div>
+                                    <div class="class-room">غرفة 103</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الرياضيات</div>
+                                    <div class="class-teacher">أ. محمد أحمد</div>
+                                    <div class="class-room">غرفة 101</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-break">استراحة</div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">العلوم</div>
+                                    <div class="class-teacher">أ. عمر يوسف</div>
+                                    <div class="class-room">مختبر 1</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">التربية البدنية</div>
+                                    <div class="class-teacher">أ. كريم حسن</div>
+                                    <div class="class-room">الملاعب</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>الخميس</strong></td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة العربية</div>
+                                    <div class="class-teacher">أ. فاطمة علي</div>
+                                    <div class="class-room">غرفة 102</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">التربية الإسلامية</div>
+                                    <div class="class-teacher">أ. علي حسن</div>
+                                    <div class="class-room">غرفة 104</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">اللغة الإنجليزية</div>
+                                    <div class="class-teacher">أ. زينب محمد</div>
+                                    <div class="class-room">غرفة 103</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-break">استراحة</div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الفنون</div>
+                                    <div class="class-teacher">أ. سارة أحمد</div>
+                                    <div class="class-room">غرفة 105</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="class-item">
+                                    <div class="class-subject">الموسيقى</div>
+                                    <div class="class-teacher">أ. ليلى كريم</div>
+                                    <div class="class-room">غرفة 106</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

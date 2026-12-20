@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النقل المتقدم — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="transport.title"></h1>
+          <p class="page-header__subtitle" data-i18n="transport.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-gps-map" data-i18n="transport.gpsMap"></button>
+          <button class="btn btn--primary" id="btn-add-route" data-i18n="transport.addRoute"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="transport.totalRoutes"></div>
+          <div class="kpi-card__value" id="stat-routes">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="transport.activeBuses"></div>
+          <div class="kpi-card__value" id="stat-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="transport.totalStudents"></div>
+          <div class="kpi-card__value" id="stat-students">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="transport.onRoute"></div>
+          <div class="kpi-card__value" id="stat-onroute">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="routes" data-i18n="transport.routes"></button>
+        <button class="tab__button" data-tab="buses" data-i18n="transport.buses"></button>
+        <button class="tab__button" data-tab="drivers" data-i18n="transport.drivers"></button>
+        <button class="tab__button" data-tab="tracking" data-i18n="transport.tracking"></button>
+        <button class="tab__button" data-tab="alerts" data-i18n="transport.alerts"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="routes">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="route-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-route-status" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="active" data-i18n="common.active"></option>
+              <option value="inactive" data-i18n="common.inactive"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="transport.routeName"></th>
+                  <th data-i18n="transport.bus"></th>
+                  <th data-i18n="transport.driver"></th>
+                  <th data-i18n="transport.students"></th>
+                  <th data-i18n="transport.stops"></th>
+                  <th data-i18n="transport.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="routes-tbody"></tbody>
+            </table>
+          </div>
+          <div id="routes-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
+            <div class="empty-state__title" data-i18n="transport.noRoutes"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="buses">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="transport.busFleet"></h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-add-bus" data-i18n="transport.addBus"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="transport.busNumber"></th>
+                  <th data-i18n="transport.plate"></th>
+                  <th data-i18n="transport.capacity"></th>
+                  <th data-i18n="transport.model"></th>
+                  <th data-i18n="transport.status"></th>
+                  <th data-i18n="transport.lastMaintenance"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="buses-tbody"></tbody>
+            </table>
+          </div>
+          <div id="buses-empty" class="empty-state" hidden>
+            <div class="empty-state__title" data-i18n="transport.noBusesFound"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="drivers">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="transport.drivers"></h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-add-driver" data-i18n="transport.addDriver"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="transport.driverName"></th>
+                  <th data-i18n="transport.phone"></th>
+                  <th data-i18n="transport.license"></th>
+                  <th data-i18n="transport.assignedBus"></th>
+                  <th data-i18n="transport.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="drivers-tbody"></tbody>
+            </table>
+          </div>
+          <div id="drivers-empty" class="empty-state" hidden>
+            <div class="empty-state__title" data-i18n="transport.noDriversFound"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tracking">
+        <div class="tracking-container">
+          <div class="tracking-map">
+            <div class="tracking-map__placeholder">
+              <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/><path d="M12 21v-8M12 13l-4-4M12 13l4-4"/></svg>
+              <p data-i18n="transport.gpsMap"></p>
+              <p class="text-muted" data-i18n="transport.realTime"></p>
+            </div>
+          </div>
+          <div class="tracking-list">
+            <h3 data-i18n="transport.activeBuses"></h3>
+            <div id="tracking-buses"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="alerts">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="transport.alerts"></h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="transport.bus"></th>
+                  <th data-i18n="transport.type"></th>
+                  <th data-i18n="transport.stop"></th>
+                  <th data-i18n="transport.time"></th>
+                  <th data-i18n="transport.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="alerts-tbody"></tbody>
+            </table>
+          </div>
+          <div id="alerts-empty" class="empty-state" hidden>
+            <div class="empty-state__title" data-i18n="transport.noAlerts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/transport-advanced.js"></script>
+  <script src="js/pages/transport-advanced.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'transport-advanced',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'transport',
+        breadcrumbs: [{ label: 'transport.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

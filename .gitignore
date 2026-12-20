@@ -151,3 +151,14 @@ docs/_build/
 # Local tooling binaries (installed linters)
 tools_dev/_lintlibs/
 *.presync
+
+# --- Push hygiene (mymuq upload) ---
+license_key.pem
+db.sqlite3.backup*
+db.sqlite3.bak*
+nul
+nul_
+/*.out
+/_*
+flma_src/
+.superseded/

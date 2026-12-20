@@ -1,0 +1,214 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}نظام الحضور الذكي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-fingerprint"></i> نظام الحضور الذكي</h2>
+</div>
+
+<!-- إحصائيات سريعة -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon bg-primary text-white me-3">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">الأجهزة النشطة</h5>
+                    <h3 class="mb-0">{{ active_devices }}</h3>
+                    <small class="text-muted">من {{ devices|length }} جهاز</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon bg-success text-white me-3">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">حضور اليوم</h5>
+                    <h3 class="mb-0">{{ total_records_today }}</h3>
+                    <small class="text-muted">سجل بيومتري</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon bg-info text-white me-3">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">QR Scanner</h5>
+                    <h3 class="mb-0">جاهز</h3>
+                    <small class="text-muted">ماسح الأكواد</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon bg-warning text-white me-3">
+                    <i class="fas fa-face-smile"></i>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">Face Recognition</h5>
+                    <h3 class="mb-0">قيد التطوير</h3>
+                    <small class="text-muted">التعرف على الوجه</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أزرار الوصول السريع -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title mb-3"><i class="fas fa-qrcode"></i> مسح QR Code</h5>
+                <p class="text-muted">استخدم ماسح QR Code لتسجيل الحضور والخروج</p>
+                <a href="{% url 'admin_panel:qr_scanner' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-qrcode"></i> فتح الماسح
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title mb-3"><i class="fas fa-face-smile"></i> التعرف على الوجه</h5>
+                <p class="text-muted">نظام التعرف على الوجه للتسجيل التلقائي</p>
+                <a href="{% url 'admin_panel:face_recognition' %}" class="btn btn-secondary btn-lg" disabled>
+                    <i class="fas fa-face-smile"></i> قيد التطوير
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أجهزة الحضور -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-server"></i> أجهزة الحضور</h5>
+                <div>
+                    <a href="{% url 'admin_panel:attendance_devices_list' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-list"></i> عرض الكل
+                    </a>
+                    <a href="{% url 'admin_panel:attendance_device_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> إضافة جهاز
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if devices %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>النوع</th>
+                                <th>الموقع</th>
+                                <th>الحالة</th>
+                                <th>آخر نبض</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for device in devices %}
+                            <tr>
+                                <td>{{ device.name }}</td>
+                                <td>{{ device.get_device_type_display }}</td>
+                                <td>{{ device.location|default:"-" }}</td>
+                                <td>
+                                    <span class="badge {% if device.status == 'active' %}bg-success{% elif device.status == 'offline' %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ device.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ device.last_heartbeat|date:"Y-m-d H:i"|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-server fa-3x mb-3"></i>
+                    <p>لا توجد أجهزة مسجلة</p>
+                    <a href="{% url 'admin_panel:attendance_device_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> إضافة جهاز جديد
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- سجلات الحضور اليوم -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history"></i> سجلات الحضور اليوم</h5>
+                <a href="{% url 'admin_panel:biometric_attendance_report' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-chart-bar"></i> تقرير كامل
+                </a>
+            </div>
+            <div class="card-body">
+                {% if today_records %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>المستخدم</th>
+                                <th>طريقة التحقق</th>
+                                <th>الحالة</th>
+                                <th>الجهاز</th>
+                                <th>الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in today_records %}
+                            <tr>
+                                <td>{{ record.user.username }}</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        <i class="fas {% if record.method == 'qr_code' %}fa-qrcode{% elif record.method == 'face_recognition' %}fa-face-smile{% else %}fa-fingerprint{% endif %}"></i>
+                                        {{ record.get_method_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if record.verification_status == 'verified' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ record.get_verification_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ record.device.name|default:"-" }}</td>
+                                <td>{{ record.created_at|date:"H:i:s" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                    <p>لا توجد سجلات حضور اليوم</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

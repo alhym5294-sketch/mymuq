@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+حذف إعلان - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: #6e6e6e; color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }
+    .confirm-card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+    .warning-icon { font-size: 4rem; color: #dcdcdc; margin-bottom: 20px; }
+    .btn { padding: 12px 25px; border-radius: 5px; border: none; cursor: pointer; text-decoration: none; display: inline-block; margin: 5px; }
+    .btn-danger { background: #6e6e6e; color: white; }
+    .btn-secondary { background: #6c757d; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-trash"></i> حذف إعلان</h1>
+    </div>
+    <div class="confirm-card">
+        <div class="warning-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h2 style="color: #dcdcdc;">تأكيد الحذف</h2>
+        <p>هل أنت متأكد من حذف "{{ announcement.title }}"؟</p>
+        <form method="post">
+            {% csrf_token %}
+            <a href="{% url 'coaches:announcements_list' %}" class="btn btn-secondary">إلغاء</a>
+            <button type="submit" class="btn btn-danger">نعم، احذف</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

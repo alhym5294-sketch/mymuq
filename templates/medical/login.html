@@ -1,0 +1,24 @@
+{% extends 'medical/base.html' %}
+{% block title %}تسجيل الدخول | المنصة الطبية{% endblock %}
+{% block content %}
+<div class="med-card" style="max-width:480px; margin:2rem auto;">
+    <h2 style="text-align:center;">تسجيل الدخول</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>اسم المستخدم
+                <input type="text" name="username" required>
+            </label>
+            <label>كلمة المرور
+                <input type="password" name="password" required>
+            </label>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">دخول</button>
+        </div>
+    </form>
+    <p style="text-align:center; margin-top:1rem; font-size:0.88rem;">
+        ليس لديك حساب؟ <a href="/register/">إنشاء حساب جديد</a>
+    </p>
+</div>
+{% endblock %}

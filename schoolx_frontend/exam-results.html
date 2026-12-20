@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نتائج الامتحانات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="onlineExams.resultsTitle"></h1>
+          <p class="page-header__subtitle" id="result-subtitle" data-i18n="onlineExams.examSubtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-print" data-i18n="onlineExams.printResults"></button>
+          <a href="online-exams.html" class="btn btn--primary" data-i18n="common.back"></a>
+        </div>
+      </div>
+
+      <div class="result-summary">
+        <div class="result-score-card">
+          <div class="result-score-card__icon result-score-card__icon--success">
+            <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="result-score-card__content">
+            <div class="result-score-card__label" data-i18n="onlineExams.score"></div>
+            <div class="result-score-card__value" id="result-score">85/100</div>
+            <div class="result-score-card__percentage" id="result-percentage">85%</div>
+            <div class="result-score-card__status badge badge--success" id="result-status" data-i18n="onlineExams.passed"></div>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-item__label" data-i18n="onlineExams.averageScore"></div>
+            <div class="stat-item__value" id="stat-average">78%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-item__label" data-i18n="onlineExams.highestScore"></div>
+            <div class="stat-item__value" id="stat-highest">95%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-item__label" data-i18n="onlineExams.lowestScore"></div>
+            <div class="stat-item__value" id="stat-lowest">45%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-item__label" data-i18n="onlineExams.totalAttempts"></div>
+            <div class="stat-item__value" id="stat-attempts">25</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-item__label" data-i18n="onlineExams.passRate"></div>
+            <div class="stat-item__value" id="stat-pass-rate">80%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title" data-i18n="onlineExams.answers"></h2>
+        </div>
+        <div class="card__body">
+          <div id="answers-review">
+            <div class="answer-item answer-item--correct">
+              <div class="answer-item__question">
+                <span class="answer-item__number">1.</span>
+                <span class="answer-item__text" data-i18n="onlineExams.question1"></span>
+              </div>
+              <div class="answer-item__response">
+                <div class="answer-item__label" data-i18n="onlineExams.yourAnswer"></div>
+                <div class="answer-item__value">x = 5</div>
+                <div class="answer-item__label" data-i18n="onlineExams.correctAnswer"></div>
+                <div class="answer-item__value">x = 5</div>
+                <div class="answer-item__points badge badge--success">+10</div>
+              </div>
+            </div>
+            <div class="answer-item answer-item--incorrect">
+              <div class="answer-item__question">
+                <span class="answer-item__number">2.</span>
+                <span class="answer-item__text" data-i18n="onlineExams.question2"></span>
+              </div>
+              <div class="answer-item__response">
+                <div class="answer-item__label" data-i18n="onlineExams.yourAnswer"></div>
+                <div class="answer-item__value">25π</div>
+                <div class="answer-item__label" data-i18n="onlineExams.correctAnswer"></div>
+                <div class="answer-item__value">78.5</div>
+                <div class="answer-item__points badge badge--danger">0</div>
+              </div>
+            </div>
+          </div>
+          <div id="no-results" class="empty-state" hidden>
+            <div class="empty-state__title" data-i18n="onlineExams.noResults"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/exams.js"></script>
+  <script src="js/pages/exam-results.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'exam-results',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'online-exams',
+        breadcrumbs: [
+          { label: 'onlineExams.title', href: 'online-exams.html' },
+          { label: 'onlineExams.resultsTitle' }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

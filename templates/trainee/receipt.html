@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}إيصال دفع #{{ payment.id }} - IRAQ GYM{% endblock %}
+{% block content %}
+<style>
+    .receipt-card {
+        background: rgba(30,30,30,0.85);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 16px;
+        padding: 30px;
+        max-width: 600px;
+        margin: 30px auto;
+        color: #f2f2f2;
+    }
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px dashed rgba(255,255,255,0.15);
+    }
+    .receipt-row .label { color: #a0a0a0; }
+    .receipt-row .value { font-weight: 700; }
+    @media print {
+        body { background: #fff !important; color: #000 !important; }
+        .navbar, .notif-bell, .no-print { display: none !important; }
+        .receipt-card {
+            background: #fff !important;
+            color: #000 !important;
+            border: 1px solid #999 !important;
+            box-shadow: none !important;
+        }
+        .receipt-row .label { color: #555 !important; }
+        .receipt-row { border-color: #ccc !important; }
+    }
+</style>
+
+<div class="receipt-card">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h3 style="margin: 0;"><i class="fas fa-dumbbell"></i> IRAQ GYM</h3>
+        <p style="color: #a0a0a0; margin: 5px 0 0;">إيصال دفع</p>
+        <p style="color: #808080; font-size: 0.85rem; margin: 5px 0 0;">رقم الإيصال: #{{ payment.id }}</p>
+    </div>
+
+    <div class="receipt-row">
+        <span class="label">المتدرب</span>
+        <span class="value">{{ payment.trainee.full_name|default:payment.trainee.username }}</span>
+    </div>
+    <div class="receipt-row">
+        <span class="label">المبلغ</span>
+        <span class="value">{{ payment.amount|floatformat:0 }} د.ع</span>
+    </div>
+    <div class="receipt-row">
+        <span class="label">طريقة الدفع</span>
+        <span class="value">{{ payment.get_payment_method_display }}</span>
+    </div>
+    <div class="receipt-row">
+        <span class="label">تاريخ الدفع</span>
+        <span class="value">{{ payment.payment_date|date:"Y-m-d H:i" }}</span>
+    </div>
+    {% if payment.subscription %}
+    <div class="receipt-row">
+        <span class="label">الاشتراك</span>
+        <span class="value">{{ payment.subscription.get_plan_type_display }}</span>
+    </div>
+    <div class="receipt-row">
+        <span class="label">فترة الاشتراك</span>
+        <span class="value">{{ payment.subscription.start_date }} — {{ payment.subscription.end_date }}</span>
+    </div>
+    {% endif %}
+    <div class="receipt-row">
+        <span class="label">استلم من قبل</span>
+        <span class="value">{% if payment.received_by %}{{ payment.received_by.full_name|default:payment.received_by.username }}{% else %}-{% endif %}</span>
+    </div>
+    {% if payment.notes %}
+    <div class="receipt-row">
+        <span class="label">ملاحظات</span>
+        <span class="value">{{ payment.notes }}</span>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 25px; display: flex; gap: 10px; justify-content: center;" class="no-print">
+        <button onclick="window.print()" class="btn btn-primary" style="border-radius: 999px;">
+            <i class="fas fa-print"></i> طباعة
+        </button>
+        <a href="{% url 'users:subscriptions' %}" class="btn btn-outline-light" style="border-radius: 999px;">
+            <i class="fas fa-arrow-right"></i> رجوع
+        </a>
+    </div>
+
+    <p style="text-align: center; color: #808080; font-size: 0.8rem; margin-top: 25px;">
+        هذا الإيصال صادر إلكترونياً من نظام IRAQ GYM
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | تسجيل دخول النقابات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/modern-design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/animations-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/page-unions-enhanced.css" />
+  <link rel="stylesheet" href="../../assets/css/page-unions.css" />
+</head>
+<body class="admin-theme" data-page="unions">
+  <header class="topbar dark">
+    <div class="brand" data-i18n="title">منصة المستقبل | النقابات</div>
+    <nav>
+      <a href="../../index.html">الرئيسية</a>
+    </nav>
+  </header>
+  <main class="auth-grid animate-in">
+    <section class="auth-card">
+      <section class="panel glass motion-pop">
+        <h2>🏢 دخول مديري النقابات</h2>
+        <p class="note" style="color: var(--muted); font-size: 14px; margin-bottom: 16px; text-align:center">
+          منصة إدارة شاملة لمديري النقابات الطبية. أدخل بيانات دخولك للوصول إلى لوحة التحكم والإدارة
+        </p>
+        <form id="unionLoginForm" class="form">
+          <div class="field">
+            <label data-i18n="user">👤 اسم المستخدم</label>
+            <input type="text" id="uUser" placeholder="أدخل اسم المستخدم" required />
+          </div>
+          <div class="field">
+            <label data-i18n="code">🔐 رمز المدير</label>
+            <input type="text" id="uCode" placeholder="أدخل رمز المدير" required />
+          </div>
+          <button type="submit" class="btn info" data-i18n="submit">🚀 دخول</button>
+          <p class="note" id="uNote"></p>
+        </form>
+      </section>
+    </section>
+    <aside class="auth-visual">
+      <img src="../../assets/img/unions-hero-improved.svg" alt="إدارة حديثة وآمنة لمديري النقابات"/>
+      <div class="auth-caption">لوحة موحّدة لإدارة الكوادر والطلبات ضمن تجربة راقية</div>
+    </aside>
+  </main>
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/theme-switcher.js"></script>
+  <script src="../../assets/js/interactive-animations.js"></script>
+  <script src="../../assets/js/ui.js"></script>
+  <script>
+    document.getElementById('unionLoginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const username = document.getElementById('uUser').value.trim();
+      const code = document.getElementById('uCode').value.trim();
+      const ok = window.Auth.adminLogin({username, code});
+      document.getElementById('uNote').textContent = ok ? 'تم الدخول' : 'بيانات غير صحيحة';
+      if(ok){
+        const session = JSON.parse(localStorage.getItem('sessionAdmin'));
+        if(session && session.isSuper){ window.location.href = 'admin.html'; return; }
+        const map = {doctors:'admin-doctors.html', ambulance:'admin-ambulance.html', labs:'admin-labs.html', clinics:'admin-clinics.html', hospitals:'admin-hospitals.html', nursing:'admin-nursing.html', radiology:'admin-radiology.html', physio:'admin-physio.html', pharmacy:'admin-pharmacy.html'};
+        const target = map[session.union] || 'admin-doctors.html';
+        window.location.href = target;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+{% extends "base.html" %}
+{% load static users_filters %}
+
+{% block title %}
+لوحة تحكم المدرب - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<div class="trainer-dashboard">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1><i class="fas fa-user-tie"></i> لوحة تحكم المدرب</h1>
+            <p>مرحباً بك في نظام إدارة التدريب</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'users:edit_trainer_profile' %}" class="profile-btn">
+                <i class="fas fa-user-edit"></i>
+                تعديل الملف الشخصي
+            </a>
+        </div>
+    </div>
+
+    <!-- Trainer Profile Card -->
+    <div class="profile-section">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    {% if trainer_profile.profile_image %}
+                        <img src="{{ trainer_profile.profile_image }}" alt="{{ request.user.username }}">
+                    {% else %}
+                        <i class="fas fa-user-tie"></i>
+                    {% endif %}
+                </div>
+                <div class="profile-info">
+                    <h2>{{ request.user.username }}</h2>
+                    <p class="specialty">{{ trainer_profile.specialty|default:"متخصص في التدريب" }}</p>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="value">{{ trainer_profile.experience_years }}</span>
+                            <span class="label">سنة خبرة</span>
+                        </div>
+                        <div class="stat">
+                            <span class="value">{{ trainer_profile.rating|floatformat:1 }}</span>
+                            <span class="label">تقييم</span>
+                        </div>
+                        <div class="stat">
+                            <span class="value">{{ trainer_profile.total_reviews }}</span>
+                            <span class="label">تقييم</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-status">
+                    {% if trainer_profile.is_available %}
+                        <span class="status-badge available">
+                            <i class="fas fa-check-circle"></i>
+                            متاح للتدريب
+                        </span>
+                    {% else %}
+                        <span class="status-badge busy">
+                            <i class="fas fa-times-circle"></i>
+                            غير متاح
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if trainer_profile.bio %}
+            <div class="profile-bio">
+                <h3><i class="fas fa-info-circle"></i> نبذة شخصية</h3>
+                <p>{{ trainer_profile.bio }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>المتدربون</h3>
+                    <div class="stat-number">{{ trainees_count }}</div>
+                    <p>متدرب نشط</p>
+                </div>
+                <div class="stat-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ trainees_count|mul:2 }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>البرامج</h3>
+                    <div class="stat-number">{{ programs_count }}</div>
+                    <p>برنامج تدريبي</p>
+                </div>
+                <div class="stat-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ programs_count|mul:10 }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>الخطط الغذائية</h3>
+                    <div class="stat-number">{{ diet_plans_count }}</div>
+                    <p>خطة غذائية</p>
+                </div>
+                <div class="stat-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ diet_plans_count|mul:10 }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>التقييم</h3>
+                    <div class="stat-number">{{ trainer_profile.rating|floatformat:1 }}</div>
+                    <p>من 5 نجوم</p>
+                </div>
+                <div class="stat-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ trainer_profile.rating|mul:20 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-section">
+        <div class="section-header">
+            <h2><i class="fas fa-cogs"></i> الإجراءات السريعة</h2>
+            <p>وصول سريع لجميع وظائفك كمدرب</p>
+        </div>
+        
+        <div class="actions-grid">
+            <a href="{% url 'coaches:add_trainee' %}" class="action-btn primary">
+                <div class="btn-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="btn-content">
+                    <h3>إضافة متدرب</h3>
+                    <p>ربط متدرب جديد</p>
+                </div>
+                <div class="btn-arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'coaches:create_program' %}" class="action-btn secondary">
+                <div class="btn-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="btn-content">
+                    <h3>إنشاء برنامج</h3>
+                    <p>برنامج تدريبي جديد</p>
+                </div>
+                <div class="btn-arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'coaches:schedule' %}" class="action-btn tertiary">
+                <div class="btn-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="btn-content">
+                    <h3>جدول التدريب</h3>
+                    <p>إدارة الجدول الزمني</p>
+                </div>
+                <div class="btn-arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'coaches:finances' %}" class="action-btn quaternary">
+                <div class="btn-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="btn-content">
+                    <h3>الإيرادات</h3>
+                    <p>تتبع الدخل المالي</p>
+                </div>
+                <div class="btn-arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Trainees -->
+    {% if linked_trainees %}
+    <div class="trainees-section">
+        <div class="section-header">
+            <h2><i class="fas fa-users"></i> المتدربون النشطون</h2>
+            <p>آخر المتدربين المرتبطين بك</p>
+        </div>
+        
+        <div class="trainees-grid">
+            {% for trainee_link in linked_trainees %}
+            <div class="trainee-card">
+                <div class="trainee-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="trainee-info">
+                    <h3>{{ trainee_link.trainee.username }}</h3>
+                    <p>متدرب منذ {{ trainee_link.linked_at|date:"Y/m/d" }}</p>
+                </div>
+                <div class="trainee-actions">
+                    <a href="#" class="action-icon" title="عرض التفاصيل">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="#" class="action-icon" title="إرسال رسالة">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                    <a href="#" class="action-icon" title="إنشاء برنامج">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Programs -->
+    {% if programs %}
+    <div class="programs-section">
+        <div class="section-header">
+            <h2><i class="fas fa-dumbbell"></i> البرامج الحالية</h2>
+            <p>آخر البرامج التدريبية التي أنشأتها</p>
+        </div>
+        
+        <div class="programs-grid">
+            {% for program in programs %}
+            <div class="program-card">
+                <div class="program-icon">
+                    <i class="fas fa-running"></i>
+                </div>
+                <div class="program-info">
+                    <h3>{{ program.name }}</h3>
+                    <p>{{ program.get_program_type_display }}</p>
+                </div>
+                <div class="program-stats">
+                    <span class="difficulty {{ program.difficulty_level }}">
+                        {{ program.get_difficulty_level_display }}
+                    </span>
+                    <span class="duration">{{ program.duration_weeks }} أسبوع</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.trainer-dashboard {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Cairo', sans-serif;
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.header-content h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.header-content p {
+    font-size: 1.2rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.profile-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.profile-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.profile-section {
+    margin-bottom: 40px;
+}
+
+.profile-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar i {
+    font-size: 3rem;
+    color: white;
+}
+
+.profile-info h2 {
+    color: var(--text-main);
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.profile-info .specialty {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat .value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat .label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.profile-status {
+    margin-right: auto;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.status-badge.available {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+    border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.status-badge.busy {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.profile-bio {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.profile-bio h3 {
+    color: var(--text-main);
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-bio p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.stats-section {
+    margin-bottom: 40px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.stat-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(255, 255, 255, 0.2);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+}
+
+.stat-content h3 {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat-content p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.stat-progress {
+    margin-top: auto;
+}
+
+.progress-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.actions-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 40px;
+}
+
+.section-header {
+    margin-bottom: 30px;
+}
+
+.section-header h2 {
+    color: var(--text-main);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    border-radius: 15px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(247, 147, 30, 0.1));
+    border-color: var(--primary-color);
+}
+
+.action-btn.secondary {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1));
+    border-color: #3498db;
+}
+
+.action-btn.tertiary {
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1));
+    border-color: #2ecc71;
+}
+
+.action-btn.quaternary {
+    background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(142, 68, 173, 0.1));
+    border-color: #9b59b6;
+}
+
+.btn-icon {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+.btn-content h3 {
+    color: var(--text-main);
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+}
+
+.btn-content p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.btn-arrow {
+    margin-right: auto;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover .btn-arrow {
+    color: var(--primary-color);
+    transform: translateX(-5px);
+}
+
+.trainees-section,
+.programs-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 40px;
+}
+
+.trainees-grid,
+.programs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.trainee-card,
+.program-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.trainee-card:hover,
+.program-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.trainee-avatar,
+.program-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.trainee-info h3,
+.program-info h3 {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.trainee-info p,
+.program-info p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.trainee-actions {
+    margin-right: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.action-icon {
+    width: 35px;
+    height: 35px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.action-icon:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+.program-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-right: auto;
+}
+
+.difficulty {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.difficulty.beginner {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+}
+
+.difficulty.intermediate {
+    background: rgba(241, 196, 15, 0.2);
+    color: #f39c12;
+}
+
+.difficulty.advanced {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+}
+
+.duration {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .profile-stats {
+        justify-content: center;
+    }
+    
+    .profile-status {
+        margin-right: 0;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .trainees-grid,
+    .programs-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .trainee-card,
+    .program-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .trainee-actions {
+        margin-right: 0;
+        justify-content: center;
+    }
+    
+    .program-stats {
+        margin-right: 0;
+        align-items: center;
+    }
+}
+</style>
+{% endblock %}

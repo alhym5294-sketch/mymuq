@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Breadcrumbs — Design System
+   ========================================================================== */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.breadcrumb__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.breadcrumb__item:last-child {
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+}
+
+.breadcrumb__link {
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.breadcrumb__link:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumb__separator {
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  user-select: none;
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb__separator svg {
+  width: 14px;
+  height: 14px;
+}
+
+[dir="rtl"] .breadcrumb__separator svg {
+  transform: scaleX(-1);
+}
+
+.breadcrumb__home {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.breadcrumb__home:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumb__home svg {
+  width: 16px;
+  height: 16px;
+}

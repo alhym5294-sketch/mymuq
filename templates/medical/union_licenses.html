@@ -1,0 +1,52 @@
+{% extends 'medical/base.html' %}
+{% block title %}تراخيص النقابة{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>تراخيص الأعضاء</h2>
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ إصدار ترخيص</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <div class="form-grid">
+                <label>النقابة *
+                    <select name="union" required>
+                        <option value="">اختر النقابة</option>
+                        {% for u in unions %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>الطبيب *
+                    <select name="doctor" required>
+                        <option value="">اختر الطبيب</option>
+                        {% for d in doctors %}<option value="{{ d.id }}">د. {{ d.user.get_full_name|default:d.user.username }} ({{ d.specialty }})</option>{% endfor %}
+                    </select>
+                </label>
+                <label>تاريخ الإصدار *<input type="date" name="issue_date" required></label>
+                <label>تاريخ الانتهاء *<input type="date" name="expiry_date" required></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إصدار الترخيص</button></div>
+        </form>
+    </details>
+    <table class="med-table">
+        <thead><tr><th>رقم الترخيص</th><th>الطبيب</th><th>النقابة</th><th>الإصدار</th><th>الانتهاء</th><th>الأيام</th><th>الحالة</th></tr></thead>
+        <tbody>
+        {% for l in licenses %}
+        <tr>
+            <td><code>{{ l.license_number }}</code></td>
+            <td>د. {{ l.doctor.user.get_full_name|default:l.doctor.user.username }}</td>
+            <td>{{ l.union.name }}</td>
+            <td>{{ l.issue_date|date:'Y-m-d' }}</td>
+            <td>{{ l.expiry_date|date:'Y-m-d' }}</td>
+            <td>{{ l.days_to_expiry }} يوم</td>
+            <td>
+                {% if l.status == 'active' and l.days_to_expiry < 0 %}<span class="badge badge-danger">منتهي</span>
+                {% elif l.days_to_expiry <= 30 %}<span class="badge badge-warning">ينتهي قريباً</span>
+                {% else %}<span class="badge badge-success">ساري</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">لا توجد تراخيص</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

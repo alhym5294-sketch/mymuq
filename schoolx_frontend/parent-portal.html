@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — البوابة الإلكترونية لأولياء الأمور" />
+  <title>البوابة الإلكترونية لأولياء الأمور — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">البوابة الإلكترونية لأولياء الأمور</h1>
+          <p class="page-header__subtitle">متابعة أداء أبنائك والتواصل مع المدرسة</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-communication">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>مراسلة المدرسة</span>
+          </button>
+          <button class="btn btn--primary" id="btn-appointment">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>حجز موعد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات الأبناء -->
+      <div class="children-cards">
+        <div class="child-card child-card--active">
+          <div class="child-card__avatar">
+            <div class="child-card__avatar-image">أ</div>
+          </div>
+          <div class="child-card__info">
+            <div class="child-card__name">أحمد محمد</div>
+            <div class="child-card__grade">الصف العاشر - أ</div>
+            <div class="child-card__id">رقم الطالب: 12345</div>
+          </div>
+          <div class="child-card__status">
+            <span class="badge badge--success">نشط</span>
+          </div>
+        </div>
+
+        <div class="child-card">
+          <div class="child-card__avatar">
+            <div class="child-card__avatar-image">س</div>
+          </div>
+          <div class="child-card__info">
+            <div class="child-card__name">سارة محمد</div>
+            <div class="child-card__grade">الصف السابع - ب</div>
+            <div class="child-card__id">رقم الطالب: 12346</div>
+          </div>
+          <div class="child-card__status">
+            <span class="badge badge--success">نشط</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ملخص الأداء -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">ملخص الأداء الأكاديمي</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض التفاصيل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="performance-summary">
+            <div class="performance-summary__gpa">
+              <div class="performance-summary__gpa-label">المعدل التراكمي</div>
+              <div class="performance-summary__gpa-value">87.5</div>
+              <div class="performance-summary__gpa-trend performance-summary__gpa-trend--up">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                +2.3%
+              </div>
+            </div>
+            <div class="performance-summary__subjects">
+              <div class="subject-performance">
+                <div class="subject-performance__name">الرياضيات</div>
+                <div class="subject-performance__grade">92%</div>
+                <div class="subject-performance__bar">
+                  <div class="subject-performance__bar-fill" style="width: 92%"></div>
+                </div>
+              </div>
+              <div class="subject-performance">
+                <div class="subject-performance__name">العلوم</div>
+                <div class="subject-performance__grade">88%</div>
+                <div class="subject-performance__bar">
+                  <div class="subject-performance__bar-fill" style="width: 88%"></div>
+                </div>
+              </div>
+              <div class="subject-performance">
+                <div class="subject-performance__name">اللغة العربية</div>
+                <div class="subject-performance__grade">85%</div>
+                <div class="subject-performance__bar">
+                  <div class="subject-performance__bar-fill" style="width: 85%"></div>
+                </div>
+              </div>
+              <div class="subject-performance">
+                <div class="subject-performance__name">اللغة الإنجليزية</div>
+                <div class="subject-performance__grade">82%</div>
+                <div class="subject-performance__bar">
+                  <div class="subject-performance__bar-fill" style="width: 82%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الحضور والسلوك -->
+      <div class="dashboard-row">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">سجل الحضور</h2>
+          </div>
+          <div class="card__body">
+            <div class="attendance-summary">
+              <div class="attendance-stat attendance-stat--present">
+                <div class="attendance-stat__value">92%</div>
+                <div class="attendance-stat__label">حاضر</div>
+              </div>
+              <div class="attendance-stat attendance-stat--absent">
+                <div class="attendance-stat__value">5%</div>
+                <div class="attendance-stat__label">غائب</div>
+              </div>
+              <div class="attendance-stat attendance-stat--late">
+                <div class="attendance-stat__value">3%</div>
+                <div class="attendance-stat__label">متأخر</div>
+              </div>
+            </div>
+            <div class="attendance-calendar">
+              <div class="attendance-calendar__month">تشرين الثاني 2024</div>
+              <div class="attendance-calendar__grid">
+                <div class="attendance-calendar__day attendance-calendar__day--present">1</div>
+                <div class="attendance-calendar__day attendance-calendar__day--present">2</div>
+                <div class="attendance-calendar__day attendance-calendar__day--absent">3</div>
+                <div class="attendance-calendar__day attendance-calendar__day--present">4</div>
+                <div class="attendance-calendar__day attendance-calendar__day--present">5</div>
+                <div class="attendance-calendar__day attendance-calendar__day--late">6</div>
+                <div class="attendance-calendar__day attendance-calendar__day--present">7</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">تقرير السلوك</h2>
+          </div>
+          <div class="card__body">
+            <div class="behavior-report">
+              <div class="behavior-report__item behavior-report__item--positive">
+                <div class="behavior-report__icon">+</div>
+                <div class="behavior-report__text">إنجاز في مسابقة الرياضيات</div>
+                <div class="behavior-report__date">10 تشرين الثاني</div>
+              </div>
+              <div class="behavior-report__item behavior-report__item--positive">
+                <div class="behavior-report__icon">+</div>
+                <div class="behavior-report__text">مشاركة فعالة في الصف</div>
+                <div class="behavior-report__date">8 تشرين الثاني</div>
+              </div>
+              <div class="behavior-report__item behavior-report__item--neutral">
+                <div class="behavior-report__icon">-</div>
+                <div class="behavior-report__text">تأخر عن الحصة</div>
+                <div class="behavior-report__date">5 تشرين الثاني</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الإعلانات والمراسلات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الإعلانات والمراسلات</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض الكل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="communications-list">
+            <div class="communication-item communication-item--unread">
+              <div class="communication-item__icon communication-item__icon--urgent">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="communication-item__content">
+                <div class="communication-item__title">تذكير بموعد الرسوم</div>
+                <div class="communication-item__message">موعد استحقاق الرسوم الدراسية للفصل الثاني يتبقى 7 أيام</div>
+                <div class="communication-item__date">منذ يوم</div>
+              </div>
+              <div class="communication-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="communication-item">
+              <div class="communication-item__icon communication-item__icon--info">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </div>
+              <div class="communication-item__content">
+                <div class="communication-item__title">جدول الامتحانات</div>
+                <div class="communication-item__message">تم نشر جدول الامتحانات النهائية للفصل الدراسي</div>
+                <div class="communication-item__date">منذ 3 أيام</div>
+              </div>
+              <div class="communication-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/parent-portal.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'parent@school.iq', name: 'محمد أحمد', role: 'parent' });
+      }
+      App.init({
+        page: 'parent-portal',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'parent-portal',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'البوابة الإلكترونية لأولياء الأمور' }]
+      });
+    });
+  </script>
+</body>
+</html>

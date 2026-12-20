@@ -1,4 +1,5 @@
 import os
+import json
 import uuid
 import logging
 import builtins
@@ -1726,7 +1727,7 @@ class SiteSettings(models.Model):
     license_key = models.CharField(max_length=100, blank=True, verbose_name='مفتاح الترخيص')
     
     # Contact Info
-    broker_phone = models.CharField(max_length=30, default='07701234567', verbose_name='هاتف التواصل')
+    broker_phone = models.CharField(max_length=30, blank=True, verbose_name='هاتف التواصل')
     broker_email = models.EmailField(blank=True, verbose_name='البريد')
     broker_address = models.CharField(max_length=300, blank=True, verbose_name='العنوان')
     whatsapp = models.CharField(max_length=30, blank=True, verbose_name='واتساب')
@@ -4871,7 +4872,9 @@ class SupportMessage(models.Model):
         'auth.User',
         on_delete=models.CASCADE,
         related_name='support_messages',
-        verbose_name='المستخدم'
+        verbose_name='المستخدم',
+        null=True,
+        blank=True
     )
     
     message_type = models.CharField(
@@ -9894,11 +9897,13 @@ class Conversation(models.Model):
     TYPE_DIRECT = 'direct'
     TYPE_GROUP = 'group'
     TYPE_SUPPORT = 'support'
-    
+    TYPE_GUEST = 'guest'
+
     TYPE_CHOICES = [
         (TYPE_DIRECT, 'محادثة مباشرة'),
         (TYPE_GROUP, 'مجموعة'),
         (TYPE_SUPPORT, 'دعم فني'),
+        (TYPE_GUEST, 'محادثة ضيف'),
     ]
     
     conversation_id = models.UUIDField(
@@ -10134,6 +10139,7 @@ class ChatMessage(models.Model):
     TYPE_HOTEL = 'hotel'
     TYPE_RESORT = 'resort'
     TYPE_OFFER = 'offer'
+    TYPE_DOCUMENT = 'document'
     TYPE_SYSTEM = 'system'
 
     TYPE_CHOICES = [
@@ -10147,6 +10153,7 @@ class ChatMessage(models.Model):
         (TYPE_HOTEL, 'فندق'),
         (TYPE_RESORT, 'منتجع'),
         (TYPE_OFFER, 'عرض سعر'),
+        (TYPE_DOCUMENT, 'مستند'),
         (TYPE_SYSTEM, 'نظام'),
     ]
 
@@ -10248,6 +10255,22 @@ class ChatMessage(models.Model):
         blank=True,
         related_name='chat_messages',
         verbose_name='عرض السعر'
+    )
+    guest_session = models.ForeignKey(
+        'GuestChatSession',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='chat_messages',
+        verbose_name='جلسة ضيف'
+    )
+    document = models.ForeignKey(
+        'PropertyDocument',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='chat_messages',
+        verbose_name='المستند'
     )
     is_edited = models.BooleanField(
         default=False,
@@ -13344,6 +13367,7 @@ class HotelPage(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='الحالة')
     is_verified = models.BooleanField(default=False, verbose_name='موثق')
     is_featured = models.BooleanField(default=False, verbose_name='مميز')
+    is_outside_iraq = models.BooleanField(default=False, verbose_name='خارج العراق')
     
     # SEO
     meta_title = models.CharField(max_length=70, blank=True, verbose_name='عنوان SEO')
@@ -16736,6 +16760,7 @@ class ChannelContent(models.Model):
     
     published_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ النشر')
     scheduled_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الجدولة')
+    expires_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الانتهاء')
     
     # Engagement
     views_count = models.PositiveIntegerField(default=0, verbose_name='المشاهدات')
@@ -16765,6 +16790,8 @@ class ChannelContent(models.Model):
             models.Index(fields=['status']),
             models.Index(fields=['content_type']),
             models.Index(fields=['-published_at']),
+            models.Index(fields=['content_type', 'status', 'expires_at'],
+                         name='properties__content_e1a2b3_idx'),
         ]
     
     def __str__(self):
@@ -16784,6 +16811,36 @@ class ChannelContent(models.Model):
     def is_published(self):
         """Check if content is published"""
         return self.status == 'published' and self.published_at is not None
+
+    def is_expired(self):
+        return self.expires_at is not None and self.expires_at < timezone.now()
+
+
+class StoryView(models.Model):
+    """مشاهدة قصة واحدة لكل مستخدم — أساس حلقة "شوهدت" في الواجهة"""
+
+    story = models.ForeignKey(
+        ChannelContent,
+        on_delete=models.CASCADE,
+        related_name='story_views',
+        verbose_name='القصة'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='story_views',
+        verbose_name='المستخدم'
+    )
+    viewed_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ المشاهدة')
+
+    class Meta:
+        verbose_name = 'مشاهدة قصة'
+        verbose_name_plural = 'مشاهدات القصص'
+        unique_together = ['story', 'user']
+        ordering = ['-viewed_at']
+
+    def __str__(self):
+        return f'{self.user.username} - {self.story_id}'
 
 
 class ChannelAnalyticsAdvanced(models.Model):
@@ -20902,6 +20959,15 @@ from .admin_system_models import (  # noqa: F401
     UserActivityLog,
 )
 
+# syndicate_models - temporarily commented out
+# from .syndicate_models import (  # noqa: F401
+#     SyndicateBranch,
+#     SyndicateMember,
+#     SyndicateDecision,
+#     SyndicateFee,
+#     SyndicateComplaint
+# )
+
 from .ai_feature_models import (  # noqa: F401
     AIPropertyAgent,
     AIPriceWatch,
@@ -21242,3 +21308,249 @@ class SuperAdminAuditLog(models.Model):
             session_id=session_id,
             metadata=metadata or {}
         )
+
+
+class GuestChatSession(models.Model):
+    """جلسة محادثة لزائر بدون تسجيل، مرتبطة بعقار وبالدلال المسؤول عنه."""
+
+    # الحقل ``property`` أدناه يحجب الـ builtin ``property`` داخل جسم الصنف،
+    # لذا نحتفظ بمرجع قبل الحجب لاستخدامه في الخصائص المحسوبة أسفل.
+    _computed_property = property
+
+    SOURCE_PAGE = 'page'
+    SOURCE_QR = 'qr'
+    SOURCE_LINK = 'link'
+
+    SOURCE_CHOICES = [
+        (SOURCE_PAGE, 'صفحة العقار'),
+        (SOURCE_QR, 'رمز QR'),
+        (SOURCE_LINK, 'رابط مشارك'),
+    ]
+
+    token = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        verbose_name='رمز الجلسة'
+    )
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='guest_sessions',
+        verbose_name='العقار'
+    )
+    broker = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='guest_sessions',
+        verbose_name='الدلال'
+    )
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.CASCADE,
+        related_name='guest_sessions',
+        verbose_name='المحادثة'
+    )
+    guest_name = models.CharField(max_length=80, verbose_name='اسم الزائر')
+    guest_phone = models.CharField(max_length=30, blank=True, verbose_name='هاتف الزائر')
+    source = models.CharField(
+        max_length=10,
+        choices=SOURCE_CHOICES,
+        default=SOURCE_PAGE,
+        verbose_name='مصدر الجلسة'
+    )
+    ip_hash = models.CharField(max_length=64, blank=True, verbose_name='بصمة IP')
+    user_agent = models.CharField(max_length=200, blank=True, verbose_name='المتصفح')
+    message_count = models.PositiveIntegerField(default=0, verbose_name='عدد الرسائل')
+    is_closed = models.BooleanField(default=False, verbose_name='مغلقة')
+    closed_at = models.DateTimeField(null=True, blank=True, verbose_name='وقت الإغلاق')
+    expires_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الانتهاء')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    last_active_at = models.DateTimeField(auto_now=True, verbose_name='آخر نشاط')
+
+    class Meta:
+        verbose_name = 'جلسة محادثة ضيف'
+        verbose_name_plural = 'جلسات محادثة الضيوف'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['token']),
+            models.Index(fields=['broker', 'is_closed', '-created_at']),
+            models.Index(fields=['property']),
+        ]
+
+    def __str__(self):
+        return f'{self.guest_name} - {self.property_id}'
+
+    @_computed_property
+    def is_expired(self):
+        return bool(self.expires_at and self.expires_at < timezone.now())
+
+    @_computed_property
+    def is_active(self):
+        return not self.is_closed and not self.is_expired
+
+    def close(self):
+        if not self.is_closed:
+            self.is_closed = True
+            self.closed_at = timezone.now()
+            self.save(update_fields=['is_closed', 'closed_at', 'last_active_at'])
+
+    def get_absolute_url(self):
+        return reverse('guest_chat_page', kwargs={'token': str(self.token)})
+
+
+class DocumentVersion(models.Model):
+    """نسخة مؤرخة من مستند عقار — كل رفع جديد يسجَّل كتاريخ قابل للتصفح."""
+
+    document = models.ForeignKey(
+        PropertyDocument, on_delete=models.CASCADE, related_name='versions',
+        verbose_name='المستند'
+    )
+    version_number = models.PositiveIntegerField(verbose_name='رقم النسخة')
+    file = models.FileField(upload_to='document_versions/%Y/%m/', verbose_name='الملف')
+    note = models.CharField(max_length=300, blank=True, verbose_name='ملاحظة النسخة')
+    file_size = models.PositiveIntegerField(default=0, verbose_name='حجم الملف (بايت)')
+    file_hash = models.CharField(max_length=64, blank=True, verbose_name='تجزئة الملف (SHA256)')
+    uploaded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='document_versions', verbose_name='رفع بواسطة'
+    )
+    created_at = models.DateTimeField(default=timezone.now, verbose_name='تاريخ الإنشاء')
+
+    class Meta:
+        verbose_name = 'نسخة مستند'
+        verbose_name_plural = 'نسخ المستندات'
+        ordering = ['-version_number']
+        unique_together = [('document', 'version_number')]
+        indexes = [
+            models.Index(fields=['document', '-version_number']),
+        ]
+
+    def __str__(self):
+        return f'{self.document.title} v{self.version_number}'
+
+
+class ReferralCode(models.Model):
+    """رمز الإحالة الخاص بكل مستخدم — يُنشأ عند أول طلب ويبقى ثابتاً."""
+
+    ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    CODE_LENGTH = 8
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='referral_code',
+        verbose_name='المستخدم'
+    )
+    code = models.CharField(max_length=16, unique=True, verbose_name='رمز الإحالة')
+    is_active = models.BooleanField(default=True, verbose_name='مفعّل')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+
+    class Meta:
+        verbose_name = 'رمز إحالة'
+        verbose_name_plural = 'رموز الإحالة'
+
+    def __str__(self):
+        return f'{self.code} - {self.user.username}'
+
+    @classmethod
+    def generate_code(cls):
+        import secrets as _secrets
+        while True:
+            candidate = ''.join(_secrets.choice(cls.ALPHABET) for _ in range(cls.CODE_LENGTH))
+            if not ReferralCode.objects.filter(code=candidate).exists():
+                return candidate
+
+    @classmethod
+    def get_or_create_for_user(cls, user):
+        obj, _created = cls.objects.get_or_create(
+            user=user, defaults={'code': cls.generate_code()})
+        return obj
+
+
+class Referral(models.Model):
+    """علاقة إحالة: مستخدم دعا مستخدماً جديداً عبر رمزه."""
+
+    STATUS_PENDING = 'pending'
+    STATUS_SIGNED_UP = 'signed_up'
+    STATUS_CONVERTED = 'converted'
+    STATUS_REJECTED = 'rejected'
+
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'في الانتظار'),
+        (STATUS_SIGNED_UP, 'سجّل الدخول'),
+        (STATUS_CONVERTED, 'محوّل'),
+        (STATUS_REJECTED, 'مرفوض'),
+    ]
+
+    referrer = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='referrals_sent',
+        verbose_name='الداعي'
+    )
+    referred_user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='referral_received',
+        verbose_name='المدعو'
+    )
+    code_snapshot = models.CharField(max_length=16, verbose_name='الرمز المستخدم')
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_SIGNED_UP,
+        verbose_name='الحالة'
+    )
+    commission = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)],
+        verbose_name='العمولة المستحقة'
+    )
+    converted_at = models.DateTimeField(null=True, blank=True, verbose_name='وقت التحويل')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+
+    class Meta:
+        verbose_name = 'إحالة'
+        verbose_name_plural = 'الإحالات'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['referrer', 'status']),
+            models.Index(fields=['code_snapshot']),
+        ]
+
+    def __str__(self):
+        return f'{self.referrer.username} -> {self.referred_user.username} ({self.status})'
+
+
+class SearchHistory(models.Model):
+    """سجل عمليات البحث — يغذي التحليلات والتخصيص في محرك البحث المتقدم"""
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='search_history',
+        verbose_name='المستخدم'
+    )
+    query = models.CharField(max_length=500, blank=True, default='', verbose_name='نص البحث')
+    filters = models.TextField(blank=True, default='', verbose_name='الفلاتر (JSON)')
+    results_count = models.IntegerField(default=0, verbose_name='عدد النتائج')
+    property = models.ForeignKey(
+        'Property', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='search_histories', verbose_name='العقار المرتبط'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+
+    class Meta:
+        verbose_name = 'سجل بحث'
+        verbose_name_plural = 'سجلات البحث'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', '-created_at']),
+            models.Index(fields=['-created_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.user.username}: {self.query[:50]} ({self.results_count})'
+
+    def parsed_filters(self):
+        if not self.filters:
+            return {}
+        try:
+            return json.loads(self.filters)
+        except (TypeError, ValueError):
+            return {}

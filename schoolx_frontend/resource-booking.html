@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز الموارد - نظام إدارة المدارس</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/pages/resource-booking.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <h1>حجز الموارد</h1>
+                <p class="subtitle">إدارة وحجز الموارد المدرسية بسهولة</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openBookingModal()">
+                    <i class="icon-plus"></i>
+                    حجز جديد
+                </button>
+                <button class="btn btn-secondary" onclick="exportBookings()">
+                    <i class="icon-download"></i>
+                    تصدير
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="icon-building"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>إجمالي الموارد</h3>
+                    <p class="stat-value" id="totalResources">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <i class="icon-calendar"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>الحجوزات النشطة</h3>
+                    <p class="stat-value" id="activeBookings">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <i class="icon-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>متاح اليوم</h3>
+                    <p class="stat-value" id="availableToday">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="icon-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>ساعات الاستخدام</h3>
+                    <p class="stat-value" id="usageHours">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>تصفية حسب:</label>
+                <select id="resourceTypeFilter" onchange="filterBookings()">
+                    <option value="">جميع الأنواع</option>
+                    <option value="meeting_room">غرف الاجتماعات</option>
+                    <option value="lab">المختبرات</option>
+                    <option value="computer">أجهزة الحاسوب</option>
+                    <option value="sports">مرافق الرياضة</option>
+                    <option value="library">المكتبة</option>
+                    <option value="classroom">الفصول الدراسية</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>الحالة:</label>
+                <select id="statusFilter" onchange="filterBookings()">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="confirmed">مؤكد</option>
+                    <option value="completed">مكتمل</option>
+                    <option value="cancelled">ملغي</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>من تاريخ:</label>
+                <input type="date" id="startDateFilter" onchange="filterBookings()">
+            </div>
+            <div class="filter-group">
+                <label>إلى تاريخ:</label>
+                <input type="date" id="endDateFilter" onchange="filterBookings()">
+            </div>
+            <div class="filter-group">
+                <label>البحث:</label>
+                <input type="text" id="searchFilter" placeholder="ابحث عن حجز..." onkeyup="filterBookings()">
+            </div>
+        </div>
+
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="switchView('calendar')" id="calendarViewBtn">
+                <i class="icon-calendar"></i>
+                التقويم
+            </button>
+            <button class="view-btn" onclick="switchView('list')" id="listViewBtn">
+                <i class="icon-list"></i>
+                القائمة
+            </button>
+            <button class="view-btn" onclick="switchView('timeline')" id="timelineViewBtn">
+                <i class="icon-clock"></i>
+                الجدول الزمني
+            </button>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="view-container" id="calendarView">
+            <div class="calendar-header">
+                <button class="nav-btn" onclick="navigateCalendar(-1)">
+                    <i class="icon-arrow-right"></i>
+                </button>
+                <h2 id="currentMonth"></h2>
+                <button class="nav-btn" onclick="navigateCalendar(1)">
+                    <i class="icon-arrow-left"></i>
+                </button>
+            </div>
+            <div class="calendar-grid">
+                <div class="calendar-day-header">الأحد</div>
+                <div class="calendar-day-header">الاثنين</div>
+                <div class="calendar-day-header">الثلاثاء</div>
+                <div class="calendar-day-header">الأربعاء</div>
+                <div class="calendar-day-header">الخميس</div>
+                <div class="calendar-day-header">الجمعة</div>
+                <div class="calendar-day-header">السبت</div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+        </div>
+
+        <!-- List View -->
+        <div class="view-container hidden" id="listView">
+            <div class="bookings-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المورد</th>
+                            <th>النوع</th>
+                            <th>الحاجز</th>
+                            <th>من</th>
+                            <th>إلى</th>
+                            <th>المدة</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <!-- Bookings will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Timeline View -->
+        <div class="view-container hidden" id="timelineView">
+            <div class="timeline-container">
+                <div class="timeline-sidebar">
+                    <div class="resource-filter">
+                        <h3>الموارد</h3>
+                        <div id="resourceList"></div>
+                    </div>
+                </div>
+                <div class="timeline-main">
+                    <div class="timeline-header">
+                        <div class="time-slots">
+                            <span>7:00</span>
+                            <span>8:00</span>
+                            <span>9:00</span>
+                            <span>10:00</span>
+                            <span>11:00</span>
+                            <span>12:00</span>
+                            <span>13:00</span>
+                            <span>14:00</span>
+                            <span>15:00</span>
+                            <span>16:00</span>
+                            <span>17:00</span>
+                        </div>
+                    </div>
+                    <div class="timeline-body" id="timelineBody"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Grid -->
+        <div class="resources-section">
+            <h2>الموارد المتاحة</h2>
+            <div class="resources-grid" id="resourcesGrid">
+                <!-- Resources will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>حجز مورد جديد</h2>
+                <button class="close-btn" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <form id="bookingForm" onsubmit="submitBooking(event)">
+                <div class="form-group">
+                    <label>المورد *</label>
+                    <select id="resourceSelect" required>
+                        <option value="">اختر المورد</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الغرض *</label>
+                    <input type="text" id="purposeInput" required placeholder="مثال: اجتماع مجلس الآباء">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>تاريخ الحجز *</label>
+                        <input type="date" id="bookingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>من الوقت *</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>إلى الوقت *</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>عدد المشاركين</label>
+                    <input type="number" id="participantsCount" min="1" placeholder="اختياري">
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="notesInput" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>تذكير</label>
+                    <select id="reminderSelect">
+                        <option value="none">بدون تذكير</option>
+                        <option value="15min">قبل 15 دقيقة</option>
+                        <option value="30min">قبل 30 دقيقة</option>
+                        <option value="1hour">قبل ساعة</option>
+                        <option value="1day">قبل يوم</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تكرار الحجز</label>
+                    <select id="recurrenceSelect" onchange="toggleRecurrenceOptions()">
+                        <option value="none">بدون تكرار</option>
+                        <option value="daily">يومي</option>
+                        <option value="weekly">أسبوعي</option>
+                        <option value="monthly">شهري</option>
+                    </select>
+                </div>
+                <div class="recurrence-options hidden" id="recurrenceOptions">
+                    <div class="form-group">
+                        <label>حتى تاريخ</label>
+                        <input type="date" id="recurrenceEndDate">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeBookingModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal" id="bookingDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تفاصيل الحجز</h2>
+                <button class="close-btn" onclick="closeBookingDetailsModal()">&times;</button>
+            </div>
+            <div class="booking-details" id="bookingDetailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeBookingDetailsModal()">إغلاق</button>
+                <button type="button" class="btn btn-primary" onclick="editBooking()">تعديل</button>
+                <button type="button" class="btn btn-danger" onclick="cancelBooking()">إلغاء الحجز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource Details Modal -->
+    <div class="modal" id="resourceDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تفاصيل المورد</h2>
+                <button class="close-btn" onclick="closeResourceDetailsModal()">&times;</button>
+            </div>
+            <div class="resource-details" id="resourceDetailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeResourceDetailsModal()">إغلاق</button>
+                <button type="button" class="btn btn-primary" onclick="bookResource()">حجز هذا المورد</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/pages/resource-booking.js"></script>
+</body>
+</html>

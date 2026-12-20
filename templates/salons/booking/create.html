@@ -1,0 +1,544 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}حجز موعد - {{ salon.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.booking-container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* Salon Info Card */
+.salon-info-card {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  color: white;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.salon-info-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.salon-logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3em;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.salon-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.salon-details {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.salon-details h3 {
+  font-size: 1.8em;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.salon-details p {
+  opacity: 0.95;
+  margin-bottom: 12px;
+}
+
+.salon-meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.salon-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95em;
+}
+
+/* Working Hours */
+.working-hours {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-title i {
+  color: var(--primary);
+}
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.hour-card {
+  background: var(--bg-input);
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  border: 2px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.hour-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.hour-card.active {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  color: white;
+  border-color: var(--primary);
+}
+
+.hour-day {
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 1em;
+}
+
+.hour-time {
+  font-size: 0.9em;
+  opacity: 0.9;
+}
+
+/* Booking Form */
+.booking-form-card {
+  background: var(--card-bg);
+  padding: 40px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.form-header h2 {
+  font-size: 2em;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.form-header p {
+  color: var(--text-muted);
+  font-size: 1.1em;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 1em;
+  color: var(--text);
+}
+
+.form-label i {
+  color: var(--primary);
+  margin-left: 8px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 15px 20px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1em;
+  background: var(--bg-input);
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+/* Price Summary */
+.price-summary {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-input) 100%);
+  padding: 25px;
+  border-radius: 15px;
+  border: 2px solid var(--border);
+  margin-bottom: 25px;
+}
+
+.price-summary h4 {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+  padding-top: 15px;
+  margin-top: 5px;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.summary-label {
+  color: var(--text-muted);
+}
+
+.summary-value {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* WhatsApp Option */
+.whatsapp-option {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #D1FAE5;
+  border-radius: 15px;
+  border: 2px solid #10B981;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.whatsapp-option:hover {
+  background: #A7F3D0;
+  transform: translateY(-2px);
+}
+
+.whatsapp-option input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.whatsapp-option-text {
+  flex: 1;
+}
+
+.whatsapp-option-text span {
+  display: block;
+  font-weight: 600;
+  color: #065F46;
+  margin-bottom: 5px;
+}
+
+.whatsapp-option-text p {
+  margin: 0;
+  color: #047857;
+  font-size: 0.9em;
+}
+
+/* Submit Button */
+.submit-btn {
+  width: 100%;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.submit-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(255, 122, 0, 0.3);
+}
+
+/* Back Link */
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 1em;
+  transition: all 0.3s ease;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .booking-container {
+    padding: 0 15px;
+  }
+
+  .salon-info-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 25px;
+  }
+
+  .salon-meta {
+    justify-content: center;
+  }
+
+  .hours-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .booking-form-card {
+    padding: 25px;
+  }
+
+  .form-header h2 {
+    font-size: 1.5em;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+  <!-- Salon Info Card -->
+  <div class="salon-info-card">
+    {% if salon.logo %}
+      <div class="salon-logo">
+        <img src="{{ salon.logo.url }}" alt="{{ salon.name }}">
+      </div>
+    {% else %}
+      <div class="salon-logo">💇</div>
+    {% endif %}
+    <div class="salon-details">
+      <h3>{{ salon.name }}</h3>
+      <p>{{ salon.city }} - {{ salon.get_salon_type_display }}</p>
+      <div class="salon-meta">
+        <span><i class="fas fa-star"></i> {{ salon.rating|floatformat:1 }}</span>
+        <span><i class="fas fa-phone"></i> {{ salon.phone }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Working Hours -->
+  <div class="working-hours">
+    <div class="section-title">
+      <i class="fas fa-clock"></i>
+      <span>ساعات العمل</span>
+    </div>
+    <div class="hours-grid">
+      <div class="hour-card active">
+        <div class="hour-day">السبت</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card active">
+        <div class="hour-day">الأحد</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card active">
+        <div class="hour-day">الاثنين</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card active">
+        <div class="hour-day">الثلاثاء</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card active">
+        <div class="hour-day">الأربعاء</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card active">
+        <div class="hour-day">الخميس</div>
+        <div class="hour-time">9:00 - 20:00</div>
+      </div>
+      <div class="hour-card">
+        <div class="hour-day">الجمعة</div>
+        <div class="hour-time">9:00 - 18:00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Form -->
+  <div class="booking-form-card">
+    <div class="form-header">
+      <h2><i class="fas fa-calendar-plus"></i> حجز موعد جديد</h2>
+      <p>أكمل البيانات أدناه لحجز موعدك</p>
+    </div>
+
+    <form method="post" action="{% url 'salons:booking_create' salon.id %}">
+      {% csrf_token %}
+      
+      <!-- Service Selection -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-cut"></i> اختر الخدمة
+        </label>
+        <select name="service" required class="form-control">
+          <option value="">-- اختر خدمة --</option>
+          {% for service in services %}
+          <option value="{{ service.id }}" data-price="{{ service.price }}" data-duration="{{ service.duration }}">
+            {{ service.name }} - {{ service.price }} د.ع ({{ service.duration }} دقيقة)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Date Selection -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-calendar"></i> التاريخ
+        </label>
+        <input type="date" name="date" required min="{{ today }}" class="form-control">
+      </div>
+
+      <!-- Time Selection -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-clock"></i> الوقت
+        </label>
+        <input type="time" name="time" required class="form-control">
+        <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 8px;">
+          <i class="fas fa-info-circle"></i> يرجى اختيار وقت ضمن ساعات العمل (9:00 - 20:00)
+        </p>
+      </div>
+
+      <!-- Price Summary -->
+      <div class="price-summary">
+        <h4><i class="fas fa-receipt"></i> ملخص الحجز</h4>
+        <div class="summary-row">
+          <span class="summary-label">الخدمة:</span>
+          <span class="summary-value" id="selected-service">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">المدة:</span>
+          <span class="summary-value" id="selected-duration">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">الإجمالي:</span>
+          <span class="summary-value" id="selected-price">0 د.ع</span>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fas fa-sticky-note"></i> ملاحظات (اختياري)
+        </label>
+        <textarea name="notes" rows="4" placeholder="أي ملاحظات إضافية أو طلبات خاصة..." class="form-control"></textarea>
+      </div>
+
+      <!-- WhatsApp Booking Option -->
+      <div class="form-group">
+        <label class="whatsapp-option">
+          <input type="checkbox" name="is_whatsapp_booking">
+          <div class="whatsapp-option-text">
+            <span><i class="fab fa-whatsapp"></i> أريد الحجز عبر واتساب</span>
+            <p>سيتم إرسال تفاصيل الحجز عبر واتساب</p>
+          </div>
+        </label>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <i class="fas fa-check-circle"></i> تأكيد الحجز
+      </button>
+    </form>
+
+    <a href="{% url 'salons:detail' salon.id %}" class="back-link">
+      <i class="fas fa-arrow-right"></i> العودة لتفاصيل الصالون
+    </a>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceSelect = document.querySelector('select[name="service"]');
+    const selectedService = document.getElementById('selected-service');
+    const selectedDuration = document.getElementById('selected-duration');
+    const selectedPrice = document.getElementById('selected-price');
+    
+    serviceSelect.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value) {
+            selectedService.textContent = selectedOption.text.split(' - ')[0];
+            selectedDuration.textContent = selectedOption.getAttribute('data-duration') + ' دقيقة';
+            selectedPrice.textContent = selectedOption.getAttribute('data-price') + ' د.ع';
+        } else {
+            selectedService.textContent = '-';
+            selectedDuration.textContent = '-';
+            selectedPrice.textContent = '0 د.ع';
+        }
+    });
+});
+</script>
+{% endblock %}

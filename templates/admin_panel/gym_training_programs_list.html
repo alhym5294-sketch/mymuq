@@ -1,0 +1,53 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}البرامج التدريبية - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">💪 البرامج التدريبية الشخصية</h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>المدرب</th>
+                  <th>الصعوبة</th>
+                  <th>المدة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for program in programs %}
+                <tr>
+                  <td><strong>{{ program.title }}</strong></td>
+                  <td>{{ program.trainer.username }}</td>
+                  <td>{{ program.get_difficulty_display }}</td>
+                  <td>{{ program.duration_weeks }} أسابيع</td>
+                  <td>
+                    {% if program.is_active %}
+                      <span class="badge badge-success">نشط</span>
+                    {% else %}
+                      <span class="badge badge-secondary">غير نشط</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center">لا توجد برامج</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

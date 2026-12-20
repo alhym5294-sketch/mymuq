@@ -1,0 +1,87 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>🏋️ حسابات النوادي الرياضية</h1>
+                <p class="subtitle">عرض وإدارة نوادي المنصة</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'admin_panel:gym_account_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> إنشاء نادي
+                </a>
+                <a href="{% url 'admin_panel:gym_manager_create_direct' %}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> إنشاء مدير نادي
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🏋️</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ total_gyms }}</div>
+                <div class="stat-label">إجمالي النوادي</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ approved_gyms }}</div>
+                <div class="stat-label">نوادٍ معتمدة</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ pending_gyms }}</div>
+                <div class="stat-label">بانتظار الموافقة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>النادي</th>
+                    <th>اسم المستخدم</th>
+                    <th>المالك</th>
+                    <th>الهاتف</th>
+                    <th>السعة</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gym in gyms %}
+                <tr>
+                    <td>{{ gym.gym_name|default:gym.username }}</td>
+                    <td>{{ gym.username }}</td>
+                    <td>{{ gym.gym_owner_name|default:"-" }}</td>
+                    <td>{{ gym.gym_phone|default:"-" }}</td>
+                    <td>{{ gym.gym_capacity|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if gym.gym_is_approved %}badge-success{% else %}badge-warning{% endif %}">
+                            {% if gym.gym_is_approved %}معتمد{% else %}بانتظار الموافقة{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ gym.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:gym_account_detail' gym.id %}" class="btn btn-sm btn-primary">عرض</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-secondary, #64748b);">لا توجد نوادٍ مسجلة بعد</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends "properties/base.html" %}
+﻿{% extends "properties/base.html" %}
 {% load static %}
 {% load humanize %}
 
@@ -265,7 +265,7 @@
                 <p class="text-muted mb-0">{{ contract.contract_number }}</p>
                 <div class="text-muted small">
                     📅 {{ contract.signing_date|date:"Y-m-d"|default:"لم يُوقع" }}
-                    | 👤 {{ contract.broker.display_name if contract.broker else 'غير معين' }}
+                    | 👤 {{ contract.broker.display_name|default:'غير معين' }}
                 </div>
             </div>
             <div class="text-end">

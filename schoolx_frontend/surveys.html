@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاستبيانات والتقييمات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="surveys.title"></h1>
+          <p class="page-header__subtitle" data-i18n="surveys.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-survey-report" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-create-survey" data-i18n="surveys.createSurvey"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="surveys.totalSurveys"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="surveys.active"></div>
+          <div class="kpi-card__value" id="stat-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="surveys.responses"></div>
+          <div class="kpi-card__value" id="stat-responses">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="surveys.completionRate"></div>
+          <div class="kpi-card__value" id="stat-completion">0%</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="all-surveys" data-i18n="common.all"></button>
+        <button class="tab__button" data-tab="student-surveys" data-i18n="surveys.studentSatisfaction"></button>
+        <button class="tab__button" data-tab="teacher-surveys" data-i18n="surveys.teacherEvaluation"></button>
+        <button class="tab__button" data-tab="parent-surveys" data-i18n="surveys.parentFeedback"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="all-surveys">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="survey-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-survey-type" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="student" data-i18n="nav.students"></option>
+              <option value="teacher" data-i18n="nav.teachers"></option>
+              <option value="parent" data-i18n="announcements.parents"></option>
+            </select>
+            <select id="filter-survey-status" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="active" data-i18n="common.active"></option>
+              <option value="closed" data-i18n="surveys.closed"></option>
+              <option value="draft" data-i18n="announcements.draft"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="surveys.eventName"></th>
+                  <th data-i18n="surveys.type"></th>
+                  <th data-i18n="surveys.responses"></th>
+                  <th data-i18n="surveys.completionRate"></th>
+                  <th data-i18n="surveys.date"></th>
+                  <th data-i18n="surveys.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="surveys-tbody"></tbody>
+            </table>
+          </div>
+          <div id="surveys-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div class="empty-state__title" data-i18n="common.noData"></div>
+          </div>
+          <div class="card__footer" id="surveys-pagination"></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="student-surveys">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="surveys.studentSatisfaction"></h2>
+          </div>
+          <div class="card__body">
+            <div class="survey-grid" id="student-surveys-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="teacher-surveys">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="surveys.teacherEvaluation"></h2>
+          </div>
+          <div class="card__body">
+            <div class="survey-grid" id="teacher-surveys-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="parent-surveys">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title" data-i18n="surveys.parentFeedback"></h2>
+          </div>
+          <div class="card__body">
+            <div class="survey-grid" id="parent-surveys-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/surveys.js"></script>
+  <script src="js/pages/surveys.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'surveys',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'surveys',
+        breadcrumbs: [{ label: 'surveys.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

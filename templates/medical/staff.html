@@ -1,0 +1,37 @@
+{% extends 'medical/base.html' %}
+{% block title %}كوادر المنشآت{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>👥 كوادر المنشآت الطبية ({{ staff|length }})</h2>
+    {% if can_manage %}
+    <form method="post" class="form-grid" style="margin-bottom:1rem;">
+        {% csrf_token %}
+        <div><label>المستخدم (ID)</label><input type="number" name="user" required></div>
+        <div><label>الدور</label><select name="role">
+            <option value="nurse">ممرض/ة</option><option value="receptionist">موظف استقبال</option>
+            <option value="lab_tech">فني مختبر</option><option value="radiology_tech">فني أشعة</option>
+            <option value="pharmacist">صيدلي</option><option value="accountant">محاسب</option>
+            <option value="admin">مدير منشأة</option><option value="other">أخرى</option>
+        </select></div>
+        <div><label>المؤسسة</label><select name="clinic"><option value="">—</option>
+            {% for c in clinics %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+        <div><label>القسم</label><select name="department"><option value="">—</option>
+            {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+        <div><label>الرقم الوظيفي</label><input name="employee_number"></div>
+        <div><button class="btn btn-primary">حفظ الكادر</button></div>
+    </form>
+    {% endif %}
+    <table class="med-table">
+        <tr><th>المستخدم</th><th>الدور</th><th>المؤسسة</th><th>القسم</th><th>الرقم الوظيفي</th><th>الحالة</th></tr>
+        {% for s in staff %}
+        <tr><td>{{ s.user.get_full_name|default:s.user.username }}</td>
+            <td>{{ s.get_role_display }}</td>
+            <td>{{ s.clinic.name|default:'—' }}</td>
+            <td>{{ s.department.name|default:'—' }}</td>
+            <td>{{ s.employee_number|default:'—' }}</td>
+            <td><span class="badge {% if s.is_active %}badge-success{% else %}badge-gray{% endif %}">{% if s.is_active %}نشط{% else %}معطل{% endif %}</span></td></tr>
+        {% empty %}<tr><td colspan="6" class="empty">لا يوجد كادر مسجل</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

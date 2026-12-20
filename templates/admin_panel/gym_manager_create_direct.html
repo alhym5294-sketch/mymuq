@@ -1,0 +1,100 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}إنشاء مدير نادي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-user-plus"></i> إنشاء مدير نادي جديد</h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="gym_id" class="form-label">اختر النادي <span class="text-danger">*</span></label>
+                            <select name="gym_id" id="gym_id" class="form-select" required>
+                                <option value="">-- اختر النادي --</option>
+                                {% for gym in gyms %}
+                                    <option value="{{ gym.id }}">{{ gym.get_full_name|default:gym.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   id="username" 
+                                   name="username" 
+                                   class="form-control" 
+                                   placeholder="أدخل اسم المستخدم" 
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">كلمة المرور <span class="text-danger">*</span></label>
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   class="form-control" 
+                                   placeholder="أدخل كلمة المرور" 
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                            <input type="email" 
+                                   id="email" 
+                                   name="email" 
+                                   class="form-control" 
+                                   placeholder="أدخل البريد الإلكتروني" 
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   id="full_name" 
+                                   name="full_name" 
+                                   class="form-control" 
+                                   placeholder="أدخل الاسم الكامل" 
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
+                            <input type="tel" 
+                                   id="phone" 
+                                   name="phone" 
+                                   class="form-control" 
+                                   placeholder="أدخل رقم الهاتف" 
+                                   required>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> إنشاء المدير
+                            </button>
+                            <a href="{% url 'admin_panel:gym_accounts_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-right"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

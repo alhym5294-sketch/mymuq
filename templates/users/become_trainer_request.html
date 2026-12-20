@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+طلب تحويل إلى مدرب - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<div class="become-trainer-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1><i class="fas fa-user-tie"></i> طلب تحويل إلى مدرب</h1>
+            <p>انضم إلى فريق المدربين المحترفين في IRAQ GYM</p>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header">
+                <div class="form-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="form-title">
+                    <h2>املأ استمارة الطلب</h2>
+                    <p>يرجى تقديم معلومات دقيقة لتقييم طلبك</p>
+                </div>
+            </div>
+
+            <form method="POST" class="trainer-request-form">
+                {% csrf_token %}
+                
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3><i class="fas fa-user"></i> المعلومات الشخصية</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="phone"><i class="fas fa-phone"></i> رقم الهاتف</label>
+                            <input type="tel" id="phone" name="phone" required 
+                                   class="form-control" placeholder="07xxxxxxxxx">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="experience_years"><i class="fas fa-clock"></i> سنوات الخبرة</label>
+                            <input type="number" id="experience_years" name="experience_years" 
+                                   min="0" max="50" required class="form-control" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="form-section">
+                    <h3><i class="fas fa-briefcase"></i> المعلومات المهنية</h3>
+                    <div class="form-group">
+                        <label for="specialization"><i class="fas fa-dumbbell"></i> التخصص</label>
+                        <input type="text" id="specialization" name="specialization" required 
+                               class="form-control" placeholder="مثال: كمال الأجسام، تخفيف الوزن، القوة">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="certifications"><i class="fas fa-certificate"></i> الشهادات</label>
+                        <textarea id="certifications" name="certifications" required 
+                                  class="form-control" rows="4" 
+                                  placeholder="اذكر جميع شهاداتك وشهادات التدريب التي حصلت عليها"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bio"><i class="fas fa-file-alt"></i> نبذة شخصية</label>
+                        <textarea id="bio" name="bio" required 
+                                  class="form-control" rows="5" 
+                                  placeholder="قدم نبذة عن نفسك وخبراتك وأهدافك كمدرب"></textarea>
+                    </div>
+                </div>
+
+                <!-- Requirements -->
+                <div class="requirements-section">
+                    <h3><i class="fas fa-check-circle"></i> متطلبات التحويل</h3>
+                    <div class="requirements-list">
+                        <div class="requirement-item">
+                            <i class="fas fa-check"></i>
+                            <span>خبرة لا تقل عن سنة في مجال التدريب</span>
+                        </div>
+                        <div class="requirement-item">
+                            <i class="fas fa-check"></i>
+                            <span>شهادات معتمدة في التدريب الرياضي</span>
+                        </div>
+                        <div class="requirement-item">
+                            <i class="fas fa-check"></i>
+                            <span>القدرة على تطوير خطط تدريبية وغذائية</span>
+                        </div>
+                        <div class="requirement-item">
+                            <i class="fas fa-check"></i>
+                            <span>مهارات تواصل وتعامل ممتازة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        إرسال الطلب
+                    </button>
+                    <a href="{% url 'users:dashboard' %}" class="cancel-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        العودة للوحة التحكم
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Process Info -->
+    <div class="process-info">
+        <div class="info-card">
+            <h3><i class="fas fa-info-circle"></i> عملية المراجعة</h3>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>استلام الطلب</h4>
+                        <p>سيتم استلام طلبك وتسجيله في النظام</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>المراجعة الأولية</h4>
+                        <p>سيقوم فريقنا بمراجعة المعلومات المقدمة</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>المقابلة (إن لزم الأمر)</h4>
+                        <p>قد نطلب مقابلة شخصية لتقييم خبراتك</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>القرار النهائي</h4>
+                        <p>سيتم إعلامك بالقرار خلال 3-5 أيام عمل</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.become-trainer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Cairo', sans-serif;
+}
+
+.page-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.header-content h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.header-content p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.form-container {
+    margin-bottom: 40px;
+}
+
+.form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.form-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+
+.form-title h2 {
+    color: var(--text-main);
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.form-title p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.trainer-request-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.form-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.form-section h3 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: var(--text-main);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group label i {
+    color: var(--primary-color);
+    font-size: 0.9rem;
+}
+
+.form-control {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 15px;
+    color: var(--text-main);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.requirements-section {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1));
+    border: 1px solid rgba(52, 152, 219, 0.3);
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.requirements-section h3 {
+    color: #3498db;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.requirements-list {
+    display: grid;
+    gap: 15px;
+}
+
+.requirement-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-main);
+}
+
+.requirement-item i {
+    color: #27ae60;
+    font-size: 1.1rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.submit-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+}
+
+.cancel-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cancel-btn:hover {
+    border-color: var(--text-muted);
+    color: var(--text-main);
+}
+
+.process-info {
+    margin-top: 40px;
+}
+
+.info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+}
+
+.info-card h3 {
+    color: var(--text-main);
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-content h4 {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.step-content p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-header {
+        padding: 40px 20px;
+    }
+    
+    .header-content h1 {
+        font-size: 2rem;
+    }
+    
+    .form-card {
+        padding: 25px;
+    }
+    
+    .form-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .submit-btn,
+    .cancel-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .process-steps {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

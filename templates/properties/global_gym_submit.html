@@ -1,0 +1,133 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.ggs-wrap { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
+.ggs-card { background:#fff; border-radius:18px; padding:32px; box-shadow:0 6px 24px rgba(0,0,0,.07); }
+.ggs-card h1 { font-size:1.5rem; margin-bottom:6px; }
+.ggs-card .sub { color:#64748b; font-size:.9rem; margin-bottom:22px; }
+.ggs-form label { display:block; font-weight:600; margin:14px 0 5px; font-size:.9rem; }
+.ggs-form input, .ggs-form select, .ggs-form textarea {
+    width:100%; padding:11px 14px; border:1px solid #ddd; border-radius:10px;
+    font-family:inherit; font-size:.95rem; background:#fff;
+}
+.ggs-form textarea { min-height:100px; }
+.ggs-form .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.ggs-btn {
+    margin-top:22px; width:100%; padding:14px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff;
+    border-radius:12px; font-weight:700; font-size:1rem;
+}
+.ggs-note { margin-top:14px; font-size:.82rem; color:#94a3b8; text-align:center; }
+@media (max-width:560px){ .ggs-form .row { grid-template-columns:1fr; } .ggs-card{padding:22px 16px;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ggs-wrap">
+    <div class="ggs-card">
+        <h1>➕ أضف ناديك إلى الدليل العالمي</h1>
+        <p class="sub">أدخل بيانات ناديك الرياضي — سيظهر في الدليل بعد مراجعته واعتماده من قبل الإدارة.</p>
+
+        <form method="post" class="ggs-form">
+            {% csrf_token %}
+            <label>اسم النادي *</label>
+            <input type="text" name="name" required maxlength="200">
+
+            <div class="row">
+                <div>
+                    <label>التصنيف *</label>
+                    <select name="category" required>
+                        <option value="">— اختر —</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.pk }}">{{ cat.name_ar }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>نوع النادي</label>
+                    <select name="gym_type">
+                        <option value="independent">مستقل</option>
+                        <option value="chain">سلسلة</option>
+                        <option value="franchise">امتياز</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>الدولة *</label>
+                    <select name="country" id="ggCountry" required>
+                        <option value="">— اختر —</option>
+                        {% for c in countries %}
+                        <option value="{{ c.iso_code }}" data-name="{{ c.name_ar }}">{{ c.flag_emoji }} {{ c.name_ar }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>المدينة *</label>
+                    <select name="city" id="ggCity" required>
+                        <option value="">— اختر الدولة أولاً —</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>العنوان *</label>
+            <input type="text" name="address" required maxlength="300" placeholder="الشارع، رقم المبنى...">
+
+            <div class="row">
+                <div>
+                    <label>الحي/المنطقة</label>
+                    <input type="text" name="district" maxlength="100">
+                </div>
+                <div>
+                    <label>رقم الهاتف *</label>
+                    <input type="tel" name="phone" required maxlength="30">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" name="email" maxlength="200">
+                </div>
+                <div>
+                    <label>الموقع الإلكتروني</label>
+                    <input type="url" name="website" maxlength="200">
+                </div>
+            </div>
+
+            <label>نبذة عن النادي *</label>
+            <textarea name="description" required placeholder="وصف قصير عن النادي وخدماته..."></textarea>
+
+            <button type="submit" class="ggs-btn">إرسال طلب الإضافة</button>
+            <p class="ggs-note">سيتم مراجعة طلبك من قبل فريق دلال قبل النشر.</p>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var countrySel = document.getElementById('ggCountry');
+    var citySel = document.getElementById('ggCity');
+    var cities = [
+        {% for c in cities %}
+        {id: {{ c.pk }}, name: "{{ c.name_ar|escapejs }}", country: "{{ c.country.iso_code }}"}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    function fillCities() {
+        var code = countrySel.value;
+        citySel.innerHTML = '<option value="">— اختر —</option>';
+        cities.forEach(function (c) {
+            if (c.country === code) {
+                var o = document.createElement('option');
+                o.value = c.id; o.textContent = c.name;
+                citySel.appendChild(o);
+            }
+        });
+    }
+    countrySel.addEventListener('change', fillCities);
+})();
+</script>
+{% endblock %}

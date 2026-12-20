@@ -1,5 +1,6 @@
-{% extends "properties/super_admin/base.html" %}
+﻿{% extends "properties/super_admin/base.html" %}
 {% load static %}
+{% load custom_filters %}
 
 {% block title %}إدارة دلالي المكتب - {{ office.name }}{% endblock %}
 
@@ -31,14 +32,14 @@
     <div class="col-md-4">
         <div class="stat-card">
             <div class="stat-icon">✅</div>
-            <div class="stat-value">{{ brokers.filter(is_active=True).count }}</div>
+            <div class="stat-value">{{ brokers|filter_by:'is_active=True'|length }}</div>
             <div class="stat-label">دلالين نشطين</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="stat-card">
             <div class="stat-icon">⏸️</div>
-            <div class="stat-value">{{ brokers.filter(is_active=False).count }}</div>
+            <div class="stat-value">{{ brokers|filter_by:'is_active=False'|length }}</div>
             <div class="stat-label">دلالين غير نشطين</div>
         </div>
     </div>

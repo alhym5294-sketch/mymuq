@@ -1,0 +1,616 @@
+/**
+ * IRAQ GYM - Mobile-First CSS
+ * Enhanced mobile interface with responsive design
+ */
+
+/* Base Styles */
+* {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+html, body {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile Navigation */
+.mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 0;
+    z-index: 1000;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    color: #b0b0b0;
+    text-decoration: none;
+    font-size: 12px;
+    transition: color 0.3s;
+}
+
+.mobile-nav-item.active {
+    color: #ffffff;
+}
+
+.mobile-nav-item i {
+    font-size: 24px;
+}
+
+/* Mobile Bottom Navigation - Dalal Platform */
+.mobile-bottom-nav {
+    display: flex;
+    position: relative;
+    background: var(--bg-secondary);
+    border-top: 2px solid #FF7A00;
+    padding: 8px 5px;
+    z-index: 9999;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    justify-content: space-around;
+    align-items: center;
+    gap: 2px;
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    color: #888;
+    text-decoration: none;
+    font-size: 11px;
+    transition: all 0.3s ease;
+    min-width: 60px;
+    border-radius: 8px;
+}
+
+.bottom-nav-item:hover,
+.bottom-nav-item.active {
+    color: #FF7A00;
+    background: rgba(255, 122, 0, 0.1);
+}
+
+.bottom-nav-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.bottom-nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    margin-bottom: 4px;
+}
+
+.mobile-nav-item:active {
+    transform: scale(0.95);
+}
+
+/* Mobile Header */
+.mobile-header {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 15px 20px;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mobile-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.mobile-header-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.mobile-header-actions button {
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 20px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+/* Mobile Cards */
+.mobile-card {
+    background: rgba(26, 26, 26, 0.8);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.mobile-card:active {
+    transform: scale(0.98);
+    transition: transform 0.1s;
+}
+
+/* Mobile Buttons */
+.mobile-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Cairo', sans-serif;
+}
+
+.mobile-btn:active {
+    transform: scale(0.97);
+}
+
+.mobile-btn-primary {
+    background: linear-gradient(135deg, #ffffff 0%, #d9d9d9 100%);
+    color: #0a0a0a;
+}
+
+.mobile-btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Mobile Forms */
+.mobile-form-group {
+    margin-bottom: 20px;
+}
+
+.mobile-form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #b0b0b0;
+}
+
+.mobile-form-input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-size: 16px;
+    font-family: 'Cairo', sans-serif;
+    transition: border-color 0.3s;
+}
+
+.mobile-form-input:focus {
+    outline: none;
+    border-color: #ffffff;
+}
+
+.mobile-form-input::placeholder {
+    color: #666;
+}
+
+/* Mobile Table */
+.mobile-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mobile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.mobile-table th,
+.mobile-table td {
+    padding: 12px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-table th {
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: 600;
+}
+
+/* Mobile Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff4444;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Mobile Swipe Actions */
+.swipe-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.swipe-content {
+    transition: transform 0.3s ease;
+}
+
+.swipe-actions {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.swipe-action {
+    padding: 15px 25px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 10px;
+    cursor: pointer;
+}
+
+.swipe-action-delete {
+    background: #ff4444;
+}
+
+.swipe-action-edit {
+    background: #4CAF50;
+}
+
+/* Mobile Pull to Refresh */
+.pull-to-refresh {
+    position: fixed;
+    top: -60px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(26, 26, 26, 0.95);
+    color: #ffffff;
+    font-size: 14px;
+    z-index: 1001;
+    transition: top 0.3s;
+}
+
+.pull-to-refresh.active {
+    top: 0;
+}
+
+/* Mobile Bottom Sheet */
+.bottom-sheet {
+    position: fixed;
+    bottom: -100%;
+    left: 0;
+    right: 0;
+    background: rgba(26, 26, 26, 0.98);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    z-index: 2000;
+    transition: bottom 0.3s ease;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.bottom-sheet.active {
+    bottom: 0;
+}
+
+.bottom-sheet-handle {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+}
+
+.bottom-sheet-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+.bottom-sheet-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Mobile Modal */
+.mobile-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    padding: 20px;
+}
+
+.mobile-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mobile-modal-content {
+    background: rgba(26, 26, 26, 0.98);
+    border-radius: 20px;
+    padding: 25px;
+    width: 100%;
+    max-width: 400px;
+    transform: scale(0.9);
+    transition: transform 0.3s;
+}
+
+.mobile-modal.active .mobile-modal-content {
+    transform: scale(1);
+}
+
+/* Mobile Toast */
+.mobile-toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(26, 26, 26, 0.95);
+    color: #ffffff;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 4000;
+    transition: transform 0.3s;
+    text-align: center;
+    max-width: 90%;
+}
+
+.mobile-toast.active {
+    transform: translateX(-50%) translateY(0);
+}
+
+.mobile-toast.success {
+    border: 1px solid #4CAF50;
+}
+
+.mobile-toast.error {
+    border: 1px solid #ff4444;
+}
+
+.mobile-toast.info {
+    border: 1px solid #2196F3;
+}
+
+/* Mobile Progress */
+.mobile-progress {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.mobile-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ffffff, #d9d9d9);
+    transition: width 0.3s;
+}
+
+/* Mobile Skeleton Loading */
+.skeleton {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: 4px;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+    /* Show mobile navigation */
+    .mobile-nav {
+        display: flex;
+        justify-content: space-around;
+    }
+    
+    /* Show mobile header */
+    .mobile-header {
+        display: flex;
+    }
+    
+    /* Hide desktop navigation */
+    .desktop-nav {
+        display: none;
+    }
+    
+    /* Adjust spacing for mobile nav */
+    body {
+        padding-bottom: 70px;
+        padding-top: 60px;
+    }
+    
+    /* Mobile card spacing */
+    .mobile-card {
+        margin: 15px;
+    }
+    
+    /* Mobile form spacing */
+    .mobile-form-group {
+        margin: 15px;
+    }
+    
+    /* Mobile button spacing */
+    .mobile-btn {
+        margin: 15px;
+    }
+    
+    /* Adjust font sizes */
+    h1 {
+        font-size: 24px;
+    }
+    
+    h2 {
+        font-size: 20px;
+    }
+    
+    h3 {
+        font-size: 18px;
+    }
+    
+    p {
+        font-size: 14px;
+    }
+    
+    /* Mobile container */
+    .container {
+        padding: 15px;
+    }
+    
+    /* Mobile grid */
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    
+    /* Mobile flex */
+    .flex-row {
+        flex-direction: column;
+    }
+    
+    /* Mobile buttons group */
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Extra small screens */
+    .mobile-header h1 {
+        font-size: 16px;
+    }
+    
+    .mobile-nav-item {
+        font-size: 10px;
+    }
+    
+    .mobile-nav-item i {
+        font-size: 20px;
+    }
+    
+    .mobile-card {
+        padding: 15px;
+    }
+    
+    .mobile-btn {
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+/* Touch-friendly targets */
+button, a, input, select, textarea {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* Prevent zoom on input focus */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+    font-size: 16px;
+}
+
+/* Safe area insets for notched phones */
+@supports (padding: max(0px)) {
+    .mobile-nav {
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    
+    .mobile-header {
+        padding-top: max(15px, env(safe-area-inset-top));
+    }
+}
+
+/* Landscape orientation adjustments */
+@media (orientation: landscape) and (max-height: 500px) {
+    .mobile-nav {
+        padding: 5px 0;
+    }
+    
+    .mobile-nav-item {
+        padding: 5px;
+    }
+    
+    .mobile-nav-item i {
+        font-size: 18px;
+    }
+    
+    .mobile-nav-item span {
+        display: none;
+    }
+}

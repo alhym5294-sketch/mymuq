@@ -1,0 +1,371 @@
+/* ==========================================================================
+   Medical Records Page
+   ========================================================================== */
+
+.medical-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1280px) {
+  .medical-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .medical-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Medical Records List */
+.medical-records-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.medical-record-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+  transition: all var(--transition-fast);
+}
+
+.medical-record-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.medical-record-item__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.medical-record-item__icon--checkup {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.medical-record-item__icon--vaccination {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.medical-record-item__icon--injury {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.medical-record-item__icon--medication {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.medical-record-item__icon--allergy {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.medical-record-item__details {
+  flex: 1;
+  min-width: 0;
+}
+
+.medical-record-item__student {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.medical-record-item__type {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+.medical-record-item__date {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.medical-record-item__status {
+  flex-shrink: 0;
+}
+
+.medical-record-item__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Medical Record Detail */
+.medical-record-detail {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--space-6);
+}
+
+@media (max-width: 1024px) {
+  .medical-record-detail {
+    grid-template-columns: 1fr;
+  }
+}
+
+.medical-record-detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.medical-record-detail__section {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.medical-record-detail__section-title {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.medical-record-detail__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.medical-record-detail__info-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.medical-record-detail__info-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.medical-record-detail__info-value {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+}
+
+.medical-record-detail__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.medical-record-detail__card {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.medical-record-detail__card-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+/* Vaccination Schedule */
+.vaccination-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.vaccination-item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+}
+
+.vaccination-item__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.vaccination-item__day {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-primary);
+}
+
+.vaccination-item__month {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.vaccination-item__details {
+  flex: 1;
+}
+
+.vaccination-item__vaccine {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.vaccination-item__student {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.vaccination-item__status {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.vaccination-item__status--completed {
+  background-color: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.vaccination-item__status--pending {
+  background-color: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.vaccination-item__status--overdue {
+  background-color: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+/* Emergency Alert */
+.emergency-alert {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-danger-subtle), var(--color-danger));
+  border: 2px solid var(--color-danger);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.emergency-alert__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-danger);
+  flex-shrink: 0;
+}
+
+.emergency-alert__content {
+  flex: 1;
+}
+
+.emergency-alert__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: #fff;
+  margin-bottom: var(--space-1);
+}
+
+.emergency-alert__description {
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.emergency-alert__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.emergency-alert__actions .btn {
+  background-color: #fff;
+  color: var(--color-danger);
+}
+
+.emergency-alert__actions .btn:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Health Metrics */
+.health-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+@media (max-width: 1024px) {
+  .health-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .health-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.health-metric {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.health-metric__label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.health-metric__value {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+.health-metric__unit {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.health-metric--normal .health-metric__value {
+  color: var(--color-success);
+}
+
+.health-metric--warning .health-metric__value {
+  color: var(--color-warning);
+}
+
+.health-metric--danger .health-metric__value {
+  color: var(--color-danger);
+}

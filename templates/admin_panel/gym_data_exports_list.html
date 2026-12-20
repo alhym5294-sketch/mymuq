@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📤 تصديرات البيانات</h1>
+        <p class="subtitle">عرض وإدارة تصديرات البيانات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ exports.count }}</div>
+                <div class="stat-label">إجمالي التصديرات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>النادي</th>
+                    <th>نوع التصدير</th>
+                    <th>التنسيق</th>
+                    <th>الحالة</th>
+                    <th>عدد الصفوف</th>
+                    <th>حجم الملف</th>
+                    <th>وقت البدء</th>
+                    <th>وقت الانتهاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for export in exports %}
+                <tr>
+                    <td>{{ export.user.get_full_name|default:export.user.username }}</td>
+                    <td>{{ export.gym.get_full_name|default:export.gym.username }}</td>
+                    <td>{{ export.get_export_type_display }}</td>
+                    <td>{{ export.get_format_display }}</td>
+                    <td>
+                        <span class="badge {% if export.status == 'completed' %}badge-success{% elif export.status == 'processing' %}badge-warning{% elif export.status == 'failed' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ export.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ export.row_count|default:"-" }}</td>
+                    <td>{{ export.file_size|default:"-" }}</td>
+                    <td>{{ export.started_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                    <td>{{ export.completed_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد تصديرات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

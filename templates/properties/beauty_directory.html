@@ -1,0 +1,273 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.beauty-hero {
+    background: linear-gradient(135deg, #2d1b2e 0%, #4a1942 50%, #831843 100%);
+    color: #fff;
+    padding: 48px 20px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+}
+.beauty-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.beauty-hero p { opacity: .85; max-width: 640px; margin: 0 auto; }
+.beauty-stats {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 24px;
+}
+.beauty-stat {
+    background: rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: 14px 28px;
+    min-width: 130px;
+}
+.beauty-stat .num { font-size: 1.6rem; font-weight: 700; }
+.beauty-stat .lbl { font-size: .85rem; opacity: .8; }
+.beauty-filters {
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+    margin-bottom: 28px; flex-wrap: wrap;
+}
+.beauty-filters select {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd;
+}
+.beauty-section { margin-bottom: 40px; }
+.beauty-section h2 {
+    font-size: 1.4rem; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+}
+.beauty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+.beauty-card {
+    background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+}
+.beauty-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.beauty-card h3 { font-size: 1.05rem; margin: 0; }
+.beauty-badge {
+    display: inline-block; font-size: .75rem; padding: 3px 10px;
+    border-radius: 20px; background: #fdf2f8; color: #9d174d;
+}
+.beauty-rating { color: #f59e0b; font-weight: 700; }
+.beauty-meta { font-size: .85rem; color: #666; display: flex; flex-direction: column; gap: 4px; }
+.beauty-card .foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.beauty-card .foot a, .beauty-card .foot span {
+    font-size: .82rem; padding: 6px 12px; border-radius: 8px;
+    background: #f1f5f9; color: #334155; text-decoration: none;
+}
+.beauty-card .foot a:hover { background: #e2e8f0; }
+.beauty-style-img {
+    width: 100%; height: 180px; object-fit: cover; border-radius: 10px;
+    background: #f1f5f9;
+}
+.beauty-style-cat {
+    font-size: .78rem; color: #9d174d; font-weight: 600;
+}
+.beauty-empty {
+    text-align: center; color: #888; padding: 40px 0; font-size: 1rem;
+}
+@media (max-width: 640px) {
+    .beauty-hero h1 { font-size: 1.5rem; }
+    .beauty-grid { grid-template-columns: 1fr !important; }
+    .beauty-filters { gap: 8px; }
+    .beauty-filters select { min-width: 0; flex: 1 1 100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="beauty-hero">
+    <h1><i class="fas fa-cut"></i> اكتشف أفضل صالونات التجميل والخدمات الجمالية</h1>
+    <p>دليل شامل لأفضل الصالونات ومقدمي خدمات التجميل في منطقتك — قصات، مكياج، أظافر وعناية — مرتّب حسب تقييم المستخدمين.</p>
+    <div class="beauty-stats">
+        <div class="beauty-stat"><div class="num">{{ salons|length }}</div><div class="lbl">صالون تجميل</div></div>
+        <div class="beauty-stat"><div class="num">{{ providers|length }}</div><div class="lbl">خدمة تجميل</div></div>
+        <div class="beauty-stat"><div class="num">{{ styles|length }}</div><div class="lbl">ستايل منشور</div></div>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 0 16px;">
+    <form method="get" class="beauty-filters">
+        <select name="city" onchange="this.form.submit()">
+            <option value="">كل المدن</option>
+            {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+        </select>
+        <a href="{% url 'interactive_map' %}" class="btn btn-primary" style="text-decoration:none;">🗺️ عرض على الخريطة</a>
+        <button type="button" id="near-me-btn" class="btn btn-primary" style="border:none;cursor:pointer;">📍 الأقرب إليّ</button>
+    </form>
+
+    <!-- صالونات التجميل -->
+    <div class="beauty-section">
+        <h2><i class="fas fa-cut"></i> صالونات التجميل</h2>
+        {% if salons %}
+        <div class="beauty-grid">
+            {% for s in salons %}
+            <div class="beauty-card" {% if s.latitude and s.longitude %}data-lat="{{ s.latitude }}" data-lng="{{ s.longitude }}"{% endif %}>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ s.name }}</h3>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        {% if s.rating %}<span class="beauty-rating">⭐ {{ s.rating }}</span>{% endif %}
+                        <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                    </span>
+                </div>
+                <span class="beauty-badge">
+                    {% if s.salon_type == 'MEN' %}رجالي{% elif s.salon_type == 'WOMEN' %}نسائي{% else %}مشترك{% endif %}
+                    {% if s.is_featured %} · مميز{% endif %}
+                </span>
+                <div class="beauty-meta">
+                    {% if s.city %}<span>📍 {{ s.city }}</span>{% endif %}
+                    {% if s.address %}<span>{{ s.address }}</span>{% endif %}
+                    {% if s.phone %}<span>📞 {{ s.phone }}</span>{% endif %}
+                    {% if s.review_count %}<span>📝 {{ s.review_count }} تقييم</span>{% endif %}
+                </div>
+                {% if s.description %}<p style="font-size:.85rem;color:#555;margin:0;">{{ s.description|truncatewords:20 }}</p>{% endif %}
+                <div class="foot">
+                    <a href="{% url 'salons:detail' salon_id=s.pk %}">عرض الصالون</a>
+                    {% if s.latitude and s.longitude %}
+                    <a href="{% url 'interactive_map' %}">📍 على الخريطة</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="beauty-empty">لا توجد صالونات تجميل معتمدة بعد.</p>
+        {% endif %}
+    </div>
+
+    <!-- خدمات التجميل -->
+    <div class="beauty-section">
+        <h2>✨ خدمات التجميل</h2>
+        {% if providers %}
+        <div class="beauty-grid">
+            {% for p in providers %}
+            <div class="beauty-card" {% if p.latitude and p.longitude %}data-lat="{{ p.latitude }}" data-lng="{{ p.longitude }}"{% endif %}>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ p.name }}</h3>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        {% if p.rating %}<span class="beauty-rating">⭐ {{ p.rating }}</span>{% endif %}
+                        <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                    </span>
+                </div>
+                <span class="beauty-badge">{{ p.category.name_ar|default:'خدمة تجميل' }}</span>
+                <div class="beauty-meta">
+                    {% if p.years_of_experience %}<span>💼 {{ p.years_of_experience }} سنة خبرة</span>{% endif %}
+                    {% if p.city or p.governorate %}<span>📍 {{ p.city }}{% if p.city and p.governorate %} - {% endif %}{{ p.governorate }}</span>{% endif %}
+                    {% if p.phone %}<span>📞 {{ p.phone }}</span>{% endif %}
+                    {% if p.reviews_count %}<span>📝 {{ p.reviews_count }} تقييم</span>{% endif %}
+                </div>
+                {% if p.description %}<p style="font-size:.85rem;color:#555;margin:0;">{{ p.description|truncatewords:20 }}</p>{% endif %}
+                <div class="foot">
+                    {% if p.slug %}<a href="{% url 'service_provider_detail' slug=p.slug %}">عرض الصفحة</a>{% endif %}
+                    {% if p.latitude and p.longitude %}<a href="{% url 'interactive_map' %}">📍 على الخريطة</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="beauty-empty">لا توجد خدمات تجميل معتمدة بعد.</p>
+        {% endif %}
+    </div>
+
+    <!-- أجمل الستايلات -->
+    <div class="beauty-section">
+        <h2>💅 أجمل الستايلات</h2>
+        {% if styles %}
+        <div class="beauty-grid">
+            {% for st in styles %}
+            <div class="beauty-card">
+                {% if st.image %}<img src="{{ st.image.url }}" alt="{{ st.title }}" class="beauty-style-img">{% endif %}
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ st.title }}</h3>
+                </div>
+                <span class="beauty-style-cat">{{ st.get_category_display }}</span>
+                <div class="beauty-meta">
+                    {% if st.display_provider %}<span>👤 {{ st.display_provider.name }}</span>{% endif %}
+                    {% if st.price %}<span>💰 {{ st.price }} د.ع</span>{% endif %}
+                    <span>⏱️ {{ st.duration_minutes }} دقيقة</span>
+                    {% if st.likes_count %}<span>❤️ {{ st.likes_count }}</span>{% endif %}
+                    {% if st.bookings_count %}<span>📅 {{ st.bookings_count }} حجز</span>{% endif %}
+                </div>
+                <div class="foot">
+                    {% if st.provider.slug %}<a href="{% url 'service_provider_detail' slug=st.provider.slug %}">مقدم الخدمة</a>{% endif %}
+                    {% if st.salon_id %}<a href="{% url 'salons:detail' salon_id=st.salon_id %}">الصالون</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="beauty-empty">لا توجد ستايلات منشورة بعد.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+
+    function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('المتصفح لا يدعم تحديد الموقع');
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = '⏳ جارٍ تحديد موقعك...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var myLat = pos.coords.latitude, myLng = pos.coords.longitude;
+            document.querySelectorAll('.beauty-grid').forEach(function (grid) {
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('.beauty-card'));
+                var located = [], unlocated = [];
+                cards.forEach(function (card) {
+                    var lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+                    var badge = card.querySelector('.store-distance');
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        var d = distKm(myLat, myLng, lat, lng);
+                        card.dataset.distance = d;
+                        if (badge) {
+                            badge.hidden = false;
+                            badge.textContent = '📍 ' + (d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم');
+                        }
+                        located.push(card);
+                    } else {
+                        if (badge) badge.hidden = true;
+                        unlocated.push(card);
+                    }
+                });
+                located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+                located.concat(unlocated).forEach(function (c) { grid.appendChild(c); });
+            });
+            btn.textContent = '✅ تم الترتيب حسب الأقرب';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك — تأكد من السماح بالوصول للموقع');
+            btn.disabled = false;
+            btn.textContent = '📍 الأقرب إليّ';
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

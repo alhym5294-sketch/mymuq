@@ -1,0 +1,760 @@
+{% extends "properties/base.html" %}
+{% load static %}
+{% block title %}الانضمام كامتلاك متجر - دلال{% endblock %}
+
+{% block content %}
+<div class="store-owner-join-page">
+  <div class="page-header">
+    <h1><i class="fas fa-store"></i> الانضمام كامتلاك متجر</h1>
+    <p>انضم كامتلاك متجر وابدأ متجرك الخاص على منصة دلال</p>
+  </div>
+
+  <div class="store-owner-form-container">
+    <div class="store-info">
+      <i class="fas fa-info-circle"></i>
+      <p>انضم كامتلاك متجر وابدأ متجرك الخاص على منصة دلال. اعرض منتجاتك وصل بآلاف العملاء.</p>
+    </div>
+
+    <form id="storeOwnerForm" onsubmit="event.preventDefault(); processStoreOwnerJoin();">
+      <div class="form-section">
+        <h2 class="section-title">معلومات المتجر الأساسية</h2>
+        
+        <div class="form-group">
+          <label for="storeName">
+            <i class="fas fa-store"></i>
+            اسم المتجر
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="أدخل اسم متجرك..." id="storeName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="storeDescription">
+            <i class="fas fa-align-left"></i>
+            وصف المتجر
+            <span class="required">*</span>
+          </label>
+          <textarea class="form-textarea" placeholder="وصف مختصر لمتجرك..." rows="3" id="storeDescription" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="storeCategory">
+            <i class="fas fa-folder"></i>
+            تصنيف المتجر
+            <span class="required">*</span>
+          </label>
+          <select class="form-select" id="storeCategory" required>
+            <option value="">اختر التصنيف...</option>
+            <option value="electronics">إلكترونيات</option>
+            <option value="clothing">ملابس</option>
+            <option value="food">أغذية ومشروبات</option>
+            <option value="furniture">أثاث</option>
+            <option value="beauty">تجميل</option>
+            <option value="sports">رياضة</option>
+            <option value="books">كتب</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">معلومات الاتصال</h2>
+        
+        <div class="form-group">
+          <label for="storeLocation">
+            <i class="fas fa-map-marker-alt"></i>
+            الموقع
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="المدينة..." id="storeLocation" required>
+        </div>
+
+        <div class="form-group">
+          <label for="storePhone">
+            <i class="fas fa-phone"></i>
+            رقم الهاتف
+            <span class="required">*</span>
+          </label>
+          <input type="text" class="form-input" placeholder="07XXXXXXXXX" id="storePhone" required>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">الشعار والمتجر</h2>
+        
+        <div class="form-group">
+          <label for="storeLogoUpload">
+            <i class="fas fa-image"></i>
+            شعار المتجر
+            <span class="optional">(اختياري)</span>
+          </label>
+          <div class="upload-container">
+            <input type="file" accept="image/*" class="upload-input" id="storeLogoUpload">
+            <button type="button" class="upload-btn" onclick="document.getElementById('storeLogoUpload').click()">
+              <i class="fas fa-upload"></i>
+              رفع الشعار
+            </button>
+            <span class="upload-hint">PNG, JPG حتى 5MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <h3 class="summary-title">الانضمام مجاني بالكامل</h3>
+        <div class="free-join-info">
+          <i class="fas fa-gift"></i>
+          <p>الانضمام إلى منصة دلال مجاني بالكامل. يمكنك البدء فوراً بدون أي رسوم.</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="window.location.href='/user-menu/'">
+          <i class="fas fa-times"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn-confirm" id="submitBtn">
+          <i class="fas fa-check"></i>
+          تأكيد الانضمام
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* CSS Variables - DALAL Identity */
+:root {
+  --primary-orange: #FF7900;
+  --dark-orange: #E66A00;
+  --dark-black: #202124;
+  --text-gray: #62666D;
+  --bg-general: #F5F6F8;
+  --bg-card: #FFFFFF;
+  --border-color: #D9DDE3;
+  --bg-field: #FFFFFF;
+  --success-green: #198754;
+  --error-red: #DC3545;
+  --border-radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --transition: all 0.2s ease;
+}
+
+/* General Page Styles */
+.store-owner-join-page {
+  min-height: calc(100vh - 200px);
+  padding: 40px 20px;
+  background-color: var(--bg-general);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.page-header h1 i {
+  color: var(--primary-orange);
+  font-size: 1.8rem;
+}
+
+.page-header p {
+  font-size: 1rem;
+  color: var(--text-gray);
+  line-height: 1.5;
+}
+
+/* Form Container */
+.store-owner-form-container {
+  background: var(--bg-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+  border: 1px solid var(--border-color);
+}
+
+/* Info Box */
+.store-info {
+  background: #FFF8F0;
+  border: 1px solid #FFE4CC;
+  border-radius: var(--border-radius);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.store-info i {
+  font-size: 1.5rem;
+  color: var(--primary-orange);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.store-info p {
+  font-size: 0.95rem;
+  color: var(--text-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section:last-of-type {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* Form Groups */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Labels */
+.form-group label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label i {
+  color: var(--primary-orange);
+  font-size: 1rem;
+}
+
+.required {
+  color: var(--error-red);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.optional {
+  color: var(--text-gray);
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* Form Inputs */
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 12px 16px;
+  font-size: 1rem;
+  color: var(--dark-black);
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9CA3AF;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary-orange);
+  box-shadow: 0 0 0 3px rgba(255, 121, 0, 0.1);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+  border-color: #B0B8C4;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236266D'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 20px;
+  padding-left: 40px;
+}
+
+/* Upload Container */
+.upload-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--dark-black);
+  padding: 10px 20px;
+  border-radius: var(--border-radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-btn:hover {
+  background: var(--primary-orange);
+  border-color: var(--primary-orange);
+  color: #fff;
+}
+
+.upload-btn i {
+  color: var(--primary-orange);
+  transition: var(--transition);
+}
+
+.upload-btn:hover i {
+  color: #fff;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  color: var(--text-gray);
+}
+
+/* Summary Section */
+.summary-section {
+  background: #F8F9FA;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.summary-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 20px;
+}
+
+/* Subscription Plans */
+.subscription-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .subscription-plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-card {
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.plan-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.plan-content {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  transition: var(--transition);
+  height: 100%;
+}
+
+.plan-card:hover .plan-content {
+  border-color: #B0B8C4;
+  box-shadow: var(--shadow-md);
+}
+
+.plan-card input[type="radio"]:checked + .plan-content {
+  border-color: var(--primary-orange);
+  box-shadow: 0 0 0 3px rgba(255, 121, 0, 0.1);
+}
+
+.plan-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.plan-badge.trial {
+  background: #E8F5E9;
+  color: var(--success-green);
+}
+
+.plan-badge.basic {
+  background: #E3F2FD;
+  color: #1976D2;
+}
+
+.plan-badge.professional {
+  background: #FFF3E0;
+  color: var(--primary-orange);
+}
+
+.plan-badge.enterprise {
+  background: #F3E5F5;
+  color: #7B1FA2;
+}
+
+.plan-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--dark-black);
+  margin-bottom: 8px;
+}
+
+.plan-price {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary-orange);
+  margin-bottom: 4px;
+}
+
+.plan-duration {
+  font-size: 0.85rem;
+  color: var(--text-gray);
+  margin-bottom: 16px;
+}
+
+.plan-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.plan-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-gray);
+  margin-bottom: 8px;
+}
+
+.plan-features li:last-child {
+  margin-bottom: 0;
+}
+
+.plan-features li i {
+  color: var(--success-green);
+  font-size: 0.9rem;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.btn-cancel,
+.btn-confirm {
+  flex: 1;
+  padding: 14px 24px;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-cancel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-gray);
+}
+
+.btn-cancel:hover {
+  background: #F8F9FA;
+  border-color: #B0B8C4;
+  color: var(--dark-black);
+}
+
+.btn-confirm {
+  background: var(--primary-orange);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-confirm:hover {
+  background: var(--dark-orange);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.btn-confirm:active {
+  transform: translateY(0);
+}
+
+.btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .store-owner-join-page {
+    padding: 24px 16px;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .store-owner-form-container {
+    padding: 24px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .store-owner-join-page {
+    padding: 20px 12px;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .page-header h1 i {
+    font-size: 2rem;
+  }
+
+  .store-owner-form-container {
+    padding: 20px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    font-size: 0.95rem;
+    padding: 10px 14px;
+  }
+
+  .form-select {
+    background-size: 18px;
+    padding-left: 36px;
+  }
+
+  .upload-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .upload-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .store-owner-form-container {
+    padding: 16px;
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    padding: 10px 12px;
+  }
+}
+
+/* Large Screens */
+@media (min-width: 1440px) {
+  .store-owner-join-page {
+    max-width: 900px;
+  }
+
+  .store-owner-form-container {
+    padding: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .store-owner-join-page {
+    max-width: 1000px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .store-owner-join-page {
+    max-width: 1200px;
+  }
+
+  .page-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .store-owner-form-container {
+    padding: 60px;
+  }
+}
+</style>
+
+<script>
+var selectedPlan = null;
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  // Radio button will be automatically checked by label click
+}
+
+function processStoreOwnerJoin() {
+  var storeName = document.getElementById('storeName').value.trim();
+  if (!storeName) {
+    alert('يرجى إدخال اسم المتجر');
+    return;
+  }
+
+  var storeDescription = document.getElementById('storeDescription').value.trim();
+  if (!storeDescription) {
+    alert('يرجى إدخال وصف المتجر');
+    return;
+  }
+
+  var storeCategory = document.getElementById('storeCategory').value;
+  if (!storeCategory) {
+    alert('يرجى اختيار تصنيف المتجر');
+    return;
+  }
+
+  var storeLocation = document.getElementById('storeLocation').value.trim();
+  if (!storeLocation) {
+    alert('يرجى إدخال الموقع');
+    return;
+  }
+
+  var storePhone = document.getElementById('storePhone').value.trim();
+  if (!storePhone) {
+    alert('يرجى إدخال رقم الهاتف');
+    return;
+  }
+
+  // Simulate processing
+  var btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+  btn.disabled = true;
+
+  setTimeout(function() {
+    // Save store owner status
+    localStorage.setItem('isStoreOwner', 'true');
+
+    // Get existing stores array or create new one
+    var userStores = JSON.parse(localStorage.getItem('userStores') || '[]');
+
+    // Add new store to array
+    var emailField = document.getElementById('storeEmail');
+    var newStore = {
+      id: Date.now(),
+      name: storeName,
+      description: storeDescription,
+      category: storeCategory,
+      location: storeLocation,
+      phone: storePhone,
+      email: emailField ? emailField.value.trim() : '',
+      createdAt: new Date().toLocaleDateString('ar-SA'),
+      status: 'نشط'
+    };
+
+    userStores.push(newStore);
+    localStorage.setItem('userStores', JSON.stringify(userStores));
+
+    btn.innerHTML = '<i class="fas fa-check"></i> تأكيد الانضمام';
+    btn.disabled = false;
+
+    var message = 'تم التسجيل كامتلاك متجر بنجاح!\n\n';
+    message += 'الانضمام مجاني بالكامل\n\n';
+    message += 'يمكنك الآن إدارة متجرك من صفحة لوحاتي.';
+
+    alert(message);
+
+    // Redirect to my dashboards
+    window.location.href = '/my-dashboards/';
+  }, 2000);
+}
+</script>
+{% endblock %}

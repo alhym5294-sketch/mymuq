@@ -1,0 +1,53 @@
+{% extends 'medical/base.html' %}
+{% block title %}السجلات الطبية{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>السجلات الطبية</h2>
+    {% if can_create %}
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ سجل طبي جديد</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <div class="form-grid">
+                <label>المريض *
+                    <select name="patient" required>
+                        <option value="">اختر المريض</option>
+                        {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>نوع السجل
+                    <select name="record_type">
+                        <option value="consultation">استشارة</option>
+                        <option value="examination">فحص</option>
+                        <option value="procedure">إجراء</option>
+                        <option value="follow_up">متابعة</option>
+                    </select>
+                </label>
+                <label style="grid-column:1/-1;">الشكوى الرئيسية *<textarea name="chief_complaint" required></textarea></label>
+                <label style="grid-column:1/-1;">التاريخ المرضي<textarea name="history"></textarea></label>
+                <label style="grid-column:1/-1;">الفحص البدني<textarea name="physical_exam"></textarea></label>
+                <label style="grid-column:1/-1;">التشخيص *<textarea name="diagnosis" required></textarea></label>
+                <label style="grid-column:1/-1;">خطة العلاج<textarea name="treatment_plan" required></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">حفظ السجل</button></div>
+        </form>
+    </details>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>المريض</th><th>الطبيب</th><th>النوع</th><th>التشخيص</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+        <tr>
+            <td><a href="{% url 'medical:patient_chart' r.patient.id %}">{{ r.patient.get_full_name|default:r.patient.username }}</a></td>
+            <td>{% if r.doctor %}د. {{ r.doctor.user.get_full_name|default:r.doctor.user.username }}{% else %}-{% endif %}</td>
+            <td>{{ r.get_record_type_display }}</td>
+            <td>{{ r.diagnosis|truncatewords:8 }}</td>
+            <td>{{ r.created_at|date:'Y-m-d H:i' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا توجد سجلات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

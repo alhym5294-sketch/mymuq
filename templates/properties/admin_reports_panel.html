@@ -160,31 +160,121 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="reports-dashboard">
-  <div class="reports-header">
-    <h2 style="color: #fff;">📈 نظام التقارير</h2>
-    <div class="report-selector">
-      <button class="report-btn ">
-              </td>
-          <td></td>
+<div class="reports-dashboard" dir="rtl">
+  <div class="reports-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <h2 style="color:#fff;margin:0;">📈 {{ report_data.title }}</h2>
+    <div class="report-selector" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="?report_type=overview" class="report-btn" style="padding:8px 16px;border-radius:8px;text-decoration:none;{% if report_type == 'overview' %}background:#FF7A00;color:#fff;{% else %}background:rgba(255,255,255,.08);color:#eee;{% endif %}">نظرة عامة</a>
+      <a href="?report_type=properties" class="report-btn" style="padding:8px 16px;border-radius:8px;text-decoration:none;{% if report_type == 'properties' %}background:#FF7A00;color:#fff;{% else %}background:rgba(255,255,255,.08);color:#eee;{% endif %}">العقارات</a>
+      <a href="?report_type=users" class="report-btn" style="padding:8px 16px;border-radius:8px;text-decoration:none;{% if report_type == 'users' %}background:#FF7A00;color:#fff;{% else %}background:rgba(255,255,255,.08);color:#eee;{% endif %}">المستخدمين</a>
+      <a href="?report_type=subscriptions" class="report-btn" style="padding:8px 16px;border-radius:8px;text-decoration:none;{% if report_type == 'subscriptions' %}background:#FF7A00;color:#fff;{% else %}background:rgba(255,255,255,.08);color:#eee;{% endif %}">الاشتراكات</a>
+      <button onclick="exportReport()" style="padding:8px 16px;border-radius:8px;background:#22c55e;color:#fff;border:none;cursor:pointer;">⬇️ تصدير CSV</button>
+    </div>
+  </div>
+
+  {% if report_type == 'overview' %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-size:2.2rem;font-weight:800;color:#FF7A00;">{{ report_data.properties_count }}</div>
+      <div style="color:#aaa;">العقارات</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-size:2.2rem;font-weight:800;color:#3b82f6;">{{ report_data.users_count }}</div>
+      <div style="color:#aaa;">المستخدمين</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-size:2.2rem;font-weight:800;color:#a855f7;">{{ report_data.brokers_count }}</div>
+      <div style="color:#aaa;">الدلالين</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-size:2.2rem;font-weight:800;color:#22c55e;">{{ report_data.subscriptions_count }}</div>
+      <div style="color:#aaa;">الاشتراكات</div>
+    </div>
+  </div>
+
+  {% elif report_type == 'properties' %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;">
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#fff;">{{ report_data.total }}</div><div style="color:#aaa;font-size:.85rem;">الإجمالي</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#22c55e;">{{ report_data.active }}</div><div style="color:#aaa;font-size:.85rem;">نشطة</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#f59e0b;">{{ report_data.sold }}</div><div style="color:#aaa;font-size:.85rem;">مباعة</div></div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="data-table" style="width:100%;border-collapse:collapse;color:#eee;min-width:700px;">
+      <thead><tr style="background:rgba(255,255,255,.08);"><th style="padding:10px;text-align:right;">العنوان</th><th style="padding:10px;">النوع</th><th style="padding:10px;">السعر</th><th style="padding:10px;">الحالة</th><th style="padding:10px;">التاريخ</th></tr></thead>
+      <tbody>
+        {% for p in report_data.properties %}
+        <tr style="border-top:1px solid rgba(255,255,255,.07);">
+          <td style="padding:10px;"><a href="{% url 'property_detail' p.slug|default:p.pk %}" style="color:#FF7A00;text-decoration:none;">{{ p.title|truncatechars:40|default:'عقار #'|add:p.id }}</a></td>
+          <td style="padding:10px;">{{ p.get_property_type_display|default:p.property_type|default:'-' }}</td>
+          <td style="padding:10px;">{{ p.price|default:'-' }}</td>
+          <td style="padding:10px;">{{ p.get_status_display|default:p.status|default:'-' }}</td>
+          <td style="padding:10px;">{{ p.created_at|date:"Y-m-d" }}</td>
         </tr>
-        {% endfor %}
+        {% empty %}<tr><td colspan="5" style="padding:20px;text-align:center;color:#999;">لا توجد بيانات</td></tr>{% endfor %}
       </tbody>
     </table>
-    {% endif %}
   </div>
+
+  {% elif report_type == 'users' %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;">
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#fff;">{{ report_data.total }}</div><div style="color:#aaa;font-size:.85rem;">الإجمالي</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#22c55e;">{{ report_data.active }}</div><div style="color:#aaa;font-size:.85rem;">نشطون</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#a855f7;">{{ report_data.brokers }}</div><div style="color:#aaa;font-size:.85rem;">الدلالين</div></div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="data-table" style="width:100%;border-collapse:collapse;color:#eee;min-width:600px;">
+      <thead><tr style="background:rgba(255,255,255,.08);"><th style="padding:10px;text-align:right;">المستخدم</th><th style="padding:10px;">البريد</th><th style="padding:10px;">الحالة</th><th style="padding:10px;">تاريخ التسجيل</th></tr></thead>
+      <tbody>
+        {% for u in report_data.users %}
+        <tr style="border-top:1px solid rgba(255,255,255,.07);">
+          <td style="padding:10px;">{{ u.get_full_name|default:u.username }}</td>
+          <td style="padding:10px;">{{ u.email|default:'-' }}</td>
+          <td style="padding:10px;">{% if u.is_active %}<span style="color:#22c55e;">نشط</span>{% else %}<span style="color:#dc2626;">معطل</span>{% endif %}</td>
+          <td style="padding:10px;">{{ u.date_joined|date:"Y-m-d" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="padding:20px;text-align:center;color:#999;">لا توجد بيانات</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% elif report_type == 'subscriptions' %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;">
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#fff;">{{ report_data.total }}</div><div style="color:#aaa;font-size:.85rem;">الإجمالي</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#22c55e;">{{ report_data.active }}</div><div style="color:#aaa;font-size:.85rem;">نشطة</div></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:18px;text-align:center;"><div style="font-size:1.6rem;font-weight:700;color:#f59e0b;">{{ report_data.expired }}</div><div style="color:#aaa;font-size:.85rem;">منتهية</div></div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="data-table" style="width:100%;border-collapse:collapse;color:#eee;min-width:700px;">
+      <thead><tr style="background:rgba(255,255,255,.08);"><th style="padding:10px;text-align:right;">الدلال</th><th style="padding:10px;">الخطة</th><th style="padding:10px;">البداية</th><th style="padding:10px;">النهاية</th><th style="padding:10px;">الحالة</th></tr></thead>
+      <tbody>
+        {% for sub in report_data.subscriptions %}
+        <tr style="border-top:1px solid rgba(255,255,255,.07);">
+          <td style="padding:10px;">{{ sub.broker.user.username|default:'-' }}</td>
+          <td style="padding:10px;">{{ sub.plan.name|default:'-' }}</td>
+          <td style="padding:10px;">{{ sub.start_date|date:"Y-m-d" }}</td>
+          <td style="padding:10px;">{{ sub.end_date|date:"Y-m-d" }}</td>
+          <td style="padding:10px;">{{ sub.get_status_display|default:sub.status }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5" style="padding:20px;text-align:center;color:#999;">لا توجد بيانات</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 </div>
 
 <script>
 function exportReport() {
-  const reportType = '\n`;
-  {% endif %}
-  
-  // Download file
-  const encodedUri = encodeURI(csvContent);
+  const type = '{{ report_type }}';
+  const rows = [];
+  document.querySelectorAll('.data-table tbody tr').forEach(tr => {
+    const cells = Array.from(tr.querySelectorAll('td')).map(td => '"' + td.innerText.replace(/"/g, '""') + '"');
+    rows.push(cells.join(','));
+  });
+  const csv = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `${reportType}_report_${new Date().toISOString().split('T')[0]}.csv`);
+  link.href = URL.createObjectURL(blob);
+  link.download = type + '_report_' + new Date().toISOString().split('T')[0] + '.csv';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

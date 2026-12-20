@@ -1,0 +1,37 @@
+{% extends 'medical/base.html' %}
+{% block title %}صرف وصفة — {{ prescription.id }}{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>💊 صرف الوصفة #{{ prescription.id }}</h2>
+    <p><strong>المريض:</strong> {{ prescription.patient.get_full_name|default:prescription.patient.username }} —
+       <strong>التشخيص:</strong> {{ prescription.diagnosis }}</p>
+    <h3>الأدوية</h3>
+    <table class="med-table">
+        <tr><th>الدواء</th><th>الجرعة</th><th>الكمية للصرف</th></tr>
+        {% for m in medications %}
+        <tr><td>{{ m.name }}</td><td>{{ m.dosage }} — {{ m.frequency }}</td>
+            <td><input type="number" name="qty_{{ m.id }}" value="1" min="1" style="width:80px;padding:.4rem;"></td></tr>
+        {% endfor %}
+    </table>
+    <form method="post" style="margin-top:1rem;">
+        {% csrf_token %}
+        <label>ملاحظات الصرف</label>
+        <textarea name="notes" style="width:100%;padding:.5rem;border:1px solid #e5d9c5;border-radius:8px;"></textarea>
+        <button class="btn btn-success" style="margin-top:.75rem;">✓ تأكيد الصرف</button>
+        <a class="btn btn-outline" href="{% url 'medical:prescription_detail' prescription.id %}">إلغاء</a>
+    </form>
+</div>
+{% if inventory %}
+<div class="med-card">
+    <h2>📦 المخزون المتاح</h2>
+    <table class="med-table">
+        <tr><th>الدواء</th><th>القوة</th><th>السعر</th><th>المخزون</th></tr>
+        {% for inv in inventory %}
+        <tr><td>{{ inv.medication_name }}</td><td>{{ inv.strength }}</td>
+            <td>{{ inv.unit_price }}</td>
+            <td><span class="badge {% if inv.stock_quantity <= inv.minimum_stock %}badge-danger{% else %}badge-success{% endif %}">{{ inv.stock_quantity }}</span></td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}

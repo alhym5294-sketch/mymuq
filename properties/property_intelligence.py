@@ -191,7 +191,7 @@ class PropertyComparisonEngine:
         """
         try:
             # Fetch properties
-            properties = Property.objects.filter(id__in=property_ids, status='available')
+            properties = Property.objects.filter(id__in=property_ids, status='published')
             
             if len(properties) != len(property_ids):
                 return {'error': 'Some properties not found or unavailable'}
@@ -232,7 +232,7 @@ class PropertyComparisonEngine:
             'area': property.area,
             'governorate': property.governorate,
             'district': property.district,
-            'property_type': property.property_type,
+            'property_type': property.type,
             'rooms': property.bedrooms if hasattr(property, 'bedrooms') else None,
             'bathrooms': property.bathrooms if hasattr(property, 'bathrooms') else None,
             'age': self._calculate_property_age(property),
@@ -478,7 +478,7 @@ class PropertyRecommendationEngine:
         """Build property query based on profile"""
         from .models import Property
         
-        queryset = Property.objects.filter(status='available')
+        queryset = Property.objects.filter(status='published')
         
         # Filter by budget
         budget = profile_data.get('budget', {})
@@ -496,10 +496,10 @@ class PropertyRecommendationEngine:
         
         # Filter by property type
         if profile_data.get('property_type'):
-            queryset = queryset.filter(property_type=profile_data['property_type'])
+            queryset = queryset.filter(type=profile_data['property_type'])
         
         # Optimize query
-        queryset = queryset.select_related('user', 'broker').prefetch_related('images')
+        queryset = queryset.select_related('user', 'broker').prefetch_related('gallery_images')
         
         return queryset
     
@@ -517,7 +517,7 @@ class PropertyRecommendationEngine:
             if profile_data.get('location', {}).get('governorate') == prop.governorate:
                 score += weights.get('location', 0.25)
             
-            if profile_data.get('property_type') == prop.property_type:
+            if profile_data.get('property_type') == prop.type:
                 score += weights.get('property_type', 0.15)
             
             if profile_data.get('preferences'):
@@ -555,7 +555,7 @@ class PropertyRecommendationEngine:
             score += weights.get('location', 0.25)
             reasons.append('الموقع متطابق')
         
-        if profile_data.get('property_type') == property.property_type:
+        if profile_data.get('property_type') == property.type:
             score += weights.get('property_type', 0.15)
             reasons.append('نوع العقار متطابق')
         
@@ -572,7 +572,7 @@ class PropertyRecommendationEngine:
             'area': property.area,
             'governorate': property.governorate,
             'district': property.district,
-            'property_type': property.property_type,
+            'property_type': property.type,
             'match_score': round(score, 2),
             'match_reasons': reasons,
             'created_at': property.created_at.isoformat() if property.created_at else None

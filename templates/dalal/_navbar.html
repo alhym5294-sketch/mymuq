@@ -1,0 +1,135 @@
+{% load static %}
+  <nav class="navbar" aria-label="التنقل الرئيسي">
+    <div class="nav-container">
+      <a href="/" class="logo">
+        <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="logo-mark" style="height: 40px; width: auto;">
+        <span>{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
+      </a>
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="القائمة">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/">الرئيسية</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" id="services-toggle">
+            <i class="fas fa-th"></i> الخدمات
+          </a>
+          <ul class="dropdown-menu" id="services-menu">
+            <li><a href="/map/">🗺️ الخريطة التفاعلية</a></li>
+            <li><a href="/category/inside-iraq/">عقارات داخل العراق</a></li>
+            <li><a href="/category/outside-iraq/">عقارات خارج العراق</a></li>
+            <li><a href="{% url 'salons:list' %}">💇 صالونات التجميل</a></li>
+            <li><a href="/gym/">🏋️ النوادي الرياضية</a></li>
+            <li><a href="/school/">🏫 مدرستي</a></li>
+            <li><a href="/cinema/">🎬 السينما</a></li>
+            <li><a href="/flma/">🎥 فلاما</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" id="country-toggle">
+            <i class="fas fa-flag"></i> <span id="current-country">🇮🇶 العراق</span>
+          </a>
+          <ul class="dropdown-menu" id="country-menu" style="max-height: 400px; overflow-y: auto;">
+            <li><a href="#" onclick="setCountry('iq')">🇮🇶 العراق</a></li>
+            <li><a href="#" onclick="setCountry('sa')">🇸🇦 السعودية</a></li>
+            <li><a href="#" onclick="setCountry('ae')">🇦🇪 الإمارات</a></li>
+            <li><a href="#" onclick="setCountry('kw')">🇰🇼 الكويت</a></li>
+            <li><a href="#" onclick="setCountry('jo')">🇯🇴 الأردن</a></li>
+            <li><a href="#" onclick="setCountry('eg')">🇪🇬 مصر</a></li>
+            <li><a href="#" onclick="setCountry('bh')">🇧🇭 البحرين</a></li>
+            <li><a href="#" onclick="setCountry('qa')">🇶🇦 قطر</a></li>
+            <li><a href="#" onclick="setCountry('om')">🇴🇲 عمان</a></li>
+            <li><a href="#" onclick="setCountry('ye')">🇾🇪 اليمن</a></li>
+            <li><a href="#" onclick="setCountry('sy')">🇸🇾 سوريا</a></li>
+            <li><a href="#" onclick="setCountry('lb')">🇱🇧 لبنان</a></li>
+            <li><a href="#" onclick="setCountry('ps')">🇵🇸 فلسطين</a></li>
+            <li><a href="#" onclick="setCountry('tn')">🇹🇳 تونس</a></li>
+            <li><a href="#" onclick="setCountry('dz')">🇩🇿 الجزائر</a></li>
+            <li><a href="#" onclick="setCountry('ma')">🇲🇦 المغرب</a></li>
+            <li><a href="#" onclick="setCountry('ly')">🇱🇾 ليبيا</a></li>
+            <li><a href="#" onclick="setCountry('sd')">🇸🇩 السودان</a></li>
+            <li><a href="#" onclick="setCountry('so')">🇸🇴 الصومال</a></li>
+            <li><a href="#" onclick="setCountry('dj')">🇩🇯 جيبوتي</a></li>
+            <li><a href="#" onclick="setCountry('mr')">🇲🇷 موريتانيا</a></li>
+            <li><a href="#" onclick="setCountry('tr')">🇹🇷 تركيا</a></li>
+            <li><a href="#" onclick="setCountry('ir')">🇮🇷 إيران</a></li>
+            <li><a href="#" onclick="setCountry('pk')">🇵🇰 باكستان</a></li>
+            <li><a href="#" onclick="setCountry('af')">🇦🇫 أفغانستان</a></li>
+            <li><a href="#" onclick="setCountry('in')">🇮🇳 الهند</a></li>
+            <li><a href="#" onclick="setCountry('bd')">🇧🇩 بنغلاديش</a></li>
+            <li><a href="#" onclick="setCountry('lk')">🇱🇰 سريلانكا</a></li>
+            <li><a href="#" onclick="setCountry('np')">🇳🇵 نيبال</a></li>
+            <li><a href="#" onclick="setCountry('mm')">🇲🇲 ميانمار</a></li>
+            <li><a href="#" onclick="setCountry('th')">🇹🇭 تايلاند</a></li>
+            <li><a href="#" onclick="setCountry('vn')">🇻🇳 فيتنام</a></li>
+            <li><a href="#" onclick="setCountry('kh')">🇰🇭 كمبوديا</a></li>
+            <li><a href="#" onclick="setCountry('la')">🇱🇦 لاوس</a></li>
+            <li><a href="#" onclick="setCountry('my')">🇲🇾 ماليزيا</a></li>
+            <li><a href="#" onclick="setCountry('sg')">🇸🇬 سنغافورة</a></li>
+            <li><a href="#" onclick="setCountry('id')">🇮🇩 إندونيسيا</a></li>
+            <li><a href="#" onclick="setCountry('ph')">🇵🇭 الفلبين</a></li>
+            <li><a href="#" onclick="setCountry('br')">🇧🇷 البرازيل</a></li>
+            <li><a href="#" onclick="setCountry('ar')">🇦🇷 الأرجنتين</a></li>
+            <li><a href="#" onclick="setCountry('cl')">🇨🇱 تشيلي</a></li>
+            <li><a href="#" onclick="setCountry('co')">🇨🇴 كولومبيا</a></li>
+            <li><a href="#" onclick="setCountry('pe')">🇵🇪 بيرو</a></li>
+            <li><a href="#" onclick="setCountry('ve')">🇻🇪 فنزويلا</a></li>
+            <li><a href="#" onclick="setCountry('mx')">🇲🇽 المكسيك</a></li>
+            <li><a href="#" onclick="setCountry('us')">🇺🇸 الولايات المتحدة</a></li>
+            <li><a href="#" onclick="setCountry('ca')">🇨🇦 كندا</a></li>
+            <li><a href="#" onclick="setCountry('gb')">🇬🇧 المملكة المتحدة</a></li>
+            <li><a href="#" onclick="setCountry('fr')">🇫🇷 فرنسا</a></li>
+            <li><a href="#" onclick="setCountry('de')">🇩🇪 ألمانيا</a></li>
+            <li><a href="#" onclick="setCountry('it')">🇮🇹 إيطاليا</a></li>
+            <li><a href="#" onclick="setCountry('es')">🇪🇸 إسبانيا</a></li>
+            <li><a href="#" onclick="setCountry('pt')">🇵🇹 البرتغال</a></li>
+            <li><a href="#" onclick="setCountry('nl')">🇳🇱 هولندا</a></li>
+            <li><a href="#" onclick="setCountry('be')">🇧🇪 بلجيكا</a></li>
+            <li><a href="#" onclick="setCountry('ch')">🇨🇭 سويسرا</a></li>
+            <li><a href="#" onclick="setCountry('at')">🇦🇹 النمسا</a></li>
+            <li><a href="#" onclick="setCountry('se')">🇸🇪 السويد</a></li>
+            <li><a href="#" onclick="setCountry('no')">🇳🇴 النرويج</a></li>
+            <li><a href="#" onclick="setCountry('dk')">🇩🇰 الدنمارك</a></li>
+            <li><a href="#" onclick="setCountry('fi')">🇫🇮 فنلندا</a></li>
+            <li><a href="#" onclick="setCountry('pl')">🇵🇱 بولندا</a></li>
+            <li><a href="#" onclick="setCountry('cz')">🇨🇿 التشيك</a></li>
+            <li><a href="#" onclick="setCountry('hu')">🇭🇺 المجر</a></li>
+            <li><a href="#" onclick="setCountry('gr')">🇬🇷 اليونان</a></li>
+            <li><a href="#" onclick="setCountry('ru')">🇷🇺 روسيا</a></li>
+            <li><a href="#" onclick="setCountry('ua')">🇺🇦 أوكرانيا</a></li>
+            <li><a href="#" onclick="setCountry('cn')">🇨🇳 الصين</a></li>
+            <li><a href="#" onclick="setCountry('jp')">🇯🇵 اليابان</a></li>
+            <li><a href="#" onclick="setCountry('kr')">🇰🇷 كوريا الجنوبية</a></li>
+            <li><a href="#" onclick="setCountry('kp')">🇰🇵 كوريا الشمالية</a></li>
+            <li><a href="#" onclick="setCountry('au')">🇦🇺 أستراليا</a></li>
+            <li><a href="#" onclick="setCountry('nz')">🇳🇿 نيوزيلندا</a></li>
+            <li><a href="#" onclick="setCountry('za')">🇿🇦 جنوب أفريقيا</a></li>
+            <li><a href="#" onclick="setCountry('ng')">🇳🇬 نيجيريا</a></li>
+            <li><a href="#" onclick="setCountry('ke')">🇰🇪 كينيا</a></li>
+            <li><a href="#" onclick="setCountry('et')">🇪🇹 إثيوبيا</a></li>
+            <li><a href="#" onclick="setCountry('gh')">🇬🇭 غانا</a></li>
+            <li><a href="#" onclick="setCountry('ng')">🇳🇬 نيجيريا</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" id="lang-toggle">
+            <i class="fas fa-globe"></i> <span id="current-lang">العربية</span>
+          </a>
+          <ul class="dropdown-menu" id="lang-menu">
+            <li><a href="#" onclick="setLanguage('ar')">🇮🇶 العربية</a></li>
+            <li><a href="#" onclick="setLanguage('en')">🇬🇧 English</a></li>
+            <li><a href="#" onclick="setLanguage('ku')">🇹🇯 کوردی</a></li>
+          </ul>
+        </li>
+        {% if request.user.is_authenticated %}
+        <li><a href="/id/dashboard/">👤 حسابي</a></li>
+        <li><a href="/logout/">🚪 خروج</a></li>
+        {% else %}
+        <li><a href="/login/?t=20261025">🔑 دخول</a></li>
+        {% endif %}
+        <li><a href="/contact/">اتصل بنا</a></li>
+      </ul>
+    </div>
+  </nav>

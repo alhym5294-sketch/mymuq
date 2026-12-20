@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>💊 المكملات الغذائية</h1>
+        <p class="subtitle">عرض وإدارة المكملات الغذائية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">💊</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ supplements.count }}</div>
+                <div class="stat-label">إجمالي المكملات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>المستخدم</th>
+                    <th>النوع</th>
+                    <th>الجرعة</th>
+                    <th>التكرار</th>
+                    <th>وقت اليوم</th>
+                    <th>تاريخ البدء</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplement in supplements %}
+                <tr>
+                    <td>{{ supplement.name }}</td>
+                    <td>{{ supplement.user.get_full_name|default:supplement.user.username }}</td>
+                    <td>{{ supplement.type }}</td>
+                    <td>{{ supplement.dosage }}</td>
+                    <td>{{ supplement.frequency }}</td>
+                    <td>{{ supplement.time_of_day|default:"-" }}</td>
+                    <td>{{ supplement.start_date|date:"Y-m-d" }}</td>
+                    <td>{{ supplement.end_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if supplement.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if supplement.is_active %}نشط{% else %}غير نشط{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد مكملات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

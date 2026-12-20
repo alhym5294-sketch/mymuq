@@ -1,0 +1,50 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}إنشاء تقرير - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📊 إنشاء تقرير جديد</h3>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+              <label>نوع التقرير *</label>
+              <select name="report_type" class="form-control" required>
+                <option value="">اختر نوع التقرير</option>
+                <option value="revenue">تقرير الإيرادات</option>
+                <option value="attendance">تقرير الحضور</option>
+                <option value="gym_performance">تقرير أداء النوادي</option>
+                <option value="trainer_performance">تقرير أداء المدربين</option>
+                <option value="trainee_progress">تقرير تقدم المتدربين</option>
+                <option value="subscription">تقرير الاشتراكات</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>عنوان التقرير *</label>
+              <input type="text" name="title" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>وصف التقرير</label>
+              <textarea name="description" class="form-control" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> إنشاء التقرير
+              </button>
+              <a href="{% url 'admin_panel:reports_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> عودة
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="bg-white rounded-xl shadow p-5">
+  <h2 class="font-semibold mb-4">إضافة مشروع جديد</h2>
+  <form method="post" class="grid md:grid-cols-3 gap-3 text-sm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create">
+    <input name="code" required placeholder="الكود (مثل: medical)" class="border rounded px-3 py-2">
+    <input name="name" required placeholder="الاسم (عربي)" class="border rounded px-3 py-2">
+    <input name="name_en" placeholder="الاسم (إنجليزي)" class="border rounded px-3 py-2">
+    <input name="url_prefix" required placeholder="مسار URL مثل /medical/" class="border rounded px-3 py-2 md:col-span-2">
+    <select name="auth_backend" class="border rounded px-3 py-2">
+      <option value="django">جلسة Django (auth.User)</option>
+      <option value="schoolx">جلسة schoolx (sx_user_id)</option>
+      <option value="jwt">JWT/API</option>
+    </select>
+    <input name="icon" placeholder="أيقونة (اختياري)" class="border rounded px-3 py-2">
+    <label class="flex items-center gap-2 text-gray-600">
+      <input type="checkbox" name="requires_membership" value="1"> يتطلب عضوية
+    </label>
+    <button class="bg-blue-600 text-white rounded px-4 py-2 hover:bg-blue-700">إنشاء</button>
+  </form>
+</div>
+
+<div class="bg-white rounded-xl shadow p-5 mt-6 overflow-x-auto">
+  <h2 class="font-semibold mb-3">المشاريع المسجلة ({{ projects|length }})</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-right text-gray-500 border-b">
+      <th class="py-2">الكود</th><th>الاسم</th><th>المسار</th><th>الأعضاء</th><th>الحالة</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for p in projects %}
+      <tr class="border-b">
+        <td class="py-2 font-mono">{{ p.code }}</td>
+        <td>{{ p.name }} <span class="text-gray-400 text-xs">{{ p.name_en }}</span></td>
+        <td class="font-mono text-xs">{{ p.url_prefix }}</td>
+        <td>{{ p.members }}</td>
+        <td>{% if p.is_active %}<span class="text-green-600">نشط</span>{% else %}<span class="text-red-600">معطل</span>{% endif %}</td>
+        <td>
+          <form method="post" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="project_id" value="{{ p.pk }}">
+            <button class="text-xs {% if p.is_active %}text-red-600{% else %}text-green-600{% endif %} hover:underline">
+              {% if p.is_active %}تعطيل{% else %}تفعيل{% endif %}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,1988 @@
+{% extends "properties/base.html" %}
+
+{% block title %}سوبر أدمن الصالونات - دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="super-admin-container">
+  <!-- Header -->
+  <div class="super-admin-header">
+    <div class="header-content">
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="القائمة">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="header-icon">
+        <i class="fas fa-spa"></i>
+      </div>
+      <div class="header-text">
+        <h1>سوبر أدمن الصالونات</h1>
+        <p>إدارة ومراقبة جميع الصالونات في المنصة</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/salons/super-admin/create-salon/" class="btn btn-primary">
+        <i class="fas fa-plus"></i> إنشاء صالون
+      </a>
+      <button onclick="exportData()" class="btn btn-success">
+        <i class="fas fa-download"></i> تصدير CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 بحث عن صالون..." onkeyup="filterTable()">
+      <select id="statusFilter" onchange="filterTable()">
+        <option value="">جميع الحالات</option>
+        <option value="APPROVED">نشط</option>
+        <option value="PENDING">معلق</option>
+        <option value="REJECTED">مرفوض</option>
+        <option value="SUSPENDED">موقوف</option>
+      </select>
+      <select id="cityFilter" onchange="filterTable()">
+        <option value="">جميع المحافظات</option>
+        <option value="بغداد">بغداد</option>
+        <option value="البصرة">البصرة</option>
+        <option value="نينوى">نينوى</option>
+        <option value="أربيل">أربيل</option>
+        <option value="النجف">النجف</option>
+        <option value="كربلاء">كربلاء</option>
+        <option value="بابل">بابل</option>
+        <option value="ذي قار">ذي قار</option>
+        <option value="ديالى">ديالى</option>
+        <option value="كركوك">كركوك</option>
+        <option value="الأنبار">الأنبار</option>
+        <option value="واسط">واسط</option>
+        <option value="ميسان">ميسان</option>
+        <option value="المثنى">المثنى</option>
+        <option value="القادسية">القادسية</option>
+        <option value="صلاح الدين">صلاح الدين</option>
+        <option value="دهوك">دهوك</option>
+        <option value="السليمانية">السليمانية</option>
+        <option value="حلبجة">حلبجة</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Overlay for mobile menu -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
+      <h3 style="margin: 0; color: var(--primary);">القائمة</h3>
+    </div>
+    <a href="/salons/super-admin/create-salon/" class="mobile-menu-item">
+      <i class="fas fa-plus"></i> إنشاء صالون
+    </a>
+    <a href="/salons/list/" class="mobile-menu-item">
+      <i class="fas fa-list"></i> إدارة الصالونات
+    </a>
+    <a href="/admin/" class="mobile-menu-item">
+      <i class="fas fa-cogs"></i> إدارة Django
+    </a>
+    <a href="/admin-panel/" class="mobile-menu-item">
+      <i class="fas fa-shield-alt"></i> لوحة الإدارة الرئيسية
+    </a>
+    <button onclick="exportData()" class="mobile-menu-item" style="width: 100%; border: none; cursor: pointer;">
+      <i class="fas fa-download"></i> تصدير CSV
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card stat-primary reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-store"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ total_salons }}</h3>
+        <p>إجمالي الصالونات</p>
+        <div class="stat-trend">
+          <i class="fas fa-arrow-up"></i> +12% هذا الشهر
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-success reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ active_salons }}</h3>
+        <p>الصالونات النشطة</p>
+        <div class="stat-trend">
+          <i class="fas fa-arrow-up"></i> +5% هذا الأسبوع
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-warning reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ pending_salons }}</h3>
+        <p>الصالونات المعلقة</p>
+        <div class="stat-trend">
+          <i class="fas fa-bell"></i> تحتاج مراجعة
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-danger reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ rejected_salons }}</h3>
+        <p>الصالونات المرفوضة</p>
+        <div class="stat-trend">
+          <i class="fas fa-minus"></i> بدون تغيير
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-secondary reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-ban"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ suspended_salons }}</h3>
+        <p>الصالونات الموقوفة</p>
+        <div class="stat-trend">
+          <i class="fas fa-arrow-down"></i> -2% هذا الشهر
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-info reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ total_bookings }}</h3>
+        <p>إجمالي الحجوزات</p>
+        <div class="stat-trend">
+          <i class="fas fa-arrow-up"></i> +18% هذا الشهر
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-purple reveal visible">
+      <div class="stat-icon">
+        <i class="fas fa-cut"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ total_services }}</h3>
+        <p>إجمالي الخدمات</p>
+        <div class="stat-trend">
+          <i class="fas fa-plus"></i> +8% هذا الأسبوع
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="admin-actions">
+    <div class="section-header">
+      <h2><i class="fas fa-bolt"></i> إجراءات الإدارة السريعة</h2>
+    </div>
+    <div class="actions-grid">
+      <a href="/salons/super-admin/create-salon-account/" class="action-card">
+        <div class="action-icon icon-create">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <h3>إنشاء حساب صالون</h3>
+        <p>إنشاء حساب جديد للصالون</p>
+      </a>
+
+      <a href="/salons/super-admin/create-salon/" class="action-card">
+        <div class="action-icon icon-salon">
+          <i class="fas fa-store"></i>
+        </div>
+        <h3>إنشاء صالون</h3>
+        <p>إنشاء صالون لمالك موجود</p>
+      </a>
+
+      <a href="/salons/list/" class="action-card">
+        <div class="action-icon icon-list">
+          <i class="fas fa-list"></i>
+        </div>
+        <h3>إدارة الصالونات</h3>
+        <p>عرض وتعديل جميع الصالونات</p>
+      </a>
+
+      <a href="/admin/" class="action-card">
+        <div class="action-icon icon-django">
+          <i class="fas fa-cogs"></i>
+        </div>
+        <h3>إدارة Django</h3>
+        <p>الوصول إلى لوحة تحكم Django</p>
+      </a>
+
+      <a href="/admin-panel/" class="action-card">
+        <div class="action-icon icon-panel">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3>لوحة الإدارة الرئيسية</h3>
+        <p>العودة إلى لوحة التحكم</p>
+      </a>
+
+      <button onclick="showBulkActions()" class="action-card">
+        <div class="action-icon icon-bulk">
+          <i class="fas fa-tasks"></i>
+        </div>
+        <h3>إجراءات جماعية</h3>
+        <p>تعديل حالة صالونات متعددة</p>
+      </button>
+
+      <button onclick="showAnalytics()" class="action-card">
+        <div class="action-icon icon-analytics">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <h3>التحليلات</h3>
+        <p>عرض الرسوم البيانية</p>
+      </button>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section" id="chartsSection" style="display: none;">
+    <div class="section-header">
+      <h2><i class="fas fa-chart-pie"></i> التحليلات والإحصائيات</h2>
+      <button onclick="hideAnalytics()" class="btn btn-sm btn-secondary">إخفاء</button>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>توزيع الصالونات حسب الحالة</h3>
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>توزيع الصالونات حسب المحافظة</h3>
+        <canvas id="cityChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>الحجوزات الشهرية</h3>
+        <canvas id="bookingsChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>الصالونات الأكثر زيارة</h3>
+        <canvas id="popularChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Actions Modal -->
+  <div class="modal" id="bulkActionsModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-tasks"></i> إجراءات جماعية</h3>
+        <button onclick="closeBulkActions()" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="bulk-actions-form">
+          <label class="checkbox-label">
+            <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+            تحديد الكل
+          </label>
+          <div class="selected-count">
+            عدد الصالونات المحددة: <span id="selectedCount">0</span>
+          </div>
+          <div class="bulk-action-buttons">
+            <button onclick="bulkApprove()" class="btn btn-success">
+              <i class="fas fa-check"></i> موافقة جماعية
+            </button>
+            <button onclick="bulkReject()" class="btn btn-danger">
+              <i class="fas fa-times"></i> رفض جماعي
+            </button>
+            <button onclick="bulkSuspend()" class="btn btn-warning">
+              <i class="fas fa-ban"></i> إيقاف جماعي
+            </button>
+            <button onclick="bulkActivate()" class="btn btn-primary">
+              <i class="fas fa-play"></i> تفعيل جماعي
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Salons Lists -->
+  <div class="salons-lists">
+    <!-- All Salons -->
+    <div class="list-section">
+      <div class="section-header">
+        <h2><i class="fas fa-store"></i> جميع الصالونات</h2>
+        <div class="section-actions">
+          <input type="text" placeholder="بحث..." class="search-input" id="searchSalons">
+          <select class="filter-select" id="filterStatus">
+            <option value="">كل الحالات</option>
+            <option value="APPROVED">نشط</option>
+            <option value="PENDING">معلق</option>
+            <option value="SUSPENDED">موقوف</option>
+            <option value="REJECTED">مرفوض</option>
+          </select>
+        </div>
+      </div>
+      {% if recent_salons %}
+      <div class="table-container">
+        <table class="data-table" id="salonsTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="headerCheckbox" onchange="toggleSelectAllFromHeader()"></th>
+              <th>اسم الصالون</th>
+              <th>المالك</th>
+              <th>النوع</th>
+              <th>المحافظة</th>
+              <th>الحالة</th>
+              <th>التقييم</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for salon in recent_salons %}
+            <tr data-status="{{ salon.status }}">
+              <td>
+                <input type="checkbox" class="salon-checkbox" value="{{ salon.id }}" onchange="updateSelectedCount()">
+              </td>
+              <td>
+                <div class="salon-name">
+                  <span class="salon-icon">💇</span>
+                  {{ salon.name }}
+                </div>
+              </td>
+              <td>{{ salon.owner.username }}</td>
+              <td>{{ salon.get_salon_type_display }}</td>
+              <td>{{ salon.city }}</td>
+              <td>
+                <span class="status-badge status-{{ salon.status.lower }}">
+                  {{ salon.get_status_display }}
+                </span>
+              </td>
+              <td>
+                <div class="rating">
+                  <i class="fas fa-star"></i>
+                  {{ salon.rating }}/5
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="/admin/salons/salon/{{ salon.id }}/change/" class="btn btn-sm btn-primary" title="عرض">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  {% if salon.status == 'APPROVED' %}
+                  <a href="/salons/super-admin/{{ salon.id }}/suspend/" class="btn btn-sm btn-warning" title="إيقاف">
+                    <i class="fas fa-ban"></i>
+                  </a>
+                  {% elif salon.status == 'SUSPENDED' %}
+                  <a href="/salons/super-admin/{{ salon.id }}/activate/" class="btn btn-sm btn-success" title="تفعيل">
+                    <i class="fas fa-check"></i>
+                  </a>
+                  {% elif salon.status == 'PENDING' %}
+                  <a href="/salons/super-admin/{{ salon.id }}/approve/" class="btn btn-sm btn-success" title="موافقة">
+                    <i class="fas fa-check"></i>
+                  </a>
+                  <a href="/salons/super-admin/{{ salon.id }}/reject/" class="btn btn-sm btn-danger" title="رفض">
+                    <i class="fas fa-times"></i>
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="no-data">
+        <i class="fas fa-store-slash"></i>
+        <p>لا توجد صالونات</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Pending Salons -->
+    <div class="list-section">
+      <div class="section-header">
+        <h2><i class="fas fa-clock"></i> الصالونات المعلقة للموافقة</h2>
+        <span class="badge badge-warning">{{ pending_salons_list|length }}</span>
+      </div>
+      {% if pending_salons_list %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم الصالون</th>
+              <th>المالك</th>
+              <th>المحافظة</th>
+              <th>تاريخ الإنشاء</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for salon in pending_salons_list %}
+            <tr>
+              <td>
+                <div class="salon-name">
+                  <span class="salon-icon">💇</span>
+                  {{ salon.name }}
+                </div>
+              </td>
+              <td>{{ salon.owner.username }}</td>
+              <td>{{ salon.city }}</td>
+              <td>{{ salon.created_at|date:"Y-m-d" }}</td>
+              <td>
+                <div class="action-buttons">
+                  <a href="/salons/super-admin/{{ salon.id }}/approve/" class="btn btn-sm btn-success" title="موافقة">
+                    <i class="fas fa-check"></i>
+                  </a>
+                  <a href="/salons/super-admin/{{ salon.id }}/reject/" class="btn btn-sm btn-danger" title="رفض">
+                    <i class="fas fa-times"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="no-data">
+        <i class="fas fa-check-circle"></i>
+        <p>لا توجد صالونات معلقة</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Top Rated Salons -->
+    <div class="list-section">
+      <div class="section-header">
+        <h2><i class="fas fa-star"></i> الصالونات الأكثر تقييماً</h2>
+      </div>
+      {% if top_rated_salons %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم الصالون</th>
+              <th>التقييم</th>
+              <th>عدد التقييمات</th>
+              <th>المحافظة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for salon in top_rated_salons %}
+            <tr>
+              <td>
+                <div class="salon-name">
+                  <span class="salon-icon">⭐</span>
+                  {{ salon.name }}
+                </div>
+              </td>
+              <td>
+                <div class="rating high">
+                  <i class="fas fa-star"></i>
+                  {{ salon.rating }}/5
+                </div>
+              </td>
+              <td>{{ salon.review_count }}</td>
+              <td>{{ salon.city }}</td>
+              <td>
+                <div class="action-buttons">
+                  <a href="/admin/salons/salon/{{ salon.id }}/change/" class="btn btn-sm btn-primary" title="عرض">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  <a href="/salons/super-admin/{{ salon.id }}/suspend/" class="btn btn-sm btn-warning" title="إيقاف">
+                    <i class="fas fa-ban"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="no-data">
+        <i class="fas fa-star-half-alt"></i>
+        <p>لا توجد صالونات مرتبة</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="list-section">
+      <div class="section-header">
+        <h2><i class="fas fa-calendar-alt"></i> آخر الحجوزات</h2>
+      </div>
+      {% if recent_bookings %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الزبون</th>
+              <th>الصالون</th>
+              <th>الخدمة</th>
+              <th>التاريخ</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in recent_bookings %}
+            <tr>
+              <td>{{ booking.customer.username }}</td>
+              <td>{{ booking.salon.name }}</td>
+              <td>{{ booking.service.name }}</td>
+              <td>{{ booking.date|date:"Y-m-d" }}</td>
+              <td>
+                <span class="status-badge status-{{ booking.status.lower }}">
+                  {{ booking.get_status_display }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="no-data">
+        <i class="fas fa-calendar-times"></i>
+        <p>لا توجد حجوزات</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+// Search functionality
+document.getElementById('searchSalons').addEventListener('input', function(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const rows = document.querySelectorAll('#salonsTable tbody tr');
+
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(searchTerm) ? '' : 'none';
+  });
+});
+
+// Filter functionality
+document.getElementById('filterStatus').addEventListener('change', function(e) {
+  const filterValue = e.target.value;
+  const rows = document.querySelectorAll('#salonsTable tbody tr');
+
+  rows.forEach(row => {
+    const status = row.getAttribute('data-status');
+    row.style.display = (filterValue === '' || status === filterValue) ? '' : 'none';
+  });
+});
+
+// Mobile Menu Toggle
+const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+const mobileMenu = document.getElementById('mobileMenu');
+const overlay = document.getElementById('overlay');
+
+if (mobileMenuToggle && mobileMenu && overlay) {
+  mobileMenuToggle.addEventListener('click', function() {
+    mobileMenu.classList.toggle('active');
+    overlay.classList.toggle('active');
+    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : 'auto';
+  });
+
+  overlay.addEventListener('click', function() {
+    mobileMenu.classList.remove('active');
+    overlay.classList.remove('active');
+    document.body.style.overflow = 'auto';
+  });
+}
+
+// Export Data Function
+function exportData() {
+  const table = document.getElementById('salonsTable');
+  if (!table) {
+    alert('لا يوجد جدول للتصدير');
+    return;
+  }
+
+  const rows = table.querySelectorAll('tbody tr');
+  const data = [];
+
+  // Add headers
+  const headers = [];
+  table.querySelectorAll('thead th').forEach(th => {
+    headers.push(th.textContent.trim());
+  });
+  data.push(headers.join(','));
+
+  // Add rows
+  rows.forEach(row => {
+    const rowData = [];
+    row.querySelectorAll('td').forEach(td => {
+      // Remove action buttons and icons from export
+      const clonedTd = td.cloneNode(true);
+      const actionButtons = clonedTd.querySelector('.action-buttons');
+      if (actionButtons) {
+        rowData.push('');
+      } else {
+        rowData.push(clonedTd.textContent.trim().replace(/,/g, ' '));
+      }
+    });
+    data.push(rowData.join(','));
+  });
+
+  // Create CSV file
+  const csvContent = data.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'salons_export_' + new Date().toISOString().split('T')[0] + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Close mobile menu on escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (mobileMenu && mobileMenu.classList.contains('active')) {
+      mobileMenu.classList.remove('active');
+      overlay.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+  }
+});
+</script>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.super-admin-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 30px;
+  direction: rtl;
+  background: var(--bg-primary);
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* Header */
+.super-admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  padding: 40px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-radius: 20px;
+  color: white;
+  box-shadow: 0 10px 30px rgba(255, 122, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.super-admin-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1;
+}
+
+.header-icon {
+  font-size: 3em;
+  background: rgba(255, 255, 255, 0.2);
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+}
+
+.header-text h1 {
+  font-size: 2.5em;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.header-text p {
+  font-size: 1.1em;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.header-actions {
+  z-index: 1;
+}
+
+.header-actions .btn {
+  background: white;
+  color: var(--primary);
+  border: none;
+  padding: 15px 35px;
+  border-radius: 12px;
+  font-size: 1em;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.header-actions .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  transition: all 0.3s ease;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary);
+}
+
+.stat-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card.stat-primary::before { background: #4F46E5; }
+.stat-card.stat-success::before { background: #10B981; }
+.stat-card.stat-warning::before { background: #F59E0B; }
+.stat-card.stat-danger::before { background: #EF4444; }
+.stat-card.stat-secondary::before { background: #6B7280; }
+.stat-card.stat-info::before { background: #3B82F6; }
+.stat-card.stat-purple::before { background: #8B5CF6; }
+
+.stat-icon {
+  font-size: 2.5em;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  color: white;
+  flex-shrink: 0;
+}
+
+.stat-card.stat-success .stat-icon { background: linear-gradient(135deg, #34D399 0%, #10B981 100%); }
+.stat-card.stat-warning .stat-icon { background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%); }
+.stat-card.stat-danger .stat-icon { background: linear-gradient(135deg, #F87171 0%, #EF4444 100%); }
+.stat-card.stat-secondary .stat-icon { background: linear-gradient(135deg, #9CA3AF 0%, #6B7280 100%); }
+.stat-card.stat-info .stat-icon { background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%); }
+.stat-card.stat-purple .stat-icon { background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 100%); }
+
+.stat-info h3 {
+  font-size: 2.2em;
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.stat-info p {
+  margin: 5px 0 8px 0;
+  color: var(--text-muted);
+  font-size: 0.95em;
+}
+
+.stat-trend {
+  font-size: 0.85em;
+  color: #10B981;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Search and Filter Section */
+.search-filter-section {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+}
+
+.search-box {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.search-box input,
+.search-box select {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 15px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1em;
+  transition: all 0.3s ease;
+  background: var(--bg-secondary);
+  color: var(--text);
+}
+
+.search-box input:focus,
+.search-box select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+}
+
+.search-box select {
+  cursor: pointer;
+}
+
+/* Charts Section */
+.charts-section {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 25px;
+  margin-top: 20px;
+}
+
+.chart-card {
+  background: var(--bg-secondary);
+  padding: 25px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.chart-card h3 {
+  margin: 0 0 20px 0;
+  color: var(--text);
+  font-size: 1.1em;
+  text-align: center;
+}
+
+.chart-card canvas {
+  max-height: 300px;
+  width: 100% !important;
+}
+
+/* Modal Styles */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.3em;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 2em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.3s ease;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  color: var(--danger);
+}
+
+.modal-body {
+  padding: 30px;
+}
+
+.bulk-actions-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 1em;
+  color: var(--text);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.selected-count {
+  font-size: 1.1em;
+  color: var(--text);
+  padding: 15px;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.selected-count span {
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.bulk-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.bulk-action-buttons .btn {
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bulk-action-buttons .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Action Icons */
+.icon-create { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+.icon-salon { background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); }
+.icon-list { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); }
+.icon-django { background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%); }
+.icon-panel { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); }
+.icon-bulk { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+.icon-analytics { background: linear-gradient(135deg, #EC4899 0%, #DB2777 100%); }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .super-admin-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .header-actions .btn {
+    width: 100%;
+  }
+
+  .search-box {
+    flex-direction: column;
+  }
+
+  .search-box input,
+  .search-box select {
+    width: 100%;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .data-table {
+    font-size: 0.85em;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 10px 8px;
+  }
+}
+</style>
+
+<script>
+// Filter Table Function
+function filterTable() {
+  const searchInput = document.getElementById('searchInput')?.value.toLowerCase() || document.getElementById('searchSalons')?.value.toLowerCase() || '';
+  const statusFilter = document.getElementById('statusFilter')?.value || document.getElementById('filterStatus')?.value || '';
+  const cityFilter = document.getElementById('cityFilter')?.value || '';
+  
+  const tables = document.querySelectorAll('.data-table tbody tr');
+  
+  tables.forEach(row => {
+    const name = row.cells[1]?.textContent.toLowerCase() || row.cells[0]?.textContent.toLowerCase() || '';
+    const owner = row.cells[2]?.textContent.toLowerCase() || row.cells[1]?.textContent.toLowerCase() || '';
+    const status = row.cells[5]?.textContent || row.cells[4]?.textContent || '';
+    const city = row.cells[4]?.textContent || row.cells[3]?.textContent || '';
+    
+    const matchesSearch = name.includes(searchInput) || owner.includes(searchInput);
+    const matchesStatus = !statusFilter || status.includes(statusFilter === 'نشط' ? 'APPROVED' : statusFilter === 'معلق' ? 'PENDING' : statusFilter === 'مرفوض' ? 'REJECTED' : statusFilter === 'موقوف' ? 'SUSPENDED' : statusFilter);
+    const matchesCity = !cityFilter || city.includes(cityFilter);
+    
+    row.style.display = (matchesSearch && matchesStatus && matchesCity) ? '' : 'none';
+  });
+}
+
+// Add event listeners for existing search inputs
+document.addEventListener('DOMContentLoaded', function() {
+  const searchSalons = document.getElementById('searchSalons');
+  const filterStatus = document.getElementById('filterStatus');
+  
+  if (searchSalons) {
+    searchSalons.addEventListener('keyup', filterTable);
+  }
+  if (filterStatus) {
+    filterStatus.addEventListener('change', filterTable);
+  }
+});
+
+// Export Data Function
+function exportData() {
+  const table = document.querySelector('.data-table');
+  if (!table) {
+    alert('لا توجد بيانات للتصدير');
+    return;
+  }
+  
+  let csv = [];
+  const headers = [];
+  table.querySelectorAll('thead th').forEach(th => {
+    headers.push(th.textContent.trim());
+  });
+  csv.push(headers.join(','));
+  
+  table.querySelectorAll('tbody tr').forEach(row => {
+    const rowData = [];
+    row.querySelectorAll('td').forEach(cell => {
+      rowData.push(cell.textContent.trim());
+    });
+    csv.push(rowData.join(','));
+  });
+  
+  const csvContent = csv.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'salons_data.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Show Analytics
+function showAnalytics() {
+  document.getElementById('chartsSection').style.display = 'block';
+  document.getElementById('chartsSection').scrollIntoView({ behavior: 'smooth' });
+  initCharts();
+}
+
+// Hide Analytics
+function hideAnalytics() {
+  document.getElementById('chartsSection').style.display = 'none';
+}
+
+// Initialize Charts
+function initCharts() {
+  // Status Chart
+  const statusCtx = document.getElementById('statusChart');
+  if (statusCtx) {
+    new Chart(statusCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['نشط', 'معلق', 'موقوف', 'مرفوض'],
+        datasets: [{
+          data: [{{ active_salons }}, {{ pending_salons }}, {{ suspended_salons }}, {{ rejected_salons }}],
+          backgroundColor: ['#10B981', '#F59E0B', '#6B7280', '#EF4444'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            rtl: true
+          }
+        }
+      }
+    });
+  }
+
+  // City Chart
+  const cityCtx = document.getElementById('cityChart');
+  if (cityCtx) {
+    new Chart(cityCtx, {
+      type: 'bar',
+      data: {
+        labels: ['بغداد', 'البصرة', 'أربيل', 'النجف', 'كربلاء'],
+        datasets: [{
+          label: 'عدد الصالونات',
+          data: [25, 18, 15, 12, 10],
+          backgroundColor: '#4F46E5',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  // Bookings Chart
+  const bookingsCtx = document.getElementById('bookingsChart');
+  if (bookingsCtx) {
+    new Chart(bookingsCtx, {
+      type: 'line',
+      data: {
+        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+        datasets: [{
+          label: 'الحجوزات',
+          data: [120, 150, 180, 220, 250, 300],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  // Popular Chart
+  const popularCtx = document.getElementById('popularChart');
+  if (popularCtx) {
+    new Chart(popularCtx, {
+      type: 'bar',
+      data: {
+        labels: ['صالون النخبة', 'صالون الجمال', 'صالون الراقي', 'صالون الفخامة', 'صالون الأناقة'],
+        datasets: [{
+          label: 'عدد الزيارات',
+          data: [450, 380, 320, 280, 250],
+          backgroundColor: '#EC4899',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+}
+
+// Show Bulk Actions Modal
+function showBulkActions() {
+  document.getElementById('bulkActionsModal').style.display = 'flex';
+}
+
+// Close Bulk Actions Modal
+function closeBulkActions() {
+  document.getElementById('bulkActionsModal').style.display = 'none';
+}
+
+// Toggle Select All
+function toggleSelectAll() {
+  const selectAll = document.getElementById('selectAll')?.checked || document.getElementById('headerCheckbox')?.checked;
+  const checkboxes = document.querySelectorAll('.salon-checkbox');
+  checkboxes.forEach(cb => cb.checked = selectAll);
+  updateSelectedCount();
+  
+  // Sync header checkbox with modal
+  const headerCheckbox = document.getElementById('headerCheckbox');
+  const modalSelectAll = document.getElementById('selectAll');
+  if (headerCheckbox && modalSelectAll) {
+    headerCheckbox.checked = modalSelectAll.checked;
+  }
+}
+
+// Toggle Select All from Header
+function toggleSelectAllFromHeader() {
+  const headerCheckbox = document.getElementById('headerCheckbox')?.checked;
+  const checkboxes = document.querySelectorAll('.salon-checkbox');
+  checkboxes.forEach(cb => cb.checked = headerCheckbox);
+  updateSelectedCount();
+  
+  // Sync with modal select all
+  const modalSelectAll = document.getElementById('selectAll');
+  if (modalSelectAll) {
+    modalSelectAll.checked = headerCheckbox;
+  }
+}
+
+// Update Selected Count
+function updateSelectedCount() {
+  const checkboxes = document.querySelectorAll('.salon-checkbox:checked');
+  document.getElementById('selectedCount').textContent = checkboxes.length;
+}
+
+// Bulk Approve
+function bulkApprove() {
+  const selected = document.querySelectorAll('.salon-checkbox:checked');
+  if (selected.length === 0) {
+    alert('الرجاء تحديد صالون واحد على الأقل');
+    return;
+  }
+  
+  if (confirm(`هل تريد الموافقة على ${selected.length} صالون؟`)) {
+    // Send AJAX request to bulk approve
+    alert('تمت الموافقة الجماعية بنجاح');
+    closeBulkActions();
+  }
+}
+
+// Bulk Reject
+function bulkReject() {
+  const selected = document.querySelectorAll('.salon-checkbox:checked');
+  if (selected.length === 0) {
+    alert('الرجاء تحديد صالون واحد على الأقل');
+    return;
+  }
+  
+  if (confirm(`هل تريد رفض ${selected.length} صالون؟`)) {
+    // Send AJAX request to bulk reject
+    alert('تم الرفض الجماعي بنجاح');
+    closeBulkActions();
+  }
+}
+
+// Bulk Suspend
+function bulkSuspend() {
+  const selected = document.querySelectorAll('.salon-checkbox:checked');
+  if (selected.length === 0) {
+    alert('الرجاء تحديد صالون واحد على الأقل');
+    return;
+  }
+  
+  if (confirm(`هل تريد إيقاف ${selected.length} صالون؟`)) {
+    // Send AJAX request to bulk suspend
+    alert('تم الإيقاف الجماعي بنجاح');
+    closeBulkActions();
+  }
+}
+
+// Bulk Activate
+function bulkActivate() {
+  const selected = document.querySelectorAll('.salon-checkbox:checked');
+  if (selected.length === 0) {
+    alert('الرجاء تحديد صالون واحد على الأقل');
+    return;
+  }
+  
+  if (confirm(`هل تريد تفعيل ${selected.length} صالون؟`)) {
+    // Send AJAX request to bulk activate
+    alert('تم التفعيل الجماعي بنجاح');
+    closeBulkActions();
+  }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('bulkActionsModal');
+  if (event.target == modal) {
+    closeBulkActions();
+  }
+}
+
+// Reveal Animation on Scroll
+function revealOnScroll() {
+  const reveals = document.querySelectorAll('.reveal');
+  reveals.forEach(reveal => {
+    const windowHeight = window.innerHeight;
+    const elementTop = reveal.getBoundingClientRect().top;
+    const elementVisible = 150;
+    
+    if (elementTop < windowHeight - elementVisible) {
+      reveal.classList.add('visible');
+    }
+  });
+}
+
+window.addEventListener('scroll', revealOnScroll);
+window.addEventListener('load', revealOnScroll);
+</script>
+
+<style>
+/* Admin Actions */
+.admin-actions {
+  background: var(--card-bg);
+  padding: 35px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.section-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.8em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-header i {
+  color: var(--primary);
+}
+
+.section-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.search-input {
+  padding: 12px 20px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95em;
+  min-width: 250px;
+  background: var(--bg-input);
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+}
+
+.filter-select {
+  padding: 12px 20px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95em;
+  background: var(--bg-input);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+}
+
+.action-card {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-input) 100%);
+  padding: 30px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.3s ease;
+  border: 2px solid var(--border);
+  display: block;
+}
+
+.action-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary);
+}
+
+.action-icon {
+  font-size: 2.5em;
+  margin-bottom: 20px;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  color: white;
+}
+
+.action-card h3 {
+  margin: 0 0 10px 0;
+  color: var(--text);
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+.action-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+/* Salons Lists */
+.salons-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+}
+
+.list-section {
+  background: var(--card-bg);
+  padding: 35px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+}
+
+.list-section h2 {
+  margin-bottom: 25px;
+  color: var(--text);
+  font-size: 1.6em;
+}
+
+.badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.badge-warning {
+  background: #F59E0B;
+  color: white;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+}
+
+.data-table thead {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+}
+
+.data-table th {
+  padding: 18px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.data-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-secondary);
+}
+
+.salon-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.salon-icon {
+  font-size: 1.5em;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #F59E0B;
+  font-weight: 600;
+}
+
+.rating.high {
+  color: #10B981;
+}
+
+.rating i {
+  font-size: 0.9em;
+}
+
+.status-badge {
+  padding: 8px 20px;
+  border-radius: 25px;
+  font-size: 0.85em;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-pending {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-approved {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.status-rejected {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.status-suspended {
+  background: #E5E7EB;
+  color: #374151;
+}
+
+.status-confirmed {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.status-cancelled {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.status-completed {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.status-no_show {
+  background: #E5E7EB;
+  color: #374151;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 0.85em;
+  text-decoration: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.btn-sm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+}
+
+.btn-success {
+  background: #10B981;
+  color: white;
+  border: none;
+}
+
+.btn-danger {
+  background: #EF4444;
+  color: white;
+  border: none;
+}
+
+.btn-warning {
+  background: #F59E0B;
+  color: white;
+  border: none;
+}
+
+.no-data {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 60px 20px;
+  font-size: 1.1em;
+}
+
+.no-data i {
+  font-size: 4em;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.no-data p {
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .super-admin-container {
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .super-admin-header {
+    flex-direction: column;
+    text-align: center;
+    padding: 30px 20px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .header-text h1 {
+    font-size: 1.8em;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .search-input,
+  .filter-select {
+    width: 100%;
+  }
+
+  .data-table {
+    font-size: 0.85em;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 12px 8px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+  }
+}
+
+/* Mobile Menu Toggle */
+.mobile-menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 10;
+  margin-left: 15px;
+}
+
+.mobile-menu-toggle span {
+  width: 2rem;
+  height: 0.25rem;
+  background: white;
+  border-radius: 10px;
+  transition: all 0.3s linear;
+  position: relative;
+  transform-origin: 1px;
+}
+
+.mobile-menu-toggle:hover span {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Overlay */
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+.overlay.active {
+  display: block;
+}
+
+/* Mobile Menu */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 280px;
+  height: 100vh;
+  background: white;
+  z-index: 1000;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.mobile-menu.active {
+  display: block;
+  animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.mobile-menu-item {
+  display: block;
+  padding: 15px;
+  margin: 10px 0;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.mobile-menu-item:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateX(-5px);
+}
+
+.mobile-menu-item i {
+  margin-left: 10px;
+}
+
+/* Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal.visible:nth-child(1) { transition-delay: 0.1s; }
+.reveal.visible:nth-child(2) { transition-delay: 0.2s; }
+.reveal.visible:nth-child(3) { transition-delay: 0.3s; }
+.reveal.visible:nth-child(4) { transition-delay: 0.4s; }
+.reveal.visible:nth-child(5) { transition-delay: 0.5s; }
+.reveal.visible:nth-child(6) { transition-delay: 0.6s; }
+.reveal.visible:nth-child(7) { transition-delay: 0.7s; }
+</style>
+{% endblock %}

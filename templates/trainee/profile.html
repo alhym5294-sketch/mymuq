@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}الملف الشخصي - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-user"></i> الملف الشخصي</h2>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="width: 100px; height: 100px; background: rgba(255, 255, 255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-user" style="font-size: 3rem; color: #e8e8e8;"></i>
+            </div>
+            <h3>{{ profile.user.full_name|default:profile.user.username }}</h3>
+            <p style="color: #888;">@{{ profile.user.username }}</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div style="padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #f0f0f0;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div>
+                    <label style="color: #a0a0a0; font-size: 0.9rem;">العمر</label>
+                    <input type="number" name="age" min="10" max="90" class="form-control" value="{{ profile.age|default_if_none:'' }}">
+                </div>
+                <div>
+                    <label style="color: #a0a0a0; font-size: 0.9rem;">الوزن (كجم)</label>
+                    <input type="number" step="0.1" min="20" max="300" name="weight" class="form-control" value="{{ profile.weight|default_if_none:'' }}">
+                </div>
+                <div>
+                    <label style="color: #a0a0a0; font-size: 0.9rem;">الطول (سم)</label>
+                    <input type="number" step="0.1" min="100" max="250" name="height" class="form-control" value="{{ profile.height|default_if_none:'' }}">
+                </div>
+                <div style="display: flex; align-items: center;">
+                    {% if bmi %}
+                    <div style="text-align: center; width: 100%; padding: 8px; background: rgba(255,255,255,0.08); border-radius: 8px;">
+                        <strong style="color: #f0f0f0;">BMI: {{ bmi }}</strong>
+                        <span style="color: #a0a0a0; font-size: 0.85rem;"> — {{ bmi_category }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <label style="color: #a0a0a0; font-size: 0.9rem;">الهدف التدريبي</label>
+                <textarea name="goal" rows="2" class="form-control" placeholder="مثال: زيادة الكتلة العضلية، خسارة الوزن...">{{ profile.goal }}</textarea>
+            </div>
+            <div style="margin-top: 15px;">
+                <label style="color: #a0a0a0; font-size: 0.9rem;">ملاحظات صحية</label>
+                <textarea name="health_notes" rows="2" class="form-control" placeholder="إصابات، أمراض، أدوية — يراها مدربك فقط">{{ profile.health_notes }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 20px; width: 100%; border-radius: 999px;">
+                <i class="fas fa-save"></i> حفظ التعديلات
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

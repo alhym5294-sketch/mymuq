@@ -1,0 +1,41 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+  <h2 class="font-semibold mb-3">العضويات ({{ memberships|length }})</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-right text-gray-500 border-b">
+      <th class="py-2">المستخدم</th><th>المشروع</th><th>الدور</th><th>الحالة</th><th>إجراءات</th>
+    </tr></thead>
+    <tbody>
+    {% for m in memberships %}
+      <tr class="border-b">
+        <td class="py-2">{{ m.user.username }}</td>
+        <td>{{ m.project.name }} <span class="text-xs text-gray-400">({{ m.project.code }})</span></td>
+        <td>{{ m.get_role_display }}</td>
+        <td>{% if m.status == 'active' %}<span class="text-green-600">نشطة</span>{% elif m.status == 'suspended' %}<span class="text-red-600">موقوفة</span>{% else %}{{ m.status }}{% endif %}</td>
+        <td class="space-x-2">
+          <form method="post" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="membership_id" value="{{ m.pk }}">
+            <input type="hidden" name="action" value="role">
+            <select name="role" onchange="this.form.submit()" class="text-xs border rounded px-1 py-0.5">
+              <option value="member" {% if m.role == 'member' %}selected{% endif %}>عضو</option>
+              <option value="project_admin" {% if m.role == 'project_admin' %}selected{% endif %}>مدير مشروع</option>
+              <option value="super_admin" {% if m.role == 'super_admin' %}selected{% endif %}>مدير منصة</option>
+            </select>
+          </form>
+          <form method="post" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="membership_id" value="{{ m.pk }}">
+            <input type="hidden" name="action" value="{% if m.status == 'active' %}suspend{% else %}activate{% endif %}">
+            <button class="text-xs {% if m.status == 'active' %}text-red-600{% else %}text-green-600{% endif %} hover:underline">
+              {% if m.status == 'active' %}إيقاف{% else %}تفعيل{% endif %}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

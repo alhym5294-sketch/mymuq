@@ -1,0 +1,77 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% url "inventory:purchase_requests_list" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تفاصيل طلب الشراء</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">العنصر</dt>
+            <dd class="col-sm-8">{{ purchase_request.item.name }}</dd>
+            <dt class="col-sm-4 text-muted">الكمية المطلوبة</dt>
+            <dd class="col-sm-8">{{ purchase_request.requested_quantity }}</dd>
+            <dt class="col-sm-4 text-muted">الكلفة التقديرية</dt>
+            <dd class="col-sm-8">{{ purchase_request.estimated_cost }}</dd>
+            <dt class="col-sm-4 text-muted">الأولوية</dt>
+            <dd class="col-sm-8">{{ purchase_request.get_priority_display }}</dd>
+            <dt class="col-sm-4 text-muted">الحالة</dt>
+            <dd class="col-sm-8">{{ purchase_request.get_status_display }}</dd>
+            <dt class="col-sm-4 text-muted">مقدم الطلب</dt>
+            <dd class="col-sm-8">{{ purchase_request.requested_by.username|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تمت الموافقة بواسطة</dt>
+            <dd class="col-sm-8">{{ purchase_request.approved_by.username|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الموافقة</dt>
+            <dd class="col-sm-8">{{ purchase_request.approved_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الإنشاء</dt>
+            <dd class="col-sm-8">{{ purchase_request.created_at|date:"Y-m-d H:i" }}</dd>
+        </dl>
+    </div>
+</div>
+<div class="card"><div class="card-body"><h5 class="card-title">السبب</h5><p class="card-text" style="white-space: pre-wrap;">{{ purchase_request.reason|default:"-" }}</p><h5 class="card-title mt-3">ملاحظات</h5><p class="card-text" style="white-space: pre-wrap;">{{ purchase_request.notes|default:"-" }}</p></div></div>
+{% if purchase_request.status == 'pending' or purchase_request.status == 'approved' or purchase_request.status == 'ordered' %}
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title">الإجراءات</h5>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% if purchase_request.status == 'pending' %}
+            <form method="post" action="{% url 'inventory:review_purchase_request' purchase_request.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn btn-light">الموافقة</button>
+            </form>
+            <form method="post" action="{% url 'inventory:review_purchase_request' purchase_request.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel">
+                <button type="submit" class="btn btn-outline-light">إلغاء الطلب</button>
+            </form>
+            {% endif %}
+            {% if purchase_request.status == 'approved' %}
+            <form method="post" action="{% url 'inventory:review_purchase_request' purchase_request.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_ordered">
+                <button type="submit" class="btn btn-outline-light">تحويل إلى تم الطلب</button>
+            </form>
+            {% endif %}
+            {% if purchase_request.status == 'approved' or purchase_request.status == 'ordered' %}
+            <form method="post" action="{% url 'inventory:receive_purchase_request' purchase_request.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-light">استلام وإضافة للمخزون</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if purchase_request.status == 'pending' %}
+        <form method="post" action="{% url 'inventory:review_purchase_request' purchase_request.id %}" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reject">
+            <div class="col-md-8">
+                <label class="form-label text-muted" for="id_reject_note">سبب الرفض</label>
+                <input type="text" class="form-control" id="id_reject_note" name="note" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-light">رفض الطلب</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

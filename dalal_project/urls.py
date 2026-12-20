@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 from django.http import JsonResponse
@@ -12,6 +12,7 @@ from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
 from properties.sitemaps import PropertySitemap, StaticViewSitemap
+from .site_views import fiers_file, erp_file, flma_file, chrome_part
 
 def health_check(request):
     """
@@ -71,12 +72,42 @@ schema_view = get_schema_view(
 urlpatterns = [
     # Health check endpoint (first for Railway healthcheck)
     path('health/', health_check, name='health-check'),
+    path('chrome/<str:part>/', chrome_part, name='dalal-chrome'),
+    # FLMA — منصة الأفلام والمسلسلات (API + واجهة)
+    path('flma/api/', include('flma_api.urls')),
+    re_path(r'^flma/$', flma_file, name='flma-home'),
+    re_path(r'^flma/(?P<path>.*)$', flma_file, name='flma'),
     # Include properties URLs as main path (includes dashboard/)
     path('', include('properties.urls')),
+    # Salons Beauty System
+    path('salons/', include('salons.urls')),
+    # Products System
+    path('products/', include('products.urls')),
+    # IRAQ GYM System
+    path('gym/', RedirectView.as_view(url='/gym/login/', permanent=False)),
+    path('gym/login/', include('accounts.urls')),
+    path('gym/coaches/', include('coaches.urls')),
+    path('gym/trainee/', include('users.urls')),
+    path('gym/inventory/', include('inventory.urls')),
+    path('gym/admin-panel/', include('admin_panel.urls')),
+    # School System
+    path('school/', include('school.urls')),
+    # SchoolX System (Advanced School Management)
+    path('schoolx/', include('schoolx.urls')),
+    # University Activities System - MUST come before the general path
+    path('university-activities/login', TemplateView.as_view(template_name='university_activities/login.html'), name='university_login'),
+    path('university-activities/', include('university_activities.urls')),
+    # Medical System
+    path('medical/', include('medical.urls')),
+    # Cinema System
+    path('cinema/', include('cinema.urls')),
+    # Dalal Central Identity — حسابي، العضويات، ولوحة الإدارة
+    path('id/', include('dalal_id.urls')),
     # Admin panel
     path('admin/', admin.site.urls),
     # API endpoints
     path('api/', include('properties.api_urls')),
+    path('api/v1/', include('properties.modern_api_urls')),
     # Social Authentication - disabled due to Django 4.2 compatibility
     # path('social/', include('social_django.urls', namespace='social')),
     # API Documentation
@@ -96,6 +127,10 @@ urlpatterns = [
         TemplateView.as_view(template_name='robots.txt', content_type='text/plain'),
         name='robots',
     ),
+    # Fiers Static Site
+    re_path(r'^fiers/(?P<path>.*)$', fiers_file, name='fiers'),
+    # TOX ERP
+    re_path(r'^erp/(?P<path>.*)$', erp_file, name='erp'),
 ]
 
 import os

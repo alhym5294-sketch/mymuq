@@ -263,7 +263,7 @@ class ConversationViewSet(viewsets.ModelViewSet):
         conversation = self.get_object()
         messages = conversation.chat_messages.filter(
             is_deleted=False
-        ).select_related('sender').prefetch_related('attachments')
+        ).select_related('sender', 'guest_session').prefetch_related('attachments')
         
         # Pagination
         page = self.paginate_queryset(messages)
@@ -289,11 +289,11 @@ class ChatMessageViewSet(viewsets.ModelViewSet):
             return ChatMessage.objects.filter(
                 conversation_id=conversation_id,
                 conversation__participants=user
-            ).select_related('sender').prefetch_related('attachments')
-        
+            ).select_related('sender', 'guest_session').prefetch_related('attachments')
+
         return ChatMessage.objects.filter(
             conversation__participants=user
-        ).select_related('sender').prefetch_related('attachments')
+        ).select_related('sender', 'guest_session').prefetch_related('attachments')
     
     def perform_create(self, serializer):
         """Create a new message"""

@@ -1,0 +1,224 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}اختر اللغة - منصة دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+  .language-full-page {
+    min-height: 100vh;
+    padding: 120px 20px 40px;
+    background: linear-gradient(135deg, #0B0B0B 0%, #1a1a1a 100%);
+  }
+
+  .language-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .language-header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FF7A00, #FF9F1C);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .language-header p {
+    color: #888;
+    font-size: 1.2rem;
+  }
+
+  .language-back-btn {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    padding: 12px 24px;
+    background: rgba(255, 122, 0, 0.1);
+    border: 2px solid rgba(255, 122, 0, 0.3);
+    border-radius: 12px;
+    color: #FF7A00;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .language-back-btn:hover {
+    background: rgba(255, 122, 0, 0.2);
+    border-color: #FF7A00;
+    transform: translateX(-4px);
+  }
+
+  .languages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .language-card {
+    background: rgba(30, 30, 30, 0.8);
+    border: 2px solid rgba(255, 122, 0, 0.2);
+    border-radius: 20px;
+    padding: 40px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+  }
+
+  .language-card:hover {
+    background: rgba(40, 40, 40, 0.9);
+    border-color: #FF7A00;
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(255, 122, 0, 0.3);
+  }
+
+  .language-flag {
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+
+  .language-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .language-native {
+    color: #888;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+  }
+
+  .language-code {
+    color: #FF7A00;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 16px;
+    background: rgba(255, 122, 0, 0.1);
+    border-radius: 20px;
+  }
+
+  .language-card.selected {
+    background: rgba(255, 122, 0, 0.2);
+    border-color: #FF7A00;
+  }
+
+  .language-card.selected .language-code {
+    background: #FF7A00;
+    color: #fff;
+  }
+
+  @media (max-width: 768px) {
+    .language-full-page {
+      padding: 100px 16px 30px;
+    }
+
+    .language-header h1 {
+      font-size: 2rem;
+    }
+
+    .language-header p {
+      font-size: 1rem;
+    }
+
+    .language-back-btn {
+      top: 70px;
+      right: 16px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+    }
+
+    .languages-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .language-card {
+      padding: 32px;
+    }
+
+    .language-flag {
+      font-size: 3rem;
+    }
+
+    .language-name {
+      font-size: 1.5rem;
+    }
+
+    .language-native {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .languages-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="language-full-page">
+  <a href="{% url 'home' %}" class="language-back-btn">
+    ← العودة للرئيسية
+  </a>
+
+  <div class="language-header">
+    <h1>🌐 اختر اللغة</h1>
+    <p>اختر اللغة التي تريد استخدامها في منصة دلال</p>
+  </div>
+
+  <div class="languages-grid">
+    <div class="language-card" onclick="selectLanguage('ar', '🇮🇶 العربية', 'rtl')">
+      <div class="language-flag">🇮🇶</div>
+      <div class="language-name">العربية</div>
+      <div class="language-native">Arabic</div>
+      <div class="language-code">AR</div>
+    </div>
+
+    <div class="language-card" onclick="selectLanguage('en', '🇬🇧 English', 'ltr')">
+      <div class="language-flag">🇬🇧</div>
+      <div class="language-name">English</div>
+      <div class="language-native">الإنجليزية</div>
+      <div class="language-code">EN</div>
+    </div>
+
+    <div class="language-card" onclick="selectLanguage('ku', '🇹🇯 کوردی', 'rtl')">
+      <div class="language-flag">🇹🇯</div>
+      <div class="language-name">کوردی</div>
+      <div class="language-native">Kurdish</div>
+      <div class="language-code">KU</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectLanguage(code, name, direction) {
+  try {
+    localStorage.setItem('selected_language', code);
+    localStorage.setItem('selected_language_direction', direction);
+  } catch (e) {}
+  
+  const cards = document.querySelectorAll('.language-card');
+  cards.forEach(card => card.classList.remove('selected'));
+  
+  event.currentTarget.classList.add('selected');
+  
+  setTimeout(function () {
+    window.location.reload();
+  }, 500);
+}
+</script>
+{% endblock %}

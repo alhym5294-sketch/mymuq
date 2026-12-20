@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+بحث في الرسائل - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        margin: 5px;
+        background: #e8e8e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+    }
+    .btn:hover {
+        background: #d8d8d8;
+    }
+    .btn-secondary {
+        background: #6c757d;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    .search-form {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .search-input {
+        width: 70%;
+        padding: 12px 20px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        font-size: 1rem;
+        margin-left: 10px;
+    }
+    .search-input:focus {
+        border-color: #e8e8e8;
+        outline: none;
+    }
+    .results-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .result-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.3s;
+    }
+    .result-item:hover {
+        background: #f8f9fa;
+    }
+    .result-item:last-child {
+        border-bottom: none;
+    }
+    .result-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        margin-left: 15px;
+        flex-shrink: 0;
+    }
+    .result-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+    .result-title {
+        font-weight: bold;
+        color: #333;
+        margin: 0;
+    }
+    .result-time {
+        color: #999;
+        font-size: 0.85rem;
+    }
+    .result-preview {
+        color: #666;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .result-type {
+        background: #6e6e6e;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 0.75rem;
+    }
+    .result-type.sent {
+        background: #6e6e6e;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    .stats-bar {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        color: #666;
+    }
+    .highlight {
+        background: #fff3cd;
+        padding: 2px 4px;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-search"></i> بحث في الرسائل</h1>
+        <p>ابحث في رسائلك المرسلة والمستلمة</p>
+    </div>
+
+    <form method="get" action="{% url 'coaches:search_messages' %}" class="search-form">
+        <input type="text" name="q" class="search-input" placeholder="اكتب كلمة البحث..." value="{{ query|default:'' }}" required>
+        <button type="submit" class="btn">
+            <i class="fas fa-search"></i> بحث
+        </button>
+        <a href="{% url 'coaches:inbox' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right"></i> العودة للرسائل
+        </a>
+    </form>
+
+    {% if query %}
+    <div class="results-container">
+        <div class="stats-bar">
+            <i class="fas fa-info-circle"></i> 
+            {% if results_count %}
+                تم العثور على {{ results_count }} نتيجة لـ "{{ query }}"
+            {% else %}
+                لا توجد نتائج لـ "{{ query }}"
+            {% endif %}
+        </div>
+
+        {% if results %}
+            {% for message in results %}
+            <a href="{% url 'coaches:message_detail' message.id %}" class="result-item">
+                <div class="result-avatar">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-header">
+                        <h4 class="result-title">{{ message.subject|default:"بدون موضوع" }}</h4>
+                        <span class="result-time">{{ message.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    <p class="result-preview">
+                        {% if message.sender == request.user %}
+                            <span class="result-type sent">مرسلة إلى: {{ message.receiver.username }}</span>
+                        {% else %}
+                            <span class="result-type">من: {{ message.sender.username }}</span>
+                        {% endif %}
+                        - {{ message.content|truncatewords:15 }}
+                    </p>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>لا توجد نتائج</h3>
+                <p>حاول البحث بكلمات مختلفة</p>
+            </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="results-container">
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>ابدأ البحث</h3>
+            <p>اكتب كلمة البحث في الحقل أعلاه</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

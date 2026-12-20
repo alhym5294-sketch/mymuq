@@ -1,0 +1,22 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+  <h2 class="font-semibold mb-3">أحداث تسجيل الدخول (آخر 300)</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-right text-gray-500 border-b">
+      <th class="py-2">المستخدم</th><th>اسم المحاولة</th><th>النتيجة</th><th>IP</th><th>الوقت</th>
+    </tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr class="border-b">
+        <td class="py-1.5">{{ e.user.username|default:"—" }}</td>
+        <td class="font-mono text-xs">{{ e.username_attempted }}</td>
+        <td>{% if e.success %}<span class="text-green-600">نجاح</span>{% else %}<span class="text-red-600">فشل</span>{% endif %}</td>
+        <td class="text-xs text-gray-500">{{ e.ip_address|default:"—" }}</td>
+        <td class="text-xs text-gray-400">{{ e.created_at|date:"m-d H:i" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

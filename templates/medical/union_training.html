@@ -1,0 +1,58 @@
+{% extends 'medical/base.html' %}
+{% block title %}التدريب{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>برامج التدريب</h2>
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ برنامج جديد</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="program">
+            <div class="form-grid">
+                <label>النقابة *
+                    <select name="union" required>
+                        <option value="">اختر النقابة</option>
+                        {% for u in unions %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>العنوان *<input type="text" name="title" required></label>
+                <label>تاريخ البدء *<input type="date" name="start_date" required></label>
+                <label>تاريخ الانتهاء *<input type="date" name="end_date" required></label>
+                <label>المكان<input type="text" name="location"></label>
+                <label>السعة<input type="number" name="capacity" min="0" value="0"></label>
+                <label style="grid-column:1/-1;">الوصف<textarea name="description"></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إنشاء البرنامج</button></div>
+        </form>
+    </details>
+    {% for p in programs %}
+    <div class="med-stat" style="text-align:right; margin-bottom:1rem; padding:1rem;">
+        <h3 style="margin:0 0 0.5rem;">{{ p.title }} <span class="badge {% if p.status == 'ongoing' %}badge-success{% elif p.status == 'completed' %}badge-info{% else %}badge-warning{% endif %}">{{ p.get_status_display }}</span></h3>
+        <p style="margin:0.25rem 0; color:#64748b; font-size:0.88rem;">
+            {{ p.start_date|date:'Y-m-d' }} → {{ p.end_date|date:'Y-m-d' }} | {{ p.location|default:'-' }} | السعة: {{ p.capacity }}
+        </p>
+        {% if p.description %}<p style="margin:0.25rem 0; color:#64748b;">{{ p.description }}</p>{% endif %}
+        <p style="margin:0.5rem 0 0; font-size:0.85rem;">المسجلون: {{ p.enrollments.count }}</p>
+        <details style="margin-top:0.5rem;">
+            <summary class="btn btn-outline btn-sm" style="cursor:pointer;">+ تسجيل طبيب</summary>
+            <form method="post" style="margin-top:0.5rem;">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="enroll">
+                <div class="form-grid" style="grid-template-columns: 1fr auto; align-items:end;">
+                    <label>الطبيب
+                        <select name="doctor">
+                            <option value="">اختر الطبيب</option>
+                            {% for d in doctors %}<option value="{{ d.id }}">د. {{ d.user.get_full_name|default:d.user.username }} ({{ d.specialty }})</option>{% endfor %}
+                        </select>
+                    </label>
+                    <input type="hidden" name="program" value="{{ p.id }}">
+                    <button type="submit" class="btn btn-primary btn-sm">تسجيل</button>
+                </div>
+            </form>
+        </details>
+    </div>
+    {% empty %}
+    <p class="empty">لا توجد برامج تدريبية</p>
+    {% endfor %}
+</div>
+{% endblock %}

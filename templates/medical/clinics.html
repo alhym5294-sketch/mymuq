@@ -1,0 +1,80 @@
+{% extends 'medical/base.html' %}
+{% block title %}المؤسسات الطبية{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>🏥 المؤسسات الطبية ({{ clinics|length }}) <button type="button" id="near-me-btn" class="btn btn-outline btn-sm" style="margin-inline-start:.5rem;">📍 الأقرب إليّ</button></h2>
+    {% if can_manage %}
+    <form method="post" class="form-grid" style="margin-bottom:1rem;">
+        {% csrf_token %}
+        <div><label>الاسم</label><input name="name" required></div>
+        <div><label>النوع</label><select name="clinic_type">
+            <option value="clinic">عيادة</option><option value="hospital">مستشفى</option>
+            <option value="center">مركز طبي</option><option value="lab">مختبر</option>
+            <option value="pharmacy">صيدلية</option><option value="radiology">مركز أشعة</option>
+        </select></div>
+        <div><label>رقم الترخيص</label><input name="license_number"></div>
+        <div><label>الهاتف</label><input name="phone"></div>
+        <div><label>البريد</label><input type="email" name="email"></div>
+        <div><label>العنوان</label><input name="address"></div>
+        <label style="display:flex;align-items:center;gap:.4rem;"><input type="checkbox" name="manager_self" checked> أنا المدير</label>
+        <div><button class="btn btn-primary">+ إضافة مؤسسة</button></div>
+    </form>
+    {% endif %}
+    {% if clinics %}
+    <table class="med-table">
+        <tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>المدير</th><th>المسافة</th><th></th></tr>
+        {% for c in clinics %}
+        <tr {% if c.latitude and c.longitude %}data-lat="{{ c.latitude }}" data-lng="{{ c.longitude }}"{% endif %}>
+            <td><strong>{{ c.name }}</strong>{% if not c.is_active %} <span class="badge badge-gray">معطلة</span>{% endif %}</td>
+            <td>{{ c.get_clinic_type_display }}</td><td>{{ c.phone|default:'—' }}</td>
+            <td>{{ c.manager.get_full_name|default:c.manager.username|default:'—' }}</td>
+            <td class="store-distance" hidden>—</td>
+            <td><a class="btn btn-outline btn-sm" href="{% url 'medical:clinic_detail' c.id %}">عرض</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد مؤسسات مسجلة</div>{% endif %}
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+    function distKm(a, b, c, d) {
+        var R = 6371, r = Math.PI / 180;
+        var x = (c - a) * r, y = (d - b) * r;
+        var h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2);
+        return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) { alert('المتصفح لا يدعم تحديد الموقع'); return; }
+        btn.disabled = true;
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var table = document.querySelector('.med-table');
+            if (!table) { btn.disabled = false; return; }
+            var rows = Array.prototype.slice.call(table.querySelectorAll('tr')).slice(1);
+            var located = [], unlocated = [];
+            rows.forEach(function (row) {
+                var lat = parseFloat(row.dataset.lat), lng = parseFloat(row.dataset.lng);
+                var cell = row.querySelector('.store-distance');
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    var d = distKm(pos.coords.latitude, pos.coords.longitude, lat, lng);
+                    row.dataset.distance = d;
+                    if (cell) {
+                        cell.hidden = false;
+                        cell.textContent = d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم';
+                    }
+                    located.push(row);
+                } else { unlocated.push(row); }
+            });
+            located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+            located.concat(unlocated).forEach(function (r) { table.appendChild(r); });
+            btn.textContent = '✅ الأقرب أولاً';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك');
+            btn.disabled = false;
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

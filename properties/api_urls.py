@@ -15,6 +15,18 @@ from .chat_views import (
 from .messenger_offers import (
     messenger_offer_send_api, messenger_offer_action_api, messenger_offer_list_api
 )
+from .document_sharing import (
+    messenger_document_share_api, document_versions_api, document_version_create_api
+)
+from .referrals import (
+    referral_me_api, referral_claim_api, referral_list_api, referral_commission_api
+)
+from .stories import (
+    story_create_api,
+    stories_feed_api as story_feed_api,
+    story_view_mark_api as story_view_api,
+    story_viewers_api
+)
 from .views import create_admin_conversation
 from . import map_api
 from .ai_multimodal_api import (
@@ -78,6 +90,20 @@ urlpatterns = [
     path('messaging/offers/send/', messenger_offer_send_api, name='messaging-offer-send'),
     path('messaging/offers/<int:offer_id>/action/', messenger_offer_action_api, name='messaging-offer-action'),
     path('messaging/conversations/<uuid:conversation_id>/offers/', messenger_offer_list_api, name='messaging-offer-list'),
+    # Property documents: share as card + version history
+    path('messaging/documents/share/', messenger_document_share_api, name='messaging-document-share'),
+    path('documents/<int:document_id>/versions/', document_versions_api, name='document-versions'),
+    path('documents/<int:document_id>/versions/create/', document_version_create_api, name='document-version-create'),
+    # Referral program (برنامج الإحالة)
+    path('referrals/me/', referral_me_api, name='referral-me'),
+    path('referrals/claim/', referral_claim_api, name='referral-claim'),
+    path('referrals/list/', referral_list_api, name='referral-list'),
+    path('referrals/<int:referral_id>/commission/', referral_commission_api, name='referral-commission'),
+    # Stories (قصص القنوات)
+    path('stories/feed/', story_feed_api, name='stories-feed'),
+    path('stories/create/', story_create_api, name='stories-create'),
+    path('stories/<int:story_id>/view/', story_view_api, name='stories-view'),
+    path('stories/<int:story_id>/viewers/', story_viewers_api, name='stories-viewers'),
     path('', include(router.urls)),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),

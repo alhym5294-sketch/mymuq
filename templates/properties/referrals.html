@@ -1,0 +1,117 @@
+{% extends "properties/base.html" %}
+{% load static %}
+
+{% block title %}برنامج الإحالة - دلال{% endblock %}
+{% block extra_css %}
+<style>
+.rf-wrap { padding: 1.5rem; max-width: 980px; margin: 0 auto; }
+.rf-card { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem; }
+.rf-code { font-family: monospace; font-size: 1.6rem; letter-spacing: 3px; color: #d4af37; background: #111; border: 1px dashed #d4af37; border-radius: 8px; padding: .5rem 1rem; display: inline-block; }
+.rf-link { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .8rem; }
+.rf-link input { flex: 1; min-width: 220px; background: #111; color: #eee; border: 1px solid #333; border-radius: 6px; padding: .5rem .7rem; direction: ltr; }
+.rf-btn { background: #d4af37; color: #000; border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font-weight: 600; }
+.rf-btn.ghost { background: #2c2c2c; color: #eee; }
+.rf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.rf-stat { background: #141414; border: 1px solid #2c2c2c; border-radius: 10px; padding: 1rem; text-align: center; }
+.rf-stat .num { font-size: 1.6rem; font-weight: 700; color: #d4af37; }
+.rf-stat .lbl { font-size: .85rem; color: #999; }
+table.rf-table { width: 100%; border-collapse: collapse; }
+.rf-table th, .rf-table td { padding: .55rem .7rem; border-bottom: 1px solid #262626; font-size: .88rem; text-align: right; }
+.rf-table th { color: #d4af37; }
+.rf-badge { padding: 2px 8px; border-radius: 10px; font-size: .75rem; background: #2c2c2c; white-space: nowrap; }
+.rf-badge.converted { background: #14532d; color: #bbf7d0; }
+.rf-badge.signed_up { background: #1e3a8a; color: #bfdbfe; }
+.rf-badge.pending { background: #713f12; color: #fde68a; }
+.rf-badge.rejected { background: #7f1d1d; color: #fecaca; }
+.rf-empty { padding: 1.5rem; text-align: center; color: #888; }
+.rf-disabled { background: #7f1d1d; color: #fecaca; border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.rf-claim { display: flex; gap: .5rem; margin-top: .8rem; }
+.rf-claim input { background: #111; color: #eee; border: 1px solid #333; border-radius: 6px; padding: .5rem .7rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rf-wrap">
+    <h2 style="color:#d4af37; margin-bottom:1rem;">برنامج الإحالة</h2>
+
+    {% if not program_enabled %}
+    <div class="rf-disabled">برنامج الإحالة غير مفعّل حالياً من إدارة المنصة — الرموز موجودة لكن لا يمكن ربط إحالات جديدة.</div>
+    {% endif %}
+
+    <div class="rf-card">
+        <div>رمزك الشخصي:</div>
+        <div class="rf-code">{{ code }}</div>
+        <div class="rf-link">
+            <input type="text" id="rf-share-link" value="{{ share_link }}" readonly>
+            <button class="rf-btn" type="button" onclick="rfCopyLink()">نسخ الرابط</button>
+            <button class="rf-btn ghost" type="button" onclick="rfShare()">مشاركة</button>
+        </div>
+        {% if received_from %}
+        <p style="color:#999; margin-top:.8rem;">تم ربط حسابك بإحالة من: <strong style="color:#eee;">{{ received_from.username }}</strong></p>
+        {% else %}
+        <div class="rf-claim">
+            <input type="text" id="rf-claim-code" placeholder="أو أدخل رمز صديق هنا" maxlength="16">
+            <button class="rf-btn ghost" type="button" onclick="rfClaim()">ربط الرمز</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="rf-card">
+        <div class="rf-cards">
+            <div class="rf-stat"><div class="num">{{ stats.total }}</div><div class="lbl">إجمالي الإحالات</div></div>
+            <div class="rf-stat"><div class="num">{{ stats.signed_up }}</div><div class="lbl">سجّلوا</div></div>
+            <div class="rf-stat"><div class="num">{{ stats.converted }}</div><div class="lbl">محوّلون</div></div>
+            <div class="rf-stat"><div class="num">{{ stats.commission_total }}</div><div class="lbl">العمولات المستحقة</div></div>
+        </div>
+    </div>
+
+    <div class="rf-card">
+        <h3 style="color:#d4af37; margin-bottom:.8rem;">من دعوتهم</h3>
+        {% if referrals %}
+        <table class="rf-table">
+            <thead>
+                <tr><th>المدعو</th><th>الحالة</th><th>العمولة</th><th>التاريخ</th></tr>
+            </thead>
+            <tbody>
+                {% for r in referrals %}
+                <tr>
+                    <td>{{ r.username }}</td>
+                    <td><span class="rf-badge {{ r.status }}">{{ r.status_label }}</span></td>
+                    <td>{% if r.commission is not None %}{{ r.commission }}{% else %}—{% endif %}</td>
+                    <td>{{ r.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="rf-empty">لم تدعُ أحداً بعد — شارك رابطك مع أصدقائك.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function rfCopyLink() {
+    const el = document.getElementById('rf-share-link');
+    el.select();
+    navigator.clipboard ? navigator.clipboard.writeText(el.value) : document.execCommand('copy');
+}
+function rfShare() {
+    const el = document.getElementById('rf-share-link');
+    if (navigator.share) { navigator.share({ text: el.value, url: el.value }); }
+    else { rfCopyLink(); }
+}
+function rfClaim() {
+    const code = document.getElementById('rf-claim-code').value.trim();
+    if (!code) { alert('أدخل رمز الإحالة أولاً'); return; }
+    const csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+    fetch('/api/referrals/claim/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ code: code })
+    }).then(r => r.json()).then(d => {
+        if (d.success) { location.reload(); }
+        else { alert(d.error || 'تعذّر ربط الرمز'); }
+    }).catch(() => alert('تعذّر ربط الرمز'));
+}
+</script>
+{% endblock %}

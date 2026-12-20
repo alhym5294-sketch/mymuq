@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المستقبل | المريض</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/page-register.css" />
+</head>
+<body class="patient-theme" data-page="register">
+  <header class="topbar">
+    <div class="brand">منصة المستقبل</div>
+  </header>
+  <main class="auth-grid animate-in">
+    <section class="auth-card">
+      <section class="panel glass motion-pop" id="registerPanel" style="display:none">
+      <h2>✨ إنشاء حساب مريض جديد</h2>
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px; text-align: center;">
+        انضم إلى منصة المستقبل الطبية وابدأ رحلتك الصحية الآمنة
+      </p>
+      <form id="registerForm" class="form">
+        <div class="field">
+          <label data-i18n="idNumber">🪪 الرقم الوطني</label>
+          <input type="text" id="regIdNumber" placeholder="أدخل الرقم الوطني" required />
+        </div>
+        <div class="grid two">
+          <div class="field">
+            <label data-i18n="firstName">👤 الاسم الأول</label>
+            <input type="text" id="regFirstName" placeholder="أدخل الاسم الأول" required />
+          </div>
+          <div class="field">
+            <label data-i18n="secondName">👤 الاسم الثاني</label>
+            <input type="text" id="regSecondName" placeholder="أدخل الاسم الثاني" required />
+          </div>
+          <div class="field">
+            <label data-i18n="thirdName">👤 الاسم الثالث</label>
+            <input type="text" id="regThirdName" placeholder="أدخل الاسم الثالث" required />
+          </div>
+          <div class="field">
+            <label data-i18n="fourthName">👤 الاسم الرابع</label>
+            <input type="text" id="regFourthName" placeholder="أدخل الاسم الرابع" required />
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="country">🌍 الدولة</label>
+          <select id="regCountry" required>
+            <option value="Iraq">العراق</option>
+            <option value="Kuwait">الكويت</option>
+            <option value="Qatar">قطر</option>
+            <option value="Saudi Arabia">السعودية</option>
+            <option value="Iran">إيران</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="username">👤 اسم المستخدم</label>
+          <input type="text" id="regUsername" placeholder="أدخل اسم المستخدم" required />
+          <p class="note" style="font-size:12px;margin-top:4px;">حروف إنجليزية أو أرقام، من 3 إلى 20 خانة بدون مسافات.</p>
+        </div>
+        <div class="field">
+          <label data-i18n="password">🔐 كلمة المرور</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="password" id="regPassword" placeholder="6 خانات على الأقل" required style="flex:1;" />
+            <button type="button" class="btn small dark" data-toggle-pass="regPassword">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>🔁 تأكيد كلمة المرور</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="password" id="regPassword2" placeholder="أعد كتابة كلمة المرور" required style="flex:1;" />
+            <button type="button" class="btn small dark" data-toggle-pass="regPassword2">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn primary" data-i18n="submitReg">🚀 إنشاء الحساب</button>
+        <p class="note" id="registerNote"></p>
+      </form>
+      <div class="link-row">
+        <button type="button" class="btn info" id="showLogin" data-i18n="toggleToLogin">← العودة لتسجيل الدخول</button>
+      </div>
+      </section>
+      <section class="panel glass motion-pop" id="loginPanel">
+      <h2>🔐 دخول المريض</h2>
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px; text-align: center;">
+        سجل دخولك للوصول إلى سجلك الصحي والطلبات الطبية
+      </p>
+      <form id="loginForm" class="form">
+        <div class="field">
+          <label data-i18n="identifier">👤 اسم المستخدم أو الرقم الوطني</label>
+          <input type="text" id="loginIdentifier" placeholder="أدخل اسم المستخدم أو الرقم الوطني" required />
+        </div>
+        <div class="field">
+          <label data-i18n="password">🔐 كلمة المرور</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required style="flex:1;" />
+            <button type="button" class="btn small dark" data-toggle-pass="loginPassword">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn info" data-i18n="submitLogin">🚀 دخول</button>
+        <p class="note" id="loginNote"></p>
+      </form>
+      <div class="link-row">
+        <a href="index.html" class="btn dark" style="display: inline-flex; width: auto;">← العودة للرئيسية</a>
+        <button type="button" class="btn primary" id="showRegister" data-i18n="toggleToRegister">✨ إنشاء حساب جديد</button>
+      </div>
+      </section>
+    </section>
+    <aside class="auth-visual">
+      <img src="assets/img/patient-hero-improved.svg" alt="تجربة طبية حديثة وآمنة"/>
+      <div class="auth-caption">حل موحّد للمريض والكوادر ومديري النقابات بواجهة أنيقة وحركات سلسة</div>
+    </aside>
+  </main>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/theme-switcher.js"></script>
+  <script src="assets/js/interactive-animations.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    const setNote = (id, msg) => { document.getElementById(id).textContent = msg; };
+    document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.getAttribute('data-toggle-pass'));
+        if(!el) return;
+        el.type = el.type === 'password' ? 'text' : 'password';
+        btn.textContent = el.type === 'text' ? '🙈' : '👁';
+      });
+    });
+
+    const NAME_RE = /^[\u0600-\u06FFa-zA-Z\s'-]{2,25}$/;
+    const validateRegister = (v) => {
+      if(!/^\d{5,15}$/.test(v.idNumber)) return 'الرقم الوطني يجب أن يكون أرقامًا فقط بين 5 و15 خانة';
+      if(!NAME_RE.test(v.firstName) || !NAME_RE.test(v.secondName)) return 'الاسم الأول والثاني مطلوبان (حروف فقط، حرفان على الأقل)';
+      if(v.thirdName && !NAME_RE.test(v.thirdName)) return 'الاسم الثالث يجب أن يكون حروفًا فقط';
+      if(v.fourthName && !NAME_RE.test(v.fourthName)) return 'الاسم الرابع يجب أن يكون حروفًا فقط';
+      if(!/^[A-Za-z0-9_.]{3,20}$/.test(v.username)) return 'اسم المستخدم: حروف إنجليزية أو أرقام أو _ . من 3 إلى 20 خانة';
+      if(v.password.length < 6) return 'كلمة المرور يجب أن تكون 6 خانات على الأقل';
+      if(v.password !== v.password2) return 'كلمتا المرور غير متطابقتين';
+      return '';
+    };
+
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const v = {
+        idNumber: document.getElementById('regIdNumber').value.trim(),
+        firstName: document.getElementById('regFirstName').value.trim(),
+        secondName: document.getElementById('regSecondName').value.trim(),
+        thirdName: document.getElementById('regThirdName').value.trim(),
+        fourthName: document.getElementById('regFourthName').value.trim(),
+        country: document.getElementById('regCountry').value,
+        username: document.getElementById('regUsername').value.trim(),
+        password: document.getElementById('regPassword').value,
+        password2: document.getElementById('regPassword2').value
+      };
+      const err = validateRegister(v);
+      if(err){ setNote('registerNote', '⚠️ ' + err); return; }
+      if(window.StorageLayer.findPatientByIdNumber(v.idNumber)){ setNote('registerNote', '⚠️ هذا الرقم الوطني مسجّل مسبقًا — سجّل الدخول أو استخدم رقمًا آخر'); return; }
+      if(window.StorageLayer.findPatientByUsername(v.username)){ setNote('registerNote', '⚠️ اسم المستخدم مستخدم مسبقًا — اختر اسمًا آخر'); return; }
+      const ok = window.Auth.patientRegister(v);
+      setNote('registerNote', ok ? '✅ تم إنشاء الحساب بنجاح، جارٍ الدخول...' : '⚠️ تعذر إنشاء الحساب — تحقق من البيانات');
+      if(ok){ setTimeout(()=>{ window.location.href = 'pages/patients/patient.html'; }, 600); }
+    });
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const ok = window.Auth.patientLogin({identifier, password});
+      setNote('loginNote', ok ? '✅ تم تسجيل الدخول، جارٍ الفتح...' : '⚠️ بيانات غير صحيحة — تحقق من اسم المستخدم/الرقم الوطني وكلمة المرور');
+      if(ok){ setTimeout(()=>{ window.location.href = 'pages/patients/patient.html'; }, 500); }
+    });
+    document.getElementById('showRegister').addEventListener('click', ()=>{
+      document.getElementById('loginPanel').style.display='none';
+      document.getElementById('registerPanel').style.display='block';
+    });
+    document.getElementById('showLogin').addEventListener('click', ()=>{
+      document.getElementById('registerPanel').style.display='none';
+      document.getElementById('loginPanel').style.display='block';
+    });
+  </script>
+</body>
+</html>

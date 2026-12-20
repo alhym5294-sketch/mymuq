@@ -1,0 +1,89 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}حجوزات رحلاتي - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.cb-wrap { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+.cb-wrap h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+.cb-sub { color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px; }
+.cb-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.cb-stat { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 22px; }
+.cb-stat .n { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+.cb-stat .l { font-size: 0.8rem; color: var(--text-light); }
+.cb-card { background: var(--card-bg); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 14px; }
+.cb-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cb-pkg { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.cb-meta { font-size: 0.82rem; color: var(--text-light); margin-top: 6px; }
+.cb-price { font-weight: 800; color: var(--primary); font-size: 1.15rem; }
+.cb-badge { padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+.bk-pending { background:#fef3c7; color:#92400e; }
+.bk-confirmed { background:#dcfce7; color:#166534; }
+.bk-paid { background:#dbeafe; color:#1e40af; }
+.bk-cancelled { background:#fee2e2; color:#991b1b; }
+.bk-completed { background:#e0e7ff; color:#3730a3; }
+.cb-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.cb-actions button { padding: 8px 18px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+.cb-confirm { background: #16a34a; color: #fff; }
+.cb-pay { background: #2563eb; color: #fff; }
+.cb-complete { background: #7c3aed; color: #fff; }
+.cb-cancel { background: #fee2e2; color: #991b1b; }
+.cb-contact { background: var(--bg-alt); color: var(--text); border: 1px solid var(--border) !important; text-decoration: none; display: inline-flex; align-items: center; }
+.cb-empty { text-align:center; padding:60px 20px; color:var(--text-light); }
+.cb-empty i { font-size:3.5rem; display:block; margin-bottom:12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cb-wrap">
+  <h1>🧾 حجوزات رحلاتي</h1>
+  <div class="cb-sub">إدارة حجوزات جميع رحلات شركاتك — {% for c in companies %}{{ c.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</div>
+
+  <div class="cb-stats">
+    <div class="cb-stat"><div class="n">{{ stats.total }}</div><div class="l">إجمالي الحجوزات</div></div>
+    <div class="cb-stat"><div class="n" style="color:#d97706;">{{ stats.pending }}</div><div class="l">قيد الانتظار</div></div>
+    <div class="cb-stat"><div class="n" style="color:#16a34a;">{{ stats.confirmed }}</div><div class="l">مؤكدة</div></div>
+    <div class="cb-stat"><div class="n">{{ stats.revenue|floatformat:0 }}</div><div class="l">د.ع إيرادات مؤكدة</div></div>
+  </div>
+
+  {% if bookings %}
+    {% for b in bookings %}
+    <div class="cb-card">
+      <div class="cb-top">
+        <div>
+          <div class="cb-pkg">✈️ {{ b.package.title }}</div>
+          <div class="cb-meta">
+            👤 {{ b.full_name }} · 📞 {{ b.phone }} · {{ b.total_participants }} مشارك
+            · 🏢 {{ b.package.company.name }} · 📅 {{ b.created_at|date:"Y-m-d H:i" }}
+            {% if b.special_requirements %}<br>📝 {{ b.special_requirements }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:left;">
+          <div class="cb-price">{{ b.total_price|floatformat:0 }} {{ b.package.price_currency }}</div>
+          <span class="cb-badge bk-{{ b.status }}">{{ b.get_status_display }}</span>
+        </div>
+      </div>
+      <div class="cb-actions">
+        {% if b.status == 'pending' %}
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="confirmed"><button type="submit" class="cb-confirm">✓ تأكيد</button></form>
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button type="submit" class="cb-cancel">✕ إلغاء</button></form>
+        {% elif b.status == 'confirmed' %}
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="paid"><button type="submit" class="cb-pay">💳 مدفوع</button></form>
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button type="submit" class="cb-complete">✔ مكتمل</button></form>
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button type="submit" class="cb-cancel">✕ إلغاء</button></form>
+        {% elif b.status == 'paid' %}
+        <form method="post" action="{% url 'travel_booking_update_status' b.id %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button type="submit" class="cb-complete">✔ مكتمل</button></form>
+        {% endif %}
+        <a href="tel:{{ b.phone }}" class="cb-contact">📞 اتصال</a>
+        <a href="https://wa.me/{{ b.phone }}" target="_blank" class="cb-contact" style="color:#128C7E;">واتساب</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="cb-empty">
+      <i class="fas fa-inbox"></i>
+      <p>لا توجد حجوزات بعد على رحلاتك</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+.panel.glass{background:linear-gradient(180deg,rgba(255,255,255,0.4),rgba(255,255,255,0.28));border:1px solid rgba(255,255,255,0.5)}
+[data-theme="dark"] .panel.glass{background:linear-gradient(180deg,rgba(16,24,40,0.55),rgba(16,24,40,0.35));border-color:#24324d}
+.form .field input,.form .field textarea{transition:border-color .2s ease, box-shadow .25s ease, transform .1s ease}
+.form .field input:focus,.form .field textarea:focus{transform:translateY(-1px);box-shadow:0 12px 24px rgba(0,0,0,0.12)}
+.btn.primary,.btn.info{transition:transform .2s ease, box-shadow .2s ease}
+.btn.primary:hover,.btn.info:hover{transform:translateY(-2px);box-shadow:0 20px 40px rgba(0,0,0,0.2)}
+
+/* Register Page - Modern 2052 Design */
+
+body {
+  background: #000000;
+}
+
+.auth-centered {
+  background: #000000;
+}
+
+.center-form {
+  animation: pop 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  background: linear-gradient(135deg, rgba(0,255,136,0.05), rgba(0,212,255,0.05));
+  border: 1px solid rgba(0,255,136,0.2);
+  box-shadow: 0 20px 60px rgba(0,255,136,0.1);
+  padding: 32px;
+  border-radius: 20px;
+}
+
+.center-form h2 {
+  color: var(--green);
+  font-size: 28px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.center-form .form {
+  animation: slideUp 0.6s ease 0.2s both;
+}
+
+.center-form .field {
+  animation: slideUp 0.5s ease;
+}
+
+.center-form .field:nth-child(1) { animation-delay: 0.3s; }
+.center-form .field:nth-child(2) { animation-delay: 0.4s; }
+.center-form .field:nth-child(3) { animation-delay: 0.5s; }
+.center-form .field:nth-child(4) { animation-delay: 0.6s; }
+
+.center-form .btn {
+  animation: pop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.7s both;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.center-form .note {
+  animation: slideUp 0.4s ease 0.8s both;
+  text-align: center;
+}
+
+.center-form .link-row {
+  animation: slideUp 0.5s ease 0.9s both;
+  text-align: center;
+  margin-top: 16px;
+}
+
+.center-form .link-row .btn {
+  animation: none;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .center-form {
+    padding: 20px;
+  }
+}

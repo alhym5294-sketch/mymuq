@@ -1,0 +1,35 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+  {% for label, val in stats.items %}
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-xs text-gray-500">{{ label }}</div>
+    <div class="text-2xl font-bold">{{ val }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold mb-3">طلبات انضمام معلقة</h2>
+    {% if pending %}
+    <ul class="space-y-2 text-sm">
+      {% for r in pending %}
+      <li class="border rounded px-3 py-2 flex justify-between">
+        <span>{{ r.user.username }} → {{ r.project.name }}</span>
+        <a class="text-blue-700" href="{% url 'dalal_id:admin_join_requests' %}">مراجعة</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="text-gray-500 text-sm">لا طلبات معلقة.</p>{% endif %}
+  </div>
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold mb-3">آخر العمليات الإدارية</h2>
+    <ul class="space-y-1 text-xs text-gray-600 max-h-64 overflow-auto">
+      {% for l in latest_audit %}
+      <li><code>{{ l.action }}</code> — {{ l.actor.username|default:"—" }} · {{ l.created_at|date:"m-d H:i" }}</li>
+      {% empty %}<li class="text-gray-400">لا سجلات بعد.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

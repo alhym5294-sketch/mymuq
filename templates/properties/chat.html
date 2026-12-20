@@ -717,6 +717,18 @@
     white-space: nowrap;
 }
 
+.guest-tag {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.18);
+    color: #d4af37;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 999px;
+    padding: 0 8px;
+    font-size: 11px;
+    margin-inline-start: 6px;
+    vertical-align: middle;
+}
+
 /* Typing Indicator */
 .typing-indicator {
     padding: 8px 16px;
@@ -867,11 +879,13 @@ function renderConversations(convs) {
         <div class="conversation-item ${currentConversation === convId(conv) ? 'active' : ''}" 
              onclick="openConversation('${convId(conv)}')">
             <div class="conversation-avatar">
-                ${(conv.type === 'مجموعة' || conv.conversation_type === 'group') ? '👥' : '👤'}
+                ${conv.is_guest ? '🌐'
+                    : ((conv.type === 'مجموعة' || conv.conversation_type === 'group') ? '👥' : '👤')}
             </div>
             <div class="conversation-info">
                 <div class="conversation-name">
                     ${escapeHtml(conv.name || getConversationName(conv))}
+                    ${conv.is_guest ? '<span class="guest-tag">زائر</span>' : ''}
                 </div>
                 <div class="conversation-last-message">
                     ${escapeHtml(conv.preview || (conv.last_message ? conv.last_message.content : '') || 'لا توجد رسائل')}
@@ -1027,13 +1041,15 @@ function renderMessage(msg) {
     let contentHtml = escapeHtml(msg.content);
 
     if (msg.message_type === 'property' && msg.property_data) {
-        contentHtml = renderPropertyCard(msg.property_data);
+        contentHtml = renderShareCard(msg.property_data, '🏠', 'عرض العقار', ' د.ع');
     } else if (msg.message_type === 'hotel' && msg.hotel_data) {
-        contentHtml = renderHotelCard(msg.hotel_data);
+        contentHtml = renderShareCard(msg.hotel_data, '🏨', 'عرض الفندق', '');
     } else if (msg.message_type === 'resort' && msg.resort_data) {
-        contentHtml = renderResortCard(msg.resort_data);
+        contentHtml = renderShareCard(msg.resort_data, '🏖️', 'عرض المنتجع', '');
     } else if (msg.message_type === 'offer' && msg.offer_data) {
         contentHtml = renderOfferCard(msg.offer_data);
+    } else if (msg.message_type === 'document' && msg.document_data) {
+        contentHtml = renderDocumentCard(msg.document_data);
     }
 
     return `
@@ -1042,6 +1058,7 @@ function renderMessage(msg) {
                 ${isSent ? '👤' : '👤'}
             </div>
             <div class="message-content">
+                ${msg.is_guest ? `<div class="guest-tag">🌐 ${escapeHtml(msg.guest_name || 'زائر')}</div>` : ''}
                 <div class="message-bubble">
                     ${contentHtml}
                     ${msg.is_pinned ? '<span class="pin-badge" title="مثبتة">📌</span>' : ''}
@@ -1057,38 +1074,15 @@ function renderMessage(msg) {
     `;
 }
 
-function renderPropertyCard(property) {
+function renderShareCard(card, emoji, label, priceSuffix) {
+    const title = card.display_title || card.name || '';
     return `
         <div class="message-card">
-            ${property.image ? `<img src="${escapeHtml(property.image)}" class="message-card-image" alt="${escapeHtml(property.display_title)}">` : ''}
-            <div class="message-card-title">${escapeHtml(property.display_title)}</div>
-            <div class="message-card-info">📍 ${escapeHtml(property.location)}</div>
-            <div class="message-card-price">💰 ${escapeHtml(property.price)} د.ع</div>
-            <a href="/property/${property.id}/" class="message-card-button" target="_blank">عرض العقار</a>
-        </div>
-    `;
-}
-
-function renderHotelCard(hotel) {
-    return `
-        <div class="message-card">
-            <div class="message-card-title">🏨 ${escapeHtml(hotel.name)}</div>
-            <div class="message-card-info">📍 ${escapeHtml(hotel.city)}, ${escapeHtml(hotel.country)}</div>
-            <div class="message-card-info">⭐ ${escapeHtml(hotel.rating)}/5</div>
-            ${hotel.price_per_night ? `<div class="message-card-price">💰 ${escapeHtml(hotel.price_per_night)}/ليلة</div>` : ''}
-            <a href="/hotel/${hotel.id}/" class="message-card-button" target="_blank">عرض الفندق</a>
-        </div>
-    `;
-}
-
-function renderResortCard(resort) {
-    return `
-        <div class="message-card">
-            <div class="message-card-title">🏖️ ${escapeHtml(resort.name)}</div>
-            <div class="message-card-info">📍 ${escapeHtml(resort.city)}, ${escapeHtml(resort.country)}</div>
-            <div class="message-card-info">⭐ ${escapeHtml(resort.rating)}/5</div>
-            ${resort.price_per_night ? `<div class="message-card-price">💰 ${escapeHtml(resort.price_per_night)}/ليلة</div>` : ''}
-            <a href="/resort/${resort.id}/" class="message-card-button" target="_blank">عرض المنتجع</a>
+            ${card.image ? `<img src="${escapeHtml(card.image)}" class="message-card-image" alt="${escapeHtml(title)}">` : ''}
+            <div class="message-card-title">${emoji} ${escapeHtml(title)}</div>
+            ${card.location ? `<div class="message-card-info">📍 ${escapeHtml(card.location)}</div>` : ''}
+            ${card.price ? `<div class="message-card-price">💰 ${escapeHtml(card.price)}${priceSuffix}</div>` : ''}
+            ${card.url ? `<a href="${escapeHtml(card.url)}" class="message-card-button" target="_blank">${escapeHtml(label)}</a>` : ''}
         </div>
     `;
 }
@@ -1137,6 +1131,22 @@ function renderOfferCard(offer) {
             ${validityText ? `<div class="offer-valid">صالح حتى ${escapeHtml(validityText)}</div>` : ''}
             <div class="offer-from">من: ${escapeHtml(offer.proposer_name || '-')}</div>
             ${actions ? `<div class="offer-actions">${actions}</div>` : ''}
+        </div>
+    `;
+}
+
+function renderDocumentCard(doc) {
+    return `
+        <div class="message-card offer-card document-card">
+            <div class="offer-head">
+                <span class="offer-label">📄 مستند${doc.is_verified ? ' ✓ موثق' : ''}</span>
+                <span class="offer-badge offer-badge-pending">نسخة ${escapeHtml(String(doc.version_number || 1))}/${escapeHtml(String(doc.version_count || 1))}</span>
+            </div>
+            <div class="offer-price">${escapeHtml(doc.title || '')}</div>
+            ${doc.property && doc.property.title ? `<div class="message-card-info">🏠 <a href="${escapeHtml(doc.property.url || ('/property/' + doc.property.id + '/'))}" target="_blank">${escapeHtml(doc.property.title)}</a></div>` : ''}
+            ${doc.file_size_display ? `<div class="message-card-info">📦 ${escapeHtml(doc.file_size_display)}</div>` : ''}
+            ${doc.expiry_date ? `<div class="offer-valid">ينتهي في ${escapeHtml(doc.expiry_date)}</div>` : ''}
+            ${doc.can_view && doc.file_url ? `<div class="offer-actions"><a class="offer-btn offer-accept" href="${escapeHtml(doc.file_url)}" target="_blank">فتح الملف</a></div>` : ''}
         </div>
     `;
 }

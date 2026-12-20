@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل الأرشيف - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-archive"></i> تفاصيل أرشيف المتدرب</h2>
+        <a href="{% url 'coaches:archive' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4><i class="fas fa-user"></i> معلومات المتدرب</h4>
+        <p><strong>الاسم:</strong> {{ archive.trainee.full_name|default:archive.trainee.username }}</p>
+        <p><strong>تاريخ الأرشفة:</strong> {{ archive.archive_date }}</p>
+        <p><strong>السبب:</strong> {{ archive.reason|default:'غير محدد' }}</p>
+        {% if archive.notes %}<p><strong>ملاحظات:</strong> {{ archive.notes }}</p>{% endif %}
+    </div>
+
+    {% if programs %}
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4><i class="fas fa-dumbbell"></i> البرامج المؤرشفة</h4>
+        {% for program in programs %}
+        <div style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <strong>{{ program.name }}</strong> - {{ program.created_at|date:"Y/m/d" }}
+        </div>
+        {% empty %}
+        <p style="color: #888;">لا توجد برامج مؤرشفة</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if diet_plans %}
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4><i class="fas fa-utensils"></i> الخطط الغذائية المؤرشفة</h4>
+        {% for plan in diet_plans %}
+        <div style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <strong>{{ plan.name }}</strong> - {{ plan.created_at|date:"Y/m/d" }}
+        </div>
+        {% empty %}
+        <p style="color: #888;">لا توجد خطط غذائية مؤرشفة</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

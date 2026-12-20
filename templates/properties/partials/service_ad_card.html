@@ -1,0 +1,107 @@
+{% load custom_filters %}
+<div class="svc-card">
+  <div class="svc-card-img svc-type-{{ ad.service_type }}">
+    <button type="button" class="svc-fav-btn {% if ad.id in fav_ids %}active{% endif %}" data-id="{{ ad.id }}" title="مفضلة">
+      <i class="fas fa-heart"></i>
+    </button>
+    <button type="button" class="svc-qv-btn" title="عرض سريع"
+            data-title="{{ ad.title }}" data-provider="{{ ad.service_provider.business_name }}"
+            data-type="{{ ad.get_service_type_display }}" data-gov="{{ ad.governorate }} {{ ad.city }}"
+            data-price="{% if ad.price %}{{ ad.price|floatformat:0 }} د.ع{% else %}اتصل للسعر{% endif %}"
+            data-desc="{{ ad.description|truncatechars:220 }}" data-img="{% if ad.cover_image %}{{ ad.cover_image.url }}{% endif %}"
+            data-url="{% url 'service_advertisement_detail' ad.id %}">
+      <i class="fas fa-expand"></i>
+    </button>
+    <label class="svc-cmp-check" title="أضف للمقارنة">
+      <input type="checkbox" class="svc-cmp-input"
+             data-title="{{ ad.title }}" data-provider="{{ ad.service_provider.business_name }}"
+             data-type="{{ ad.get_service_type_display }}" data-gov="{{ ad.governorate }}{% if ad.city %} - {{ ad.city }}{% endif %}"
+             data-price="{% if ad.price %}{{ ad.price|floatformat:0 }}{% else %}-{% endif %}"
+             data-rating="{{ ad.service_provider.rating|default:0 }}" data-reviews="{{ ad.service_provider.reviews_count|default:0 }}"
+             data-time="{{ ad.completion_time|default:'-' }}" data-views="{{ ad.views_count }}" data-inq="{{ ad.inquiries_count }}"
+             data-url="{% url 'service_advertisement_detail' ad.id %}">
+      <i class="fas fa-check"></i>
+    </label>
+    {% if ad.cover_image %}
+    <img src="{{ ad.cover_image.url }}" alt="{{ ad.title }}" loading="lazy">
+    {% else %}
+    <span class="placeholder">
+      {% if ad.service_type == 'construction' %}<i class="fas fa-hard-hat"></i>
+      {% elif ad.service_type == 'electricity' %}<i class="fas fa-bolt"></i>
+      {% elif ad.service_type == 'plumbing' %}<i class="fas fa-faucet"></i>
+      {% elif ad.service_type == 'carpentry' %}<i class="fas fa-hammer"></i>
+      {% elif ad.service_type == 'painting' %}<i class="fas fa-paint-roller"></i>
+      {% elif ad.service_type == 'hvac' %}<i class="fas fa-snowflake"></i>
+      {% elif ad.service_type == 'landscaping' %}<i class="fas fa-seedling"></i>
+      {% elif ad.service_type == 'security' %}<i class="fas fa-shield-alt"></i>
+      {% elif ad.service_type == 'cleaning' %}<i class="fas fa-broom"></i>
+      {% elif ad.service_type == 'moving' %}<i class="fas fa-truck-moving"></i>
+      {% else %}<i class="fas fa-tools"></i>{% endif %}
+    </span>
+    {% endif %}
+    {% if ad.is_featured %}<span class="svc-badge featured"><i class="fas fa-star"></i> مميز</span>{% endif %}
+    {% if ad.service_provider.is_verified %}<span class="svc-badge verified"><i class="fas fa-check"></i> موثّق</span>{% endif %}
+    {% if ad.expires_at %}
+    {% with days=expiry_days|get_item:ad.id %}
+      {% if days == 0 %}<span class="svc-badge expiring">ينتهي اليوم</span>
+      {% elif days %}<span class="svc-badge expiring" style="background:#f59e0b;">يتبقى {{ days }} {% if days == 1 %}يوم{% else %}أيام{% endif %}</span>{% endif %}
+    {% endwith %}
+    {% endif %}
+  </div>
+  <div class="svc-card-body">
+    <h3 class="svc-card-title">{{ ad.title }}</h3>
+    <div class="svc-card-meta">
+      <span><i class="fas fa-tag"></i> {{ ad.get_service_type_display }}</span>
+      {% if ad.governorate %}<span><i class="fas fa-map-marker-alt"></i> {{ ad.governorate }}{% if ad.city %} - {{ ad.city }}{% endif %}</span>{% endif %}
+      {% if ad.completion_time %}<span><i class="fas fa-clock"></i> {{ ad.completion_time }}</span>{% endif %}
+      {% if ad.provider_ads_count > 1 %}<span><i class="fas fa-briefcase"></i> {{ ad.provider_ads_count }} إعلان</span>{% endif %}
+    </div>
+    {% if ad.price %}
+    <div class="svc-card-price">{{ ad.price|floatformat:0 }} <small>د.ع {% if ad.price_description %}· {{ ad.price_description }}{% endif %}</small></div>
+    {% else %}
+    <div class="svc-card-price" style="color:var(--text-soft,#6b7280); font-size:15px;"><i class="fas fa-phone"></i> اتصل للسعر</div>
+    {% endif %}
+    <div class="svc-provider">
+      <div class="svc-provider-avatar">
+        {% if ad.service_provider.logo %}<img src="{{ ad.service_provider.logo.url }}" alt="">{% else %}<i class="fas fa-hard-hat"></i>{% endif %}
+      </div>
+      <div>
+        <a href="?q={{ ad.service_provider.business_name|urlencode }}" class="svc-provider-name" style="text-decoration:none; color:inherit;">{{ ad.service_provider.business_name }}</a>
+        <div class="svc-provider-sub">
+          <span style="color:#f59e0b; font-size:11px;">
+            {% for i in ad.service_provider.rating|floatformat:0|times:5 %}★{% endfor %}{% for i in ad.service_provider.rating|floatformat:0|times_remaining:5 %}☆{% endfor %}
+          </span>
+          {{ ad.service_provider.rating|default:0 }} ({{ ad.service_provider.reviews_count|default:0 }} تقييم)
+          {% if ad.service_provider.years_experience %} · {{ ad.service_provider.years_experience }} سنة خبرة{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="svc-stats-row">
+      <span><i class="fas fa-eye"></i> {{ ad.views_count }} مشاهدة</span>
+      <span><i class="fas fa-comments"></i> {{ ad.inquiries_count }} استفسار</span>
+      {% if ad.expires_at %}<span><i class="fas fa-calendar-alt"></i> ينتهي {{ ad.expires_at|date:"Y-m-d" }}</span>{% endif %}
+    </div>
+    <p style="margin:0; font-size:13px; color:var(--text-soft,#6b7280); line-height:1.6;">
+      {{ ad.description|truncatechars:100 }}
+    </p>
+    <div class="svc-card-actions">
+      <a href="{% url 'service_advertisement_detail' ad.id %}" class="svc-btn"><i class="fas fa-eye"></i> التفاصيل</a>
+      <a href="{% url 'contact_service_provider' ad.id %}" class="svc-btn ghost"><i class="fas fa-paper-plane"></i> اطلب خدمة</a>
+      {% if ad.service_provider.phone %}
+      <a href="tel:{{ ad.service_provider.phone }}" class="svc-btn ghost"><i class="fas fa-phone"></i></a>
+      {% endif %}
+      {% if ad.service_provider.whatsapp %}
+      <a href="https://wa.me/{{ ad.service_provider.whatsapp|cut:' ' }}" target="_blank" rel="noopener" class="svc-btn ghost"><i class="fab fa-whatsapp"></i></a>
+      {% endif %}
+    </div>
+    {% url 'service_advertisement_detail' ad.id as ad_detail_url %}
+    <div class="svc-share-row" style="display:flex; gap:8px; margin-top:4px;">
+      <a href="https://wa.me/?text={{ ad.title|urlencode }}%20{{ request.scheme }}://{{ request.get_host }}{{ ad_detail_url }}" target="_blank" rel="noopener"
+         title="مشاركة واتساب" style="flex:1; text-align:center; padding:7px; border-radius:8px; background:#25D36622; color:#128C7E; font-size:12px; text-decoration:none;"><i class="fab fa-whatsapp"></i> مشاركة</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.scheme }}://{{ request.get_host }}{{ ad_detail_url }}" target="_blank" rel="noopener"
+         title="مشاركة فيسبوك" style="flex:1; text-align:center; padding:7px; border-radius:8px; background:#1877F222; color:#1877F2; font-size:12px; text-decoration:none;"><i class="fab fa-facebook-f"></i> فيسبوك</a>
+      <button type="button" class="svc-copy-link" data-url="{{ request.scheme }}://{{ request.get_host }}{{ ad_detail_url }}"
+         title="نسخ الرابط" style="flex:1; padding:7px; border:none; border-radius:8px; background:var(--bg-soft,#f3f4f6); color:var(--text,#1f2937); font-size:12px; cursor:pointer;"><i class="fas fa-link"></i> نسخ</button>
+    </div>
+  </div>
+</div>

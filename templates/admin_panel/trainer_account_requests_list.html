@@ -1,0 +1,102 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}طلبات حسابات المدربين - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-plus"></i> طلبات حسابات المدربين</h2>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">كل الحالات</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>قيد الانتظار</option>
+                    <option value="approved" {% if status == 'approved' %}selected{% endif %}>تم القبول</option>
+                    <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>تم الرفض</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> بحث
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Requests Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>الاسم الكامل</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th>اسم المستخدم</th>
+                        <th>التخصص</th>
+                        <th>سنوات الخبرة</th>
+                        <th>النشاط الرياضي</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الطلب</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trainer_request in requests %}
+                    <tr>
+                        <td>{{ trainer_request.full_name }}</td>
+                        <td>{{ trainer_request.email }}</td>
+                        <td>{{ trainer_request.phone }}</td>
+                        <td>{{ trainer_request.username }}</td>
+                        <td>{{ trainer_request.specialty }}</td>
+                        <td>{{ trainer_request.experience_years }} سنة</td>
+                        <td>
+                            {% if trainer_request.sport_category %}
+                            <span class="badge" style="background-color: {{ trainer_request.sport_category.color }};">
+                                {{ trainer_request.sport_category.name_ar }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if trainer_request.status == 'pending' %}
+                            <span class="badge bg-warning">قيد الانتظار</span>
+                            {% elif trainer_request.status == 'approved' %}
+                            <span class="badge bg-success">تم القبول</span>
+                            {% else %}
+                            <span class="badge bg-danger">تم الرفض</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ trainer_request.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if trainer_request.status == 'pending' %}
+                            <form method="post" action="{% url 'admin_panel:approve_trainer_account_request' trainer_request.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success" title="قبول">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                            <a href="{% url 'admin_panel:reject_trainer_account_request' trainer_request.id %}" class="btn btn-sm btn-danger" title="رفض">
+                                <i class="fas fa-times"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center">لا يوجد طلبات</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

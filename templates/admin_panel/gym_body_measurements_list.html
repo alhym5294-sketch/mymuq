@@ -1,0 +1,49 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}قياسات الجسم - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📏 قياسات الجسم والتتبع</h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>المتدرب</th>
+                  <th>التاريخ</th>
+                  <th>الوزن</th>
+                  <th>الطول</th>
+                  <th>نسبة الدهون</th>
+                  <th>كتلة العضلات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for measurement in measurements %}
+                <tr>
+                  <td>{{ measurement.trainee.username }}</td>
+                  <td>{{ measurement.date }}</td>
+                  <td>{{ measurement.weight }} كغم</td>
+                  <td>{{ measurement.height }} سم</td>
+                  <td>{{ measurement.body_fat_percentage|default:"-" }}%</td>
+                  <td>{{ measurement.muscle_mass|default:"-" }} كغم</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center">لا توجد قياسات</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

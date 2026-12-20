@@ -1,0 +1,94 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url "inventory:inventory_items_list" %}" class="btn btn-sm btn-outline-light">&larr; رجوع</a>
+    <a href="{% url 'inventory:inventory_item_edit' item.id %}" class="btn btn-sm btn-outline-light">تعديل العنصر</a>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">بيانات العنصر</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">العنصر</dt>
+            <dd class="col-sm-8">{{ item.name }}</dd>
+            <dt class="col-sm-4 text-muted">الرمز</dt>
+            <dd class="col-sm-8">{{ item.code }}</dd>
+            <dt class="col-sm-4 text-muted">الفئة</dt>
+            <dd class="col-sm-8">{{ item.get_category_display }}</dd>
+            <dt class="col-sm-4 text-muted">الوصف</dt>
+            <dd class="col-sm-8">{{ item.description|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الكمية</dt>
+            <dd class="col-sm-8">{{ item.quantity }}</dd>
+            <dt class="col-sm-4 text-muted">الحد الأدنى</dt>
+            <dd class="col-sm-8">{{ item.minimum_quantity }}</dd>
+            <dt class="col-sm-4 text-muted">سعر الوحدة</dt>
+            <dd class="col-sm-8">{{ item.unit_price }}</dd>
+            <dt class="col-sm-4 text-muted">الموقع</dt>
+            <dd class="col-sm-8">{{ item.location|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الحالة</dt>
+            <dd class="col-sm-8">{{ item.get_status_display }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الإنشاء</dt>
+            <dd class="col-sm-8">{{ item.created_at|date:"Y-m-d H:i" }}</dd>
+        </dl>
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تسجيل حركة مخزون</h5>
+        <form method="post" action="{% url 'inventory:stock_movement' item.id %}" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="id_txn_type">نوع الحركة</label>
+                <select class="form-select" id="id_txn_type" name="transaction_type" required>
+                    <option value="in">إدخال</option>
+                    <option value="out">إخراج</option>
+                    <option value="adjustment">تعديل (تحديد الكمية النهائية)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted" for="id_qty">الكمية</label>
+                <input type="number" class="form-control" id="id_qty" name="quantity" min="0" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted" for="id_reason">السبب</label>
+                <input type="text" class="form-control" id="id_reason" name="reason" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted" for="id_notes">ملاحظات</label>
+                <input type="text" class="form-control" id="id_notes" name="notes">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-light w-100">تسجيل</button>
+            </div>
+        </form>
+    </div>
+</div>
+<h5 class="mb-2">حركة المخزون</h5>
+<div class="table-responsive">
+    <table class="table table-dark table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">النوع</th>
+                <th scope="col">الكمية</th>
+                <th scope="col">قبل</th>
+                <th scope="col">بعد</th>
+                <th scope="col">بواسطة</th>
+                <th scope="col">التاريخ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in transactions %}
+            <tr>
+                <td>{{ row.get_transaction_type_display }}</td>
+                <td>{{ row.quantity }}</td>
+                <td>{{ row.previous_quantity }}</td>
+                <td>{{ row.new_quantity }}</td>
+                <td>{{ row.performed_by.username }}</td>
+                <td>{{ row.created_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">لا توجد حركات لهذا العنصر</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

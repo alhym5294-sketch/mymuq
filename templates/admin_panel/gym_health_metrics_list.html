@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>❤️ مقاييس الصحة</h1>
+        <p class="subtitle">عرض وإدارة مقاييس الصحة واللياقة</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ metrics.count }}</div>
+                <div class="stat-label">إجمالي المقاييس</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>التاريخ</th>
+                    <th>الخطوات</th>
+                    <th>المسافة (كم)</th>
+                    <th>السعرات المحروقة</th>
+                    <th>الدقائق النشطة</th>
+                    <th>نبض القلب</th>
+                    <th>النوم (ساعة)</th>
+                    <th>المياه (مل)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for metric in metrics %}
+                <tr>
+                    <td>{{ metric.user.get_full_name|default:metric.user.username }}</td>
+                    <td>{{ metric.date|date:"Y-m-d" }}</td>
+                    <td>{{ metric.steps }}</td>
+                    <td>{{ metric.distance_km }}</td>
+                    <td>{{ metric.calories_burned }}</td>
+                    <td>{{ metric.active_minutes }}</td>
+                    <td>{{ metric.heart_rate_avg|default:"-" }}</td>
+                    <td>{{ metric.sleep_hours|default:"-" }}</td>
+                    <td>{{ metric.water_intake_ml }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد مقاييس حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

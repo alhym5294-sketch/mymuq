@@ -1,0 +1,667 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>🏪 تفاصيل المتجر</h1>
+    <a href="/products/stores/" class="btn btn-secondary">العودة للمتاجر</a>
+  </div>
+
+  <div class="store-detail-container">
+    <div class="store-cover">
+      {% if store.cover_image %}
+      <img src="{{ store.cover_image.url }}" alt="{{ store.name }}">
+      {% else %}
+      <div class="default-cover">🏪</div>
+      {% endif %}
+    </div>
+
+    <div class="store-header">
+      <div class="store-logo">
+        {% if store.logo %}
+        <img src="{{ store.logo.url }}" alt="{{ store.name }}">
+        {% else %}
+        <div class="default-logo">🏪</div>
+        {% endif %}
+      </div>
+      <div class="store-info">
+        <h2>{{ store.name }}</h2>
+        <p class="store-type">{{ store.get_store_type_display }}</p>
+        <div class="store-rating">
+          <span class="stars">
+            {% for i in ''|ljust:store.rating %}⭐{% endfor %}
+          </span>
+          <span class="rating-value">{{ store.rating }}/5</span>
+          <span class="review-count">({{ store.review_count }} تقييم)</span>
+        </div>
+        <div class="store-meta">
+          <span class="meta-item">📅 انضم {{ store.created_at|date:"M Y" }}</span>
+          {% if store.is_featured %}
+          <span class="meta-item featured">⭐ مميز</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="store-status">
+        <span class="status-badge status-{{ store.status|lower }}">
+          {{ store.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <div class="store-actions">
+      <a href="tel:{{ store.phone }}" class="btn btn-primary">📱 اتصل</a>
+      {% if store.whatsapp %}
+      <a href="https://wa.me/{{ store.whatsapp }}" class="btn btn-success" target="_blank">💬 واتساب</a>
+      {% endif %}
+      <a href="#products" class="btn btn-secondary">📦 المنتجات</a>
+    </div>
+
+    <div class="store-content">
+      <div class="store-description">
+        <h3>📝 وصف المتجر</h3>
+        <p>{{ store.description|default:"لا يوجد وصف" }}</p>
+      </div>
+
+      <div class="store-details-grid">
+        <div class="detail-card">
+          <div class="detail-icon">📍</div>
+          <div class="detail-info">
+            <h4>العنوان</h4>
+            <p>{{ store.address }}</p>
+            <p class="city">{{ store.city }}</p>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">📱</div>
+          <div class="detail-info">
+            <h4>رقم الهاتف</h4>
+            <p>{{ store.phone }}</p>
+          </div>
+        </div>
+
+        {% if store.whatsapp %}
+        <div class="detail-card">
+          <div class="detail-icon">💬</div>
+          <div class="detail-info">
+            <h4>واتساب</h4>
+            <p>{{ store.whatsapp }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="detail-card">
+          <div class="detail-icon">👤</div>
+          <div class="detail-info">
+            <h4>المالك</h4>
+            <p>{{ store.owner.username }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-products" id="products">
+        <div class="section-header">
+          <h3>📦 منتجات المتجر</h3>
+          <span class="products-count">{{ products|length }} منتج</span>
+        </div>
+        {% if products %}
+        <div class="products-grid">
+          {% for product in products %}
+          <div class="product-card">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <div class="product-placeholder">📦</div>
+            {% endif %}
+            <div class="product-info">
+              <h4>{{ product.name }}</h4>
+              <p class="product-price">{{ product.price }} د.ع</p>
+              <p class="product-category">{{ product.category.name }}</p>
+              <div class="product-actions">
+                <button class="btn btn-sm btn-primary">إضافة للسلة</button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-products">لا توجد منتجات حالياً</p>
+        {% endif %}
+      </div>
+
+      <div class="store-reviews">
+        <h3>⭐ التقييمات</h3>
+        {% if store.review_count > 0 %}
+        <div class="reviews-summary">
+          <div class="average-rating">
+            <span class="big-rating">{{ store.rating }}</span>
+            <span class="out-of">/5</span>
+          </div>
+          <div class="rating-breakdown">
+            <div class="rating-bar">
+              <span>5 ⭐</span>
+              <div class="bar-fill" style="width: 80%"></div>
+            </div>
+            <div class="rating-bar">
+              <span>4 ⭐</span>
+              <div class="bar-fill" style="width: 15%"></div>
+            </div>
+            <div class="rating-bar">
+              <span>3 ⭐</span>
+              <div class="bar-fill" style="width: 3%"></div>
+            </div>
+            <div class="rating-bar">
+              <span>2 ⭐</span>
+              <div class="bar-fill" style="width: 1%"></div>
+            </div>
+            <div class="rating-bar">
+              <span>1 ⭐</span>
+              <div class="bar-fill" style="width: 1%"></div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <p class="no-reviews">لا توجد تقييمات حالياً</p>
+        {% endif %}
+      </div>
+
+      <div class="store-location">
+        <h3>📍 الموقع</h3>
+        <div class="location-info">
+          <p>{{ store.address }}</p>
+          <p class="city">{{ store.city }}</p>
+        </div>
+        <button class="btn btn-secondary">عرض على الخريطة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .page-header h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: 2em;
+  }
+
+  .store-detail-container {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .store-cover {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    background: var(--gradient-primary);
+  }
+
+  .store-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .default-cover {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6em;
+    color: white;
+  }
+
+  .store-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 40px;
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+    margin-top: -60px;
+    position: relative;
+  }
+
+  .store-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--card-bg);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .store-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .default-logo {
+    font-size: 4em;
+    color: white;
+  }
+
+  .store-info {
+    flex: 1;
+  }
+
+  .store-info h2 {
+    margin: 0 0 10px 0;
+    color: var(--text);
+    font-size: 2em;
+  }
+
+  .store-type {
+    margin: 0 0 15px 0;
+    color: var(--text-light);
+    font-size: 1.1em;
+  }
+
+  .store-rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .store-meta {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+  }
+
+  .meta-item {
+    font-size: 0.9em;
+    color: var(--text-light);
+  }
+
+  .meta-item.featured {
+    color: #ffc107;
+    font-weight: bold;
+  }
+
+  .store-actions {
+    display: flex;
+    gap: 15px;
+    padding: 20px 40px;
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .store-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .stars {
+    color: #ffc107;
+    font-size: 1.2em;
+  }
+
+  .rating-value {
+    font-weight: bold;
+    color: var(--text);
+  }
+
+  .review-count {
+    color: var(--text-light);
+  }
+
+  .store-status {
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+  }
+
+  .status-approved {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .status-pending {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+  }
+
+  .status-suspended {
+    background: #e2e3e5;
+    color: #383d41;
+  }
+
+  .store-content {
+    padding: 40px;
+  }
+
+  .store-description {
+    margin-bottom: 40px;
+  }
+
+  .store-description h3 {
+    margin-bottom: 15px;
+    color: var(--text);
+    font-size: 1.3em;
+  }
+
+  .store-description p {
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+
+  .store-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .detail-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .detail-icon {
+    font-size: 2em;
+  }
+
+  .detail-info h4 {
+    margin: 0 0 5px 0;
+    color: var(--text);
+    font-size: 1em;
+  }
+
+  .detail-info p {
+    margin: 0;
+    color: var(--text-light);
+  }
+
+  .detail-info .city {
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .store-products h3 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.3em;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .product-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .product-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  .product-placeholder {
+    width: 100%;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    background: var(--border);
+  }
+
+  .product-info {
+    padding: 15px;
+  }
+
+  .product-info h4 {
+    margin: 0 0 10px 0;
+    color: var(--text);
+    font-size: 1em;
+  }
+
+  .product-price {
+    margin: 0 0 5px 0;
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 1.1em;
+  }
+
+  .product-category {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.85em;
+  }
+
+  .no-products {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-light);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .section-header h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.3em;
+  }
+
+  .products-count {
+    color: var(--text-light);
+    font-size: 0.9em;
+  }
+
+  .product-actions {
+    margin-top: 10px;
+  }
+
+  .store-reviews {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 2px solid var(--border);
+  }
+
+  .store-reviews h3 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.3em;
+  }
+
+  .reviews-summary {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 30px;
+    padding: 30px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+
+  .average-rating {
+    text-align: center;
+  }
+
+  .big-rating {
+    font-size: 4em;
+    font-weight: bold;
+    color: var(--primary);
+  }
+
+  .out-of {
+    font-size: 1.5em;
+    color: var(--text-light);
+  }
+
+  .rating-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rating-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rating-bar span {
+    min-width: 50px;
+    color: var(--text);
+  }
+
+  .rating-bar .bar-fill {
+    flex: 1;
+    height: 8px;
+    background: var(--gradient-primary);
+    border-radius: 4px;
+  }
+
+  .no-reviews {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-light);
+  }
+
+  .store-location {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 2px solid var(--border);
+  }
+
+  .store-location h3 {
+    margin-bottom: 20px;
+    color: var(--text);
+    font-size: 1.3em;
+  }
+
+  .location-info {
+    padding: 20px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+  }
+
+  .location-info p {
+    margin: 5px 0;
+    color: var(--text);
+  }
+
+  .location-info .city {
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .btn-success {
+    background: #28a745;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #218838;
+  }
+
+  .btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background: var(--text-light);
+  }
+
+  @media (max-width: 768px) {
+    .store-header {
+      flex-direction: column;
+      text-align: center;
+      margin-top: -30px;
+    }
+
+    .store-rating {
+      justify-content: center;
+    }
+
+    .store-meta {
+      justify-content: center;
+    }
+
+    .store-actions {
+      flex-direction: column;
+    }
+
+    .store-details-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .reviews-summary {
+      grid-template-columns: 1fr;
+    }
+
+    .page-header {
+      flex-direction: column;
+      gap: 15px;
+      align-items: flex-start;
+    }
+  }
+</style>
+{% endblock %}

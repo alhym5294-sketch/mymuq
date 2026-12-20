@@ -1801,22 +1801,23 @@ def map_api_offices(request):
 @broker_required
 def map_api_brokers(request):
     """API endpoint for broker locations on map"""
-    brokers = get_managed_brokers(request.user).filter(
-        latitude__isnull=False,
-        longitude__isnull=False,
-        is_active=True
-    )
-    
+    brokers = get_managed_brokers(request.user).select_related('office').filter(is_active=True)
+
     broker_data = []
     for broker in brokers:
+        office = getattr(broker, 'office', None)
+        lat = getattr(office, 'latitude', None) if office else None
+        lng = getattr(office, 'longitude', None) if office else None
+        if lat is None or lng is None:
+            continue
         broker_data.append({
             'id': broker.id,
             'name': broker.display_name,
-            'lat': float(broker.latitude) if broker.latitude else None,
-            'lng': float(broker.longitude) if broker.longitude else None,
+            'lat': float(lat),
+            'lng': float(lng),
             'phone': broker.phone,
-            'company_name': broker.company_name,
-            'avatar': broker.avatar.url if broker.avatar else None,
+            'company_name': (office.name if office else None) or getattr(broker, 'office_name', '') or '',
+            'avatar': broker.profile_image.url if getattr(broker, 'profile_image', None) else None,
         })
     
     return JsonResponse({
@@ -2651,22 +2652,21 @@ def channel_share(request, channel_id):
     return JsonResponse({'success': True})
 
 
-@login_required
 def channel_detail(request, channel_id):
-    """صفحة تفاصيل القناة"""
+    """صفحة تفاصيل القناة - عامة للمستخدمين"""
     channel = get_object_or_404(BrokerChannel, id=channel_id)
     broker = channel.broker
-    
+
     # Increment views
     channel.increment_views()
-    
+
     # Get channel properties
     properties = Property.objects.filter(
         broker=broker,
         status__in=[Property.STATUS_PUBLISHED, Property.STATUS_PAID]
     ).select_related('owner').order_by('-created_at')[:12]
-    
-    # Check if user is following
+
+    # Check if user is following (only for authenticated users)
     is_following = False
     is_saved = False
     if request.user.is_authenticated:
@@ -2678,10 +2678,10 @@ def channel_detail(request, channel_id):
             user=request.user,
             channel=channel
         ).exists()
-    
+
     # Get channel reviews
     reviews = channel.reviews.filter(is_approved=True).select_related('user').order_by('-helpful_count', '-created_at')[:5]
-    
+
     return render(request, 'properties/broker_channel_page.html', {
         'channel': channel,
         'broker': broker,
@@ -3561,7 +3561,7 @@ def service_provider_contact(request, slug):
 def service_provider_quote(request, slug):
     """طلب عرض سعر من مقدم الخدمة"""
     page = get_object_or_404(ServiceProviderPage, slug=slug, status='active')
-    
+
     if request.method == 'POST':
         form = ServiceProviderQuoteForm(request.POST)
         if form.is_valid():
@@ -3570,13 +3570,76 @@ def service_provider_quote(request, slug):
             if request.user.is_authenticated:
                 quote.user = request.user
             quote.save()
-            
+
             messages.success(request, 'تم إرسال طلب عرض السعر بنجاح')
             return redirect('service_provider_detail', slug=slug)
     else:
         form = ServiceProviderQuoteForm()
-    
+
     return render(request, 'properties/service_provider_quote.html', {
         'form': form,
         'page': page,
     })
+
+
+def office_search_view(request):
+    """صفحة بحث عامة عن المكاتب"""
+    search_query = request.GET.get('search', '')
+    governorate_filter = request.GET.get('governorate', '')
+    category_filter = request.GET.get('category', '')
+
+    offices = Office.objects.filter(is_active=True, is_archived=False)
+
+    if search_query:
+        offices = offices.filter(
+            Q(name__icontains=search_query) |
+            Q(search_number__icontains=search_query) |
+            Q(short_link__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    if governorate_filter:
+        offices = offices.filter(governorate=governorate_filter)
+
+    if category_filter:
+        offices = offices.filter(category=category_filter)
+
+    offices = offices.select_related('owner').prefetch_related('brokers', 'properties').order_by('-created_at')
+
+    # Get unique governorates for filter
+    governorates = Office.objects.filter(
+        is_active=True,
+        is_archived=False
+    ).values_list('governorate', flat=True).distinct().exclude(governorate='')
+
+    context = {
+        'offices': offices,
+        'search_query': search_query,
+        'governorate_filter': governorate_filter,
+        'category_filter': category_filter,
+        'governorates': sorted([g for g in governorates if g]),
+        'total_offices': offices.count(),
+    }
+
+    return render(request, 'properties/office_search.html', context)
+
+
+def office_detail_view(request, office_id):
+    """صفحة تفاصيل المكتب العامة"""
+    office = get_object_or_404(Office, id=office_id, is_active=True, is_archived=False)
+    
+    # Get related data
+    brokers = office.brokers.filter(is_active=True).select_related('user')
+    properties = office.properties.filter(
+        status__in=[Property.STATUS_PUBLISHED, Property.STATUS_PAID]
+    ).select_related('owner', 'broker').order_by('-created_at')[:12]
+    
+    context = {
+        'office': office,
+        'brokers': brokers,
+        'properties': properties,
+        'total_brokers': brokers.count(),
+        'total_properties': properties.count(),
+    }
+    
+    return render(request, 'properties/office_detail.html', context)

@@ -1,0 +1,51 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}بحثي المحفوظة - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.ss-wrap { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+.ss-wrap h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+.ss-sub { color: var(--text-light, #6b7280); font-size: 0.9rem; margin-bottom: 22px; }
+.ss-card { background: var(--card-bg, #fff); border: 2px solid var(--border, #e5e7eb); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ss-card .name { font-weight: 700; color: var(--text, #111); }
+.ss-card .meta { font-size: 0.8rem; color: var(--text-light, #6b7280); margin-top: 4px; }
+.ss-actions { display: flex; gap: 8px; }
+.ss-actions a, .ss-actions button { padding: 8px 16px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; text-decoration: none; border: none; cursor: pointer; font-family: inherit; }
+.ss-open { background: #FF7A00; color: #fff; }
+.ss-del { background: #fee2e2; color: #991b1b; }
+.ss-empty { text-align: center; padding: 60px 20px; color: var(--text-light, #6b7280); }
+.ss-empty i { font-size: 3rem; display: block; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ss-wrap">
+  <h1>🔖 بحثي المحفوظة</h1>
+  <div class="ss-sub">البحثات التي حفظتها من صفحات العقارات والمتاجر — اضغط عليها للعودة بنفس الفلاتر</div>
+
+  {% if searches %}
+    {% for s in searches %}
+    <div class="ss-card">
+      <div>
+        <div class="name">{{ s.name }}</div>
+        <div class="meta">{{ s.created_at|date:"Y-m-d H:i" }} · {{ s.filters.url|slice:":60" }}{% if s.filters.url|length > 60 %}...{% endif %}</div>
+      </div>
+      <div class="ss-actions">
+        <a href="{{ s.filters.url }}" class="ss-open">فتح البحث</a>
+        <form method="post" action="{% url 'delete_saved_search' s.id %}" onsubmit="return confirm('حذف هذا البحث؟');">
+          {% csrf_token %}
+          <button type="submit" class="ss-del">حذف</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="ss-empty">
+      <i class="fas fa-bookmark"></i>
+      <p>لا توجد عمليات بحث محفوظة بعد</p>
+      <p style="font-size:0.85rem;"><a href="{% url 'category_inside_iraq' %}" style="color:#FF7A00;">تصفح العقارات وطبّق فلاتر ثم احفظ بحثك</a></p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

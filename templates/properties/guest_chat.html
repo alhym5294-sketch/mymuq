@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>محادثة حول عقار - دلال</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; background: #0d0f14; color: #e8e6e1;
+            font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+        }
+        .gc-wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
+        .gc-head {
+            display: flex; gap: 12px; align-items: center;
+            background: linear-gradient(135deg, #14161d, #1b1e27);
+            border: 1px solid #2a2d38; border-radius: 14px; padding: 12px;
+        }
+        .gc-head img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+        .gc-head .thumb-fallback {
+            width: 64px; height: 64px; border-radius: 10px; background: #22252f;
+            display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+        }
+        .gc-title { font-weight: 800; font-size: 1.05rem; }
+        .gc-sub { color: #9b9a94; font-size: .85rem; margin-top: 4px; }
+        .gc-price { color: #d4af37; font-weight: 800; margin-top: 4px; }
+        .gc-notice {
+            background: #241f10; border: 1px solid #d4af37; color: #f0d878;
+            border-radius: 10px; padding: 10px 12px; margin: 12px 0; font-size: .9rem;
+        }
+        .gc-threads {
+            background: #12141b; border: 1px solid #23262f; border-radius: 14px;
+            margin-top: 12px; padding: 14px; min-height: 320px; max-height: 58vh;
+            overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+        }
+        .gc-msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; line-height: 1.7;
+            white-space: pre-wrap; word-break: break-word; font-size: .95rem; }
+        .gc-msg.me { align-self: flex-start; background: #1f3a5f; }
+        .gc-msg.other { align-self: flex-end; background: #22252f; }
+        .gc-msg.system { align-self: center; background: transparent; color: #8b8a85;
+            font-size: .8rem; text-align: center; }
+        .gc-who { display: block; font-size: .72rem; color: #a8a6a0; margin-bottom: 3px; }
+        .gc-card {
+            border: 1px solid #2f3340; border-radius: 12px; overflow: hidden;
+            background: #171a22; max-width: 320px;
+        }
+        .gc-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+        .gc-card-body { padding: 10px; }
+        .gc-card-title { font-weight: 700; font-size: .92rem; }
+        .gc-card-info { color: #9b9a94; font-size: .82rem; margin-top: 4px; }
+        .gc-card-price { color: #d4af37; font-weight: 800; margin-top: 6px; }
+        .gc-form { display: flex; gap: 8px; margin-top: 12px; }
+        .gc-form textarea {
+            flex: 1; background: #14161d; color: #e8e6e1; border: 1px solid #2a2d38;
+            border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: .95rem;
+            resize: vertical; min-height: 54px;
+        }
+        .gc-form textarea:focus { outline: none; border-color: #d4af37; }
+        button { cursor: pointer; font-family: inherit; }
+        .gc-send {
+            background: linear-gradient(135deg, #d4af37, #b8912b); color: #12141b;
+            border: 0; border-radius: 12px; padding: 0 20px; font-weight: 800; font-size: .95rem;
+        }
+        .gc-send:disabled { opacity: .5; cursor: not-allowed; }
+        .gc-foot { display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-top: 12px; color: #8b8a85; font-size: .82rem; }
+        .gc-close { background: transparent; color: #c96a6a; border: 1px solid #4a2f33;
+            border-radius: 10px; padding: 7px 14px; font-size: .85rem; }
+        .gc-link { color: #d4af37; text-decoration: none; }
+        .gc-empty { color: #8b8a85; text-align: center; margin: auto; font-size: .9rem; }
+    </style>
+</head>
+<body>
+<div class="gc-wrap">
+    {% if invalid %}
+        <div class="gc-head">
+            <div>
+                <div class="gc-title">رابط المحادثة غير صالح</div>
+                <div class="gc-sub">انتهت صلاحية هذا الرابط أو لم يعد موجوداً.</div>
+            </div>
+        </div>
+    {% else %}
+        <div class="gc-head">
+            {% if property and property.main_image %}
+                <img src="{{ property.main_image.url }}" alt="{{ property.display_title }}">
+            {% else %}
+                <div class="thumb-fallback">🏠</div>
+            {% endif %}
+            <div>
+                <div class="gc-title">{{ session.guest_name }}</div>
+                <div class="gc-sub">
+                    محادثة مع {% if broker.get_full_name %}{{ broker.get_full_name }}{% else %}{{ broker.username }}{% endif %}
+                    {% if property %}
+                        · <a class="gc-link" href="{{ property.get_absolute_url }}">{{ property.display_title }}</a>
+                    {% endif %}
+                </div>
+                {% if property and property.price %}
+                    <div class="gc-price">{{ property.price }} د.ع</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% for notice in messages %}
+            <div class="gc-notice">{{ notice }}</div>
+        {% endfor %}
+        {% if not can_send %}
+            <div class="gc-notice">
+                {% if session.is_closed %}هذه المحادثة مغلقة.{% else %}انتهت صلاحية هذه المحادثة.{% endif %}
+            </div>
+        {% endif %}
+
+        <div class="gc-threads" id="thread">
+            {% for m in chat_messages %}
+                {% if m.message_type == "system" %}
+                    <div class="gc-msg system" data-mid="{{ m.message_id }}">{{ m.content }}</div>
+                {% else %}
+                    <div class="gc-msg {% if m.is_guest %}me{% else %}other{% endif %}" data-mid="{{ m.message_id }}">
+                        <span class="gc-who">{% if m.is_guest %}أنت{% else %}{{ m.sender_name }}{% endif %}</span>
+                        {% if m.message_type == "property" and m.property_data %}
+                            <div class="gc-card">
+                                {% if m.property_data.image %}
+                                    <img src="{{ m.property_data.image }}" alt="">
+                                {% endif %}
+                                <div class="gc-card-body">
+                                    <div class="gc-card-title">{{ m.property_data.display_title }}</div>
+                                    <div class="gc-card-info">{{ m.property_data.location }}</div>
+                                    <div class="gc-card-price">{{ m.property_data.price }} د.ع</div>
+                                </div>
+                            </div>
+                        {% else %}
+                            {{ m.content }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="gc-empty">لا توجد رسائل بعد</div>
+            {% endfor %}
+        </div>
+
+        {% if can_send %}
+            <form class="gc-form" method="post" action="/g/{{ session.token }}/send/">
+                {% csrf_token %}
+                <textarea name="content" id="contentInput" maxlength="2000" rows="2"
+                          placeholder="اكتب رسالتك..." required></textarea>
+                <button type="submit" class="gc-send" id="sendBtn">إرسال</button>
+            </form>
+            <div class="gc-foot">
+                <span>الردود تظهر تلقائياً خلال ثوانٍ.</span>
+                <form method="post" action="/g/{{ session.token }}/close/">
+                    {% csrf_token %}
+                    <button type="submit" class="gc-close">إغلاق المحادثة</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="gc-foot"><span>لا يمكن إرسال رسائل في هذه المحادثة.</span></div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% if not invalid and can_send %}
+<script>
+(function () {
+    const token = '{{ session.token }}';
+    const thread = document.getElementById('thread');
+    let lastId = '';
+    const rows = document.querySelectorAll('#thread [data-mid]');
+    if (rows.length) lastId = rows[rows.length - 1].getAttribute('data-mid');
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    }
+
+    function render(m) {
+        if (m.message_type === 'system') {
+            return '<div class="gc-msg system" data-mid="' + esc(m.message_id) + '">' + esc(m.content) + '</div>';
+        }
+        const mine = !!m.is_guest;
+        const who = mine ? 'أنت' : (m.sender_name || 'الدلال');
+        let body;
+        if (m.message_type === 'property' && m.property_data) {
+            const p = m.property_data;
+            body = '<div class="gc-card">' +
+                (p.image ? '<img src="' + esc(p.image) + '" alt="">' : '') +
+                '<div class="gc-card-body"><div class="gc-card-title">' + esc(p.display_title || p.title || '') + '</div>' +
+                '<div class="gc-card-info">' + esc(p.location || '') + '</div>' +
+                '<div class="gc-card-price">' + esc(p.price || '') + ' د.ع</div></div></div>';
+        } else {
+            body = esc(m.content);
+        }
+        return '<div class="gc-msg ' + (mine ? 'me' : 'other') + '" data-mid="' + esc(m.message_id) + '">' +
+            '<span class="gc-who">' + esc(who) + '</span>' + body + '</div>';
+    }
+
+    async function poll() {
+        try {
+            const url = '/g/' + token + '/messages/' + (lastId ? '?since=' + encodeURIComponent(lastId) : '');
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!data.messages || !data.messages.length) {
+                if (data.can_send === false) location.reload();
+                return;
+            }
+            const empty = thread.querySelector('.gc-empty');
+            if (empty) empty.remove();
+            const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+            data.messages.forEach(function (m) { thread.insertAdjacentHTML('beforeend', render(m)); });
+            lastId = data.last_id || lastId;
+            if (nearBottom) thread.scrollTop = thread.scrollHeight;
+            if (data.can_send === false) setTimeout(function () { location.reload(); }, 1500);
+        } catch (e) {
+            /* صامت: يحاول في الجولة التالية */
+        }
+    }
+
+    setInterval(poll, 12000);
+    thread.scrollTop = thread.scrollHeight;
+})();
+</script>
+{% endif %}
+</body>
+</html>

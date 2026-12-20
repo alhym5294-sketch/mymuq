@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}نقاط الولاء{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">نقاط الولاء</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="alert alert-primary">
+                                <h3>{{ loyalty.points }}</h3>
+                                <p class="mb-0">الرصيد الحالي</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="alert alert-success">
+                                <h3>{{ loyalty.total_earned }}</h3>
+                                <p class="mb-0">إجمالي المكتسب</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="alert alert-warning">
+                                <h3>{{ loyalty.total_redeemed }}</h3>
+                                <p class="mb-0">إجمالي المستخدم</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="alert alert-info">
+                                <h3>{{ loyalty.get_tier_display }}</h3>
+                                <p class="mb-0">المستوى الحالي</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">تقدم المستويات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-secondary" role="progressbar"
+                             style="width: {{ tier_progress.bronze|default:0 }}%"
+                             aria-valuenow="{{ tier_progress.bronze|default:0 }}"
+                             aria-valuemin="0" aria-valuemax="2000">
+                            برونزي (2000)
+                        </div>
+                    </div>
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-light" role="progressbar"
+                             style="width: {{ tier_progress.silver|default:0 }}%"
+                             aria-valuenow="{{ tier_progress.silver|default:0 }}"
+                             aria-valuemin="0" aria-valuemax="3000">
+                            فضي (5000)
+                        </div>
+                    </div>
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-warning" role="progressbar"
+                             style="width: {{ tier_progress.gold|default:0 }}%"
+                             aria-valuenow="{{ tier_progress.gold|default:0 }}"
+                             aria-valuemin="0" aria-valuemax="5000">
+                            ذهبي (10000)
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: {{ tier_progress.platinum|default:0 }}%"
+                             aria-valuenow="{{ tier_progress.platinum|default:0 }}"
+                             aria-valuemin="0" aria-valuemax="10000">
+                            بلاتيني (10000+)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">سجل المعاملات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>النوع</th>
+                                    <th>النقاط</th>
+                                    <th>السبب</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions %}
+                                <tr>
+                                    <td>
+                                        <span class="badge {% if transaction.transaction_type == 'earned' %}badge-success{% else %}badge-warning{% endif %}">
+                                            {{ transaction.get_transaction_type_display }}
+                                        </span>
+                                    </td>
+                                    <td class="{% if transaction.transaction_type == 'earned' %}text-success{% else %}text-warning{% endif %}">
+                                        {% if transaction.transaction_type == 'earned' %}+{% else %}-{% endif %}{{ transaction.points }}
+                                    </td>
+                                    <td>{{ transaction.reason }}</td>
+                                    <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">لا توجد معاملات</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

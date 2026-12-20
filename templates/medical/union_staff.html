@@ -1,0 +1,24 @@
+{% extends 'medical/base.html' %}
+{% block title %}كوادر النقابة{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>أعضاء نقاباتك ({{ members|length }})</h2>
+    {% for u in unions %}<p style="color:#64748b;">النقابة: <strong>{{ u.name }}</strong></p>{% endfor %}
+    <table class="med-table">
+        <thead><tr><th>الاسم</th><th>التخصص</th><th>رقم الترخيص</th><th>سنوات الخبرة</th><th>متاح</th></tr></thead>
+        <tbody>
+        {% for d in members %}
+        <tr>
+            <td>د. {{ d.user.get_full_name|default:d.user.username }}</td>
+            <td>{{ d.specialty }}</td>
+            <td><code>{{ d.license_number }}</code></td>
+            <td>{{ d.experience_years }}</td>
+            <td>{% if d.is_available %}<span class="badge badge-success">متاح</span>{% else %}<span class="badge badge-gray">غير متاح</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا يوجد أعضاء — الأطباء يسجلون عبر صفحة الأطباء</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🔔 إشعارات النادي</h1>
+        <p class="subtitle">عرض وإدارة إشعارات النادي</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔔</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ notifications.count }}</div>
+                <div class="stat-label">إجمالي الإشعارات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>نوع الإشعار</th>
+                    <th>العنوان</th>
+                    <th>الأولوية</th>
+                    <th>القناة</th>
+                    <th>الحالة</th>
+                    <th>وقت الإرسال</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for notification in notifications %}
+                <tr>
+                    <td>{{ notification.user.get_full_name|default:notification.user.username }}</td>
+                    <td>{{ notification.get_notification_type_display }}</td>
+                    <td>{{ notification.title }}</td>
+                    <td>
+                        <span class="badge {% if notification.priority == 'urgent' %}badge-danger{% elif notification.priority == 'high' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ notification.get_priority_display }}
+                        </span>
+                    </td>
+                    <td>{{ notification.get_channel_display }}</td>
+                    <td>
+                        <span class="badge {% if notification.is_read %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if notification.is_read %}مقروء{% else %}غير مقروء{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ notification.sent_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد إشعارات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

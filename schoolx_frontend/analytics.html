@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — الإحصائيات والتقارير المتقدمة" />
+  <title>الإحصائيات المتقدمة — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">الإحصائيات المتقدمة</h1>
+          <p class="page-header__subtitle">تحليلات شاملة للمدارس والأداء الأكاديمي</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-filter">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>تصفية</span>
+          </button>
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>تصدير</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- فلاتر التحكم -->
+      <div class="card">
+        <div class="card__body">
+          <div class="filters-bar">
+            <div class="form-group">
+              <label class="form-label">السنة الدراسية</label>
+              <select class="form-select" id="year-filter">
+                <option value="2024-2025">2024-2025</option>
+                <option value="2023-2024">2023-2024</option>
+                <option value="2022-2023">2022-2023</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المرحلة</label>
+              <select class="form-select" id="stage-filter">
+                <option value="all">الكل</option>
+                <option value="primary">الابتدائية</option>
+                <option value="middle">المتوسطة</option>
+                <option value="high">الثانوية</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الصف</label>
+              <select class="form-select" id="grade-filter">
+                <option value="all">الكل</option>
+                <option value="1">الصف الأول</option>
+                <option value="2">الصف الثاني</option>
+                <option value="3">الصف الثالث</option>
+                <option value="4">الصف الرابع</option>
+                <option value="5">الصف الخامس</option>
+                <option value="6">الصف السادس</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الفترة</label>
+              <select class="form-select" id="period-filter">
+                <option value="semester">الفصل الدراسي</option>
+                <option value="month">شهري</option>
+                <option value="week">أسبوعي</option>
+                <option value="daily">يومي</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقات المؤشرات الرئيسية -->
+      <div class="analytics-kpis">
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--primary">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">إجمالي الطلاب</div>
+          <div class="kpi-card__value">1,347</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +3.2%
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--success">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">معدل النجاح</div>
+          <div class="kpi-card__value">87.5%</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +2.1%
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--info">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">معدل الحضور</div>
+          <div class="kpi-card__value">92.6%</div>
+          <div class="kpi-card__change kpi-card__change--down">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+            -1.1%
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__header">
+            <div class="kpi-card__icon kpi-card__icon--warning">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-card__label">جمع الرسوم</div>
+          <div class="kpi-card__value">78.3%</div>
+          <div class="kpi-card__change kpi-card__change--up">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +5.4%
+          </div>
+        </div>
+      </div>
+
+      <!-- رسوم بيانية تفاعلية -->
+      <div class="analytics-grid">
+        <!-- أداء الطلاب حسب المراحل -->
+        <div class="card card--span-2">
+          <div class="card__header">
+            <h2 class="card__title">أداء الطلاب حسب المراحل الدراسية</h2>
+            <div class="card__actions">
+              <button class="btn btn--ghost btn--icon" aria-label="خيارات">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="card__body">
+            <div class="chart-container">
+              <canvas id="performanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- توزيع الدرجات -->
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">توزيع الدرجات</h2>
+          </div>
+          <div class="card__body">
+            <div class="chart-container chart-container--sm">
+              <canvas id="gradesChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- الحضور عبر الزمن -->
+        <div class="card card--span-2">
+          <div class="card__header">
+            <h2 class="card__title">معدل الحضور عبر الزمن</h2>
+          </div>
+          <div class="card__body">
+            <div class="chart-container">
+              <canvas id="attendanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- مقارنة المواد -->
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">مقارنة المواد</h2>
+          </div>
+          <div class="card__body">
+            <div class="chart-container chart-container--sm">
+              <canvas id="subjectsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- سلوك الطلاب -->
+        <div class="card card--span-2">
+          <div class="card__header">
+            <h2 class="card__title">إحصائيات السلوك</h2>
+          </div>
+          <div class="card__body">
+            <div class="chart-container">
+              <canvas id="behaviorChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- تحليل المالية -->
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">تحليل المالية</h2>
+          </div>
+          <div class="card__body">
+            <div class="chart-container chart-container--sm">
+              <canvas id="financeChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- جدول البيانات التفصيلية -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">تفاصيل الأداء حسب الصفوف</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="بحث">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الصف</th>
+                  <th>عدد الطلاب</th>
+                  <th>معدل النجاح</th>
+                  <th>معدل الحضور</th>
+                  <th>المعدل العام</th>
+                  <th>التحسن</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>الصف الأول</td>
+                  <td>120</td>
+                  <td>92.5%</td>
+                  <td>95.2%</td>
+                  <td>88.3</td>
+                  <td class="text-success">+3.2%</td>
+                </tr>
+                <tr>
+                  <td>الصف الثاني</td>
+                  <td>115</td>
+                  <td>89.7%</td>
+                  <td>93.8%</td>
+                  <td>85.6</td>
+                  <td class="text-success">+2.1%</td>
+                </tr>
+                <tr>
+                  <td>الصف الثالث</td>
+                  <td>110</td>
+                  <td>91.2%</td>
+                  <td>94.1%</td>
+                  <td>87.2</td>
+                  <td class="text-success">+1.8%</td>
+                </tr>
+                <tr>
+                  <td>الصف الرابع</td>
+                  <td>105</td>
+                  <td>88.5%</td>
+                  <td>92.5%</td>
+                  <td>84.9</td>
+                  <td class="text-danger">-0.5%</td>
+                </tr>
+                <tr>
+                  <td>الصف الخامس</td>
+                  <td>98</td>
+                  <td>90.3%</td>
+                  <td>93.7%</td>
+                  <td>86.4</td>
+                  <td class="text-success">+1.2%</td>
+                </tr>
+                <tr>
+                  <td>الصف السادس</td>
+                  <td>95</td>
+                  <td>87.8%</td>
+                  <td>91.9%</td>
+                  <td>83.7</td>
+                  <td class="text-neutral">0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/charts.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/analytics.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'analytics',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'analytics',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'الإحصائيات المتقدمة' }]
+      });
+    });
+  </script>
+</body>
+</html>

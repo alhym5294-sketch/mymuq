@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🥗 خطط التغذية</h1>
+        <p class="subtitle">عرض وإدارة خطط التغذية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🥗</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ plans.count }}</div>
+                <div class="stat-label">إجمالي الخطط</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الخطة</th>
+                    <th>المستخدم</th>
+                    <th>المدرب</th>
+                    <th>الهدف</th>
+                    <th>السعرات اليومية</th>
+                    <th>البروتين</th>
+                    <th>الكربوهيدرات</th>
+                    <th>الدهون</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td>{{ plan.name }}</td>
+                    <td>{{ plan.user.get_full_name|default:plan.user.username }}</td>
+                    <td>{{ plan.trainer.get_full_name|default:plan.trainer.username|default:"-" }}</td>
+                    <td>{{ plan.get_goal_display }}</td>
+                    <td>{{ plan.daily_calories }}</td>
+                    <td>{{ plan.protein_target }}g</td>
+                    <td>{{ plan.carbs_target }}g</td>
+                    <td>{{ plan.fats_target }}g</td>
+                    <td>
+                        <span class="badge {% if plan.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if plan.is_active %}نشط{% else %}غير نشط{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد خطط حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'medical/base.html' %}
+{% block title %}الأشعة{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>فحوصات الأشعة والتصوير</h2>
+    {% if can_create %}
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ طلب أشعة جديد</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}<input type="hidden" name="kind" value="create">
+            <div class="form-grid">
+                <label>المريض *
+                    <select name="patient" required>
+                        <option value="">اختر المريض</option>
+                        {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>نوع الفحص
+                    <select name="scan_type">
+                        <option value="xray">أشعة سينية</option><option value="ct">تصوير مقطعي</option>
+                        <option value="mri">رنين مغناطيسي</option><option value="ultrasound">موجات صوتية</option>
+                        <option value="mammography">ماموجرام</option><option value="other">أخرى</option>
+                    </select>
+                </label>
+                <label>منطقة الجسم<input type="text" name="body_part" required placeholder="مثال: الصدر، الركبة"></label>
+                <label style="grid-column:1/-1;">السبب<textarea name="reason" required></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إنشاء الطلب</button></div>
+        </form>
+    </details>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>الرقم</th><th>المريض</th><th>النوع</th><th>المنطقة</th><th>الحالة</th><th>غير طبيعي</th><th>التاريخ</th>{% if can_create %}<th>إجراءات</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for s in scans %}
+        <tr>
+            <td><code>{{ s.scan_number }}</code></td>
+            <td>{{ s.patient.get_full_name|default:s.patient.username }}</td>
+            <td>{{ s.get_scan_type_display }}</td>
+            <td>{{ s.body_part }}</td>
+            <td>
+                <span class="badge {% if s.status == 'completed' %}badge-success{% elif s.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ s.get_status_display }}</span>
+                {% if can_create and s.status != 'cancelled' %}
+                <form method="post" style="display:inline; margin-inline-start:.4rem;">
+                    {% csrf_token %}<input type="hidden" name="kind" value="status"><input type="hidden" name="scan_id" value="{{ s.id }}">
+                    <select name="status" onchange="this.form.submit()" style="font-size:.75rem; padding:.15rem;">
+                        <option value="requested" {% if s.status == 'requested' %}selected{% endif %}>مطلوب</option>
+                        <option value="scheduled" {% if s.status == 'scheduled' %}selected{% endif %}>مجدول</option>
+                        <option value="in_progress" {% if s.status == 'in_progress' %}selected{% endif %}>قيد التنفيذ</option>
+                        <option value="completed" {% if s.status == 'completed' %}selected{% endif %}>مكتمل</option>
+                        <option value="cancelled" {% if s.status == 'cancelled' %}selected{% endif %}>ملغي</option>
+                    </select>
+                </form>
+                {% endif %}
+            </td>
+            <td>{% if s.is_abnormal %}<span class="badge badge-danger">نعم</span>{% else %}<span class="badge badge-gray">لا</span>{% endif %}</td>
+            <td>{{ s.created_at|date:'Y-m-d' }}</td>
+            {% if can_create %}
+            <td>
+                {% if s.result %}
+                <details style="margin-bottom:.4rem;">
+                    <summary style="cursor:pointer; font-size:.8rem; color:var(--primary,#2563eb);">عرض النتيجة</summary>
+                    <div style="font-size:.8rem; margin-top:.3rem; max-width:16rem;">
+                        <strong>النتيجة:</strong> {{ s.result|truncatewords:20 }}<br>
+                        <strong>الانطباع:</strong> {{ s.impression|truncatewords:20 }}
+                    </div>
+                </details>
+                {% endif %}
+                {% if s.status != 'cancelled' %}
+                <details>
+                    <summary class="btn btn-sm" style="cursor:pointer;">{{ s.result|yesno:'تعديل النتيجة,إدخال النتيجة' }}</summary>
+                    <form method="post" style="margin-top:.5rem; min-width:18rem;">
+                        {% csrf_token %}<input type="hidden" name="kind" value="result"><input type="hidden" name="scan_id" value="{{ s.id }}">
+                        <label style="font-size:.8rem;">النتيجة<textarea name="result" rows="2">{{ s.result }}</textarea></label>
+                        <label style="font-size:.8rem;">الانطباع التشخيصي<textarea name="impression" rows="2">{{ s.impression }}</textarea></label>
+                        <label style="font-size:.8rem;"><input type="checkbox" name="is_abnormal" {% if s.is_abnormal %}checked{% endif %}> نتيجة غير طبيعية</label>
+                        <button type="submit" class="btn btn-primary btn-sm">حفظ</button>
+                    </form>
+                </details>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد فحوصات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

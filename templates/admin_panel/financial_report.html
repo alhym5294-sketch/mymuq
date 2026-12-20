@@ -1,0 +1,188 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}التقرير المالي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line"></i> التقرير المالي</h2>
+    <a href="?date_from={{ date_from|default:'' }}&date_to={{ date_to|default:'' }}&export=csv" class="btn btn-outline-secondary">
+        <i class="fas fa-file-csv"></i> تصدير CSV
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label>من تاريخ:</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label>إلى تاريخ:</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> عرض التقرير
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">إجمالي الإيرادات</h5>
+                <h3 class="text-success">{{ total_revenue|floatformat:0 }} د.ع</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">عدد المدفوعات</h5>
+                <h3>{{ total_payments }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">متوسط الدفعة</h5>
+                <h3>{{ average_payment|floatformat:0 }} د.ع</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Revenue Chart -->
+{% if daily_revenue %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-chart-area"></i> الإيرادات اليومية (آخر 30 يوم)</h5>
+    </div>
+    <div class="card-body">
+        <div style="height: 320px;">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Payment Methods -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-credit-card"></i> الإيرادات حسب طريقة الدفع</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>طريقة الدفع</th>
+                                <th>المبلغ الإجمالي</th>
+                                <th>عدد العمليات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for method in payment_methods %}
+                            <tr>
+                                <td>{{ method.payment_method|title }}</td>
+                                <td>{{ method.total|floatformat:0 }} د.ع</td>
+                                <td>{{ method.count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">لا توجد بيانات</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments List -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list"></i> آخر المدفوعات</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المتدرب</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>تاريخ الدفع</th>
+                        <th>استلم من قبل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.trainee.username }}</td>
+                        <td>{{ payment.amount|floatformat:0 }} د.ع</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                        <td>{{ payment.received_by.username|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">لا يوجد مدفوعات</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if daily_revenue %}
+{{ daily_revenue|json_script:"revenueData" }}
+<script>
+(function () {
+    var el = document.getElementById('revenueData');
+    if (!el || !window.Chart) return;
+    var rows = JSON.parse(el.textContent).slice().reverse();
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: rows.map(function (r) { return r.date; }),
+            datasets: [{
+                label: 'الإيرادات (د.ع)',
+                data: rows.map(function (r) { return r.total; }),
+                borderColor: '#ffffff',
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                pointBackgroundColor: '#ffffff',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#a0a0a0', maxTicksLimit: 10 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+        }
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

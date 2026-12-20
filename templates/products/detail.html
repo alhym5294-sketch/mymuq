@@ -1,0 +1,75 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:40px;">
+  <div class="card" style="padding:30px;">
+    <div style="display:flex; flex-wrap:wrap; gap:30px;">
+      <div style="flex:1; min-width:280px;">
+        <div style="background:var(--bg-alt); border-radius:var(--radius-md); height:280px; display:flex; align-items:center; justify-content:center; font-size:5rem;">📦</div>
+        {% if product.images.all %}
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          {% for img in product.images.all %}
+          <img src="{{ img.image.url }}" alt="" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div style="flex:2; min-width:280px;">
+        <h2 style="margin-bottom:8px;">{{ product.name }}</h2>
+        <p style="color:var(--text-muted); margin-bottom:16px;">{{ product.description|default:'لا يوجد وصف' }}</p>
+        <div style="font-size:1.6rem; font-weight:800; color:#ff6600; margin-bottom:12px;">
+          {{ product.get_final_price }} د.ع
+          {% if product.discount_price %}
+          <span style="font-size:1rem; color:var(--text-muted); text-decoration:line-through; font-weight:400;">{{ product.price }} د.ع</span>
+          <span class="badge" style="background:#fee2e2; color:#991b1b;">خصم {{ product.get_discount_percentage }}%</span>
+          {% endif %}
+        </div>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          <span>🏪 <a href="{% url 'products:store_detail' product.store.id %}" style="color:var(--primary);">{{ product.store.name }}</a></span>
+          <span>📍 {{ product.store.city }}</span>
+          <span>📦 المتوفر: {{ product.stock }}</span>
+          {% if product.brand %}<span>🏷️ {{ product.brand }}</span>{% endif %}
+          <span>👁️ {{ product.views_count }} مشاهدة</span>
+        </div>
+        {% if product.category %}<div style="margin-bottom:16px;"><span class="badge" style="background:var(--bg-alt); color:var(--text);">{{ product.category.name }}</span></div>{% endif %}
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          {% if product.stock > 0 %}
+          <form method="post" action="{% url 'products:add_to_cart' product.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">🛒 أضف إلى السلة</button>
+          </form>
+          {% else %}
+          <span class="btn" style="background:var(--bg-alt); color:var(--text-muted); cursor:not-allowed;">غير متوفر</span>
+          {% endif %}
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'products:toggle_wishlist' product.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline">{% if in_wishlist %}❤️ في المفضلة{% else %}🤍 أضف للمفضلة{% endif %}</button>
+          </form>
+          {% endif %}
+          <a href="{% url 'products:cart' %}" class="btn btn-outline">🛍️ السلة</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if related_products %}
+  <h3 style="margin:30px 0 16px;">منتجات مشابهة</h3>
+  <div class="platforms-grid">
+    {% for p in related_products %}
+      <a href="{% url 'products:product_detail' p.id %}" class="platform-card card reveal visible" style="text-decoration:none; color:inherit;">
+        <div class="platform-icon">📦</div>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description|truncatewords:8|default:'لا يوجد وصف' }}</p>
+        <div style="margin-top:10px; font-size:0.9em;">
+          <span style="color:#ff6600; font-weight:700;">{{ p.get_final_price }} د.ع</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

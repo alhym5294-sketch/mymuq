@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}تعديل الملف الشخصي - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-edit"></i> تعديل الملف الشخصي</h2>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>الاسم الكامل</label>
+                <input type="text" name="full_name" value="{{ trainer_profile.full_name }}" class="input-field">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>الوصف</label>
+                <textarea name="bio" class="input-field" rows="4">{{ trainer_profile.bio }}</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>التخصص</label>
+                <input type="text" name="specialty" value="{{ trainer_profile.specialty }}" class="input-field">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>الهاتف</label>
+                <input type="text" name="phone" value="{{ trainer_profile.phone }}" class="input-field">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>الصورة الشخصية</label>
+                {% if trainer_profile.avatar %}<p style="color: #888;">الحالية: {{ trainer_profile.avatar }}</p>{% endif %}
+                <input type="file" name="avatar" class="input-field" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> حفظ التغييرات</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}محادثة غير متاحة — دلال{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:80px auto;text-align:center;padding:20px">
+  <div style="font-size:56px;margin-bottom:14px">🚫</div>
+  <h2 style="color:var(--text,#222);margin-bottom:8px">المحادثة غير متاحة</h2>
+  <p style="color:var(--text-muted,#888);margin-bottom:20px">لا يمكن إجراء محادثة مع هذا الحساب</p>
+  <a href="/profile/{{ partner.username }}/" style="display:inline-block;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;padding:10px 24px;border-radius:10px;text-decoration:none;font-weight:700">رجوع للملف</a>
+</div>
+{% endblock %}

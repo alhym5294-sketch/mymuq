@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="white">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function(){
+            var raw = localStorage.getItem('dalal_theme') || localStorage.getItem('platform-theme') || localStorage.getItem('theme') || 'white';
+            var t = (raw === 'light' || raw === 'white') ? 'white' : raw;
+            if (t === 'navy') t = 'dark-blue';
+            if (t === 'black' || t === 'midnight') t = 'dark';
+            if (t !== 'white' && t !== 'dark' && t !== 'purple' && t !== 'dark-blue') t = 'white';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192x192.png' %}">
+    <title>{% block title %}IRAQ GYM{% endblock %}</title>
+    
+    <!-- Unified Theme CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/unified-theme.css' %}">
+    
+    <!-- Mobile Responsive CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/responsive-mobile.css' %}">
+
+    <!-- Dalal Theme Switcher CSS -->
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+
+    <!-- Icons Fallback CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/icons-fallback.css' %}">
+
+    <!-- Theme Toggle CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/theme-toggle.css' %}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <!-- Bootstrap Icons (fallback) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        /* Ensure icons display properly */
+        i.fas, i.far, i.fab, i.bi {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SVG Nav Icons */
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .mobile-nav-link .nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* Fallback for missing Font Awesome */
+        .fas:empty::before,
+        .fab:empty::before,
+        .far:empty::before {
+            content: "•";
+        }
+    </style>
+
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="تغيير الثيم">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% if user.is_authenticated %}
+    <!-- Notification Bell (floating) -->
+    <a href="{% url 'users:notifications' %}" class="notif-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        {% if unread_notifications_count %}
+        <span class="notif-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
+    </a>
+    <style>
+        .notif-bell {
+            position: fixed;
+            top: 16px;
+            inset-inline-end: 16px;
+            z-index: 3000;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(24, 24, 24, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .notif-bell:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.45);
+            color: #fff;
+        }
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            inset-inline-end: -4px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #111;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #0a0a0a;
+        }
+    </style>
+    <script>
+    (function () {
+        var bell = document.querySelector('.notif-bell');
+        if (!bell) return;
+        var url = "{% url 'users:unread_count_api' %}";
+        function refresh() {
+            fetch(url, { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (!d) return;
+                    var badge = bell.querySelector('.notif-badge');
+                    if (d.count > 0) {
+                        if (!badge) {
+                            badge = document.createElement('span');
+                            badge.className = 'notif-badge';
+                            bell.appendChild(badge);
+                        }
+                        badge.textContent = d.count;
+                    } else if (badge) {
+                        badge.remove();
+                    }
+                })
+                .catch(function () {});
+        }
+        setInterval(refresh, 60000);
+    })();
+    </script>
+    {% endif %}
+
+    <!-- Mobile Navigation Bar -->
+    <nav class="mobile-nav">
+        <ul class="mobile-nav-items">
+            {% if user.is_authenticated %}
+                <li class="mobile-nav-item">
+                    <a href="{% url 'users:dashboard' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.1L1 12h3v8h6v-6h4v6h6v-8h3L12 2.1z"/></svg>
+                        <span>الرئيسية</span>
+                    </a>
+                </li>
+                {% if user.account_type == 'trainee' %}
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'users:subscriptions' %}" class="mobile-nav-link {% if 'subscription' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM9 11H6v2h3v-2zm0-3H6v2h3V8zm0 6H6v2h3v-2zm9 0h-6v2h6v-2zm0-3h-6v2h6v-2zm0-3h-6v2h6V8z"/></svg>
+                            <span>الاشتراكات</span>
+                        </a>
+                    </li>
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'users:my_digital_card' %}" class="mobile-nav-link {% if 'card' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2zM17 17h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg>
+                            <span>بطاقتي</span>
+                        </a>
+                    </li>
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'users:announcements' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'announcements' %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.51.81-1.02 1.21-1.51-.99-.74-2.24-1.68-3.2-2.39l-1.21 1.51zM20.4 5c-.4-.51-.81-1.02-1.2-1.51.96.71 2.21 1.65 3.2 2.39-.4.51-.81 1.03-1.21 1.52-.99-.74-2.25-1.68-3.2-2.4l-.79 2.24h6V5h-2.8zM1 18h2V6H1v12zm7 4v-6.01L7 15.99 6 16v6h2zm5.4-6.61c-2.82-1.45-3.96-2.55-4.2-2.9V8.1c.25-.35 1.37-1.43 4.2-2.89l1.2 2.05c-2.51 1.23-3.36 2.21-3.42 2.34.06.13.91 1.11 3.42 2.34l-1.2 2.05z"/></svg>
+                            <span>الإعلانات</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'coaches:trainee_list' %}" class="mobile-nav-link {% if 'trainee' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                            <span>المتدربين</span>
+                        </a>
+                    </li>
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'users:trainer_statistics' %}" class="mobile-nav-link {% if 'statistics' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
+                            <span>الإحصائيات</span>
+                        </a>
+                    </li>
+                    <li class="mobile-nav-item">
+                        <a href="{% url 'users:trainer_earnings' %}" class="mobile-nav-link {% if 'earnings' in request.resolver_match.url_name or 'withdrawal' in request.resolver_match.url_name or 'commission' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.31 2.5.7 3 1.44 3 2.5 0 1.09-1.01 1.85-2.7 1.85-1.77 0-2.44-.85-2.5-2.1H6.29c.06 1.7 1.12 3.3 3.21 3.81V21h3v-2.16c1.95-.43 3.5-1.7 3.5-3.63 0-2.33-1.87-3.45-4.7-4.3z"/></svg>
+                            <span>أرباحي</span>
+                        </a>
+                    </li>
+                {% endif %}
+                <li class="mobile-nav-item">
+                    <a href="{% url 'users:profile' %}" class="mobile-nav-link {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <span>حسابي</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="mobile-nav-item">
+                    <a href="{% url 'accounts:login' %}" class="mobile-nav-link">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                        <span>تسجيل الدخول</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <script src="{% static 'assets/js/app.js' %}"></script>
+
+    <!-- Dalal Theme Switcher JS -->
+    <script src="{% static 'js/theme-switcher.js' %}"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{% static "sw.js" %}')
+                    .then(function(registration) {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Theme Toggle Functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const isCurrentlyLight = currentTheme === 'light' || currentTheme === 'white';
+            const newTheme = isCurrentlyLight ? 'dark' : 'white';
+            const icon = document.getElementById('theme-icon');
+
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme === 'white' ? 'light' : 'dark');
+            localStorage.setItem('dalal_theme', newTheme);
+            localStorage.setItem('platform-theme', newTheme === 'white' ? 'light' : 'dark');
+
+            if (newTheme === 'white') {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // Load saved theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            var raw = localStorage.getItem('dalal_theme') || localStorage.getItem('platform-theme') || localStorage.getItem('theme') || 'white';
+            var savedTheme = (raw === 'light' || raw === 'white') ? 'white' : raw;
+            if (savedTheme === 'navy') savedTheme = 'dark-blue';
+            if (savedTheme === 'black' || savedTheme === 'midnight') savedTheme = 'dark';
+            if (savedTheme !== 'white' && savedTheme !== 'dark' && savedTheme !== 'purple' && savedTheme !== 'dark-blue') savedTheme = 'white';
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+
+            html.setAttribute('data-theme', savedTheme);
+
+            if ((savedTheme === 'white' || savedTheme === 'light') && icon) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else if (icon) {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+    </script>
+
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

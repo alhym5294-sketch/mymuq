@@ -221,7 +221,7 @@ class QueryOptimizer:
         queryset = queryset.select_related('user', 'broker')
         
         # Use prefetch_related for many-to-many
-        queryset = queryset.prefetch_related('images', 'amenities')
+        queryset = queryset.prefetch_related('gallery_images', 'amenities')
         
         # Use only() to limit fields loaded
         queryset = queryset.only(

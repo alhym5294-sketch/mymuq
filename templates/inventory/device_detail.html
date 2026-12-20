@@ -1,0 +1,43 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url "inventory:devices_list" %}" class="btn btn-sm btn-outline-light">&larr; رجوع</a>
+    <a href="{% url 'inventory:device_edit' device.id %}" class="btn btn-sm btn-outline-light">تعديل الجهاز</a>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">بيانات الجهاز</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">الجهاز</dt>
+            <dd class="col-sm-8">{{ device.name }}</dd>
+            <dt class="col-sm-4 text-muted">الرقم التسلسلي</dt>
+            <dd class="col-sm-8">{{ device.serial_number }}</dd>
+            <dt class="col-sm-4 text-muted">النوع</dt>
+            <dd class="col-sm-8">{{ device.device_type|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">العلامة التجارية</dt>
+            <dd class="col-sm-8">{{ device.brand|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الطراز</dt>
+            <dd class="col-sm-8">{{ device.model|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الشراء</dt>
+            <dd class="col-sm-8">{{ device.purchase_date|date:"Y-m-d"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">سعر الشراء</dt>
+            <dd class="col-sm-8">{{ device.purchase_price|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الحالة الفنية</dt>
+            <dd class="col-sm-8">{{ device.get_condition_display }}</dd>
+            <dt class="col-sm-4 text-muted">حالة الاستخدام</dt>
+            <dd class="col-sm-8">{{ device.get_status_display }}</dd>
+            <dt class="col-sm-4 text-muted">الموقع</dt>
+            <dd class="col-sm-8">{{ device.location|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">مسلّم إلى</dt>
+            <dd class="col-sm-8">{{ device.assigned_to.username|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ التسليم</dt>
+            <dd class="col-sm-8">{{ device.assigned_date|date:"Y-m-d"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">آخر صيانة</dt>
+            <dd class="col-sm-8">{{ device.last_maintenance|date:"Y-m-d"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">الصيانة القادمة</dt>
+            <dd class="col-sm-8">{{ device.next_maintenance|date:"Y-m-d"|default:"-" }}</dd>
+        </dl>
+    </div>
+</div>
+<div class="card"><div class="card-body"><h5 class="card-title">ملاحظات</h5><p class="card-text" style="white-space: pre-wrap;">{{ device.notes|default:"-" }}</p></div></div>
+{% endblock %}

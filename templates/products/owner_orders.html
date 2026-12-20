@@ -1,0 +1,88 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}طلبات المتجر - {{ store.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:40px; max-width:1000px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+    <div>
+      <h2 style="margin:0;">📦 طلبات المتجر — {{ store.name }}</h2>
+      <p style="color:var(--text-muted); margin:6px 0 0; font-size:.9em;">أدر حالة كل طلب (تأكيد ← شحن ← توصيل) وأبلغ الزبون بتقدم طلبه.</p>
+    </div>
+    <a href="{% url 'products:store_owner_dashboard' %}" class="btn btn-outline">← لوحة التحكم</a>
+  </div>
+
+  <!-- فلاتر الحالة -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;">
+    <a href="{% url 'products:owner_orders' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">الكل</a>
+    <a href="?status=PENDING" class="btn {% if status_filter == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">قيد الانتظار ({{ status_counts.PENDING }})</a>
+    <a href="?status=CONFIRMED" class="btn {% if status_filter == 'CONFIRMED' %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">مؤكد ({{ status_counts.CONFIRMED }})</a>
+    <a href="?status=SHIPPED" class="btn {% if status_filter == 'SHIPPED' %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">تم الشحن ({{ status_counts.SHIPPED }})</a>
+    <a href="?status=DELIVERED" class="btn {% if status_filter == 'DELIVERED' %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">تم التوصيل ({{ status_counts.DELIVERED }})</a>
+    <a href="?status=CANCELLED" class="btn {% if status_filter == 'CANCELLED' %}btn-primary{% else %}btn-outline{% endif %}" style="padding:8px 18px; font-size:.85em;">ملغي ({{ status_counts.CANCELLED }})</a>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="card" style="padding:20px 24px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-weight:800; font-size:1.1rem;">طلب #{{ order.id }} — {{ order.user.username }}</div>
+          <div style="color:var(--text-muted); font-size:.85em; margin-top:4px;">
+            📅 {{ order.created_at|date:"Y-m-d H:i" }}
+            {% if order.delivery_zone %} · 📍 {{ order.delivery_zone.name }}{% endif %}
+            · {{ order.get_items_count }} منتج
+          </div>
+          <div style="margin-top:8px; font-size:.9em;">
+            <div>📞 {{ order.phone }}</div>
+            <div>🏠 {{ order.delivery_address|truncatechars:120 }}</div>
+          </div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-weight:800; color:var(--primary); font-size:1.15rem; margin-bottom:8px;">{{ order.total_amount }} د.ع</div>
+          {% if order.delivery_fee %}<div style="font-size:.8em; color:var(--text-muted); margin-bottom:8px;">شامل توصيل {{ order.delivery_fee }} د.ع</div>{% endif %}
+          {% if order.delivery_rating %}
+          <div style="font-size:.85em; color:#f59e0b; margin-bottom:6px;" title="{{ order.delivery_review }}">{% for i in '12345' %}{% if forloop.counter <= order.delivery_rating %}★{% else %}☆{% endif %}{% endfor %} تقييم التوصيل</div>
+          {% endif %}
+          <span class="badge" style="
+            {% if order.status == 'DELIVERED' %}background:#dcfce7; color:#166534;
+            {% elif order.status == 'CANCELLED' %}background:#fef2f2; color:#991b1b;
+            {% elif order.status == 'SHIPPED' %}background:#dbeafe; color:#1e40af;
+            {% elif order.status == 'CONFIRMED' %}background:#fef9c3; color:#854d0e;
+            {% else %}background:#ffedd5; color:#9a3412;{% endif %}
+            padding:6px 14px; border-radius:20px; font-size:.82em; font-weight:700;">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+      </div>
+
+      {% if order.items.all %}
+      <div style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:.88em; color:var(--text-muted);">
+        {% for item in order.items.all %}{{ item.product_name }} ×{{ item.quantity }}{% if not forloop.last %}، {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+
+      {% if order.status != 'CANCELLED' and order.status != 'DELIVERED' %}
+      <form method="post" action="{% url 'products:owner_order_status' order.id %}" style="margin-top:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        {% csrf_token %}
+        <label style="font-size:.85em; font-weight:600; color:var(--text-muted);">تحديث الحالة:</label>
+        <select name="status" class="form-control" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); min-width:160px;">
+          {% for s in order_status_choices %}
+          <option value="{{ s.0 }}" {% if order.status == s.0 %}selected{% endif %}>{{ s.1 }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="note" maxlength="200" placeholder="ملاحظة للزبون (اختياري)" class="form-control" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); min-width:200px; flex:1;">
+        <button type="submit" class="btn btn-primary" style="padding:8px 20px; font-size:.85em;">تحديث</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="card" style="padding:60px 24px; text-align:center; color:var(--text-muted);">
+    <div style="font-size:3rem; margin-bottom:12px;">📭</div>
+    <p>لا توجد طلبات{% if status_filter %} بهذه الحالة{% endif %} بعد.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}السحوبات - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-money-bill-wave"></i> السحوبات</h2>
+        <a href="{% url 'users:trainer_earnings' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <div style="text-align: center;">
+            <h3 style="color: #dcdcdc; margin: 0;">المبلغ المتاح: {{ available_for_withdrawal|stringformat:'f' }} د.ع</h3>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4>طلب سحب جديد</h4>
+        <form method="post" action="{% url 'users:create_withdrawal' %}">
+            {% csrf_token %}
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+                <label style="flex: 1 1 180px;">
+                    <span style="color:#c8c8c8; font-size: 0.9rem;">المبلغ (د.ع)</span>
+                    <input type="number" name="amount" step="0.01" min="0.01" required
+                           style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(20,20,20,0.8); color: #dcdcdc;">
+                </label>
+                <label style="flex: 2 1 240px;">
+                    <span style="color:#c8c8c8; font-size: 0.9rem;">الحساب البنكي / المحفظة</span>
+                    <input type="text" name="bank_account" required
+                           style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(20,20,20,0.8); color: #dcdcdc;">
+                </label>
+                <button type="submit" class="btn btn-primary" style="padding: 10px 22px;">إرسال الطلب</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <h4>سجل السحوبات</h4>
+        {% if withdrawals %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">التاريخ</th>
+                        <th style="padding: 12px; text-align: right;">المبلغ</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for withdrawal in withdrawals %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ withdrawal.created_at|date:"Y-m-d" }}</td>
+                        <td style="padding: 12px;">{{ withdrawal.amount|stringformat:'f' }} د.ع</td>
+                        <td style="padding: 12px;">
+                            {% if withdrawal.status == 'completed' %}
+                            <span style="color: #dcdcdc;">مكتمل</span>
+                            {% elif withdrawal.status == 'approved' %}
+                            <span style="color: #7ec36a;">موافق عليه</span>
+                            {% elif withdrawal.status == 'pending' %}
+                            <span style="color: #c8c8c8;">قيد الانتظار</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;">مرفوض</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد سحوبات سابقة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

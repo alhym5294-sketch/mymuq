@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}المحادثات{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">المحادثات</h4>
+                    <span class="badge badge-primary" id="unread-badge">0</span>
+                </div>
+                <div class="card-body">
+                    <div id="chat-list">
+                        {% for room in rooms %}
+                        <div class="chat-item p-3 mb-2 border rounded d-flex justify-content-between align-items-center"
+                             onclick="window.location.href='/users/chat/{{ room.room_name }}/'">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-3">
+                                    {{ other_user.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">
+                                        {% if request.user.account_type == 'trainer' %}
+                                            {{ room.trainee.username }}
+                                        {% else %}
+                                            {{ room.trainer.username }}
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">
+                                        آخر رسالة: {{ room.last_message_at|timesince }}
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-left"></i>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-comments fa-3x mb-3"></i>
+                            <p>لا توجد محادثات</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update unread count every 30 seconds
+setInterval(updateUnreadCount, 30000);
+
+function updateUnreadCount() {
+    fetch('/users/api/chat/unread-count/')
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.getElementById('unread-badge');
+            if (badge) {
+                badge.textContent = data.count;
+                badge.style.display = data.count > 0 ? 'inline' : 'none';
+            }
+        });
+}
+
+// Initial load
+updateUnreadCount();
+</script>
+
+<style>
+.chat-item {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.chat-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

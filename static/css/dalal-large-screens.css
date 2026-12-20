@@ -1,0 +1,156 @@
+/**
+ * DALAL — LARGE SCREENS & HIGH-DPI LAYOUT
+ * ============================================================
+ * Design layer for laptops, desktops, ultrawide monitors and 4K TVs.
+ * Loaded LAST in base templates so it wins equal-specificity ties.
+ *
+ * Goals:
+ *  - Cap runaway content width on very large screens
+ *  - Keep cards/grids balanced instead of stretched or sparse
+ *  - Slightly roomier spacing & type on big displays
+ *  - Never break pages that already set their own max-width
+ * ============================================================ */
+
+/* ------------------------------------------------------------------
+   1) Content width caps (only apply where no explicit max-width exists)
+   ------------------------------------------------------------------ */
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1600px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .container {
+    max-width: 1800px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .container {
+    max-width: 2000px;
+  }
+}
+
+/* Pages that use plain wrappers without .container get the same caps */
+@media (min-width: 2560px) {
+  .dashboard-container,
+  .page-container,
+  .content-wrapper,
+  .main-wrapper {
+    max-width: 1800px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   2) Section padding — breathe more on large screens, not less
+   ------------------------------------------------------------------ */
+@media (min-width: 1920px) {
+  .section {
+    padding-top: clamp(56px, 4vw, 96px);
+    padding-bottom: clamp(56px, 4vw, 96px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   3) Grid density — let auto-fill grids use the extra space wisely
+   ------------------------------------------------------------------ */
+@media (min-width: 1920px) {
+  /* Cards shouldn't grow absurdly wide on 4K — cap card max width
+     so grids keep a healthy column count */
+  .property-grid > *,
+  .properties-grid > *,
+  .platforms-grid > *,
+  .categories-grid > *,
+  .cards-grid > *,
+  .stores-grid > *,
+  .services-grid > *,
+  .prod-grid > *,
+  .sports-grid > *,
+  .beauty-grid > *,
+  .jobs-grid > *,
+  .salons-grid:not(.list-view) > *,
+  .doctors-grid > *,
+  .providers-grid > * {
+    max-width: 480px;
+    justify-self: center;
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------
+   4) Typography — modest scale-up on big displays (rem-safe only)
+   ------------------------------------------------------------------ */
+@media (min-width: 2560px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 3840px) {
+  body {
+    font-size: 18px;
+  }
+}
+
+/* Headings keep proportion on huge screens */
+@media (min-width: 1920px) {
+  h1 { font-size: clamp(2rem, 2.4vw, 3rem); }
+  h2 { font-size: clamp(1.6rem, 2vw, 2.4rem); }
+}
+
+/* ------------------------------------------------------------------
+   5) Tables & dashboards — use wide screens, keep readable
+   ------------------------------------------------------------------ */
+@media (min-width: 1920px) {
+  .table-responsive table,
+  .table-wrap table,
+  .data-table {
+    font-size: 0.95rem;
+  }
+}
+
+/* Dashboard panels: allow 3-4 column stat rows on wide screens */
+@media (min-width: 1920px) {
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------
+   6) Sidebar layouts — prevent cramped sidebars on ultrawide
+   ------------------------------------------------------------------ */
+@media (min-width: 1920px) {
+  .dashboard-sidebar,
+  .sidebar {
+    min-width: 260px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   7) Modals & popups — don't stretch edge-to-edge on 4K
+   ------------------------------------------------------------------ */
+@media (min-width: 2560px) {
+  .modal-content,
+  .modal-dialog,
+  .popup-content,
+  .cmp-modal {
+    max-width: 720px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   8) Images & media — cap hero/media blocks so they don't dwarf UI
+   ------------------------------------------------------------------ */
+@media (min-width: 2560px) {
+  .hero-image,
+  .hero img,
+  .banner img {
+    max-height: 70vh;
+    object-fit: cover;
+  }
+}
+
+/* ------------------------------------------------------------------
+   9) Print & reduced-motion already handled globally — nothing here
+   ------------------------------------------------------------------ */

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+إضافة إعلان - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .form-container {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+    textarea.form-control {
+        resize: vertical;
+        min-height: 150px;
+    }
+    select.form-control {
+        cursor: pointer;
+    }
+    .btn {
+        display: inline-block;
+        padding: 12px 25px;
+        background: #e8e8e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    .btn:hover {
+        background: #d8d8d8;
+    }
+    .btn-secondary {
+        background: #6c757d;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    .alert {
+        padding: 12px 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .file-hint {
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-plus"></i> إضافة إعلان جديد</h1>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="title">عنوان الإعلان</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="أدخل عنوان الإعلان..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="announcement_type">نوع الإعلان</label>
+                <select id="announcement_type" name="announcement_type" class="form-control" required>
+                    <option value="announcement">إعلان</option>
+                    <option value="activity">نشاط</option>
+                    <option value="event">حدث</option>
+                    <option value="offer">عرض</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="content">محتوى الإعلان</label>
+                <textarea id="content" name="content" class="form-control" placeholder="اكتب محتوى الإعلان هنا..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="image">صورة الإعلان (اختياري)</label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*">
+                <p class="file-hint">الصيغ المدعومة: JPG, PNG, GIF. الحجم الأقصى: 5MB</p>
+            </div>
+
+            <div class="form-group">
+                <label for="start_date">تاريخ البدء (اختياري)</label>
+                <input type="datetime-local" id="start_date" name="start_date" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="end_date">تاريخ الانتهاء (اختياري)</label>
+                <input type="datetime-local" id="end_date" name="end_date" class="form-control">
+            </div>
+
+            <div style="text-align: center;">
+                <a href="{% url 'coaches:announcements_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> إلغاء
+                </a>
+                <button type="submit" class="btn">
+                    <i class="fas fa-save"></i> حفظ الإعلان
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

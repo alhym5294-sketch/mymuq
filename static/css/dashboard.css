@@ -1,0 +1,62 @@
+/* Dashboard styles — trainee dashboard (mobile-first, RTL) */
+@import url('user-dashboard.css');
+
+.dashboard-container {
+  min-height: 100vh;
+  background: var(--bg-primary, #0f172a);
+  color: var(--text-primary, #f1f5f9);
+  padding-bottom: 80px; /* space for mobile bottom nav */
+}
+
+.welcome-card {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.welcome-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+
+.welcome-card p {
+  margin: 0;
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+}
+
+.chart-container canvas {
+  max-width: 100%;
+}
+
+.connection-status {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.connection-status.offline {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.connection-status.online {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+.no-activity {
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+  padding: 24px 0;
+  margin: 0;
+}

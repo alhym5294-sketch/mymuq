@@ -1,0 +1,578 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#e8e8e8">
+    <meta name="description" content="IRAQ GYM - نظام إدارة النوادي الرياضية والمتدربين">
+    
+    <title>تسجيل الدخول - IRAQ GYM</title>
+    
+    <!-- Google Fonts - Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons (Clean, modern icon set) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{% static 'assets/css/design-system.css' %}">
+    
+    <style>
+        /* Login Page Specific Styles */
+        .login-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr;
+            background: linear-gradient(135deg, #FAFAFA 0%, #F5F5F5 100%);
+        }
+        
+        @media (min-width: 1024px) {
+            .login-page {
+                grid-template-columns: 1fr 1.2fr;
+            }
+        }
+        
+        /* Brand Side */
+        .brand-side {
+            display: none;
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (min-width: 1024px) {
+            .brand-side {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: var(--space-12);
+                color: white;
+                text-align: center;
+            }
+        }
+        
+        .brand-side::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .brand-logo {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: var(--space-6);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .brand-tagline {
+            font-size: var(--font-size-xl);
+            font-weight: 500;
+            opacity: 0.9;
+            margin-bottom: var(--space-4);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            margin-top: var(--space-8);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .brand-feature {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            font-size: var(--font-size-base);
+        }
+        
+        .brand-feature i {
+            font-size: 1.5rem;
+        }
+        
+        /* Form Side */
+        .form-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-6);
+            position: relative;
+        }
+        
+        @media (min-width: 768px) {
+            .form-side {
+                padding: var(--space-12);
+            }
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .mobile-logo {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+        
+        @media (min-width: 1024px) {
+            .mobile-logo {
+                display: none;
+            }
+        }
+        
+        .mobile-logo h1 {
+            color: var(--brand-primary);
+            font-size: var(--font-size-3xl);
+            font-weight: 800;
+        }
+        
+        .mobile-logo p {
+            color: var(--text-tertiary);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-1);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+        
+        .login-header h2 {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .login-header p {
+            color: var(--text-tertiary);
+            font-size: var(--font-size-base);
+        }
+        
+        /* Custom Input Styling */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: var(--space-4);
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            transition: color var(--transition-fast);
+        }
+        
+        .input-wrapper:focus-within .input-icon {
+            color: var(--brand-primary);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+            font-family: var(--font-family-primary);
+            font-size: var(--font-size-base);
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-xl);
+            transition: all var(--transition-fast);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* Password Toggle */
+        .password-toggle {
+            position: absolute;
+            left: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: var(--space-1);
+            transition: color var(--transition-fast);
+        }
+        
+        .password-toggle:hover {
+            color: var(--brand-primary);
+        }
+        
+        /* Remember Me & Forgot Password */
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            accent-color: var(--brand-primary);
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper span {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+        
+        .forgot-password {
+            font-size: var(--font-size-sm);
+            color: var(--brand-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition-fast);
+        }
+        
+        .forgot-password:hover {
+            color: var(--brand-primary-dark);
+        }
+        
+        /* Login Button */
+        .btn-login {
+            width: 100%;
+            padding: var(--space-4);
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+            color: white;
+            font-family: var(--font-family-primary);
+            font-size: var(--font-size-base);
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.45);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            margin: var(--space-6) 0;
+            color: var(--text-muted);
+            font-size: var(--font-size-sm);
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
+        }
+        
+        /* Register Link */
+        .register-prompt {
+            text-align: center;
+            margin-top: var(--space-6);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .register-prompt p {
+            color: var(--text-tertiary);
+            font-size: var(--font-size-sm);
+        }
+        
+        .register-prompt a {
+            color: var(--brand-primary);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        
+        .register-prompt a:hover {
+            color: var(--brand-primary-dark);
+            text-decoration: underline;
+        }
+        
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-5);
+            font-size: var(--font-size-sm);
+        }
+        
+        .alert-error {
+            background: var(--status-error-light);
+            color: var(--status-error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .alert-success {
+            background: var(--status-success-light);
+            color: var(--status-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .alert i {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Footer */
+        .login-footer {
+            position: absolute;
+            bottom: var(--space-4);
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+        }
+    </style>
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <div class="login-page">
+        <!-- Brand Side (Desktop Only) -->
+        <div class="brand-side">
+            <div class="brand-logo">IRAQ GYM</div>
+            <p class="brand-tagline">نظام إدارة النوادي الرياضية المتكامل</p>
+            
+            <div class="brand-features">
+                <div class="brand-feature">
+                    <i class="ph ph-users-three"></i>
+                    <span>إدارة المتدربين والمدربين</span>
+                </div>
+                <div class="brand-feature">
+                    <i class="ph ph-barbell"></i>
+                    <span>برامج تدريبية متكاملة</span>
+                </div>
+                <div class="brand-feature">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>تتبع التقدم والإنجازات</span>
+                </div>
+                <div class="brand-feature">
+                    <i class="ph ph-credit-card"></i>
+                    <span>إدارة الاشتراكات والمدفوعات</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Side -->
+        <div class="form-side">
+            <div class="login-container">
+                <!-- Mobile Logo -->
+                <div class="mobile-logo">
+                    <h1>IRAQ GYM</h1>
+                    <p>نظام إدارة النوادي الرياضية</p>
+                </div>
+                
+                <!-- Login Header -->
+                <div class="login-header">
+                    <h2>تسجيل الدخول</h2>
+                    <p>أدخل بياناتك للوصول إلى حسابك</p>
+                </div>
+                
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            <i class="ph ph-info"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Login Form -->
+                <form method="post" action="{% url 'accounts:login' %}" id="loginForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    
+                    <!-- Username Field -->
+                    <div class="input-wrapper">
+                        <i class="ph ph-user input-icon"></i>
+                        <input 
+                            type="text" 
+                            name="username" 
+                            id="username"
+                            class="input-field" 
+                            placeholder="اسم المستخدم"
+                            required
+                            autocomplete="username"
+                            autofocus
+                        >
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div class="input-wrapper">
+                        <i class="ph ph-lock-key input-icon"></i>
+                        <input 
+                            type="password" 
+                            name="password" 
+                            id="password"
+                            class="input-field" 
+                            placeholder="كلمة المرور"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="ph ph-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Options -->
+                    <div class="form-options">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" name="remember_me" id="rememberMe">
+                            <span>تذكرني</span>
+                        </label>
+                        <a href="#" class="forgot-password">نسيت كلمة المرور؟</a>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-login" id="submitBtn">
+                        <span>تسجيل الدخول</span>
+                        <i class="ph ph-arrow-left"></i>
+                    </button>
+                </form>
+                
+                <!-- Divider -->
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+                
+                <!-- Register Prompt -->
+                <div class="register-prompt">
+                    <p>ليس لديك حساب؟ <a href="{% url 'accounts:register' %}">سجل الآن</a></p>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>IRAQ GYM © 2025 - جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Password Toggle
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.replace('ph-eye', 'ph-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        }
+        
+        // Form Submit Loading State
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+        });
+        
+        // Input Focus Effects
+        const inputs = document.querySelectorAll('.input-field');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    </script>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

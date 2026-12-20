@@ -1,0 +1,171 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}حجز تذاكر - السينما{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px; max-width: 720px;">
+  <a href="{% url 'cinema:movie_detail' showtime.movie_id %}" class="btn btn-secondary btn-sm" style="margin-bottom:20px; display:inline-block;">→ رجوع للفيلم</a>
+
+  <div class="book-card">
+    <h2 style="margin:0 0 6px;">🎟️ حجز تذاكر</h2>
+    <p style="color:var(--text-muted); margin-bottom:20px;">
+      {{ showtime.movie.title }} — {{ showtime.cinema.name }}<br>
+      📅 {{ showtime.date|date:"l d/m/Y" }} 🕐 {{ showtime.time|time:"H:i" }}
+    </p>
+
+    <div class="book-price">
+      سعر التذكرة: <strong>{{ showtime.price }} د.ع</strong>
+      <span style="color:var(--text-muted); font-size:0.85em;">(متبقي {{ showtime.seats_available }} مقعد — حدك الأقصى {{ max_qty }})</span>
+    </div>
+
+    <!-- شاشة السينما -->
+    <div class="cinema-screen">SCREEN</div>
+
+    <!-- خريطة المقاعد -->
+    <form method="post" id="bookingForm">
+      {% csrf_token %}
+      <div class="seat-map" id="seatMap">
+        {% for row in seat_map %}
+        <div class="seat-row">
+          <span class="seat-row-label">{{ row.0|slice:":1" }}</span>
+          {% for seat in row %}
+          {% if seat in occupied %}
+          <button type="button" class="seat occupied" disabled title="محجوز">✕</button>
+          {% else %}
+          <button type="button" class="seat" data-seat="{{ seat }}" title="{{ seat }}">{{ seat|slice:"1:" }}</button>
+          <input type="hidden" name="seats" value="" disabled data-seat-input="{{ seat }}">
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="seat-legend">
+        <span><i class="seat free"></i> متاح</span>
+        <span><i class="seat selected"></i> محدد</span>
+        <span><i class="seat occupied"></i> محجوز</span>
+      </div>
+
+      <div class="book-summary">
+        <div>المقاعد المختارة: <strong id="selCount">0</strong> / {{ max_qty }}</div>
+        <div>الإجمالي: <strong id="selTotal" style="color:#ff6600;">0 د.ع</strong></div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary" id="bookBtn" style="flex:1;" disabled>تأكيد الحجز</button>
+        <a href="{% url 'cinema:movie_detail' showtime.movie_id %}" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .book-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg, 16px);
+    padding: 30px;
+  }
+  .book-price {
+    padding: 15px;
+    background: var(--bg);
+    border-radius: 10px;
+    font-size: 1.05em;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .book-price strong { color: #ff6600; font-size: 1.2em; }
+
+  .cinema-screen {
+    text-align: center;
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 24px;
+    font-size: .9rem;
+    opacity: .9;
+  }
+
+  .seat-map { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .seat-row { display: flex; gap: 6px; align-items: center; }
+  .seat-row-label { width: 22px; font-size: .75rem; color: var(--text-muted); font-weight: 700; text-align: center; }
+
+  .seat {
+    width: 34px; height: 34px;
+    border-radius: 8px 8px 12px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: .75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .seat:hover:not(:disabled) { border-color: #ff6600; transform: translateY(-2px); }
+  .seat.selected { background: #ff6600; border-color: #ff6600; color: #fff; }
+  .seat.occupied { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; border-color: #d1d5db; }
+  .seat:disabled { opacity: .6; }
+
+  .seat-legend { display: flex; gap: 18px; justify-content: center; margin-bottom: 16px; font-size: .82rem; color: var(--text-muted); }
+  .seat-legend i.seat { display: inline-block; width: 18px; height: 18px; border-radius: 5px 5px 8px 8px; margin-inline-end: 5px; vertical-align: middle; }
+  .seat-legend i.free { background: var(--bg); border: 1px solid var(--border); }
+  .seat-legend i.selected { background: #ff6600; }
+  .seat-legend i.occupied { background: #e5e7eb; }
+
+  .book-summary {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; background: var(--bg); border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 560px) {
+    .seat { width: 28px; height: 30px; font-size: .65rem; }
+    .seat-map { gap: 6px; }
+    .seat-row { gap: 4px; }
+    .book-card { padding: 18px; }
+  }
+</style>
+
+<script>
+(function () {
+  var price = {{ showtime.price }};
+  var maxQty = {{ max_qty }};
+  var selected = {};
+  var btn = document.getElementById('bookBtn');
+  var countEl = document.getElementById('selCount');
+  var totalEl = document.getElementById('selTotal');
+
+  function update() {
+    var keys = Object.keys(selected);
+    countEl.textContent = keys.length;
+    totalEl.textContent = (keys.length * price).toLocaleString('en-US') + ' د.ع';
+    btn.disabled = keys.length === 0;
+  }
+
+  document.querySelectorAll('#seatMap .seat:not(.occupied)').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var label = el.dataset.seat;
+      if (selected[label]) {
+        delete selected[label];
+        el.classList.remove('selected');
+        document.querySelector('input[data-seat-input="' + label + '"]').disabled = true;
+      } else {
+        if (Object.keys(selected).length >= maxQty) {
+          alert('الحد الأقصى ' + maxQty + ' مقاعد');
+          return;
+        }
+        selected[label] = true;
+        el.classList.add('selected');
+        document.querySelector('input[data-seat-input="' + label + '"]').disabled = false;
+        document.querySelector('input[data-seat-input="' + label + '"]').value = label;
+      }
+      update();
+    });
+  });
+})();
+</script>
+{% endblock %}

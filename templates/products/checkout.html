@@ -1,0 +1,105 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}إتمام الطلب - {{ store.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:40px; max-width:800px;">
+  <h2 style="margin-bottom:20px;">✅ إتمام الطلب — {{ store.name }}</h2>
+
+  <div class="card" style="padding:24px; margin-bottom:24px;">
+    <h3 style="margin-bottom:16px;">📦 المنتجات</h3>
+    {% for item in items %}
+    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <span style="font-weight:700; color:#ff6600;">{{ item.get_total }} د.ع</span>
+    </div>
+    {% endfor %}
+    <div id="feeRow" style="display:none; justify-content:space-between; padding-top:10px; color:var(--text-muted);">
+      <span>أجرة التوصيل:</span>
+      <span id="feeAmount">0 د.ع</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; padding-top:16px; font-size:1.2rem; font-weight:800; color:var(--primary);">
+      <span>الإجمالي:</span>
+      <span id="grandTotal">{{ total }} د.ع</span>
+    </div>
+  </div>
+
+  {% if not delivery_enabled %}
+  <div class="card" style="padding:16px; margin-bottom:20px; background:#fff3cd; border:1px solid #ffc107; color:#856404;">
+    ⚠️ هذا المتجر لا يوفر خدمة التوصيل حالياً — يمكنك التواصل مع المتجر للاستفسار.
+  </div>
+  {% else %}
+  <div class="card" style="padding:14px 20px; margin-bottom:20px; display:flex; gap:16px; flex-wrap:wrap; font-size:.9em; color:var(--text-muted);">
+    {% if same_day_delivery %}<span>⚡ توصيل في نفس اليوم</span>{% endif %}
+    {% if free_delivery_threshold %}<span>🎁 توصيل مجاني للطلبات فوق {{ free_delivery_threshold|floatformat:0 }} د.ع</span>{% endif %}
+    {% if delivery_note %}<span>📝 {{ delivery_note }}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% if free_delivery_threshold and items_total < free_delivery_threshold %}
+  <div class="card" style="padding:14px 20px; margin-bottom:20px; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; font-size:.9em;">
+    🎁 أضف <b>{{ free_delivery_remaining|floatformat:0 }} د.ع</b> للحصول على <b>توصيل مجاني</b> — طلبك الحالي {{ items_total|floatformat:0 }} د.ع من {{ free_delivery_threshold|floatformat:0 }} د.ع
+  </div>
+  {% endif %}
+  <div class="card" style="padding:24px;">
+    <h3 style="margin-bottom:16px;">🚚 بيانات التوصيل</h3>
+    <form method="post">
+      {% csrf_token %}
+      {% if delivery_zones %}
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">🚚 منطقة التوصيل</label>
+        <select name="delivery_zone" id="zoneSelect" class="form-control" onchange="updateTotals()">
+          <option value="">— اختر منطقة التوصيل —</option>
+          {% for z in delivery_zones %}
+          <option value="{{ z.id }}" data-fee="{{ z.fee }}">
+            {{ z.name }}{% if z.city %} — {{ z.city }}{% endif %}{% if z.store %} ({{ z.store.name }}){% endif %} — {{ z.fee }} د.ع{% if z.estimated_days %} — ⏱ {{ z.estimated_days }} يوم{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <div id="zoneFeeLine" style="display:none; margin-top:8px; color:var(--text-muted); font-size:.9em;"></div>
+      </div>
+      {% endif %}
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">عنوان التوصيل *</label>
+        <textarea name="delivery_address" rows="3" required class="form-control" placeholder="المحافظة، المنطقة، أقرب نقطة دالة..."></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">رقم الهاتف *</label>
+        <input type="tel" name="phone" required class="form-control" placeholder="07xxxxxxxxx">
+      </div>
+      <div class="form-group" style="margin-bottom:24px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">ملاحظات (اختياري)</label>
+        <textarea name="notes" rows="3" class="form-control" placeholder="أي ملاحظات للمتجر..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; font-size:1.05rem;">تأكيد الطلب — <span id="btnTotal">{{ total }}</span> د.ع</button>
+    </form>
+    <a href="{% url 'products:cart' %}" class="btn btn-outline" style="width:100%; margin-top:10px; text-align:center; display:block;">← العودة للسلة</a>
+  </div>
+</div>
+
+<script>
+var itemsTotal = {{ items_total|default:total }};
+var freeThreshold = {{ free_delivery_threshold|default:0 }};
+function updateTotals() {
+  var sel = document.getElementById('zoneSelect');
+  if (!sel) return;
+  var opt = sel.options[sel.selectedIndex];
+  var fee = opt && opt.dataset ? parseInt(opt.dataset.fee || '0', 10) : 0;
+  var freeShip = freeThreshold && itemsTotal >= freeThreshold;
+  if (freeShip) fee = 0;
+  var grand = itemsTotal + fee;
+  document.getElementById('grandTotal').textContent = grand.toLocaleString('en-US') + ' د.ع';
+  document.getElementById('btnTotal').textContent = grand.toLocaleString('en-US');
+  var feeRow = document.getElementById('feeRow');
+  if (sel.value) {
+    feeRow.style.display = 'flex';
+    document.getElementById('feeAmount').textContent = fee.toLocaleString('en-US') + ' د.ع';
+    document.getElementById('zoneFeeLine').style.display = 'block';
+    document.getElementById('zoneFeeLine').textContent = freeShip ? '🎁 التوصيل مجاني لطلبك!' : 'ستُضاف أجرة التوصيل ' + fee.toLocaleString('en-US') + ' د.ع لإجمالي الطلب';
+  } else {
+    feeRow.style.display = 'none';
+    document.getElementById('zoneFeeLine').style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

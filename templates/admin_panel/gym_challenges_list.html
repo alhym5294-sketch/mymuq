@@ -1,0 +1,57 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}التحديات والمسابقات - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🏆 التحديات والمسابقات</h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>تاريخ البدء</th>
+                  <th>تاريخ الانتهاء</th>
+                  <th>الجائزة</th>
+                  <th>الحالة</th>
+                  <th>المشاركين</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for challenge in challenges %}
+                <tr>
+                  <td><strong>{{ challenge.title }}</strong></td>
+                  <td>{{ challenge.start_date }}</td>
+                  <td>{{ challenge.end_date }}</td>
+                  <td>{{ challenge.prize|default:"-" }}</td>
+                  <td>
+                    {% if challenge.status == 'active' %}
+                      <span class="badge badge-success">نشط</span>
+                    {% elif challenge.status == 'upcoming' %}
+                      <span class="badge badge-info">قادم</span>
+                    {% else %}
+                      <span class="badge badge-secondary">مكتمل</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ challenge.participants.count }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center">لا توجد تحديات</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

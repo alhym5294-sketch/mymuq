@@ -1,0 +1,209 @@
+{% comment %}قصص القنوات — شريط دائري + عارض ملء الشاشة + نافذة نشر {% endcomment %}
+<style>
+  .dalal-stories{margin:18px auto 6px;padding:0 16px;max-width:1200px}
+  .dalal-stories-track{display:flex;gap:14px;overflow-x:auto;scrollbar-width:thin;padding:8px 4px;direction:rtl}
+  .dalal-story-ring{flex:0 0 auto;width:74px;text-align:center;cursor:pointer;background:none;border:none}
+  .dalal-story-ring .ring{width:66px;height:66px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(#c9a227,#e6c65a,#c9a227)}
+  .dalal-story-ring.viewed .ring{background:#bbb}
+  .dalal-story-ring .av{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:24px}
+  .dalal-story-ring .av img{width:100%;height:100%;object-fit:cover}
+  .dalal-story-ring .nm{font-size:11px;margin-top:4px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+  .dalal-story-add .ring{background:#ddd}
+  .dalal-story-viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99999;display:none;direction:rtl}
+  .dalal-story-viewer.open{display:block}
+  .dalal-sv-progress{position:absolute;top:10px;right:12px;left:12px;display:flex;gap:4px;z-index:3}
+  .dalal-sv-progress span{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px}
+  .dalal-sv-progress span.on{background:#fff}
+  .dalal-sv-head{position:absolute;top:24px;right:16px;left:16px;display:flex;align-items:center;gap:10px;color:#fff;z-index:3}
+  .dalal-sv-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+  .dalal-sv-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 16px}
+  .dalal-sv-body img,.dalal-sv-body video{max-width:100%;max-height:82vh;border-radius:12px}
+  .dalal-sv-text{color:#fff;font-size:18px;max-width:640px;text-align:center;line-height:1.9;white-space:pre-wrap}
+  .dalal-sv-close,.dalal-sv-nav{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;z-index:4}
+  .dalal-sv-close{top:52px;left:12px}
+  .dalal-sv-prev{top:50%;right:8px;transform:translateY(-50%)}
+  .dalal-sv-next{top:50%;left:8px;transform:translateY(-50%)}
+  .dalal-sv-foot{position:absolute;bottom:22px;right:16px;left:16px;color:#ccc;display:flex;justify-content:space-between;font-size:13px;z-index:3}
+  .dalal-sv-viewers{color:#e6c65a;cursor:pointer}
+  .dalal-sv-list{position:absolute;bottom:60px;right:16px;left:16px;max-height:30vh;overflow:auto;background:rgba(20,20,20,.92);border-radius:12px;padding:12px;color:#fff;display:none;z-index:5}
+  .dalal-sv-list.open{display:block}
+  .dalal-sv-list li{padding:6px 0;border-bottom:1px solid #333;list-style:none;display:flex;justify-content:space-between}
+  .dalal-sv-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center}
+  .dalal-sv-modal.open{display:flex}
+  .dalal-sv-form{background:#fff;border-radius:14px;padding:20px;width:min(440px,92vw);direction:rtl}
+  .dalal-sv-form h3{margin:0 0 12px;color:#8a6d1a}
+  .dalal-sv-form input[type=text],.dalal-sv-form textarea{width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;padding:8px;margin-bottom:10px;font-family:inherit}
+  .dalal-sv-form .btn{width:100%;padding:10px;border:none;border-radius:8px;background:#c9a227;color:#fff;font-size:15px;cursor:pointer;margin-top:4px}
+  .dalal-sv-form .err{color:#b00;font-size:13px;margin-top:6px;display:none}
+</style>
+
+<div class="dalal-stories" id="dalalStories" style="display:none">
+  <div class="dalal-stories-track" id="dalalStoriesTrack"></div>
+</div>
+
+<div class="dalal-story-viewer" id="dalalStoryViewer">
+  <div class="dalal-sv-progress" id="dalalSvProgress"></div>
+  <div class="dalal-sv-head" id="dalalSvHead"></div>
+  <div class="dalal-sv-body" id="dalalSvBody"></div>
+  <button class="dalal-sv-close" id="dalalSvClose" aria-label="إغلاق">✕</button>
+  <button class="dalal-sv-nav dalal-sv-prev" id="dalalSvPrev" aria-label="السابق">›</button>
+  <button class="dalal-sv-nav dalal-sv-next" id="dalalSvNext" aria-label="التالي">‹</button>
+  <div class="dalal-sv-foot"><span id="dalalSvCount"></span><span class="dalal-sv-viewers" id="dalalSvViewersLink" style="display:none">👁 المشاهدون</span></div>
+  <ul class="dalal-sv-list" id="dalalSvList"></ul>
+</div>
+
+<div class="dalal-sv-modal" id="dalalStoryCreate">
+  <form class="dalal-sv-form" id="dalalSvForm" enctype="multipart/form-data">
+    <h3>إضافة قصة جديدة</h3>
+    <input type="text" name="title" maxlength="200" placeholder="عنوان القصة (اختياري)">
+    <textarea name="content" rows="3" maxlength="2000" placeholder="نص القصة (أو أرفق صورة/فيديو)"></textarea>
+    <input type="file" name="image" accept="image/*">
+    <input type="file" name="video" accept="video/*">
+    <button type="submit" class="btn">نشر القصة (تختفي بعد 24 ساعة)</button>
+    <div class="err" id="dalalSvFormErr"></div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const AUTHENTICATED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  const CSRF = (window.getCsrfTokenFromMeta && getCsrfTokenFromMeta())
+    || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  const $ = (id) => document.getElementById(id);
+  let stories = [], cur = -1, timer = null;
+
+  function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  function loadFeed() {
+    fetch('/api/stories/feed/', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(data => { if (data.success) renderBar(data.results); })
+      .catch(() => {});
+  }
+
+  function renderBar(list) {
+    stories = list;
+    const wrap = $('dalalStories'), track = $('dalalStoriesTrack');
+    if (!list.length && !AUTHENTICATED) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    track.innerHTML = '';
+    if (AUTHENTICATED) {
+      const add = document.createElement('button');
+      add.className = 'dalal-story-ring dalal-story-add';
+      add.innerHTML = '<div class="ring"><div class="av">＋</div></div><div class="nm">قصتك</div>';
+      add.onclick = () => $('dalalStoryCreate').classList.add('open');
+      track.appendChild(add);
+    }
+    list.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'dalal-story-ring' + (s.is_viewed ? ' viewed' : '');
+      b.innerHTML = '<div class="ring"><div class="av">'
+        + (s.channel.logo ? '<img src="' + esc(s.channel.logo) + '" alt="">' : '📷')
+        + '</div></div><div class="nm">' + esc(s.channel.name) + '</div>';
+      b.onclick = () => openViewer(i);
+      track.appendChild(b);
+    });
+  }
+
+  function markViewed(s) {
+    if (s.is_viewed) return;
+    s.is_viewed = true;
+    fetch('/api/stories/' + s.id + '/view/', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' },
+    }).catch(() => {});
+  }
+
+  function openViewer(i) {
+    cur = i;
+    $('dalalStoryViewer').classList.add('open');
+    showCurrent();
+  }
+
+  function showCurrent() {
+    const s = stories[cur];
+    if (!s) { closeViewer(); return; }
+    clearInterval(timer);
+    $('dalalSvList').classList.remove('open');
+    $('dalalSvHead').innerHTML = (s.channel.logo ? '<img src="' + esc(s.channel.logo) + '" alt="">' : '')
+      + '<div><strong>' + esc(s.channel.name) + '</strong><div style="font-size:12px;color:#bbb">' + esc(s.title) + '</div></div>';
+    $('dalalSvProgress').innerHTML = stories.map((_, j) => '<span class="' + (j <= cur ? 'on' : '') + '"></span>').join('');
+    $('dalalSvCount').textContent = (cur + 1) + ' / ' + stories.length;
+    $('dalalSvViewersLink').style.display = s.is_mine ? 'inline' : 'none';
+    const body = $('dalalSvBody');
+    let waitMs = 5000;
+    if (s.video) {
+      body.innerHTML = '<video src="' + esc(s.video) + '" autoplay playsinline controls style="max-width:100%;max-height:80vh"></video>';
+      const v = body.querySelector('video');
+      v.onended = () => step(1);
+      waitMs = 0;
+    } else if (s.image) {
+      body.innerHTML = '<img src="' + esc(s.image) + '" alt="">';
+    } else {
+      body.innerHTML = '<div class="dalal-sv-text">' + esc(s.content) + '</div>';
+    }
+    markViewed(s);
+    if (waitMs) timer = setInterval(() => step(1), waitMs);
+  }
+
+  function step(dir) {
+    if (cur + dir >= stories.length) { closeViewer(); return; }
+    if (cur + dir < 0) return;
+    cur += dir;
+    showCurrent();
+  }
+
+  function closeViewer() {
+    clearInterval(timer);
+    $('dalalStoryViewer').classList.remove('open');
+    $('dalalStoryViewer').querySelector('video') && $('dalalStoryViewer').querySelector('video').pause();
+    loadFeed();
+  }
+
+  $('dalalSvClose').onclick = closeViewer;
+  $('dalalSvNext').onclick = () => step(1);
+  $('dalalSvPrev').onclick = () => step(-1);
+  $('dalalSvViewersLink').onclick = () => {
+    const s = stories[cur]; if (!s) return;
+    fetch('/api/stories/' + s.id + '/viewers/', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(d => {
+        const ul = $('dalalSvList');
+        if (d.success) {
+          ul.innerHTML = d.viewers.length
+            ? d.viewers.map(v => '<li><span>' + esc(v.username) + '</span></li>').join('')
+            : '<li>لا مشاهدات بعد</li>';
+          ul.classList.add('open');
+        }
+      }).catch(() => {});
+  };
+
+  $('dalalSvForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const fd = new FormData(this), err = $('dalalSvFormErr');
+    err.style.display = 'none';
+    fetch('/api/stories/create/', {
+      method: 'POST', body: fd, credentials: 'same-origin',
+      headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' },
+    }).then(r => r.json()).then(d => {
+      if (d.success) {
+        $('dalalStoryCreate').classList.remove('open');
+        this.reset();
+        loadFeed();
+      } else {
+        err.textContent = d.error || 'حدث خطأ';
+        err.style.display = 'block';
+      }
+    }).catch(() => { err.textContent = 'تعذّر الاتصال'; err.style.display = 'block'; });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('dalalStoryViewer').classList.contains('open')) return;
+    if (e.key === 'Escape') closeViewer();
+    if (e.key === 'ArrowLeft') step(1);
+    if (e.key === 'ArrowRight') step(-1);
+  });
+
+  loadFeed();
+})();
+</script>

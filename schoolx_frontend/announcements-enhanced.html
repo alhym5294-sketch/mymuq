@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإعلانات والأخبار — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .announcement-card {
+      background: var(--color-bg-subtle);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border-right: 4px solid var(--color-primary);
+    }
+
+    .announcement-card.urgent {
+      border-right-color: #f44336;
+    }
+
+    .announcement-card.important {
+      border-right-color: #ff9800;
+    }
+
+    .announcement-card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .announcement-card__title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .announcement-card__meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .announcement-card__content {
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .announcement-card__footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .priority-badge.normal { background: #e3f2fd; color: #1976d2; }
+    .priority-badge.important { background: #fff3e0; color: #f57c00; }
+    .priority-badge.urgent { background: #ffebee; color: #c62828; }
+
+    .audience-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: var(--color-bg);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+    }
+
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--color-bg);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .rich-editor {
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: 1rem;
+      min-height: 200px;
+    }
+
+    .rich-editor__toolbar {
+      display: flex;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 0.5rem;
+    }
+
+    .rich-editor__toolbar button {
+      padding: 0.25rem 0.5rem;
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .rich-editor__toolbar button:hover {
+      background: var(--color-bg);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">الإعلانات والأخبار</h1>
+          <p class="page-header__subtitle">نظام شامل لإدارة الإعلانات المدرسية</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            تصدير
+          </button>
+          <button class="btn btn--primary" id="btn-new-announcement">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إعلان جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- الإحصائيات السريعة -->
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي الإعلانات</div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">النشطة</div>
+          <div class="kpi-card__value" id="stat-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">العاجلة</div>
+          <div class="kpi-card__value" id="stat-urgent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">هذا الشهر</div>
+          <div class="kpi-card__value" id="stat-month">0</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="all-announcements">جميع الإعلانات</button>
+        <button class="tab__button" data-tab="academic">أكاديمي</button>
+        <button class="tab__button" data-tab="events">الفعاليات</button>
+        <button class="tab__button" data-tab="admin">إداري</button>
+        <button class="tab__button" data-tab="scheduled">المجدولة</button>
+      </div>
+
+      <!-- جميع الإعلانات -->
+      <div class="tab-content tab-content--active" id="all-announcements">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="announcement-search" class="form-input" placeholder="ابحث عن إعلان..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-audience" class="form-select">
+              <option value="">جميع الفئات</option>
+              <option value="all">الجميع</option>
+              <option value="students">الطلاب</option>
+              <option value="teachers">المعلمون</option>
+              <option value="parents">أولياء الأمور</option>
+              <option value="staff">الموظفون</option>
+            </select>
+            <select id="filter-priority" class="form-select">
+              <option value="">جميع الأولويات</option>
+              <option value="normal">عادي</option>
+              <option value="important">مهم</option>
+              <option value="urgent">عاجل</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="">جميع الحالات</option>
+              <option value="active">نشط</option>
+              <option value="scheduled">مجدول</option>
+              <option value="archived">مؤرشف</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="announcements-list"></div>
+      </div>
+
+      <!-- أكاديمي -->
+      <div class="tab-content" id="academic">
+        <div id="academic-announcements"></div>
+      </div>
+
+      <!-- الفعاليات -->
+      <div class="tab-content" id="events">
+        <div id="events-announcements"></div>
+      </div>
+
+      <!-- إداري -->
+      <div class="tab-content" id="admin">
+        <div id="admin-announcements"></div>
+      </div>
+
+      <!-- المجدولة -->
+      <div class="tab-content" id="scheduled">
+        <div id="scheduled-announcements"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: إعلان جديد -->
+  <div id="modal-new-announcement" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__container modal__container--lg">
+      <div class="modal__header">
+        <h3 class="modal__title">إعلان جديد</h3>
+        <button class="modal__close" data-close-modal>
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="form-new-announcement" class="form">
+          <div class="form-group">
+            <label class="form-label">العنوان</label>
+            <input type="text" id="announcement-title" class="form-input" required placeholder="عنوان الإعلان" />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">النوع</label>
+              <select id="announcement-type" class="form-select" required>
+                <option value="">اختر النوع</option>
+                <option value="general">عام</option>
+                <option value="academic">أكاديمي</option>
+                <option value="events">الفعاليات</option>
+                <option value="admin">إداري</option>
+                <option value="emergency">طوارئ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الأولوية</label>
+              <select id="announcement-priority" class="form-select" required>
+                <option value="normal">عادي</option>
+                <option value="important">مهم</option>
+                <option value="urgent">عاجل</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الفئة المستهدفة</label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <label style="display: flex; align-items: center; gap: 0.25rem;">
+                <input type="checkbox" value="all" checked> الجميع
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.25rem;">
+                <input type="checkbox" value="students"> الطلاب
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.25rem;">
+                <input type="checkbox" value="teachers"> المعلمون
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.25rem;">
+                <input type="checkbox" value="parents"> أولياء الأمور
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.25rem;">
+                <input type="checkbox" value="staff"> الموظفون
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">المحتوى</label>
+            <div class="rich-editor">
+              <div class="rich-editor__toolbar">
+                <button type="button" data-command="bold"><b>B</b></button>
+                <button type="button" data-command="italic"><i>I</i></button>
+                <button type="button" data-command="underline"><u>U</u></button>
+                <button type="button" data-command="insertUnorderedList">•</button>
+                <button type="button" data-command="insertOrderedList">1.</button>
+              </div>
+              <div id="announcement-content" contenteditable="true" style="min-height: 150px;"></div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">تاريخ النشر</label>
+              <input type="date" id="announcement-date" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">وقت النشر</label>
+              <input type="time" id="announcement-time" class="form-input" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاريخ انتهاء الصلاحية (اختياري)</label>
+            <input type="date" id="announcement-expiry" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">المرفقات</label>
+            <input type="file" id="announcement-attachments" class="form-input" multiple />
+            <div id="attachments-preview" style="margin-top: 0.5rem;"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">إرسال إشعار</label>
+            <label style="display: flex; align-items: center; gap: 0.25rem;">
+              <input type="checkbox" id="send-notification" checked>
+              إرسال إشعار فوري للمستخدمين
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">نشر الإعلان</button>
+            <button type="button" class="btn btn--secondary" id="btn-schedule">جدولة</button>
+            <button type="button" class="btn btn--secondary" data-close-modal>إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/ops.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/pages/announcements-enhanced.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'announcements-enhanced', requireAuth: true, shell: true, activeNav: 'announcements', breadcrumbs: [{"label":"الإعلانات والأخبار"}] });
+    });
+  </script>
+</body>
+</html>

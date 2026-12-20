@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+كتابة رسالة - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .messaging-container {
+        padding: 30px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(22, 33, 62, 0.98), rgba(30, 41, 59, 0.98));
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    .page-header h1 {
+        color: #e8e8e8;
+        font-size: 2rem;
+        margin: 0;
+    }
+    
+    .compose-form {
+        background: rgba(22, 33, 62, 0.98);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        color: #e8e8e8;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        color: #fff;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #e8e8e8;
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+    
+    select.form-control {
+        cursor: pointer;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 150px;
+    }
+    
+    .file-upload {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        width: 100%;
+    }
+    
+    .file-upload input[type=file] {
+        position: absolute;
+        left: -9999px;
+    }
+    
+    .file-upload-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px dashed rgba(255, 255, 255, 0.5);
+        border-radius: 10px;
+        color: #e8e8e8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .file-upload-label:hover {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: #e8e8e8;
+    }
+    
+    .file-name {
+        color: #ccc;
+        font-size: 0.9rem;
+        margin-top: 10px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        margin-top: 30px;
+    }
+    
+    .btn-form {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-send {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+    }
+    
+    .btn-send:hover {
+        background: linear-gradient(135deg, #d8d8d8, #e8e8e8);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-cancel {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ccc;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+    
+    .trainee-info {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+    
+    .trainee-info p {
+        color: #ccc;
+        margin: 5px 0;
+        font-size: 0.9rem;
+    }
+    
+    .trainee-info strong {
+        color: #e8e8e8;
+    }
+    
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .alert-success {
+        background: rgba(40, 167, 69, 0.2);
+        border: 1px solid #8a8a8a;
+        color: #dcdcdc;
+    }
+    
+    .alert-error {
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid #8a8a8a;
+        color: #dcdcdc;
+    }
+    
+    @media (max-width: 768px) {
+        .messaging-container {
+            padding: 20px;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .compose-form {
+            padding: 20px;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .btn-form {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messaging-container">
+    <div class="page-header">
+        <h1><i class="fas fa-pen"></i> كتابة رسالة جديدة</h1>
+        <a href="{% url 'coaches:inbox' %}" class="btn-form btn-cancel">
+            <i class="fas fa-arrow-right"></i> العودة
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="compose-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="receiver">
+                <i class="fas fa-user"></i> المستقبل
+            </label>
+            <select name="receiver" id="receiver" class="form-control" required>
+                <option value="">اختر المتدرب...</option>
+                {% for trainee in trainees %}
+                    <option value="{{ trainee.id }}">
+                        {{ trainee.username }} - {{ trainee.email }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="subject">
+                <i class="fas fa-heading"></i> الموضوع
+            </label>
+            <input type="text" name="subject" id="subject" class="form-control" 
+                   placeholder="أدخل موضوع الرسالة..." required>
+        </div>
+
+        <div class="form-group">
+            <label for="content">
+                <i class="fas fa-envelope"></i> المحتوى
+            </label>
+            <textarea name="content" id="content" class="form-control" 
+                      placeholder="اكتب رسالتك هنا..." required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="attachment">
+                <i class="fas fa-paperclip"></i> مرفق (اختياري)
+            </label>
+            <div class="file-upload">
+                <input type="file" name="attachment" id="attachment" class="form-control">
+                <label for="attachment" class="file-upload-label">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>اختر ملف أو اسحبه هنا</span>
+                </label>
+            </div>
+            <div class="file-name" id="file-name"></div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'coaches:inbox' %}" class="btn-form btn-cancel">
+                <i class="fas fa-times"></i> إلغاء
+            </a>
+            <button type="submit" class="btn-form btn-send">
+                <i class="fas fa-paper-plane"></i> إرسال الرسالة
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Handle file upload display
+    document.getElementById('attachment').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name || '';
+        const fileNameElement = document.getElementById('file-name');
+        
+        if (fileName) {
+            fileNameElement.textContent = `الملف المحدد: ${fileName}`;
+            fileNameElement.style.color = '#e8e8e8';
+        } else {
+            fileNameElement.textContent = '';
+        }
+    });
+    
+    // Auto-save draft functionality
+    let autoSaveTimer;
+    const contentTextarea = document.getElementById('content');
+    const subjectInput = document.getElementById('subject');
+    const receiverSelect = document.getElementById('receiver');
+    
+    function saveDraft() {
+        const draft = {
+            receiver: receiverSelect.value,
+            subject: subjectInput.value,
+            content: contentTextarea.value
+        };
+        
+        localStorage.setItem('messageDraft', JSON.stringify(draft));
+    }
+    
+    function loadDraft() {
+        const draft = localStorage.getItem('messageDraft');
+        if (draft) {
+            const data = JSON.parse(draft);
+            receiverSelect.value = data.receiver || '';
+            subjectInput.value = data.subject || '';
+            contentTextarea.value = data.content || '';
+        }
+    }
+    
+    // Load draft on page load
+    loadDraft();
+    
+    // Auto-save every 30 seconds
+    contentTextarea.addEventListener('input', function() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(saveDraft, 30000);
+    });
+    
+    subjectInput.addEventListener('input', function() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(saveDraft, 30000);
+    });
+    
+    receiverSelect.addEventListener('change', saveDraft);
+    
+    // Clear draft on successful submission
+    document.querySelector('.compose-form').addEventListener('submit', function() {
+        localStorage.removeItem('messageDraft');
+    });
+    
+    // Character counter
+    const maxLength = 2000;
+    const charCounter = document.createElement('div');
+    charCounter.style.cssText = 'text-align: left; color: #ccc; font-size: 0.9rem; margin-top: 5px;';
+    contentTextarea.parentNode.appendChild(charCounter);
+    
+    function updateCharCounter() {
+        const remaining = maxLength - contentTextarea.value.length;
+        charCounter.textContent = `${contentTextarea.value.length}/${maxLength} حرف`;
+        
+        if (remaining < 100) {
+            charCounter.style.color = '#e8e8e8';
+        } else {
+            charCounter.style.color = '#ccc';
+        }
+    }
+    
+    contentTextarea.addEventListener('input', updateCharCounter);
+    updateCharCounter();
+    
+    // Prevent form submission if content is too long
+    document.querySelector('.compose-form').addEventListener('submit', function(e) {
+        if (contentTextarea.value.length > maxLength) {
+            e.preventDefault();
+            alert(`الرسالة طويلة جداً. الحد الأقصى هو ${maxLength} حرف.`);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فلاما — أفلام ومسلسلات | منصة دلال</title>
+<style>
+  :root { --bg:#0f0f13; --card:#1a1a22; --accent:#e50914; --text:#f5f5f5; --muted:#9aa0a6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:16px 32px; background:linear-gradient(180deg,#1a1a22,#0f0f13); position:sticky; top:0; z-index:10; }
+  .logo { font-size:24px; font-weight:800; color:var(--accent); }
+  .logo span { color:var(--text); }
+  nav { display:flex; gap:8px; margin-right:auto; }
+  nav button { background:none; border:none; color:var(--muted); font-size:15px; padding:8px 14px; border-radius:8px; cursor:pointer; }
+  nav button.active, nav button:hover { color:var(--text); background:var(--card); }
+  #search { background:var(--card); border:1px solid #333; color:var(--text); padding:8px 14px; border-radius:20px; width:220px; }
+  main { padding:24px 32px 60px; }
+  h2 { font-size:20px; margin:28px 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+  .card { background:var(--card); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform .15s; }
+  .card:hover { transform:translateY(-4px); }
+  .card .poster { aspect-ratio:2/3; background:#26262f center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:40px; }
+  .card .info { padding:10px 12px; }
+  .card .title { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .meta { font-size:12px; color:var(--muted); margin-top:4px; }
+  .badge { display:inline-block; background:var(--accent); color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; margin-bottom:6px; }
+  #detail { display:none; }
+  .detail-hero { display:flex; gap:24px; flex-wrap:wrap; }
+  .detail-poster { width:200px; aspect-ratio:2/3; border-radius:12px; background:#26262f center/cover no-repeat; }
+  .detail-info { flex:1; min-width:280px; }
+  .detail-info h1 { font-size:28px; margin-bottom:8px; }
+  .detail-info .ar { color:var(--muted); font-size:18px; margin-bottom:12px; }
+  .detail-info .row { color:var(--muted); font-size:14px; margin:6px 0; }
+  .detail-info .desc { margin-top:14px; line-height:1.8; color:#ddd; }
+  .btn { background:var(--accent); color:#fff; border:none; padding:10px 22px; border-radius:8px; font-size:15px; cursor:pointer; margin-top:14px; }
+  .section { margin-top:30px; }
+  .empty { color:var(--muted); text-align:center; padding:60px 0; }
+  .ep-list { margin-top:10px; }
+  .ep-item { display:flex; justify-content:space-between; padding:10px 14px; background:var(--card); border-radius:8px; margin-bottom:8px; }
+  .dalal-link { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid #333; padding:6px 14px; border-radius:20px; }
+  .dalal-link:hover { color:var(--text); border-color:var(--accent); }
+  .hero { padding:60px 32px 30px; background:linear-gradient(180deg,rgba(229,9,20,.12),transparent); text-align:center; }
+  .hero h1 { font-size:34px; margin-bottom:8px; }
+  .hero p { color:var(--muted); }
+  .hero .gold { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">فلا<span>ما</span></div>
+  <a class="dalal-link" href="/">→ منصة دلال</a>
+  <nav>
+    <button data-view="home" class="active">الرئيسية</button>
+    <button data-view="movies">أفلام</button>
+    <button data-view="series">مسلسلات</button>
+    <button data-view="search">بحث</button>
+  </nav>
+  <input id="search" type="search" placeholder="ابحث عن فيلم أو مسلسل…">
+</header>
+<main>
+  <div class="hero" id="hero">
+    <h1>شاهد <span class="gold">أفلامك ومسلسلاتك</span> المفضلة</h1>
+    <p>منصة فلاما — جزء من منظومة دلال</p>
+  </div>
+  <div id="home-view"></div>
+  <div id="movies-view" style="display:none"></div>
+  <div id="series-view" style="display:none"></div>
+  <div id="search-view" style="display:none"></div>
+  <div id="detail"></div>
+</main>
+<script>
+const API = '/flma/api';
+const $ = s => document.querySelector(s);
+
+async function getJSON(url) {
+  const r = await fetch(API + url);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function posterStyle(url) { return url ? `background-image:url('${url}')` : ''; }
+
+function cardHTML(item, kind) {
+  const genres = (item.genres || []).map(g => g.name_ar || g.name).slice(0, 2).join('، ');
+  return `<div class="card" onclick="openDetail('${kind}', ${item.id})">
+    <div class="poster" style="${posterStyle(item.poster_url)}">🎬</div>
+    <div class="info">
+      <div class="title">${item.title_ar || item.title}</div>
+      <div class="meta">${item.release_year || ''} ⭐ ${item.rating || '—'}${genres ? ' • ' + genres : ''}</div>
+    </div>
+  </div>`;
+}
+
+function section(title, items, kind) {
+  if (!items || !items.length) return '';
+  return `<section class="section"><h2>${title}</h2><div class="grid">${items.map(i => cardHTML(i, kind)).join('')}</div></section>`;
+}
+
+async function loadHome() {
+  const data = await getJSON('/home/');
+  const html =
+    section('أفلام مميزة', data.featured_movies, 'movie') +
+    section('مسلسلات مميزة', data.featured_series, 'series') +
+    section('أحدث الأفلام', data.latest_movies, 'movie') +
+    section('أحدث المسلسلات', data.latest_series, 'series') +
+    section('الأعلى تقييماً', data.top_movies, 'movie');
+  $('#home-view').innerHTML = html || '<div class="empty">لا يوجد محتوى بعد.</div>';
+}
+
+async function loadMovies() {
+  const data = await getJSON('/movies/');
+  $('#movies-view').innerHTML = `<div class="grid">${data.results.map(i => cardHTML(i, 'movie')).join('')}</div>`;
+}
+
+async function loadSeries() {
+  const data = await getJSON('/series/');
+  $('#series-view').innerHTML = `<div class="grid">${data.results.map(i => cardHTML(i, 'series')).join('')}</div>`;
+}
+
+async function doSearch(q) {
+  if (!q) { $('#search-view').innerHTML = '<div class="empty">اكتب كلمة للبحث</div>'; return; }
+  const data = await getJSON('/search/?q=' + encodeURIComponent(q));
+  let html = '';
+  if (data.movies.length) html += section('أفلام', data.movies, 'movie');
+  if (data.series.length) html += section('مسلسلات', data.series, 'series');
+  $('#search-view').innerHTML = html || '<div class="empty">لا نتائج</div>';
+}
+
+window.openDetail = async function(kind, id) {
+  const base = kind === 'movie' ? '/movies/' : '/series/';
+  const item = await getJSON(base + id + '/');
+  $('#detail').style.display = 'block';
+  $('#hero').style.display = 'none';
+  $('#home-view').style.display = $('#movies-view').style.display =
+    $('#series-view').style.display = $('#search-view').style.display = 'none';
+  let extra = '';
+  if (kind === 'series' && item.seasons) {
+    for (const s of item.seasons) {
+      const eps = await getJSON('/episodes/?season=' + s.id);
+      const epsData = eps.results || eps;
+      extra += `<div class="ep-list"><h3>الموسم ${s.season_number} — ${s.title_ar || s.title}</h3>` +
+        (epsData.length ? epsData.map(e =>
+          `<div class="ep-item"><span>الحلقة ${e.episode_number}: ${e.title_ar || e.title}</span><span>${e.duration || ''} د</span></div>`).join('')
+          : '<div class="empty">لا حلقات</div>') + '</div>';
+    }
+  }
+  $('#detail').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-poster" style="${posterStyle(item.poster_url)}"></div>
+      <div class="detail-info">
+        <h1>${item.title_ar || item.title}</h1>
+        <div class="ar">${item.title || ''}</div>
+        <div class="row">📅 ${item.release_year || '—'} &nbsp; ⭐ ${item.rating || '—'} &nbsp; ⏱ ${item.duration ? item.duration + ' دقيقة' : '—'}</div>
+        <div class="row">🎬 ${item.director_ar || item.director || '—'}</div>
+        <div class="row">أنواع: ${(item.genres || []).map(g => g.name_ar || g.name).join('، ') || '—'}</div>
+        <div class="desc">${item.description_ar || item.description || ''}</div>
+        <button class="btn" onclick="closeDetail()">رجوع</button>
+      </div>
+    </div>${extra}`;
+  window.scrollTo(0, 0);
+};
+
+window.closeDetail = function() {
+  $('#detail').style.display = 'none';
+  $('#hero').style.display = '';
+  showView(currentView);
+};
+
+let currentView = 'home';
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  $('#detail').style.display = 'none';
+  $('#hero').style.display = '';
+  ['home','movies','series','search'].forEach(x => {
+    $('#' + x + '-view').style.display = x === v ? 'block' : 'none';
+  });
+  if (v === 'home') loadHome();
+  if (v === 'movies') loadMovies();
+  if (v === 'series') loadSeries();
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
+let deb;
+$('#search').addEventListener('input', e => {
+  clearTimeout(deb);
+  deb = setTimeout(() => { showView('search'); doSearch(e.target.value.trim()); }, 350);
+});
+
+loadHome();
+</script>
+</body>
+</html>

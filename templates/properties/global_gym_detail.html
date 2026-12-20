@@ -1,0 +1,196 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.ggd-hero { background: linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; padding:40px 20px; }
+.ggd-hero .wrap { max-width:1000px; margin:0 auto; }
+.ggd-hero h1 { font-size:1.8rem; margin-bottom:6px; }
+.ggd-hero .sub { opacity:.85; }
+.ggd-badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.ggd-badge { font-size:.75rem; padding:4px 12px; border-radius:20px; background:rgba(255,255,255,.15); }
+.ggd-badge.verified { background:#22c55e; }
+.ggd-grid { display:grid; grid-template-columns: 1.4fr 1fr; gap:24px; max-width:1000px; margin:0 auto; padding:24px 16px; }
+.ggd-card { background:#fff; border-radius:16px; padding:22px; box-shadow:0 4px 16px rgba(0,0,0,.06); margin-bottom:20px; }
+.ggd-card h2 { font-size:1.2rem; margin-bottom:14px; }
+.ggd-meta { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:10px; font-size:.9rem; color:#475569; }
+.ggd-meta div { display:flex; gap:8px; align-items:center; }
+.ggd-desc { line-height:1.8; color:#334155; white-space:pre-line; }
+.ggd-gallery { display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-top:12px; }
+.ggd-gallery img { width:100%; height:120px; object-fit:cover; border-radius:10px; }
+.ggd-review { border-top:1px solid #f1f5f9; padding:14px 0; }
+.ggd-review .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.ggd-review .stars { color:#f59e0b; font-weight:700; }
+.ggd-form label { display:block; font-weight:600; margin:10px 0 4px; font-size:.9rem; }
+.ggd-form input, .ggd-form textarea, .ggd-form select {
+    width:100%; padding:10px 14px; border:1px solid #ddd; border-radius:10px;
+    font-family:inherit; font-size:.95rem;
+}
+.ggd-form textarea { min-height:90px; }
+.ggd-btn {
+    display:inline-block; margin-top:14px; padding:12px 26px; border:none;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff;
+    border-radius:12px; font-weight:700; cursor:pointer; font-size:1rem;
+}
+.ggd-fav { display:inline-block; padding:8px 18px; border-radius:10px; background:#f1f5f9; text-decoration:none; color:#334155; font-size:.9rem; }
+.ggd-side .ggd-card { padding:18px; }
+.ggd-nearby { display:flex; flex-direction:column; gap:10px; }
+.ggd-nearby a { display:flex; justify-content:space-between; padding:10px 12px; border-radius:10px; background:#f8fafc; text-decoration:none; color:#1e293b; font-size:.9rem; }
+.ggd-nearby a:hover { background:#eef2ff; }
+@media (max-width: 860px) { .ggd-grid { grid-template-columns: 1fr; } .ggd-hero h1 { font-size:1.4rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ggd-hero">
+    <div class="wrap">
+        <h1>🏋️ {{ gym.name }}</h1>
+        <div class="sub">{{ gym.full_address }}</div>
+        <div class="ggd-badges">
+            {% if gym.is_verified %}<span class="ggd-badge verified">✔ نادي موثق</span>{% endif %}
+            {% if gym.is_featured %}<span class="ggd-badge">⭐ مميز</span>{% endif %}
+            <span class="ggd-badge">{{ gym.category.name_ar }}</span>
+            {% if gym.gym_type == 'chain' %}<span class="ggd-badge">🔗 سلسلة</span>
+            {% elif gym.gym_type == 'franchise' %}<span class="ggd-badge">🤝 امتياز</span>{% endif %}
+            {% if gym.capacity %}<span class="ggd-badge">👥 {{ gym.capacity }} عضو</span>{% endif %}
+            {% if gym.is_24_7 %}<span class="ggd-badge">🕐 مفتوح 24/7</span>{% endif %}
+            {% if gym.rating %}<span class="ggd-badge">⭐ {{ gym.rating }} ({{ gym.reviews_count }} تقييم)</span>{% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="ggd-grid">
+    <div>
+        {% if gym.description %}
+        <div class="ggd-card">
+            <h2>نبذة عن النادي</h2>
+            <p class="ggd-desc">{{ gym.description }}</p>
+            {% if gym.about_us %}<p class="ggd-desc" style="margin-top:10px;">{{ gym.about_us }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        {% if images %}
+        <div class="ggd-card">
+            <h2>📷 الصور</h2>
+            <div class="ggd-gallery">
+                {% for img in images %}
+                <img src="{{ img.image.url }}" alt="{{ gym.name }}" loading="lazy">
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if gym.services or gym.facilities %}
+        <div class="ggd-card">
+            <h2>الخدمات والمرافق</h2>
+            {% if gym.services %}
+            <p style="margin:6px 0;"><strong>الخدمات:</strong>
+                {% for s in gym.services %}<span class="ggd-badge" style="background:#eef2ff;color:#3730a3;">{{ s }}</span>{% endfor %}
+            </p>
+            {% endif %}
+            {% if gym.facilities %}
+            <p style="margin:6px 0;"><strong>المرافق:</strong>
+                {% for f in gym.facilities %}<span class="ggd-badge" style="background:#f0fdf4;color:#166534;">{{ f }}</span>{% endfor %}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="ggd-card">
+            <h2>📝 التقييمات {% if avg_rating %}(المتوسط: ⭐ {{ avg_rating }}){% endif %}</h2>
+            {% for r in reviews %}
+            <div class="ggd-review">
+                <div class="head">
+                    <strong>{{ r.user_name }}</strong>
+                    <span class="stars">{{ r.rating }}⭐</span>
+                </div>
+                <div style="font-weight:600;font-size:.9rem;">{{ r.title }}</div>
+                <p style="margin:4px 0;color:#475569;font-size:.9rem;">{{ r.content }}</p>
+                {% if r.pros %}<div style="font-size:.82rem;color:#166534;">✅ {{ r.pros }}</div>{% endif %}
+                {% if r.cons %}<div style="font-size:.82rem;color:#991b1b;">❌ {{ r.cons }}</div>{% endif %}
+            </div>
+            {% empty %}
+            <p style="color:#888;">لا توجد تقييمات بعد — كن أول من يقيّم.</p>
+            {% endfor %}
+
+            <h3 style="margin-top:20px;font-size:1rem;">أضف تقييمك</h3>
+            <form method="post" action="{% url 'add_gym_review' slug=gym.slug %}" class="ggd-form">
+                {% csrf_token %}
+                <label>الاسم *</label>
+                <input type="text" name="user_name" required maxlength="100">
+                <label>البريد الإلكتروني</label>
+                <input type="email" name="user_email" maxlength="200">
+                <label>التقييم (1-5) *</label>
+                <select name="rating" required>
+                    <option value="5">⭐⭐⭐⭐⭐ ممتاز</option>
+                    <option value="4">⭐⭐⭐⭐ جيد جداً</option>
+                    <option value="3">⭐⭐⭐ جيد</option>
+                    <option value="2">⭐⭐ مقبول</option>
+                    <option value="1">⭐ ضعيف</option>
+                </select>
+                <label>عنوان المراجعة *</label>
+                <input type="text" name="title" required maxlength="200">
+                <label>المحتوى *</label>
+                <textarea name="content" required></textarea>
+                <label>نقاط القوة</label>
+                <textarea name="pros" style="min-height:60px;"></textarea>
+                <label>نقاط الضعف</label>
+                <textarea name="cons" style="min-height:60px;"></textarea>
+                <button type="submit" class="ggd-btn">إرسال التقييم</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="ggd-side">
+        <div class="ggd-card">
+            <h2>معلومات التواصل</h2>
+            <div class="ggd-meta">
+                <div>📍 <span>{{ gym.full_address }}</span></div>
+                {% if gym.phone %}<div>📞 <a href="tel:{{ gym.phone }}" style="color:#2563eb;">{{ gym.phone }}</a></div>{% endif %}
+                {% if gym.phone_secondary %}<div>📞 <a href="tel:{{ gym.phone_secondary }}" style="color:#2563eb;">{{ gym.phone_secondary }}</a></div>{% endif %}
+                {% if gym.email %}<div>✉️ <a href="mailto:{{ gym.email }}" style="color:#2563eb;">{{ gym.email }}</a></div>{% endif %}
+                {% if gym.website %}<div>🌐 <a href="{{ gym.website }}" target="_blank" rel="noopener" style="color:#2563eb;">الموقع الإلكتروني</a></div>{% endif %}
+            </div>
+            <div style="margin-top:14px;">
+                <form method="post" action="{% url 'toggle_gym_favorite' slug=gym.slug %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="ggd-fav">{% if is_favorited %}❤️ في المفضلة{% else %}🤍 أضف للمفضلة{% endif %}</button>
+                </form>
+            </div>
+            {% if gym.opening_hours and not gym.is_24_7 %}
+            <h3 style="margin-top:16px;font-size:.95rem;">أوقات العمل</h3>
+            <div class="ggd-meta" style="margin-top:8px;">
+                {% for day, hours in gym.opening_hours.items %}
+                <div><span style="font-weight:600;min-width:70px;">{{ day }}:</span> <span>{{ hours }}</span></div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if gym.facebook_url or gym.instagram_url or gym.twitter_url or gym.youtube_url or gym.tiktok_url %}
+            <h3 style="margin-top:16px;font-size:.95rem;">تابعنا</h3>
+            <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+                {% if gym.facebook_url %}<a href="{{ gym.facebook_url }}" target="_blank" rel="noopener" class="ggd-fav" style="background:#1877f2;color:#fff;">Facebook</a>{% endif %}
+                {% if gym.instagram_url %}<a href="{{ gym.instagram_url }}" target="_blank" rel="noopener" class="ggd-fav" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;">Instagram</a>{% endif %}
+                {% if gym.twitter_url %}<a href="{{ gym.twitter_url }}" target="_blank" rel="noopener" class="ggd-fav" style="background:#1da1f2;color:#fff;">X</a>{% endif %}
+                {% if gym.youtube_url %}<a href="{{ gym.youtube_url }}" target="_blank" rel="noopener" class="ggd-fav" style="background:#ff0000;color:#fff;">YouTube</a>{% endif %}
+                {% if gym.tiktok_url %}<a href="{{ gym.tiktok_url }}" target="_blank" rel="noopener" class="ggd-fav" style="background:#000;color:#fff;">TikTok</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if nearby_gyms %}
+        <div class="ggd-card">
+            <h2>🏋️ أندية قريبة</h2>
+            <div class="ggd-nearby">
+                {% for n in nearby_gyms %}
+                <a href="{% url 'global_gym_detail' slug=n.slug %}">
+                    <span>{{ n.name }}</span>
+                    {% if n.rating %}<span>⭐ {{ n.rating }}</span>{% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

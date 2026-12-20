@@ -1,0 +1,666 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}صالونات التجميل - دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* Header Section */
+.salons-list-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 60px 20px 80px;
+  text-align: center;
+  color: white;
+  margin-top: -20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.salons-list-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 30s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.salons-list-header h1 {
+  font-size: 3em;
+  font-weight: 800;
+  margin-bottom: 15px;
+  position: relative;
+  z-index: 1;
+}
+
+.salons-list-header p {
+  font-size: 1.2em;
+  opacity: 0.95;
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Filter Section */
+.filter-section {
+  background: var(--card-bg);
+  padding: 35px;
+  border-radius: 20px;
+  margin: -40px auto 40px;
+  max-width: 1200px;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border);
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+}
+
+.filter-header h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.5em;
+}
+
+/* Search Form */
+.search-form {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 300px;
+  padding: 15px 25px;
+  border: 2px solid var(--border);
+  border-radius: 15px;
+  font-size: 1em;
+  background: var(--bg-input);
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
+}
+
+.search-btn {
+  padding: 15px 35px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
+}
+
+/* Filter Buttons */
+.filter-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--bg-input);
+  border: 2px solid var(--border);
+  border-radius: 25px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border-color: var(--primary);
+}
+
+.filter-icon {
+  font-size: 1.2em;
+}
+
+/* Sort Options */
+.sort-options {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.sort-label {
+  color: var(--text-muted);
+  font-size: 0.95em;
+  font-weight: 500;
+}
+
+.sort-btn {
+  padding: 8px 18px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sort-btn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+}
+
+.sort-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Results Info */
+.results-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: var(--card-bg);
+  border-radius: 15px;
+  border: 1px solid var(--border);
+}
+
+.results-count {
+  font-size: 1.1em;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.results-count span {
+  color: var(--primary);
+}
+
+/* Salons Grid */
+.salons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 30px;
+  margin-bottom: 60px;
+}
+
+.salon-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.salon-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.salon-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+
+.salon-image {
+  height: 220px;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-input) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5em;
+  position: relative;
+  overflow: hidden;
+}
+
+.salon-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 700;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.salon-content {
+  padding: 25px;
+}
+
+.salon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.salon-title {
+  font-size: 1.4em;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: var(--text);
+}
+
+.salon-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.95em;
+}
+
+.salon-description {
+  color: var(--text-muted);
+  font-size: 0.95em;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.salon-meta {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--bg-input);
+  border-radius: 12px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.meta-item i {
+  color: var(--primary);
+}
+
+.salon-features {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.feature-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  font-size: 0.85em;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.feature-tag.whatsapp {
+  background: #D1FAE5;
+  color: #065F46;
+  border-color: #10B981;
+}
+
+.salon-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-detail {
+  flex: 1;
+  padding: 14px 25px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-detail:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 100px 20px;
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+.empty-state i {
+  font-size: 6em;
+  margin-bottom: 25px;
+  opacity: 0.3;
+  color: var(--primary);
+}
+
+.empty-state h3 {
+  font-size: 1.8em;
+  margin-bottom: 15px;
+  color: var(--text);
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  font-size: 1.1em;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .salons-list-header {
+    padding: 40px 20px 60px;
+  }
+
+  .salons-list-header h1 {
+    font-size: 2em;
+  }
+
+  .salons-list-header p {
+    font-size: 1em;
+  }
+
+  .filter-section {
+    padding: 25px;
+    margin: -30px auto 30px;
+  }
+
+  .filter-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-input,
+  .search-btn {
+    width: 100%;
+  }
+
+  .filter-buttons {
+    flex-direction: column;
+  }
+
+  .filter-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sort-options {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-info {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .salons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .salon-meta {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .salon-actions {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="salons-list-header">
+  <h1><i class="fas fa-spa"></i> صالونات التجميل</h1>
+  <p>اكتشف أفضل صالونات التجميل والخدمات الجمالية في العراق</p>
+</div>
+
+<!-- Filter Section -->
+<div class="container">
+  <div class="filter-section">
+    <div class="filter-header">
+      <div class="filter-badge">
+        <i class="fas fa-filter"></i>
+        <span>بحث وتصفية</span>
+      </div>
+      <h3>ابحث عن صالونك المثالي</h3>
+    </div>
+
+    <!-- Search Bar -->
+    <form method="get" class="search-form">
+      <input type="text" name="search" class="search-input" placeholder="ابحث باسم الصالون أو المدينة..." value="{{ request.GET.search }}">
+      <button type="submit" class="search-btn">
+        <i class="fas fa-search"></i> بحث
+      </button>
+    </form>
+
+    <!-- Type Filters -->
+    <div class="filter-buttons">
+      <a href="{% url 'salons:list' %}" class="filter-btn {% if not selected_type and not selected_city %}active{% endif %}">
+        <span class="filter-icon">🏠</span>
+        <span>الكل</span>
+      </a>
+      <a href="?type=MEN" class="filter-btn {% if selected_type == 'MEN' %}active{% endif %}">
+        <span class="filter-icon">👨</span>
+        <span>رجالي</span>
+      </a>
+      <a href="?type=WOMEN" class="filter-btn {% if selected_type == 'WOMEN' %}active{% endif %}">
+        <span class="filter-icon">👩</span>
+        <span>نسائي</span>
+      </a>
+      <a href="?type=UNISEX" class="filter-btn {% if selected_type == 'UNISEX' %}active{% endif %}">
+        <span class="filter-icon">👫</span>
+        <span>مشترك</span>
+      </a>
+    </div>
+
+    <!-- Sort Options -->
+    <div class="sort-options">
+      <span class="sort-label">ترتيب حسب:</span>
+      <a href="?sort=rating" class="sort-btn {% if request.GET.sort == 'rating' %}active{% endif %}">
+        <i class="fas fa-star"></i> الأعلى تقييماً
+      </a>
+      <a href="?sort=newest" class="sort-btn {% if request.GET.sort == 'newest' %}active{% endif %}">
+        <i class="fas fa-clock"></i> الأحدث
+      </a>
+      <a href="?sort=reviews" class="sort-btn {% if request.GET.sort == 'reviews' %}active{% endif %}">
+        <i class="fas fa-comments"></i> الأكثر تقييماً
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Results Info -->
+<div class="container">
+  <div class="results-info">
+    <div class="results-count">
+      <i class="fas fa-store"></i> <span>{{ salons|length }}</span> صالون متاح
+    </div>
+    <div class="view-toggle">
+      <button class="sort-btn active"><i class="fas fa-th-large"></i></button>
+      <button class="sort-btn"><i class="fas fa-list"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Salons Grid -->
+<div class="container">
+  {% if salons %}
+    <div class="salons-grid">
+      {% for salon in salons %}
+        <div class="salon-card">
+          {% if salon.cover_image %}
+            <div class="salon-image">
+              <img src="{{ salon.cover_image.url }}" alt="{{ salon.name }}" loading="lazy">
+              {% if salon.is_featured %}
+                <span class="featured-badge"><i class="fas fa-star"></i> مميز</span>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="salon-image">
+              💇
+              {% if salon.is_featured %}
+                <span class="featured-badge"><i class="fas fa-star"></i> مميز</span>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="salon-content">
+            <div class="salon-header">
+              <div>
+                <h3 class="salon-title">{{ salon.name }}</h3>
+                <div class="salon-location">
+                  <i class="fas fa-map-marker-alt"></i>
+                  <span>{{ salon.city }}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="salon-description">{{ salon.description }}</p>
+
+            <div class="salon-meta">
+              <div class="meta-item">
+                <i class="fas fa-star" style="color: #FFD700;"></i>
+                <span>{{ salon.rating|floatformat:1 }}/5</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-cut"></i>
+                <span>{{ salon.get_salon_type_display }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-comments"></i>
+                <span>{{ salon.review_count }} تقييم</span>
+              </div>
+            </div>
+
+            <div class="salon-features">
+              <span class="feature-tag">
+                <i class="fas fa-phone"></i>
+                {{ salon.phone }}
+              </span>
+              {% if salon.whatsapp %}
+              <a href="https://wa.me/{{ salon.whatsapp }}" class="feature-tag whatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                واتساب
+              </a>
+              {% endif %}
+            </div>
+
+            <div class="salon-actions">
+              <a href="{% url 'salons:detail' salon.id %}" class="btn-detail">
+                عرض التفاصيل
+                <i class="fas fa-arrow-left"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fas fa-store-slash"></i>
+      <h3>لا توجد صالونات حالياً</h3>
+      <p>لم يتم العثور على صالونات تطابق البحث</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

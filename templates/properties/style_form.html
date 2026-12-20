@@ -1,0 +1,22 @@
+{% extends 'properties/base.html' %}
+{% block title %}إضافة ستايل{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 40px auto;">
+  <div class="form-card" style="padding:30px;">
+    <h1 style="text-align:center; margin-bottom:20px;">✨ إضافة ستايل جديد</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label>العنوان *</label><input name="title" class="form-control" required>
+      <label>الفئة</label>
+      <select name="category" class="form-control">
+        {% for val,label in categories %}{% if val %}<option value="{{ val }}">{{ label }}</option>{% endif %}{% endfor %}
+      </select>
+      <label>الوصف</label><textarea name="description" class="form-control" rows="3"></textarea>
+      <label>الصورة *</label><input type="file" name="image" class="form-control" accept="image/*" required>
+      <label>السعر (د.ع)</label><input type="number" name="price" class="form-control" min="0">
+      <label>المدة (دقيقة)</label><input type="number" name="duration_minutes" class="form-control" value="60" min="5">
+      <button class="btn btn-primary" style="width:100%; margin-top:15px;">حفظ</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

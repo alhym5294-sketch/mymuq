@@ -32,13 +32,14 @@ class PropertyAnalyticsTestCase(TestCase):
         self.property = Property.objects.create(
             title='شقة فاخرة في الكرادة',
             description='شقة جميلة مع جميع المرافق',
-            property_type='apartment',
+            type='apartment',
             governorate='baghdad',
             city='بغداد',
             district='الكرادة',
+            location='بغداد - الكرادة',
             price=Decimal('80000000'),
             area=Decimal('120'),
-            rooms=3,
+            bedrooms=3,
             bathrooms=2,
             status='published',
             created_at=timezone.now()
@@ -110,13 +111,14 @@ class SmartSearchEngineTestCase(TestCase):
             Property.objects.create(
                 title=f'شقة {i+1}',
                 description=f'وصف الشقة {i+1}',
-                property_type='apartment',
+                type='apartment',
                 governorate='baghdad',
                 city='بغداد',
                 district='الكرادة',
+                location='بغداد - الكرادة',
                 price=Decimal(f'{70000000 + i*5000000}'),
                 area=Decimal(f'{100 + i*10}'),
-                rooms=3,
+                bedrooms=3,
                 bathrooms=2,
                 status='published'
             )
@@ -166,7 +168,7 @@ class SmartSearchEngineTestCase(TestCase):
         
         for prop in results:
             self.assertEqual(prop.governorate, 'baghdad')
-            self.assertEqual(prop.property_type, 'apartment')
+            self.assertEqual(prop.type, 'apartment')
             self.assertGreaterEqual(prop.price, Decimal('70000000'))
             self.assertLessEqual(prop.price, Decimal('90000000'))
     
@@ -187,11 +189,13 @@ class PropertyPricePredictorTestCase(TestCase):
         for i in range(20):
             Property.objects.create(
                 title=f'شقة {i+1}',
-                property_type='apartment',
+                type='apartment',
                 governorate='baghdad',
+                district='الكرادة',
+                location='بغداد',
                 price=Decimal(f'{75000000 + i*1000000}'),
                 area=Decimal('120'),
-                rooms=3,
+                bedrooms=3,
                 status='published'
             )
     
@@ -237,8 +241,10 @@ class PropertyViewTrackerTestCase(TestCase):
         
         self.property = Property.objects.create(
             title='شقة للبيع',
-            property_type='apartment',
+            type='apartment',
             governorate='baghdad',
+            district='الكرادة',
+            location='بغداد',
             price=Decimal('80000000'),
             status='published'
         )
@@ -282,11 +288,13 @@ class PropertyComparisonEngineTestCase(TestCase):
         for i in range(4):
             prop = Property.objects.create(
                 title=f'عقار {i+1}',
-                property_type='apartment',
+                type='apartment',
                 governorate='baghdad',
+                district='الكرادة',
+                location='بغداد',
                 price=Decimal(f'{70000000 + i*10000000}'),
                 area=Decimal(f'{100 + i*20}'),
-                rooms=3 + i,
+                bedrooms=3 + i,
                 bathrooms=2,
                 status='published'
             )
@@ -314,11 +322,13 @@ class FilterBuilderTestCase(TestCase):
         for i in range(30):
             Property.objects.create(
                 title=f'عقار {i+1}',
-                property_type='apartment' if i % 2 == 0 else 'house',
+                type='apartment' if i % 2 == 0 else 'house',
                 governorate='baghdad' if i % 3 == 0 else 'basra',
+                district='العقار',
+                location='بغداد',
                 price=Decimal(f'{50000000 + i*2000000}'),
                 area=Decimal(f'{100 + i*5}'),
-                rooms=2 + (i % 4),
+                bedrooms=2 + (i % 4),
                 status='published',
                 has_garden=i % 2 == 0,
                 has_parking=i % 3 == 0
@@ -364,11 +374,13 @@ class ModernAPITestCase(TestCase):
         self.property = Property.objects.create(
             title='شقة للبيع',
             description='شقة جميلة',
-            property_type='apartment',
+            type='apartment',
             governorate='baghdad',
+            district='الكرادة',
+            location='بغداد',
             price=Decimal('80000000'),
             area=Decimal('120'),
-            rooms=3,
+            bedrooms=3,
             status='published'
         )
     

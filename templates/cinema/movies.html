@@ -1,0 +1,326 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}الأفلام - فلاما{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px;">
+  <div style="text-align:center; margin-bottom:30px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">الأفلام</h2>
+    <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">اكتشف أحدث الأفلام والمسلسلات على منصة فلاما</p>
+    <a href="/cinema/" style="color: var(--text-muted); text-decoration: none; margin-top: 10px; display: inline-block;">
+      <i class="fas fa-arrow-right"></i> العودة للرئيسية
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-section" style="margin-bottom: 30px;">
+    <div class="filter-header">
+      <div class="filter-badge">
+        <span class="badge-icon">🎬</span>
+        <span>تصفية</span>
+      </div>
+      <h3>تصفح حسب النوع</h3>
+    </div>
+    <div class="filter-buttons">
+      <a href="/cinema/movies/" class="filter-btn active">
+        <span class="filter-icon">🎬</span>
+        <span>الكل</span>
+      </a>
+      <a href="/cinema/movies/" class="filter-btn">
+        <span class="filter-icon">💥</span>
+        <span>أكشن</span>
+      </a>
+      <a href="/cinema/movies/" class="filter-btn">
+        <span class="filter-icon">😂</span>
+        <span>كوميديا</span>
+      </a>
+      <a href="/cinema/movies/" class="filter-btn">
+        <span class="filter-icon">🎭</span>
+        <span>دراما</span>
+      </a>
+      <a href="/cinema/movies/" class="filter-btn">
+        <span class="filter-icon">👻</span>
+        <span>رعب</span>
+      </a>
+      <a href="/cinema/movies/" class="filter-btn">
+        <span class="filter-icon">❤️</span>
+        <span>رومانسي</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Movies Grid -->
+  <div class="properties-grid">
+    <!-- Movie 1 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">🎬</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم الأكشن</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>120 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم أكشن مثير مليء بالمغامرات والتشويق</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>8.5</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #e94560; color: white;">
+            <i class="fas fa-film"></i>
+            أكشن
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Movie 2 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">😂</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم الكوميديا</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>90 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم كوميدي مضحك سيجعلك تضحك من قلبك</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>7.8</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #ff6b6b; color: white;">
+            <i class="fas fa-theater-masks"></i>
+            كوميديا
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Movie 3 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">🎭</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم الدراما</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>150 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم درامي مؤثر يلامس المشاعر والعواطف</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>9.2</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #4a90e2; color: white;">
+            <i class="fas fa-masks-theater"></i>
+            دراما
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Movie 4 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">👻</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم الرعب</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>105 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم رعب مرعب سيجعلك تشعر بالرعب الحقيقي</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>7.5</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #9b59b6; color: white;">
+            <i class="fas fa-ghost"></i>
+            رعب
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Movie 5 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">❤️</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم رومانسي</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>110 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم رومانسي جميل عن الحب والرومانسية</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>8.0</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #e91e63; color: white;">
+            <i class="fas fa-heart"></i>
+            رومانسي
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Movie 6 -->
+    <div class="property-card card reveal">
+      <div class="property-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; height: 300px;">
+        <span style="font-size: 80px;">🔬</span>
+      </div>
+      <div class="property-content">
+        <div class="property-header">
+          <h3 class="property-title">فيلم الخيال العلمي</h3>
+          <div class="property-location">
+            <i class="fas fa-clock"></i>
+            <span>130 دقيقة</span>
+          </div>
+        </div>
+        
+        <p class="property-description">فيلم خيال علمي رائع عن المستقبل والتكنولوجيا</p>
+        
+        <div class="property-meta">
+          <div class="meta-item">
+            <i class="fas fa-star" style="color: #FFD700;"></i>
+            <span>8.8</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-calendar"></i>
+            <span>2024</span>
+          </div>
+        </div>
+        
+        <div class="property-features">
+          <span class="feature-tag" style="background: #00bcd4; color: white;">
+            <i class="fas fa-rocket"></i>
+            خيال علمي
+          </span>
+          <span class="feature-tag">
+            <i class="fas fa-globe"></i>
+            عربي
+          </span>
+        </div>
+        
+        <a href="#" class="btn btn-primary btn-block">
+          مشاهدة الآن
+          <i class="fas fa-play"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

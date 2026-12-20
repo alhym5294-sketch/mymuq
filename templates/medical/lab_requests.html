@@ -1,0 +1,112 @@
+{% extends 'medical/base.html' %}
+{% block title %}المختبر{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>طلبات المختبر</h2>
+    {% if can_create %}
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ طلب فحص جديد</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="create">
+    <div class="form-grid">
+                <label>المريض *
+                    <select name="patient" required>
+                        <option value="">اختر المريض</option>
+                        {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>نوع الفحص<input type="text" name="test_type" required placeholder="مثال: CBC، سكر صائم"></label>
+                <label>نوع العينة
+                    <select name="specimen_type">
+                        <option value="blood">دم</option><option value="urine">بول</option>
+                        <option value="stool">براز</option><option value="swab">مسحة</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </label>
+                <label>الأولوية
+                    <select name="priority">
+                        <option value="routine">روتيني</option><option value="urgent">عاجل</option><option value="stat">فوري</option>
+                    </select>
+                </label>
+                <label style="grid-column:1/-1;">المعلومات السريرية<textarea name="clinical_info"></textarea></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إنشاء الطلب</button></div>
+        </form>
+    </details>
+    {% endif %}
+    <table class="med-table">
+        <thead><tr><th>رقم</th><th>المريض</th><th>الفحص</th><th>العينة</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th>{% if can_create %}<th>إجراءات</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>#{{ r.id }}</td>
+            <td>{{ r.patient.get_full_name|default:r.patient.username }}</td>
+            <td>{{ r.test_type }}</td>
+            <td>{{ r.get_specimen_type_display }}</td>
+            <td>{% if r.priority == 'stat' %}<span class="badge badge-danger">فوري</span>{% elif r.priority == 'urgent' %}<span class="badge badge-warning">عاجل</span>{% else %}<span class="badge badge-gray">روتيني</span>{% endif %}</td>
+            <td><span class="badge {% if r.status == 'completed' %}badge-success{% elif r.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ r.get_status_display }}</span>
+                {% if can_create and r.status != 'cancelled' %}
+                <form method="post" style="display:inline; margin-inline-start:.4rem;">
+                    {% csrf_token %}<input type="hidden" name="kind" value="status"><input type="hidden" name="req_id" value="{{ r.id }}">
+                    <select name="status" onchange="this.form.submit()" style="font-size:.75rem; padding:.15rem;">
+                        <option value="requested" {% if r.status == 'requested' %}selected{% endif %}>مطلوب</option>
+                        <option value="collected" {% if r.status == 'collected' %}selected{% endif %}>تم الجمع</option>
+                        <option value="in_progress" {% if r.status == 'in_progress' %}selected{% endif %}>قيد المعالجة</option>
+                        <option value="completed" {% if r.status == 'completed' %}selected{% endif %}>مكتمل</option>
+                        <option value="cancelled" {% if r.status == 'cancelled' %}selected{% endif %}>ملغي</option>
+                    </select>
+                </form>
+                {% endif %}
+            </td>
+            <td>{{ r.created_at|date:'Y-m-d' }}</td>
+            {% if can_create %}
+            <td>
+                {% if r.results.all %}
+                <details style="margin-bottom:.4rem;">
+                    <summary style="cursor:pointer; font-size:.8rem; color:var(--primary,#2563eb);">عرض {{ r.results.all|length }} نتيجة</summary>
+                    <table style="font-size:.75rem; margin-top:.3rem;">
+                        <tr><th>المؤشر</th><th>القيمة</th><th>الوحدة</th><th>المرجع</th><th>التصنيف</th></tr>
+                        {% for res in r.results.all %}
+                        <tr>
+                            <td>{{ res.parameter }}</td><td>{{ res.value }}</td><td>{{ res.unit }}</td>
+                            <td>{{ res.reference_range }}</td>
+                            <td>{% if res.flag == 'critical' %}<span class="badge badge-danger">حرج</span>{% elif res.flag == 'high' %}<span class="badge badge-warning">مرتفع</span>{% elif res.flag == 'low' %}<span class="badge badge-warning">منخفض</span>{% else %}<span class="badge badge-success">طبيعي</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </details>
+                {% endif %}
+                {% if r.status != 'cancelled' %}
+                <details>
+                    <summary class="btn btn-sm" style="cursor:pointer;">+ نتائج</summary>
+                    <form method="post" style="margin-top:.5rem; min-width:18rem;">
+                        {% csrf_token %}<input type="hidden" name="kind" value="result"><input type="hidden" name="req_id" value="{{ r.id }}"><input type="hidden" name="rows" value="4">
+                        {% for i in "0123" %}
+                        {% with idx=forloop.counter0 %}
+                        <div style="display:grid; grid-template-columns:1fr 5rem 1fr 2rem; gap:.3rem; margin-bottom:.3rem; align-items:center;">
+                            <input type="text" name="parameter_{{ idx }}" placeholder="المؤشر">
+                            <input type="text" name="value_{{ idx }}" placeholder="القيمة">
+                            <input type="text" name="unit_{{ idx }}" placeholder="الوحدة">
+                            <select name="flag_{{ idx }}" title="التصنيف">
+                                <option value="normal">طبيعي</option><option value="low">منخفض</option>
+                                <option value="high">مرتفع</option><option value="critical">حرج</option>
+                            </select>
+                        </div>
+                        <input type="hidden" name="ref_{{ idx }}"><input type="hidden" name="comments_{{ idx }}">
+                        {% endwith %}
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary btn-sm">حفظ النتائج</button>
+                    </form>
+                </details>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد طلبات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

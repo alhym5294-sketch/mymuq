@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}إحصائيات المدرب - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 24px auto; padding: 0 15px;">
+    <h2 style="margin-bottom: 20px;"><i class="fas fa-chart-line"></i> إحصائيات المدرب</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px;">
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">إجمالي المتدربين</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.total_trainees }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">المتدربون النشطون</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.active_trainees }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">حضور اليوم</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.attendance_today }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">غياب اليوم</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.absence_today }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">نسبة الحضور</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.attendance_rate }}%</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">إيرادات اليوم</p>
+            <strong style="font-size: 1.5rem;">{{ today_stats.revenue_today }}</strong>
+        </div>
+    </div>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
+        <h3 style="margin-top: 0;">تفصيل إحصائيات {{ today_stats.date|date:"Y-m-d" }}</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; color: #cfcfcf;">
+            <div>اشتراكات اليوم: <strong>{{ today_stats.subscriptions_today }}</strong></div>
+            <div>تجديدات اليوم: <strong>{{ today_stats.renewals_today }}</strong></div>
+            <div>منتهية اليوم: <strong>{{ today_stats.expired_today }}</strong></div>
+            <div>متدربون جدد اليوم: <strong>{{ today_stats.new_trainees_today }}</strong></div>
+            <div>مدفوعات معلقة: <strong>{{ today_stats.pending_payments }}</strong></div>
+            <div>برامج منشأة: <strong>{{ today_stats.programs_created }}</strong></div>
+            <div>برامج معيّنة: <strong>{{ today_stats.programs_assigned }}</strong></div>
+        </div>
+    </div>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px;">
+        <h3 style="margin-top: 0;">آخر 7 أيام</h3>
+        {% if week_stats %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #cfcfcf;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #2a2a2a; color: #8a8a8a;">
+                        <th style="padding: 10px; text-align: right;">التاريخ</th>
+                        <th style="padding: 10px; text-align: right;">النشطون</th>
+                        <th style="padding: 10px; text-align: right;">حضور</th>
+                        <th style="padding: 10px; text-align: right;">غياب</th>
+                        <th style="padding: 10px; text-align: right;">الإيرادات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in week_stats %}
+                    <tr style="border-bottom: 1px solid #1d1d1d;">
+                        <td style="padding: 10px;">{{ day.date|date:"Y-m-d" }}</td>
+                        <td style="padding: 10px;">{{ day.active_trainees }}</td>
+                        <td style="padding: 10px;">{{ day.attendance_today }}</td>
+                        <td style="padding: 10px;">{{ day.absence_today }}</td>
+                        <td style="padding: 10px;">{{ day.revenue_today }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: #8a8a8a; text-align: center; padding: 20px 0;">لا توجد إحصائيات سابقة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

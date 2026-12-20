@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — لوحة التحكم" />
+  <title>لوحة التحكم — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="dashboard-header">
+        <div>
+          <h1 class="dashboard-header__greeting" id="dash-greeting" data-i18n="dashboard.greeting"></h1>
+          <p class="dashboard-header__date" id="dash-date"></p>
+        </div>
+        <div class="dashboard-header__actions">
+          <button class="btn btn--secondary" id="btn-refresh">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span data-i18n="common.refresh"></span>
+          </button>
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="dashboard.exportReport"></span>
+          </button>
+          <a href="students.html" class="btn btn--primary">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span data-i18n="dashboard.addStudent"></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- بطاقات المؤشرات -->
+        <div class="dashboard-kpis">
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <div class="kpi-card__icon kpi-card__icon--primary">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card__label" data-i18n="dashboard.kpi.students"></div>
+            <div class="kpi-card__value">1,347</div>
+            <div class="kpi-card__change kpi-card__change--up">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              +3.2%
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <div class="kpi-card__icon kpi-card__icon--info">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card__label" data-i18n="dashboard.kpi.teachers"></div>
+            <div class="kpi-card__value">108</div>
+            <div class="kpi-card__change kpi-card__change--up">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              +2
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <div class="kpi-card__icon kpi-card__icon--warning">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card__label" data-i18n="dashboard.kpi.classes"></div>
+            <div class="kpi-card__value">42</div>
+            <div class="kpi-card__change kpi-card__change--neutral">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              0
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <div class="kpi-card__icon kpi-card__icon--success">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card__label" data-i18n="dashboard.kpi.attendance"></div>
+            <div class="kpi-card__value">92.6%</div>
+            <div class="kpi-card__change kpi-card__change--down">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+              -1.1%
+            </div>
+          </div>
+        </div>
+
+        <!-- جدول اليوم والإعلانات -->
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.todaysSchedule"></h2>
+              <a href="timetables.html" class="btn btn--link btn--sm" data-i18n="dashboard.viewAll"></a>
+            </div>
+            <div class="card__body card__body--compact">
+              <div class="schedule-list">
+                <div class="schedule-item">
+                  <div class="schedule-item__time">08:00 ص</div>
+                  <div class="schedule-item__details">
+                    <div class="schedule-item__subject" data-i18n="subjects.mathematics"></div>
+                    <div class="schedule-item__meta" data-i18n="dashboard.class10a"></div>
+                  </div>
+                  <div class="schedule-item__status schedule-item__status--active" data-i18n="dashboard.now"></div>
+                </div>
+                <div class="schedule-item">
+                  <div class="schedule-item__time">09:00 ص</div>
+                  <div class="schedule-item__details">
+                    <div class="schedule-item__subject" data-i18n="subjects.physics"></div>
+                    <div class="schedule-item__meta" data-i18n="dashboard.class11b"></div>
+                  </div>
+                  <div class="schedule-item__status" data-i18n="dashboard.upcoming"></div>
+                </div>
+                <div class="schedule-item">
+                  <div class="schedule-item__time">10:00 ص</div>
+                  <div class="schedule-item__details">
+                    <div class="schedule-item__subject" data-i18n="subjects.english"></div>
+                    <div class="schedule-item__meta" data-i18n="dashboard.class9c"></div>
+                  </div>
+                  <div class="schedule-item__status" data-i18n="dashboard.upcoming"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.latestAnnouncements"></h2>
+              <a href="announcements.html" class="btn btn--link btn--sm" data-i18n="dashboard.viewAll"></a>
+            </div>
+            <div class="card__body card__body--compact">
+              <div class="announcement-list">
+                <div class="announcement-item">
+                  <div class="announcement-item__icon bg-primary-subtle text-primary">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </div>
+                  <div class="announcement-item__content">
+                    <div class="announcement-item__title" data-i18n="dashboard.announcement1"></div>
+                    <div class="announcement-item__date" data-i18n="dashboard.today0930"></div>
+                  </div>
+                </div>
+                <div class="announcement-item">
+                  <div class="announcement-item__icon bg-warning-subtle text-warning">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <div class="announcement-item__content">
+                    <div class="announcement-item__title" data-i18n="dashboard.announcement2"></div>
+                    <div class="announcement-item__date" data-i18n="dashboard.yesterday"></div>
+                  </div>
+                </div>
+                <div class="announcement-item">
+                  <div class="announcement-item__icon bg-info-subtle text-info">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <div class="announcement-item__content">
+                    <div class="announcement-item__title" data-i18n="dashboard.announcement3"></div>
+                    <div class="announcement-item__date" data-i18n="dashboard.daysAgo"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ثلاثة أعمدة: الامتحانات القادمة والتقويم ورؤى الذكاء الاصطناعي -->
+        <div class="dashboard-three-col">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.upcomingExams"></h2>
+            </div>
+            <div class="card__body card__body--compact">
+              <div class="exam-list">
+                <div class="exam-item">
+                  <div class="exam-item__date">
+                    <span class="exam-item__day">15</span>
+                    <span class="exam-item__month">تشرين الثاني</span>
+                  </div>
+                  <div class="exam-item__details">
+                    <div class="exam-item__subject" data-i18n="subjects.mathematics"></div>
+                    <div class="exam-item__class" data-i18n="dashboard.grade10"></div>
+                  </div>
+                </div>
+                <div class="exam-item">
+                  <div class="exam-item__date">
+                    <span class="exam-item__day">18</span>
+                    <span class="exam-item__month">تشرين الثاني</span>
+                  </div>
+                  <div class="exam-item__details">
+                    <div class="exam-item__subject" data-i18n="subjects.physics"></div>
+                    <div class="exam-item__class" data-i18n="dashboard.grade11"></div>
+                  </div>
+                </div>
+                <div class="exam-item">
+                  <div class="exam-item__date">
+                    <span class="exam-item__day">20</span>
+                    <span class="exam-item__month">تشرين الثاني</span>
+                  </div>
+                  <div class="exam-item__details">
+                    <div class="exam-item__subject" data-i18n="subjects.biology"></div>
+                    <div class="exam-item__class" data-i18n="dashboard.grade12"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.calendar"></h2>
+            </div>
+            <div class="card__body">
+              <div class="calendar-widget">
+                <div class="calendar-widget__header">
+                  <span class="calendar-widget__month" id="calendar-month"></span>
+                </div>
+                <div class="calendar-widget__grid" id="calendar-grid"></div>
+                <div class="calendar-widget__events">
+                  <div class="calendar-event">
+                    <span class="calendar-event__dot" style="background:var(--color-warning)"></span>
+                    <span data-i18n="dashboard.event1"></span>
+                  </div>
+                  <div class="calendar-event">
+                    <span class="calendar-event__dot" style="background:var(--color-info)"></span>
+                    <span data-i18n="dashboard.event2"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.aiInsights"></h2>
+            </div>
+            <div class="card__body card__body--compact">
+              <div class="ai-insight">
+                <div class="ai-insight__icon"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg></div>
+                <div>
+                  <div class="ai-insight__text" data-i18n="dashboard.insight1"></div>
+                  <span class="ai-insight__tag" data-i18n="dashboard.tagRecommend"></span>
+                </div>
+              </div>
+              <div class="ai-insight">
+                <div class="ai-insight__icon"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                <div>
+                  <div class="ai-insight__text" data-i18n="dashboard.insight2"></div>
+                  <span class="ai-insight__tag" data-i18n="dashboard.tagAlert"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- النشاط الأخير والإجراءات السريعة -->
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.recentActivity"></h2>
+              <a href="activity-logs.html" class="btn btn--link btn--sm" data-i18n="dashboard.viewAll"></a>
+            </div>
+            <div class="card__body card__body--compact">
+              <div class="activity-feed">
+                <div class="activity-item">
+                  <div class="activity-item__avatar bg-primary-subtle text-primary">فا</div>
+                  <div class="activity-item__content">
+                    <div class="activity-item__text" data-i18n="dashboard.activity1"></div>
+                    <div class="activity-item__time">قبل 10 دقائق</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-item__avatar bg-info-subtle text-info">سرا</div>
+                  <div class="activity-item__content">
+                    <div class="activity-item__text" data-i18n="dashboard.activity4"></div>
+                    <div class="activity-item__time">قبل 3 ساعات</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title" data-i18n="dashboard.quickActions"></h2>
+            </div>
+            <div class="card__body">
+              <div class="quick-actions">
+                <a href="students.html" class="quick-action">
+                  <div class="quick-action__icon"><svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+                  <span class="quick-action__label" data-i18n="dashboard.qa.addStudent"></span>
+                </a>
+                <a href="attendance.html" class="quick-action">
+                  <div class="quick-action__icon"><svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>
+                  <span class="quick-action__label" data-i18n="dashboard.qa.markAttendance"></span>
+                </a>
+                <a href="finance.html" class="quick-action">
+                  <div class="quick-action__icon"><svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></div>
+                  <span class="quick-action__label" data-i18n="dashboard.qa.collectFee"></span>
+                </a>
+                <a href="exams.html" class="quick-action">
+                  <div class="quick-action__icon"><svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+                  <span class="quick-action__label" data-i18n="dashboard.qa.exams"></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/charts.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // دخول تلقائي لأغراض العرض عند فتح الصفحة مباشرة
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'dashboard',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'dashboard',
+        breadcrumbs: [{ label: 'dashboard.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

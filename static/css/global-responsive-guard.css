@@ -1,0 +1,106 @@
+/**
+ * GLOBAL RESPONSIVE GUARD
+ * Safe, generic fallbacks loaded by all base templates.
+ * Only non-destructive rules: prevents horizontal overflow and
+ * keeps media/tables/forms usable on small screens.
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+video,
+canvas,
+svg,
+iframe,
+embed,
+object {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+/* Tables get a scroll wrapper via js/icon-emoji.js (table-scroll-guard);
+   this ensures the wrapper itself behaves. */
+.table-responsive,
+.table-scroll-guard {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.table-responsive > table,
+.table-scroll-guard > table {
+  max-width: none;
+}
+
+/* Long unbroken strings (URLs, IDs) must not push layout wide */
+p,
+span,
+div,
+li,
+td,
+th,
+a,
+h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+pre,
+code,
+kbd,
+samp {
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+/* Form controls never exceed their container */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+select,
+textarea {
+  max-width: 100%;
+}
+
+/* Minimum comfortable touch targets on coarse pointers */
+@media (hover: none) and (pointer: coarse) {
+  a, button, [role="button"], input[type="submit"], input[type="button"] {
+    min-height: 40px;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: hide decorative chrome */
+@media print {
+  nav, header nav, footer, .no-print, .navbar, .sidebar, .toast,
+  .modal-backdrop {
+    display: none !important;
+  }
+}

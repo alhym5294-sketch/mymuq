@@ -1,0 +1,43 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% url "inventory:dashboard" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select class="form-select" name="status">
+            <option value="">كل الحالات</option>
+            {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3"><button type="submit" class="btn btn-outline-light">تصفية</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-dark table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">العنصر</th>
+                <th scope="col">نوع التنبيه</th>
+                <th scope="col">الكمية الحالية</th>
+                <th scope="col">الحد الأدنى</th>
+                <th scope="col">الحالة</th>
+                <th scope="col">التاريخ</th>
+                <th scope="col">عرض</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in alerts %}
+            <tr>
+                <td>{{ row.item.name }}</td>
+                <td>{{ row.get_alert_type_display }}</td>
+                <td>{{ row.current_quantity }}</td>
+                <td>{{ row.minimum_quantity }}</td>
+                <td>{{ row.get_status_display }}</td>
+                <td>{{ row.created_at|date:"Y-m-d H:i" }}</td>
+                <td><a class="btn btn-sm btn-outline-light" href="{% url 'inventory:stock_alert_detail' row.id %}">تفاصيل</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">لا توجد تنبيهات مخزون</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

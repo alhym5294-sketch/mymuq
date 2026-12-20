@@ -37,6 +37,7 @@
 {% if request.user.is_staff %}
 <a href="{% url 'property_verification_admin' %}" class="btn btn-warning btn-sm">🔐 التحقق من العقارات</a>
 {% endif %}
+<a href="/medical/union-dashboard/" class="btn btn-primary btn-sm">🏥 النقابات الطبية</a>
 {% if broker and broker.role == 'main' %}
 <a href="{% url 'main_broker_panel' %}" class="btn btn-outline btn-sm">لوحة الدلال الرئيسي</a>
 {% endif %}
@@ -1456,6 +1457,34 @@ window.filterProperties = function() {
       <span class="tab-icon">📋</span>
       <span>الطلبات</span>
     </button>
+    <a href="/gym/admin-panel/gym-accounts/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🏋️</span>
+      <span>حسابات النوادي الرياضية</span>
+    </a>
+    <a href="/salons/super-admin/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">💇</span>
+      <span>سوبر أدمن الصالونات</span>
+    </a>
+    <a href="/school/super-admin/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🏫</span>
+      <span>سوبر أدمن مدرستي</span>
+    </a>
+    <a href="/university-activities/super-admin/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🎓</span>
+      <span>سوبر أدمن النشاطات الطلابية</span>
+    </a>
+    <a href="/cinema/super-admin/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🎬</span>
+      <span>سوبر أدمن السينما</span>
+    </a>
+    <a href="/products/super-admin/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🏪</span>
+      <span>سوبر أدمن المتاجر</span>
+    </a>
+    <a href="/medical/union-dashboard/" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; color: var(--text-light); cursor: pointer; border-radius: var(--radius); transition: all 0.3s ease;">
+      <span class="tab-icon">🏥</span>
+      <span>النقابات الطبية</span>
+    </a>
     <a href="{% url 'platform_comprehensive_stats' %}" class="tab-btn" style="text-decoration: none;" target="_blank">
       <span class="tab-icon">📊</span>
       <span>الإحصائيات</span>

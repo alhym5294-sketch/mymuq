@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الاجتماعات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .meeting-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .meeting-status.scheduled { background: #e3f2fd; color: #1976d2; }
+    .meeting-status.in-progress { background: #fff3e0; color: #f57c00; }
+    .meeting-status.completed { background: #e8f5e9; color: #388e3c; }
+    .meeting-status.cancelled { background: #ffebee; color: #c62828; }
+    .meeting-status.postponed { background: #f3e5f5; color: #7b1fa2; }
+
+    .agenda-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--color-bg-subtle);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .participant-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .meeting-timeline {
+      position: relative;
+      padding-right: 2rem;
+    }
+
+    .meeting-timeline::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--color-border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 1.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      right: -0.5rem;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      border: 2px solid white;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">إدارة الاجتماعات</h1>
+          <p class="page-header__subtitle">نظام متكامل لإدارة اجتماعات المدرسة</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            تصدير التقرير
+          </button>
+          <button class="btn btn--primary" id="btn-new-meeting">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            اجتماع جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- الإحصائيات السريعة -->
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي الاجتماعات</div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">الاجتماعات القادمة</div>
+          <div class="kpi-card__value" id="stat-upcoming">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">قيد الانعقاد</div>
+          <div class="kpi-card__value" id="stat-in-progress">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">المكتملة</div>
+          <div class="kpi-card__value" id="stat-completed">0</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="meetings-list">قائمة الاجتماعات</button>
+        <button class="tab__button" data-tab="upcoming">الاجتماعات القادمة</button>
+        <button class="tab__button" data-tab="minutes">المحاضر</button>
+        <button class="tab__button" data-tab="calendar">التقويم</button>
+      </div>
+
+      <!-- قائمة الاجتماعات -->
+      <div class="tab-content tab-content--active" id="meetings-list">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="meeting-search" class="form-input" placeholder="ابحث عن اجتماع..." />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-type" class="form-select">
+              <option value="">جميع الأنواع</option>
+              <option value="board">مجلس الإدارة</option>
+              <option value="teachers">اجتماع المعلمين</option>
+              <option value="parents">اجتماع أولياء الأمور</option>
+              <option value="department">اجتماع الإدارات</option>
+              <option value="committee">اجتماع اللجان</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="">جميع الحالات</option>
+              <option value="scheduled">مجدول</option>
+              <option value="in-progress">قيد الانعقاد</option>
+              <option value="completed">مكتمل</option>
+              <option value="cancelled">ملغي</option>
+              <option value="postponed">مؤجل</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">جميع الاجتماعات</h2>
+          </div>
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>النوع</th>
+                  <th>التاريخ</th>
+                  <th>الوقت</th>
+                  <th>الموقع</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="meetings-tbody"></tbody>
+            </table>
+          </div>
+          <div id="meetings-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا توجد اجتماعات</div>
+            <div class="empty-state__description">ابدأ بإضافة اجتماعات جديدة</div>
+          </div>
+          <div class="card__footer" id="meetings-pagination"></div>
+        </div>
+      </div>
+
+      <!-- الاجتماعات القادمة -->
+      <div class="tab-content" id="upcoming">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">الاجتماعات القادمة</h2>
+          </div>
+          <div class="card__body">
+            <div class="meeting-timeline" id="upcoming-timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- المحاضر -->
+      <div class="tab-content" id="minutes">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">محاضر الاجتماعات</h2>
+          </div>
+          <div class="card__body">
+            <div id="minutes-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- التقويم -->
+      <div class="tab-content" id="calendar">
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">تقويم الاجتماعات</h2>
+          </div>
+          <div class="card__body">
+            <div id="calendar-view" style="min-height: 400px;">
+              <div class="empty-state">
+                <div class="empty-state__title">تقويم الاجتماعات</div>
+                <div class="empty-state__description">سيتم عرض الاجتماعات هنا</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: اجتماع جديد -->
+  <div id="modal-new-meeting" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__container modal__container--lg">
+      <div class="modal__header">
+        <h3 class="modal__title">اجتماع جديد</h3>
+        <button class="modal__close" data-close-modal>
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="form-new-meeting" class="form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">عنوان الاجتماع</label>
+              <input type="text" id="meeting-title" class="form-input" required placeholder="أدخل عنوان الاجتماع" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع الاجتماع</label>
+              <select id="meeting-type" class="form-select" required>
+                <option value="">اختر النوع</option>
+                <option value="board">مجلس الإدارة</option>
+                <option value="teachers">اجتماع المعلمين</option>
+                <option value="parents">اجتماع أولياء الأمور</option>
+                <option value="department">اجتماع الإدارات</option>
+                <option value="committee">اجتماع اللجان</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">التاريخ</label>
+              <input type="date" id="meeting-date" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">الوقت</label>
+              <input type="time" id="meeting-time" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">الموقع</label>
+              <input type="text" id="meeting-location" class="form-input" required placeholder="مثال: قاعة الاجتماعات" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">المدة (دقيقة)</label>
+              <input type="number" id="meeting-duration" class="form-input" required placeholder="60" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">المشاركون</label>
+            <div id="participants-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;"></div>
+            <select id="meeting-participants" class="form-select" multiple style="height: 120px;">
+              <option value="p1">محمد علي - مدير المدرسة</option>
+              <option value="p2">فاطمة حسن - نائبة المدير</option>
+              <option value="p3">أحمد محمد - مشرف تعليمي</option>
+              <option value="p4">سارة أحمد - مشرفة شؤون طلاب</option>
+              <option value="p5">عمر خالد - محاسب</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الأجندة</label>
+            <div id="agenda-list"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+              <input type="text" id="agenda-input" class="form-input" placeholder="أضف بنداً للأجندة" />
+              <button type="button" class="btn btn--secondary" id="btn-add-agenda">إضافة</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ملاحظات</label>
+            <textarea id="meeting-notes" class="form-textarea" rows="3" placeholder="أضف ملاحظات إضافية..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">حفظ الاجتماع</button>
+            <button type="button" class="btn btn--secondary" data-close-modal>إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/ops.js"></script>
+  <script src="js/data/meetings.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/pages/meetings-management.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'meetings-management', requireAuth: true, shell: true, activeNav: 'meetings', breadcrumbs: [{"label":"إدارة الاجتماعات"}] });
+    });
+  </script>
+</body>
+</html>

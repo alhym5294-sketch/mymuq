@@ -1,0 +1,54 @@
+{% extends 'properties/dashboard_base.html' %}
+{% load static humanize %}
+
+{% block title %}طلب تجديد الاشتراك{% endblock %}
+{% block dashboard_title %}تجديد <span>الاشتراك</span>{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+{% if current_subscription %}
+<div class="alert alert-info">اشتراكك الحالي: <strong>{{ current_subscription.plan|default:'-' }}</strong> — يتبقى {{ days_remaining|default:0 }} يوم</div>
+{% else %}
+<div class="alert alert-warning">ليس لديك اشتراك حالي</div>
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-header"><h5 class="mb-0">عقاراتك الحالية</h5></div>
+    <div class="card-body">
+        <p>عادية: <strong>{{ user_properties_count|default:0 }}</strong> | مميزة: <strong>{{ premium_properties_count|default:0 }}</strong></p>
+        <p class="text-muted">التكلفة الحالية هذا الشهر: {{ total_cost_this_month|default:0|floatformat:0 }} د.ع</p>
+        <p class="text-muted">السعر المرجعي: عادي {{ regular_price_per_day|default:0 }} د.ع/يوم — مميز {{ premium_price_per_day|default:0 }} د.ع/يوم</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">طلب تجديد الاشتراك</h5></div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">الخطة المطلوبة</label>
+                <select name="plan" class="form-select">
+                    {% for plan in available_plans %}
+                    <option value="{{ plan.id }}">{{ plan.name }} — {{ plan.price_per_day|default:plan.price|default:'-' }} د.ع/يوم</option>
+                    {% empty %}
+                    <option value="">الخطة الافتراضية</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label class="form-label">عدد العقارات العادية</label><input type="number" name="regular_count" class="form-control" min="0" value="{{ user_properties_count|default:0 }}"></div>
+                <div class="col-md-4 mb-3"><label class="form-label">عدد العقارات المميزة</label><input type="number" name="premium_count" class="form-control" min="0" value="{{ premium_properties_count|default:0 }}"></div>
+                <div class="col-md-4 mb-3"><label class="form-label">عدد الأيام</label><input type="number" name="days_requested" class="form-control" min="1" required></div>
+            </div>
+            <div class="mb-3"><label class="form-label">ملاحظات</label><textarea name="notes" class="form-control" rows="3" maxlength="500"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-lg">إرسال طلب التجديد</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline ms-2">إلغاء</a>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

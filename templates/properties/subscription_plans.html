@@ -1,0 +1,35 @@
+{% extends 'properties/base.html' %}
+{% block title %}خطط الاشتراك{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1100px; margin: 40px auto;">
+  <h1 style="text-align:center; margin-bottom: 30px;">💎 خطط الاشتراك</h1>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:20px;">
+    {% for plan in plans %}
+    <div style="border:1px solid var(--border,#ddd); border-radius:12px; padding:25px; text-align:center; background:#fff;">
+      <h3 style="color:{{ plan.color|default:'#f97316' }};">{{ plan.name }}</h3>
+      <div style="font-size:2rem; font-weight:bold; margin:10px 0;">{{ plan.price }} د.ع</div>
+      <p>{{ plan.get_period_display|default:plan.period }} — {{ plan.ads_limit }} إعلان</p>
+      <p style="color:#666; font-size:.9rem;">{{ plan.price_per_property }} د.ع / عقار / يوم</p>
+      <button class="btn btn-primary" style="width:100%; margin-top:15px;"
+              onclick="subscribePlan({{ plan.id }}, '{{ plan.name|escapejs }}')">اشترك الآن</button>
+    </div>
+    {% empty %}
+    <p style="text-align:center;">لا توجد خطط متاحة حالياً.</p>
+    {% endfor %}
+  </div>
+</div>
+<script>
+function subscribePlan(planId, planName){
+  var msg = prompt('رسالة إلى الإدارة (اختياري):', '');
+  if(msg === null) return;
+  fetch('/api/subscription-request/create/', {
+    method:'POST',
+    headers:{'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]') ? document.querySelector('[name=csrfmiddlewaretoken]').value : (document.cookie.match(/csrftoken=([^;]+)/)||[])[1], 'Content-Type':'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({plan_id: planId, message: msg})
+  }).then(r=>r.json()).then(d=>{
+    alert(d.ok ? 'تم إرسال طلب الاشتراك!' : 'حدث خطأ');
+    if(d.ok) location.reload();
+  });
+}
+</script>
+{% endblock %}

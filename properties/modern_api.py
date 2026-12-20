@@ -2,7 +2,7 @@
 Modern REST API Endpoints
 Enhanced API with pagination, filtering, and search
 """
-from rest_framework import viewsets, status, filters
+from rest_framework import viewsets, status, filters, serializers as drf_serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -15,7 +15,25 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class PropertyViewSet(viewsets.ModelViewSet):
+class EnvelopeResponseMixin:
+    """Unified {'success', 'data', 'pagination'} response contract for v1."""
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if 200 <= response.status_code < 300 and isinstance(response.data, (dict, list)):
+            body = response.data
+            if isinstance(body, dict) and 'count' in body and 'results' in body:
+                response.data = {
+                    'success': True,
+                    'data': body['results'],
+                    'pagination': {k: body.get(k) for k in ('count', 'next', 'previous')},
+                }
+            elif not (isinstance(body, dict) and 'success' in body):
+                response.data = {'success': True, 'data': body, 'pagination': None}
+        return response
+
+
+class PropertyViewSet(EnvelopeResponseMixin, viewsets.ModelViewSet):
     """
     Modern Property API ViewSet
     """
@@ -25,6 +43,13 @@ class PropertyViewSet(viewsets.ModelViewSet):
     queryset = Property.objects.filter(status='published')
     serializer_class = PropertySerializer
     permission_classes = [AllowAny]
+    WRITE_ACTIONS = ('create', 'update', 'partial_update', 'destroy')
+
+    def get_permissions(self):
+        if self.action in self.WRITE_ACTIONS:
+            return [IsAuthenticated()]
+        return super().get_permissions()
+
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'description', 'district', 'city']
     ordering_fields = ['price', 'created_at', 'area', 'views_count']
@@ -34,7 +59,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
         """Get optimized queryset with filters"""
         queryset = super().get_queryset().select_related(
             'owner', 'broker', 'office'
-        ).prefetch_related('images')
+        ).prefetch_related('gallery_images')
         
         # Apply filters from query params
         filters = self.request.query_params
@@ -159,6 +184,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
         
         stats = {
             'total': Property.objects.count(),
+            'total_properties': Property.objects.count(),
             'published': Property.objects.filter(status='published').count(),
             'featured': Property.objects.filter(is_featured=True).count(),
             'verified': Property.objects.filter(is_verified=True).count(),
@@ -182,7 +208,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
         return Response(stats)
 
 
-class SearchViewSet(viewsets.ViewSet):
+class SearchViewSet(EnvelopeResponseMixin, viewsets.ViewSet):
     """
     Advanced Search API
     """
@@ -267,39 +293,101 @@ class SearchViewSet(viewsets.ViewSet):
         
         return Response({'suggestions': suggestions[:10]})
 
+    @action(detail=False, methods=['get'])
+    def filters(self, request):
+        """Available filter facets for the search UI"""
+        from .advanced_search_engine import FilterBuilder
+        return Response(FilterBuilder.get_available_filters())
 
-class NotificationViewSet(viewsets.ModelViewSet):
+
+class NotificationInboxSerializer(drf_serializers.ModelSerializer):
+    """Per-user notification inbox entry (NotificationRecipient + its Notification)."""
+
+    title = drf_serializers.CharField(source='notification.title', read_only=True)
+    message = drf_serializers.CharField(source='notification.description', read_only=True)
+    notification_type = drf_serializers.CharField(read_only=True)
+    priority = drf_serializers.CharField(source='notification.priority', read_only=True)
+    link = drf_serializers.SerializerMethodField()
+    icon = drf_serializers.CharField(source='notification.icon', read_only=True)
+    metadata = drf_serializers.JSONField(source='notification.metadata', read_only=True)
+
+    class Meta:
+        # String ref: modern_api avoids module-level model imports; nested Meta
+        # cannot see enclosing class-body names anyway.
+        model = 'properties.NotificationRecipient'
+        fields = [
+            'id', 'title', 'message', 'notification_type', 'priority',
+            'link', 'icon', 'metadata', 'is_read', 'is_clicked',
+            'is_archived', 'created_at', 'read_at',
+        ]
+        read_only_fields = fields
+
+    def get_link(self, obj):
+        return obj.notification.button_link or ''
+
+
+class NotificationViewSet(EnvelopeResponseMixin, viewsets.ReadOnlyModelViewSet):
     """
-    Notification API
+    Notification inbox API — scoped to the requesting user's
+    NotificationRecipient rows (the model notify_user actually dispatches to).
+    List is read-only-safe: create/update/destroy are not meaningful here.
     """
-    from .models import Notification
-    from .serializers import NotificationSerializer
-    
-    queryset = Notification.objects.all()
-    serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
-    
+    serializer_class = NotificationInboxSerializer
+    http_method_names = ['get', 'post']
+
+    def get_serializer_class(self):
+        from .models import NotificationRecipient
+        class _BoundSerializer(NotificationInboxSerializer):
+            class Meta(NotificationInboxSerializer.Meta):
+                model = NotificationRecipient
+        return _BoundSerializer
+
     def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by('-created_at')
-    
+        from .models import NotificationRecipient
+        qs = NotificationRecipient.objects.filter(
+            user=self.request.user
+        ).select_related('notification').order_by('-created_at')
+        if self.request.GET.get('include_archived') != '1':
+            qs = qs.filter(is_archived=False)
+        unread = self.request.GET.get('unread')
+        if unread in ('1', 'true'):
+            qs = qs.filter(is_read=False)
+        return qs
+
     @action(detail=False, methods=['post'])
     def mark_all_read(self, request):
-        """Mark all notifications as read"""
-        self.get_queryset().update(is_read=True)
+        """Mark all of the user's (non-archived) notifications as read"""
+        self.get_queryset().update(is_read=True, read_at=timezone.now())
         return Response({'success': True})
-    
+
     @action(detail=True, methods=['post'])
     def mark_read(self, request, pk=None):
-        """Mark notification as read"""
-        notification = self.get_object()
-        notification.is_read = True
-        notification.save()
+        """Mark one notification as read (404 if it belongs to someone else)"""
+        recipient = self.get_object()
+        if not recipient.is_read:
+            recipient.is_read = True
+            recipient.read_at = timezone.now()
+            recipient.save(update_fields=['is_read', 'read_at'])
         return Response({'success': True})
-    
+
+    @action(detail=True, methods=['post'])
+    def archive(self, request, pk=None):
+        """Archive one notification for the current user"""
+        recipient = self.get_object()
+        if not recipient.is_archived:
+            recipient.is_archived = True
+            recipient.archived_at = timezone.now()
+            recipient.save(update_fields=['is_archived', 'archived_at'])
+        return Response({'success': True})
+
     @action(detail=False, methods=['get'])
     def unread_count(self, request):
         """Get unread notification count"""
-        count = self.get_queryset().filter(is_read=False).count()
+        from .models import NotificationRecipient
+        count = NotificationRecipient.objects.filter(
+            user=request.user, is_read=False, is_archived=False
+        ).count()
         return Response({'count': count})
 
 

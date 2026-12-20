@@ -1,0 +1,289 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}ماسح QR Code - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-qrcode"></i> مسح QR Code</h2>
+    <a href="{% url 'admin_panel:smart_attendance' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right"></i> العودة
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body text-center">
+                <!-- منطقة الماسح -->
+                <div id="scanner-container" style="position: relative; min-height: 400px; background: #000; border-radius: 10px; overflow: hidden;">
+                    <video id="video" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    <div id="overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 3px solid #00ff00; width: 250px; height: 250px; pointer-events: none;"></div>
+                    <div id="loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white;">
+                        <i class="fas fa-spinner fa-spin fa-3x"></i>
+                        <p class="mt-2">جاري تشغيل الكاميرا...</p>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم -->
+                <div class="mt-4">
+                    <button id="start-scan" class="btn btn-success btn-lg">
+                        <i class="fas fa-play"></i> بدء المسح
+                    </button>
+                    <button id="stop-scan" class="btn btn-danger btn-lg" style="display: none;">
+                        <i class="fas fa-stop"></i> إيقاف
+                    </button>
+                    <button id="manual-input" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-keyboard"></i> إدخال يدوي
+                    </button>
+                </div>
+
+                <!-- النتيجة -->
+                <div id="result" class="mt-4" style="display: none;">
+                    <div class="alert alert-info">
+                        <h5 id="result-title"></h5>
+                        <p id="result-message"></p>
+                        <div id="result-details"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة الإدخال اليدوي -->
+<div class="modal" id="manualModal" style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إدخال يدوي</h5>
+                <button type="button" class="close" onclick="closeManualModal()">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="manual-form">
+                    <div class="form-group">
+                        <label>رقم العضوية أو رقم المتدرب:</label>
+                        <input type="text" class="form-control" id="manual-code" placeholder="مثال: M12345678 أو T123456" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الجهاز:</label>
+                        <select class="form-control" id="manual-device">
+                            <option value="">اختر الجهاز</option>
+                            {% for device in devices %}
+                            <option value="{{ device.id }}">{{ device.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeManualModal()">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="submitManual()">تسجيل</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-dialog {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+let html5QrcodeScanner = null;
+let isScanning = false;
+
+document.getElementById('start-scan').addEventListener('click', startScan);
+document.getElementById('stop-scan').addEventListener('click', stopScan);
+document.getElementById('manual-input').addEventListener('click', openManualModal);
+
+function startScan() {
+    const video = document.getElementById('video');
+    const loading = document.getElementById('loading');
+    const startBtn = document.getElementById('start-scan');
+    const stopBtn = document.getElementById('stop-scan');
+
+    loading.style.display = 'block';
+    startBtn.style.display = 'none';
+    stopBtn.style.display = 'inline-block';
+
+    html5QrcodeScanner = new Html5Qrcode("scanner-container");
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+    html5QrcodeScanner.start(
+        { facingMode: "environment" },
+        config,
+        onScanSuccess,
+        onScanFailure
+    ).then(() => {
+        loading.style.display = 'none';
+        isScanning = true;
+    }).catch(err => {
+        console.error(err);
+        loading.innerHTML = '<p class="text-danger">فشل تشغيل الكاميرا. تأكد من السماح بالوصول للكاميرا.</p>';
+    });
+}
+
+function stopScan() {
+    if (html5QrcodeScanner && isScanning) {
+        html5QrcodeScanner.stop().then(() => {
+            isScanning = false;
+            document.getElementById('start-scan').style.display = 'inline-block';
+            document.getElementById('stop-scan').style.display = 'none';
+        });
+    }
+}
+
+function onScanSuccess(decodedText, decodedResult) {
+    console.log(`Scan result: ${decodedText}`);
+    processQRCode(decodedText);
+
+    // إيقاف المسح مؤقتاً
+    stopScan();
+
+    // إعادة التشغيل بعد 3 ثواني
+    setTimeout(() => {
+        clearResult();
+        startScan();
+    }, 3000);
+}
+
+function onScanFailure(error) {
+    // تجاهل الأخطاء العادية
+}
+
+async function processQRCode(qrData) {
+    const deviceSelect = document.getElementById('manual-device');
+    const deviceId = deviceSelect.value || '';
+
+    const formData = new FormData();
+    formData.append('qr_data', qrData);
+    formData.append('device_id', deviceId);
+    formData.append('csrfmiddlewaretoken', getCSRFToken());
+
+    try {
+        const response = await fetch('{% url "admin_panel:api_qr_scan" %}', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        const resultDiv = document.getElementById('result');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const resultDetails = document.getElementById('result-details');
+
+        resultDiv.style.display = 'block';
+
+        if (data.success) {
+            resultDiv.className = 'mt-4 alert alert-success';
+            resultTitle.textContent = data.action === 'checkin' ? '✅ تسجيل حضور' : '✅ تسجيل خروج';
+            resultMessage.textContent = data.message;
+
+            if (data.user) {
+                resultDetails.innerHTML = `
+                    <hr>
+                    <strong>المستخدم:</strong> ${data.user.username}<br>
+                    <strong>الاسم:</strong> ${data.user.full_name || '-'}<br>
+                    <strong>رقم المتدرب:</strong> ${data.user.trainee_id || '-'}
+                `;
+            }
+
+            if (data.subscription) {
+                resultDetails.innerHTML += `
+                    <hr>
+                    <strong>نوع الاشتراك:</strong> ${data.subscription.plan_type}<br>
+                    <strong>تاريخ الانتهاء:</strong> ${data.subscription.end_date || '-'}
+                `;
+            }
+        } else {
+            resultDiv.className = 'mt-4 alert alert-danger';
+            resultTitle.textContent = '❌ خطأ';
+            resultMessage.textContent = data.error;
+            resultDetails.innerHTML = '';
+        }
+    } catch (error) {
+        console.error(error);
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'mt-4 alert alert-danger';
+        document.getElementById('result-title').textContent = '❌ خطأ';
+        document.getElementById('result-message').textContent = 'فشل الاتصال بالسيرفر';
+        document.getElementById('result-details').innerHTML = '';
+    }
+}
+
+function clearResult() {
+    document.getElementById('result').style.display = 'none';
+}
+
+function openManualModal() {
+    document.getElementById('manualModal').style.display = 'flex';
+}
+
+function closeManualModal() {
+    document.getElementById('manualModal').style.display = 'none';
+}
+
+async function submitManual() {
+    const code = document.getElementById('manual-code').value;
+    const deviceId = document.getElementById('manual-device').value;
+
+    if (!code) {
+        alert('الرجاء إدخال الكود');
+        return;
+    }
+
+    closeManualModal();
+    await processQRCode(code);
+}
+
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrftoken') {
+            return decodeURIComponent(value);
+        }
+    }
+    return '';
+}
+</script>
+{% endblock %}

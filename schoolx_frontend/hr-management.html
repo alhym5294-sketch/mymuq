@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الموارد البشرية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">إدارة الموارد البشرية</h1>
+          <p class="page-header__subtitle">إدارة الموظفين والحضور والإجازات والرواتب</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">تصدير التقرير</button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي الموظفين</div>
+          <div class="kpi-card__value" id="stat-total-employees">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">الموظفون النشطون</div>
+          <div class="kpi-card__value" id="stat-active-employees">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي الرواتب</div>
+          <div class="kpi-card__value" id="stat-total-salary">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجازات قيد الانتظار</div>
+          <div class="kpi-card__value" id="stat-pending-leaves">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="employees-tab">الموظفون</button>
+        <button class="tab__button" data-tab="attendance-tab">الحضور والانصراف</button>
+        <button class="tab__button" data-tab="leaves-tab">الإجازات</button>
+        <button class="tab__button" data-tab="payroll-tab">الرواتب</button>
+      </div>
+
+      <!-- الموظفون -->
+      <div class="tab-content tab-content--active" id="employees-tab">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="employee-search" class="form-input" placeholder="بحث عن موظف..." />
+          </div>
+          <div class="page-toolbar__actions">
+            <button class="btn btn--primary" id="btn-add-employee">إضافة موظف</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>المسمى الوظيفي</th>
+                  <th>القسم</th>
+                  <th>الراتب</th>
+                  <th>تاريخ التعيين</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="employees-tbody"></tbody>
+            </table>
+          </div>
+          <div id="employees-empty" class="empty-state" hidden>
+            <div class="empty-state__title">لا يوجد موظفون</div>
+            <div class="empty-state__description">أضف موظفين جدد للبدء</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الحضور والانصراف -->
+      <div class="tab-content" id="attendance-tab">
+        <div class="page-toolbar">
+          <div class="page-toolbar__actions">
+            <button class="btn btn--primary" id="btn-add-attendance">تسجيل حضور</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">سجل حضور اليوم</h2>
+          </div>
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الموظف</th>
+                  <th>التاريخ</th>
+                  <th>وقت الحضور</th>
+                  <th>وقت الانصراف</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- الإجازات -->
+      <div class="tab-content" id="leaves-tab">
+        <div class="page-toolbar">
+          <div class="page-toolbar__actions">
+            <button class="btn btn--primary" id="btn-request-leave">طلب إجازة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">طلبات الإجازة</h2>
+          </div>
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الموظف</th>
+                  <th>نوع الإجازة</th>
+                  <th>من تاريخ</th>
+                  <th>إلى تاريخ</th>
+                  <th>الأيام</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="leave-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- الرواتب -->
+      <div class="tab-content" id="payroll-tab">
+        <div class="page-toolbar">
+          <div class="page-toolbar__actions">
+            <button class="btn btn--primary" id="btn-generate-payroll">إنشاء كشف رواتب</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2 class="card__title">كشوف الرواتب</h2>
+          </div>
+          <div class="table-wrapper" style="border:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الموظف</th>
+                  <th>الشهر/السنة</th>
+                  <th>الراتب الإجمالي</th>
+                  <th>الاستقطاعات</th>
+                  <th>الصافي</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/hr-management.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'hr-management',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'hr',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'إدارة الموارد البشرية' }]
+      });
+      if (typeof HRManagement !== 'undefined') {
+        HRManagement.init();
+      }
+    });
+  </script>
+</body>
+</html>

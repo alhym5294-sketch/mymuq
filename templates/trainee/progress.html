@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}تقدمي - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-chart-line"></i> تقدمي</h2>
+
+    {% if progress_records %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px;">
+        <div class="card" style="padding: 14px; text-align: center;">
+            <b style="font-size: 1.25rem;">{{ summary.records_count }}</b>
+            <div style="color: var(--text-muted); font-size: .8rem;">سجل قياس</div>
+        </div>
+        {% if summary.has_history %}
+        <div class="card" style="padding: 14px; text-align: center;">
+            <b style="font-size: 1.25rem;">{% if summary.weight_delta > 0 %}+{% endif %}{{ summary.weight_delta|default_if_none:"—" }} كجم</b>
+            <div style="color: var(--text-muted); font-size: .8rem;">تغيّر الوزن</div>
+        </div>
+        <div class="card" style="padding: 14px; text-align: center;">
+            <b style="font-size: 1.25rem;">{% if summary.body_fat_delta > 0 %}+{% endif %}{{ summary.body_fat_delta|default_if_none:"—" }}%</b>
+            <div style="color: var(--text-muted); font-size: .8rem;">تغيّر الدهون</div>
+        </div>
+        <div class="card" style="padding: 14px; text-align: center;">
+            <b style="font-size: 1.25rem;">{% if summary.muscle_delta > 0 %}+{% endif %}{{ summary.muscle_delta|default_if_none:"—" }} كجم</b>
+            <div style="color: var(--text-muted); font-size: .8rem;">تغيّر العضل</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card" style="padding: 20px; margin-bottom: 18px;">
+        <h4 style="margin-bottom: 12px;"><i class="fas fa-plus-circle"></i> إضافة قياس جديد</h4>
+        <form id="progressForm" method="post" action="{% url 'users:add_progress' %}"
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+            {% csrf_token %}
+            <label style="font-size:.8rem;">الوزن (كجم) *<input name="weight" type="number" step="0.1" min="20" max="400" required
+                   style="display:block; width:100%; padding:8px; border-radius:8px; border:1px solid #333; background:#111; color:#fff;"></label>
+            <label style="font-size:.8rem;">نسبة الدهون %<input name="body_fat" type="number" step="0.1" min="0" max="70"
+                   style="display:block; width:100%; padding:8px; border-radius:8px; border:1px solid #333; background:#111; color:#fff;"></label>
+            <label style="font-size:.8rem;">كتلة العضل (كجم)<input name="muscle_mass" type="number" step="0.1" min="0" max="200"
+                   style="display:block; width:100%; padding:8px; border-radius:8px; border:1px solid #333; background:#111; color:#fff;"></label>
+            <label style="font-size:.8rem;">ملاحظات<input name="notes" type="text"
+                   style="display:block; width:100%; padding:8px; border-radius:8px; border:1px solid #333; background:#111; color:#fff;"></label>
+            <div style="grid-column: 1 / -1;">
+                <button type="submit" style="background:#fff; color:#000; border:0; border-radius:8px; padding:9px 18px; font-weight:700; cursor:pointer;">حفظ القياس</button>
+                <span id="progressFormMsg" style="margin-inline-start:10px; font-size:.85rem;"></span>
+            </div>
+        </form>
+        {% if not height_known %}
+        <p style="color: var(--text-muted); font-size: .8rem; margin-top: 8px;">
+            <i class="fas fa-info-circle"></i> أضف طولك من الصفحة الشخصية ليظهر مؤشر كتلة الجسم (BMI).
+        </p>
+        {% endif %}
+    </div>
+
+    {% if progress_records %}
+    <div class="card" style="padding: 20px;">
+        <h4 style="margin-bottom: 15px;">الرسم البياني</h4>
+        <div style="position: relative; height: 320px;">
+            <canvas id="progressChart"></canvas>
+        </div>
+        <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; color: var(--text-muted); font-size: 0.85rem;">
+            <span><i class="fas fa-square" style="color:#ffffff;"></i> الوزن (كجم)</span>
+            <span><i class="fas fa-square" style="color:#a0a0a0;"></i> نسبة الدهون (%)</span>
+            <span><i class="fas fa-square" style="color:#606060;"></i> كتلة العضلات (كجم)</span>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 20px; margin-top: 16px;">
+        <h4 style="margin-bottom: 15px;">مؤشر كتلة الجسم (BMI)</h4>
+        <div style="position: relative; height: 220px;">
+            <canvas id="bmiChart"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="padding: 20px;">
+        {% if progress_records %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الوزن</th>
+                        <th>نسبة الدهون</th>
+                        <th>كتلة العضلات</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in progress_records %}
+                    <tr>
+                        <td>{{ record.date }}</td>
+                        <td>{{ record.weight|default:"-" }} كجم</td>
+                        <td>{{ record.body_fat|default:"-" }}%</td>
+                        <td>{{ record.muscle_mass|default:"-" }} كجم</td>
+                        <td style="color: var(--text-muted);">{{ record.notes|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-muted); padding: 30px;">لا توجد سجلات تقدم</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if progress_records %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const progressData = {{ chart_data_json|safe }};
+    new Chart(document.getElementById('progressChart'), {
+        type: 'line',
+        data: {
+            labels: progressData.labels,
+            datasets: [
+                {
+                    label: 'الوزن (كجم)',
+                    data: progressData.weight,
+                    borderColor: '#ffffff',
+                    backgroundColor: 'rgba(255,255,255,0.08)',
+                    tension: 0.35,
+                    fill: true,
+                    spanGaps: true
+                },
+                {
+                    label: 'نسبة الدهون (%)',
+                    data: progressData.body_fat,
+                    borderColor: '#a0a0a0',
+                    tension: 0.35,
+                    spanGaps: true
+                },
+                {
+                    label: 'كتلة العضلات (كجم)',
+                    data: progressData.muscle_mass,
+                    borderColor: '#606060',
+                    tension: 0.35,
+                    spanGaps: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+        }
+    });
+
+    const bmiCanvas = document.getElementById('bmiChart');
+    if (bmiCanvas) {
+        new Chart(bmiCanvas, {
+            type: 'line',
+            data: {
+                labels: progressData.labels,
+                datasets: [{
+                    label: 'BMI',
+                    data: progressData.bmi,
+                    borderColor: '#e0b400',
+                    backgroundColor: 'rgba(224,180,0,0.08)',
+                    tension: 0.35,
+                    fill: true,
+                    spanGaps: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                    y: { ticks: { color: '#a0a0a0' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+</script>
+{% endif %}
+<script>
+    // نموذج إضافة القياس عبر JSON (view add_progress يرجع JsonResponse)
+    const form = document.getElementById('progressForm');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const msg = document.getElementById('progressFormMsg');
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    msg.textContent = data.message || 'تم الحفظ';
+                    msg.style.color = '#4caf50';
+                    setTimeout(() => location.reload(), 700);
+                } else {
+                    msg.textContent = data.message || 'فشل الحفظ';
+                    msg.style.color = '#e05555';
+                }
+            }).catch(() => {
+                msg.textContent = 'خطأ في الاتصال';
+                msg.style.color = '#e05555';
+            });
+        });
+    }
+</script>
+{% endblock %}

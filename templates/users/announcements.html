@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}الإعلانات - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-bullhorn"></i> الإعلانات</h2>
+
+    {% if system_announcements or trainer_announcements %}
+
+        {% if system_announcements %}
+        <h4 style="color: #a0a0a0; margin: 20px 0 10px;">إعلانات النظام</h4>
+        {% for ann in system_announcements %}
+        <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h5 style="margin: 0; color: #f0f0f0;">{{ ann.title }}</h5>
+                <span class="badge rounded-pill" style="background: rgba(255,255,255,0.15); color: #e8e8e8;">نظام</span>
+            </div>
+            <p style="margin: 0; color: #d0d0d0; white-space: pre-line;">{{ ann.content }}</p>
+            <p style="margin: 10px 0 0; color: #808080; font-size: 0.8rem;">{{ ann.created_at|date:"Y-m-d H:i" }}</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if trainer_announcements %}
+        <h4 style="color: #a0a0a0; margin: 20px 0 10px;">إعلانات مدربك</h4>
+        {% for ann in trainer_announcements %}
+        <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h5 style="margin: 0; color: #f0f0f0;">{{ ann.title }}</h5>
+                <div style="display: flex; gap: 6px;">
+                    <span class="badge rounded-pill" style="background: rgba(255,255,255,0.15); color: #e8e8e8;">{{ ann.get_announcement_type_display }}</span>
+                    <span class="badge rounded-pill" style="background: rgba(255,255,255,0.08); color: #a0a0a0;">@{{ ann.trainer.username }}</span>
+                </div>
+            </div>
+            <p style="margin: 0; color: #d0d0d0; white-space: pre-line;">{{ ann.content }}</p>
+            {% if ann.end_date %}
+            <p style="margin: 8px 0 0; color: #c8c8c8; font-size: 0.85rem;">
+                <i class="fas fa-calendar-check"></i> ينتهي: {{ ann.end_date|date:"Y-m-d H:i" }}
+            </p>
+            {% endif %}
+            <p style="margin: 10px 0 0; color: #808080; font-size: 0.8rem;">{{ ann.created_at|date:"Y-m-d H:i" }}</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+    {% else %}
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 40px; border: 1px solid rgba(255,255,255,0.2); text-align: center;">
+        <i class="fas fa-bullhorn" style="font-size: 2rem; color: #606060;"></i>
+        <p style="color: #888; margin-top: 15px;">لا توجد إعلانات حالياً</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

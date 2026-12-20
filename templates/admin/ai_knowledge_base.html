@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="/admin/">{}</a> &rsaquo; <a href="/admin/ai/">AI</a> &rsaquo; قاعدة المعرفة</div>
+{% endblock %}
+
+{% block content %}
+<h1>قاعدة المعرفة — {{ page_title }}</h1>
+
+<table class="table table-striped">
+  <thead><tr><th>العنوان</th><th>التصنيف</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+  <tr><td>{{ e.title|default:e.question|default:e }}</td><td>{{ e.category|default:'-' }}</td><td>{{ e.status|default:'-' }}</td><td>{{ e.created_at|date:'Y-m-d'|default:'-' }}</td></tr>
+  {% empty %}
+  <tr><td colspan="4" class="text-muted">لا توجد مدخلات</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🏋️ المعدات</h1>
+        <p class="subtitle">عرض وإدارة معدات النادي</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🏋️</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ equipment.count }}</div>
+                <div class="stat-label">إجمالي المعدات</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔧</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ equipment.count }}</div>
+                <div class="stat-label">تحتاج صيانة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم المعدة</th>
+                    <th>الفئة</th>
+                    <th>العلامة التجارية</th>
+                    <th>الحالة</th>
+                    <th>الحالة</th>
+                    <th>الموقع</th>
+                    <th>الصيانة القادمة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in equipment %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.brand|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if item.condition == 'excellent' %}badge-success{% elif item.condition == 'good' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ item.get_condition_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if item.status == 'available' %}badge-success{% elif item.status == 'in_use' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ item.location|default:"-" }}</td>
+                    <td>{{ item.next_maintenance|date:"Y-m-d"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد معدات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

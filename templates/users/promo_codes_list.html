@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}أكواد الخصم - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-tags"></i> أكواد الخصم</h2>
+        <a href="{% url 'users:create_promo_code' %}" class="btn btn-primary"><i class="fas fa-plus"></i> كود جديد</a>
+    </div>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ promos.count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">إجمالي الأكواد</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ active_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">أكواد نشطة</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        {% if promos %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255, 255, 255,0.3);">
+                        <th style="padding: 12px; text-align: right;">الكود</th>
+                        <th style="padding: 12px; text-align: right;">الخصم</th>
+                        <th style="padding: 12px; text-align: right;">الاستخدام</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                        <th style="padding: 12px; text-align: right;">الصلاحية</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for promo in promos %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;"><strong>{{ promo.code }}</strong></td>
+                        <td style="padding: 12px;">{{ promo.discount_percent }}%</td>
+                        <td style="padding: 12px;">{{ promo.usages.count }}/{% if promo.max_uses %}{{ promo.max_uses }}{% else %}∞{% endif %}</td>
+                        <td style="padding: 12px;">
+                            {% if promo.is_active %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-check-circle"></i> نشط</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-times-circle"></i> معطل</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; font-size: 0.9rem;">{{ promo.valid_from|date:"Y-m-d" }} - {{ promo.valid_until|date:"Y-m-d" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد أكواد خصم</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

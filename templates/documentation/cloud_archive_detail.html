@@ -1,0 +1,33 @@
+{% extends "documentation/base.html" %}
+{% block documentation_content %}
+<a href="{% url "documentation:cloud_archive_list" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تفاصيل الأرشيف</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">اسم الملف</dt>
+            <dd class="col-sm-8">{{ archive.file_name }}</dd>
+            <dt class="col-sm-4 text-muted">الفئة</dt>
+            <dd class="col-sm-8">{{ archive.get_category_display }}</dd>
+            <dt class="col-sm-4 text-muted">مسار الملف</dt>
+            <dd class="col-sm-8">{{ archive.file_path|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">رابط السحابة</dt>
+            <dd class="col-sm-8">{{ archive.cloud_url|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">نوع التخزين</dt>
+            <dd class="col-sm-8">{{ archive.get_storage_type_display }}</dd>
+            <dt class="col-sm-4 text-muted">الحجم (بايت)</dt>
+            <dd class="col-sm-8">{{ archive.file_size }}</dd>
+            <dt class="col-sm-4 text-muted">مشفرة</dt>
+            <dd class="col-sm-8">{{ archive.is_encrypted|yesno:"نعم,لا" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الرفع</dt>
+            <dd class="col-sm-8">{{ archive.upload_date|date:"Y-m-d H:i" }}</dd>
+            <dt class="col-sm-4 text-muted">آخر وصول</dt>
+            <dd class="col-sm-8">{{ archive.last_accessed|date:"Y-m-d H:i"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">مرات الوصول</dt>
+            <dd class="col-sm-8">{{ archive.access_count }}</dd>
+            <dt class="col-sm-4 text-muted">تم الرفع بواسطة</dt>
+            <dd class="col-sm-8">{{ archive.uploaded_by.username|default:"-" }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}

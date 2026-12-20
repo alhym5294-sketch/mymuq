@@ -1,0 +1,76 @@
+{% extends 'medical/base.html' %}
+{% block title %}{{ clinic.name }}{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>🏥 {{ clinic.name }} <span class="badge badge-info">{{ clinic.get_clinic_type_display }}</span></h2>
+    <p>{{ clinic.description }}</p>
+    <div class="med-grid">
+        <div class="med-stat"><div class="num">{{ doctors|length }}</div><div class="lbl">أطباء</div></div>
+        <div class="med-stat"><div class="num">{{ departments|length }}</div><div class="lbl">أقسام</div></div>
+        <div class="med-stat"><div class="num">{{ staff|length }}</div><div class="lbl">كوادر</div></div>
+    </div>
+    {% if can_manage %}
+    <p><a class="btn btn-primary" href="{% url 'medical:clinic_edit' clinic.id %}">تعديل البيانات</a></p>
+    {% endif %}
+</div>
+
+{% if can_manage %}
+<div class="med-card">
+    <h2>➕ إضافة قسم</h2>
+    <form method="post" action="{% url 'medical:department_manage' clinic.id %}" class="form-grid">
+        {% csrf_token %}<input type="hidden" name="kind" value="add">
+        <div><label>اسم القسم</label><input name="name" required></div>
+        <div><label>الوصف</label><input name="description"></div>
+        <div><button class="btn btn-primary">إضافة</button></div>
+    </form>
+</div>
+{% endif %}
+
+<div class="med-card">
+    <h2>🩺 الأطباء ({{ doctors|length }})</h2>
+    {% if doctors %}
+    <table class="med-table">
+        <tr><th>الطبيب</th><th>التخصص</th><th>القسم</th><th>التقييم</th></tr>
+        {% for d in doctors %}
+        <tr><td>د. {{ d.user.get_full_name|default:d.user.username }}</td>
+            <td>{{ d.specialty }}</td><td>{{ d.department.name|default:'—' }}</td>
+            <td>{{ d.rating }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا يوجد أطباء مرتبطون</div>{% endif %}
+</div>
+
+<div class="med-card">
+    <h2>🏢 الأقسام</h2>
+    {% if departments %}
+    <table class="med-table">
+        <tr><th>القسم</th><th>رئيس القسم</th><th>الحالة</th>{% if can_manage %}<th></th>{% endif %}</tr>
+        {% for d in departments %}
+        <tr><td>{{ d.name }}</td><td>{{ d.head_doctor.user.username|default:'—' }}</td>
+            <td><span class="badge {% if d.is_active %}badge-success{% else %}badge-gray{% endif %}">{% if d.is_active %}نشط{% else %}معطل{% endif %}</span></td>
+            {% if can_manage %}<td>
+                <form method="post" action="{% url 'medical:department_manage' clinic.id %}" style="display:inline">
+                    {% csrf_token %}<input type="hidden" name="kind" value="toggle">
+                    <input type="hidden" name="dept_id" value="{{ d.id }}">
+                    <button class="btn btn-outline btn-sm">{% if d.is_active %}تعطيل{% else %}تفعيل{% endif %}</button>
+                </form>
+            </td>{% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد أقسام</div>{% endif %}
+</div>
+
+{% if staff %}
+<div class="med-card">
+    <h2>👥 الكوادر</h2>
+    <table class="med-table">
+        <tr><th>المستخدم</th><th>الدور</th><th>الرقم الوظيفي</th></tr>
+        {% for s in staff %}
+        <tr><td>{{ s.user.get_full_name|default:s.user.username }}</td>
+            <td>{{ s.get_role_display }}</td><td>{{ s.employee_number|default:'—' }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}

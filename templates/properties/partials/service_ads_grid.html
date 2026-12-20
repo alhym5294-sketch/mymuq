@@ -1,0 +1,7 @@
+{% load custom_filters %}
+<div class="svc-grid{% if layout == 'list' %} list-view{% endif %}">
+  {% for ad in page_obj.object_list %}
+  {% include 'properties/partials/service_ad_card.html' %}
+  {% endfor %}
+</div>
+<div id="svcPartialMeta" data-next="{{ next_page }}" data-has-next="{{ has_next|yesno:'1,0' }}" style="display:none;"></div>

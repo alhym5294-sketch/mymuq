@@ -1,0 +1,188 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}معرض الستايلات - منصة دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.sg-header {
+  background: linear-gradient(135deg, #1a0533 0%, #4a1d96 55%, #7c3aed 100%);
+  color: #fff; text-align: center; padding: 70px 20px 55px;
+}
+.sg-header h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 10px; }
+.sg-header p { opacity: .92; font-size: 1.05rem; max-width: 640px; margin: 0 auto 28px; }
+.sg-search { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+.sg-search input {
+  flex: 1; padding: 14px 20px; border: none; border-radius: 12px; font-size: 1rem;
+  background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(6px);
+}
+.sg-search input::placeholder { color: rgba(255,255,255,.7); }
+.sg-search input:focus { outline: none; background: rgba(255,255,255,.22); }
+.sg-search button {
+  padding: 14px 26px; border: none; border-radius: 12px; cursor: pointer;
+  background: #fff; color: #7c3aed; font-weight: 700;
+}
+.sg-filters {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  max-width: 1200px; margin: 30px auto 0; padding: 0 20px;
+}
+.sg-chip {
+  padding: 10px 20px; border-radius: 30px; text-decoration: none; font-weight: 600;
+  background: var(--card-bg, #fff); color: var(--text, #374151);
+  border: 2px solid var(--border, #e5e7eb); transition: all .25s ease;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.sg-chip i { font-size: .95em; }
+.sg-chip:hover { border-color: #7c3aed; transform: translateY(-2px); }
+.sg-chip.active { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border-color: transparent; }
+.sg-section { max-width: 1300px; margin: 0 auto; padding: 40px 20px 70px; }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; }
+.sg-card {
+  background: var(--card-bg, #fff); border: 1px solid var(--border, #e5e7eb);
+  border-radius: 18px; overflow: hidden; position: relative;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.sg-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(124,58,237,.18); }
+.sg-img { position: relative; height: 220px; background: #2a1b4d; }
+.sg-img img { width: 100%; height: 100%; object-fit: cover; }
+.sg-like {
+  position: absolute; top: 12px; left: 12px; width: 42px; height: 42px;
+  border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(0,0,0,.45); color: #fff; font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center; transition: all .2s ease;
+}
+.sg-like:hover { background: rgba(239,68,68,.8); transform: scale(1.1); }
+.sg-like.liked { color: #f472b6; }
+.sg-price {
+  position: absolute; bottom: 12px; right: 12px;
+  background: rgba(0,0,0,.6); color: #ffd700; padding: 6px 14px;
+  border-radius: 20px; font-weight: 800; backdrop-filter: blur(4px);
+}
+.sg-body { padding: 20px; }
+.sg-body h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--text, #1f2937); }
+.sg-provider { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sg-provider img, .sg-provider .ph {
+  width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+  background: #e9d5ff; display: flex; align-items: center; justify-content: center;
+  color: #7c3aed; font-weight: 700;
+}
+.sg-provider span { font-size: .9rem; color: var(--text-muted, #6b7280); }
+.sg-meta { display: flex; gap: 14px; font-size: .85rem; color: var(--text-muted, #6b7280); margin-bottom: 14px; }
+.sg-meta i { color: #7c3aed; margin-left: 4px; }
+.sg-actions { display: flex; gap: 10px; }
+.sg-btn {
+  flex: 1; text-align: center; padding: 11px; border-radius: 10px;
+  text-decoration: none; font-weight: 700; font-size: .9rem;
+  background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff;
+  transition: opacity .25s ease;
+}
+.sg-btn:hover { opacity: .9; }
+.sg-btn.ghost { background: transparent; color: #7c3aed; border: 2px solid #7c3aed; }
+.sg-empty { text-align: center; padding: 90px 20px; color: var(--text-muted, #6b7280); }
+.sg-empty i { font-size: 4.5rem; color: #7c3aed; margin-bottom: 18px; }
+.sg-empty a { display: inline-block; margin-top: 18px; padding: 13px 30px; border-radius: 12px; background: linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; text-decoration:none; font-weight:700; }
+.sg-pagination { display: flex; justify-content: center; gap: 10px; margin-top: 35px; }
+.sg-pagination a, .sg-pagination span { padding: 10px 20px; border-radius: 10px; background: var(--card-bg,#fff); border: 1px solid var(--border,#e5e7eb); color: var(--text,#374151); text-decoration: none; }
+.sg-pagination .cur { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sg-header">
+  <h1><i class="fas fa-cut"></i> معرض الستايلات</h1>
+  <p>تصفح أعمال الكوافير وصالونات التجميل ومقدمي الخدمات — اختر الستايل الذي يعجبك واحجز موعدك مباشرة</p>
+  <form method="get" class="sg-search">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="ابحث عن ستايل أو مقدم خدمة...">
+    <button type="submit"><i class="fas fa-search"></i></button>
+  </form>
+</div>
+
+<div class="sg-filters">
+  <a href="{% url 'styles_gallery' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="sg-chip {% if not current_category %}active{% endif %}">الكل</a>
+  {% for cat_val, cat_label in categories %}
+  <a href="?category={{ cat_val }}{% if search_query %}&q={{ search_query }}{% endif %}" class="sg-chip {% if current_category == cat_val %}active{% endif %}">
+    {% if cat_val == 'haircut' %}<i class="fas fa-cut"></i>{% elif cat_val == 'hair_color' %}<i class="fas fa-palette"></i>{% elif cat_val == 'nails' %}<i class="fas fa-hand-pointer"></i>{% elif cat_val == 'makeup' %}<i class="fas fa-sparkles"></i>{% elif cat_val == 'skincare' %}<i class="fas fa-droplet"></i>{% elif cat_val == 'massage' %}<i class="fas fa-hands"></i>{% elif cat_val == 'beard' %}<i class="fas fa-user"></i>{% elif cat_val == 'kids' %}<i class="fas fa-child"></i>{% elif cat_val == 'bridal' %}<i class="fas fa-heart"></i>{% elif cat_val == 'other' %}<i class="fas fa-tag"></i>{% endif %}
+    {{ cat_label }}</a>
+  {% endfor %}
+</div>
+
+<div class="sg-section">
+  {% if page_obj %}
+  <div class="sg-grid">
+    {% for style in page_obj %}
+    <div class="sg-card">
+      <a href="{% url 'style_detail' style.id %}" class="sg-img">
+        <img src="{{ style.image.url }}" alt="{{ style.title }}" loading="lazy">
+      </a>
+      <button class="sg-like {% if style.id in user_likes %}liked{% endif %}"
+              onclick="toggleLike({{ style.id }}, this)"
+              data-style-id="{{ style.id }}" title="إعجاب">
+        <i class="{% if style.id in user_likes %}fas{% else %}far{% endif %} fa-heart"></i>
+      </button>
+      {% if style.price %}<span class="sg-price">{{ style.price }} د.ع</span>{% endif %}
+      <div class="sg-body">
+        <h3><a href="{% url 'style_detail' style.id %}" style="color:inherit;text-decoration:none;">{{ style.title }}</a></h3>
+        <div class="sg-provider">
+          {% if style.display_provider.logo %}
+          <img src="{{ style.display_provider.logo.url }}" alt="">
+          {% else %}
+          <span class="ph">{{ style.display_provider.name|first }}</span>
+          {% endif %}
+          <span>{{ style.display_provider.name }}</span>
+        </div>
+        <div class="sg-meta">
+          <span><i class="fas fa-tag"></i>{{ style.get_category_display }}</span>
+          <span><i class="fas fa-clock"></i>{{ style.duration_minutes }} د</span>
+          <span><i class="fas fa-calendar"></i>{{ style.created_at|date:"Y-m-d" }}</span>
+        </div>
+        <div class="sg-actions">
+          <a href="{% url 'style_detail' style.id %}" class="sg-btn">عرض وحجز</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="sg-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_salon %}&salon={{ current_salon }}{% endif %}">← السابق</a>
+    {% endif %}
+    <span class="cur">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_salon %}&salon={{ current_salon }}{% endif %}">التالي →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="sg-empty">
+    <i class="fas fa-cut"></i>
+    <h3>لا توجد ستايلات بعد</h3>
+    <p>كن أول من ينشر أعماله — تقدم كوافير وصالونات يمكنها إضافة منشوراتها من صفحة مقدمي الخدمة</p>
+    <a href="/service-providers/">تصفح مقدمي الخدمة</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const CSRF_TOKEN = '{{ csrf_token }}';
+function csrfToken() { return CSRF_TOKEN; }
+function toggleLike(styleId, btn) {
+  fetch(`/styles/${styleId}/like/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.success) return;
+    const icon = btn.querySelector('i');
+    if (data.liked) {
+      icon.classList.remove('far'); icon.classList.add('fas'); btn.classList.add('liked');
+    } else {
+      icon.classList.remove('fas'); icon.classList.add('far'); btn.classList.remove('liked');
+    }
+  });
+}
+</script>
+{% endblock %}

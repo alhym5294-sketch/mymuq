@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}إدارة الاشتراكات - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-credit-card"></i> إدارة الاشتراكات</h2>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}" style="padding: 12px; border-radius: 8px; margin-bottom: 15px; {% if message.tags == 'success' %}background: rgba(40,167,69,0.2); color: #dcdcdc;{% else %}background: rgba(220,53,69,0.2); color: #dcdcdc;{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #e8e8e8; font-size: 2rem; margin: 0;">{{ total_subscriptions }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">إجمالي الاشتراكات</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ active_subscriptions }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">اشتراكات نشطة</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #dcdcdc; font-size: 2rem; margin: 0;">{{ unpaid_subscriptions }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">غير مدفوعة</p>
+        </div>
+        <div class="stat-card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255,0.2);">
+            <h3 style="color: #c8c8c8; font-size: 2rem; margin: 0;">{{ soon_to_expire|length }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">تنتهي قريباً</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h4><i class="fas fa-list"></i> الاشتراكات</h4>
+            <a href="{% url 'users:create_subscription' %}" class="btn btn-primary"><i class="fas fa-plus"></i> اشتراك جديد</a>
+        </div>
+        {% if subscriptions %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255, 255, 255,0.3);">
+                        <th style="padding: 12px; text-align: right;">المتدرب</th>
+                        <th style="padding: 12px; text-align: right;">النوع</th>
+                        <th style="padding: 12px; text-align: right;">السعر</th>
+                        <th style="padding: 12px; text-align: right;">المتبقي</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                        <th style="padding: 12px; text-align: right;">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subscriptions %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ sub.trainee.full_name|default:sub.trainee.username }}</td>
+                        <td style="padding: 12px;">{{ sub.get_plan_type_display }}</td>
+                        <td style="padding: 12px;">{{ sub.price|stringformat:'f' }} د.ع</td>
+                        <td style="padding: 12px; color: {% if sub.get_remaining_amount > 0 %}#9a9a9a{% else %}#9a9a9a{% endif %};">
+                            {{ sub.get_remaining_amount|stringformat:'f' }} د.ع
+                        </td>
+                        <td style="padding: 12px;">
+                            {% if sub.is_active %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-check-circle"></i> نشط</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-times-circle"></i> غير نشط</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">
+                            <a href="{% url 'users:subscription_details' sub.id %}" class="btn btn-sm btn-secondary">تفاصيل</a>
+                            {% if sub.get_remaining_amount > 0 %}
+                            <a href="{% url 'users:add_payment' sub.id %}" class="btn btn-sm btn-primary">دفع</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد اشتراكات</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

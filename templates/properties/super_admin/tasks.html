@@ -1,4 +1,4 @@
-{% extends "properties/super_admin/base.html" %}
+﻿{% extends "properties/super_admin/base.html" %}
 
 {% block title %}المهام - لوحة SuperAdmin{% endblock %}
 
@@ -152,7 +152,7 @@
                                 <span class="badge badge-secondary">منخفض</span>
                                 {% endif %}
                             </td>
-                            <td>{{ task.assigned_to.username if task.assigned_to else 'غير مسند' }}</td>
+                            <td>{{ task.assigned_to.username|default:'غير مسند' }}</td>
                             <td>
                                 {% if task.due_date %}
                                 {{ task.due_date|date:"Y-m-d" }}

@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+تسجيل الدخول - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <!-- Header -->
+        <div class="login-header">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <h1>IRAQ GYM</h1>
+            </div>
+            <p>تسجيل الدخول إلى حسابك</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Login Form -->
+        <form method="POST" class="login-form">
+            {% csrf_token %}
+            
+            <!-- Login Type Selector -->
+            <div class="login-type-selector">
+                <label>طريقة الدخول:</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="login_type" value="username" checked>
+                        <span>اسم المستخدم</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="login_type" value="trainee_id">
+                        <span>رقم المتدرب</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="login_type" value="membership_number">
+                        <span>رقم العضوية</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Username Input -->
+            <div class="form-group">
+                <div class="input-field">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="username" placeholder="اسم المستخدم" required>
+                </div>
+            </div>
+
+            <!-- Trainee ID Input -->
+            <div class="form-group" style="display: none;">
+                <div class="input-field">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" name="trainee_id" id="trainee_id" placeholder="رقم المتدرب (T123456)">
+                </div>
+            </div>
+
+            <!-- Membership Number Input -->
+            <div class="form-group" style="display: none;">
+                <div class="input-field">
+                    <i class="fas fa-hashtag"></i>
+                    <input type="text" name="membership_number" id="membership_number" placeholder="رقم العضوية (M12345678)">
+                </div>
+            </div>
+
+            <!-- Password Input -->
+            <div class="form-group">
+                <div class="input-field">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="password" placeholder="كلمة المرور" required>
+                    <button type="button" class="toggle-password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="form-options">
+                <label class="checkbox-container">
+                    <input type="checkbox" name="remember_me">
+                    <span class="checkmark"></span>
+                    تذكرني
+                </label>
+                <a href="#" class="forgot-password">نسيت كلمة المرور؟</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                تسجيل الدخول
+            </button>
+        </form>
+
+        <!-- Footer Links -->
+        <div class="login-footer">
+            <p>لإنشاء حساب جديد، يرجى التواصل مع الإدارة</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Login type selector
+    const loginTypeRadios = document.querySelectorAll('input[name="login_type"]');
+    const usernameGroup = document.querySelector('.form-group:nth-of-type(2)');
+    const traineeIdGroup = document.querySelector('.form-group:nth-of-type(3)');
+    const membershipGroup = document.querySelector('.form-group:nth-of-type(4)');
+    const usernameInput = document.getElementById('username');
+    const traineeIdInput = document.getElementById('trainee_id');
+    const membershipInput = document.getElementById('membership_number');
+
+    loginTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Hide all input groups
+            usernameGroup.style.display = 'none';
+            traineeIdGroup.style.display = 'none';
+            membershipGroup.style.display = 'none';
+            
+            // Remove required from all inputs
+            usernameInput.removeAttribute('required');
+            traineeIdInput.removeAttribute('required');
+            membershipInput.removeAttribute('required');
+            
+            // Show selected input group
+            if (this.value === 'username') {
+                usernameGroup.style.display = 'block';
+                usernameInput.setAttribute('required', '');
+            } else if (this.value === 'trainee_id') {
+                traineeIdGroup.style.display = 'block';
+                traineeIdInput.setAttribute('required', '');
+            } else if (this.value === 'membership_number') {
+                membershipGroup.style.display = 'block';
+                membershipInput.setAttribute('required', '');
+            }
+        });
+    });
+
+    // Toggle password visibility
+    const togglePassword = document.querySelector('.toggle-password');
+    const passwordInput = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+
+    // Form validation
+    const form = document.querySelector('.login-form');
+    form.addEventListener('submit', function(e) {
+        const loginType = document.querySelector('input[name="login_type"]:checked').value;
+        let inputToCheck;
+        
+        if (loginType === 'username') {
+            inputToCheck = usernameInput.value;
+        } else if (loginType === 'trainee_id') {
+            inputToCheck = traineeIdInput.value;
+        } else if (loginType === 'membership_number') {
+            inputToCheck = membershipInput.value;
+        }
+        
+        if (!inputToCheck || !passwordInput.value) {
+            e.preventDefault();
+            alert('يرجى ملء جميع الحقول المطلوبة');
+        }
+    });
+});
+</script>
+
+<style>
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bg-main), var(--bg-card));
+    padding: 20px;
+    font-family: 'Cairo', sans-serif;
+}
+
+.login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.logo i {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+}
+
+.logo h1 {
+    color: var(--text-main);
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.message.success {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+    border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.message.error {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.message.warning {
+    background: rgba(241, 196, 15, 0.2);
+    color: #f39c12;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.message.info {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+    border: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.login-type-selector {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.login-type-selector label {
+    display: block;
+    color: var(--text-main);
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.radio-option:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.radio-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+}
+
+.radio-option span {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-field {
+    position: relative;
+}
+
+.input-field i {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    z-index: 1;
+}
+
+.input-field input {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.input-field input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.input-field input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.toggle-password {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    z-index: 1;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-main);
+    font-size: 0.9rem;
+}
+
+.checkbox-container input[type="checkbox"] {
+    display: none;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.checkbox-container input[type="checkbox"]:checked + .checkmark {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.checkbox-container input[type="checkbox"]:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+}
+
+.forgot-password {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.forgot-password:hover {
+    color: var(--secondary-color);
+}
+
+.login-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.login-footer p {
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.login-footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.login-footer a:hover {
+    color: var(--secondary-color);
+}
+
+.demo-info {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.demo-info p {
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.demo-info strong {
+    color: var(--text-main);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 10px;
+    }
+    
+    .login-card {
+        padding: 30px 20px;
+    }
+    
+    .logo h1 {
+        font-size: 1.8rem;
+    }
+    
+    .form-options {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}

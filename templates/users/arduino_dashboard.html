@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة تحكم Arduino - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-microchip text-primary me-2"></i>
+            لوحة تحكم Arduino
+        </h1>
+        <p class="page-subtitle">نظام الحضور الذكي عبر الباركود</p>
+    </div>
+
+    <!-- API Endpoints Info -->
+    <div class="card card-gradient mb-4 animate-fade-in-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-plug text-primary me-2"></i>
+                نقاط الوصول API للأردوينو
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>النقطة</th>
+                            <th>الرابط</th>
+                            <th>الطريقة</th>
+                            <th>الوصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-primary">تسجيل الحضور</span></td>
+                            <td><code>/users/api/arduino/barcode-attendance/</code></td>
+                            <td>POST</td>
+                            <td>مسح الباركود وتسجيل الحضور</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-secondary">فحص الاتصال</span></td>
+                            <td><code>/users/api/arduino/ping/</code></td>
+                            <td>POST</td>
+                            <td>التحقق من حالة السيرفر</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>API Key:</strong> <code>gym_arduino_2024</code>
+                <br><small class="text-muted">يجب تضمين API Key في جميع الطلبات</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid-mobile mb-4">
+        <div class="stat-card-mobile animate-fade-in-up delay-100">
+            <div class="stat-card-mobile-icon bg-success bg-opacity-20">
+                <i class="fas fa-barcode text-success"></i>
+            </div>
+            <div class="stat-card-mobile-value">{{ today_barcode_attendance }}</div>
+            <div class="stat-card-mobile-label">حضور اليوم (باركود)</div>
+        </div>
+        
+        <div class="stat-card-mobile animate-fade-in-up delay-200">
+            <div class="stat-card-mobile-icon bg-danger bg-opacity-20">
+                <i class="fas fa-exclamation-triangle text-danger"></i>
+            </div>
+            <div class="stat-card-mobile-value">{{ failed_attempts }}</div>
+            <div class="stat-card-mobile-label">محاولات فاشلة</div>
+        </div>
+        
+        <div class="stat-card-mobile animate-fade-in-up delay-300">
+            <div class="stat-card-mobile-icon bg-info bg-opacity-20">
+                <i class="fas fa-clock text-info"></i>
+            </div>
+            <div class="stat-card-mobile-value">{{ recent_scans|length }}</div>
+            <div class="stat-card-mobile-label">آخر عمليات</div>
+        </div>
+        
+        <div class="stat-card-mobile animate-fade-in-up delay-400">
+            <div class="stat-card-mobile-icon bg-primary bg-opacity-20">
+                <i class="fas fa-wifi text-primary"></i>
+            </div>
+            <div class="stat-card-mobile-value text-success">متصل</div>
+            <div class="stat-card-mobile-label">حالة النظام</div>
+        </div>
+    </div>
+
+    <!-- Recent Scans -->
+    <div class="card card-gradient mb-4 animate-fade-in-up">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">
+                <i class="fas fa-history text-primary me-2"></i>
+                آخر عمليات المسح
+            </h3>
+            <span class="badge badge-primary">{{ recent_scans|length }}</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-mobile">
+                {% for scan in recent_scans %}
+                <div class="list-item-mobile">
+                    <div class="list-item-icon bg-success bg-opacity-20">
+                        <i class="fas fa-check text-success"></i>
+                    </div>
+                    <div class="list-item-content">
+                        <div class="list-item-title">{{ scan.trainee.get_full_name }}</div>
+                        <div class="list-item-subtitle">
+                            {{ scan.date }} - {{ scan.check_in_time|time:"H:i" }}
+                        </div>
+                    </div>
+                    <span class="status-indicator status-active">
+                        <span></span> نجاح
+                    </span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                    <p>لا توجد عمليات مسح حديثة</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Arduino Code Template -->
+    <div class="card card-gradient mb-4 animate-fade-in-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-code text-primary me-2"></i>
+                كود Arduino (ESP32 + Barcode Scanner)
+            </h3>
+        </div>
+        <div class="card-body">
+            <pre class="bg-dark p-3 rounded text-light overflow-auto" style="font-size: 0.8rem; max-height: 400px;"><code>/*
+  IRAQ GYM - Arduino Attendance System with Electronic Gate Control
+  ESP32 + USB Barcode Scanner + LCD + Buzzer + LED + Servo Motor (Gate)
+*/
+
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;LiquidCrystal_I2C.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+// WiFi credentials
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// API Configuration
+const char* serverUrl = "https://iraqgym.onrender.com/users/api/arduino/barcode-attendance/";
+const char* apiKey = "gym_arduino_2024";
+const char* scannerId = "ARDUINO_001";
+
+// Pins
+#define BUZZER_PIN 18
+#define LED_GREEN 19
+#define LED_RED 21
+#define LED_YELLOW 22
+#define SERVO_PIN 23  // Pin for servo motor (Gate control)
+
+// LCD
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Servo
+Servo gateServo;
+
+// Servo angles
+#define GATE_CLOSED 0     // Gate closed position (0 degrees)
+#define GATE_OPEN 90      // Gate open position (90 degrees)
+#define GATE_HALF_OPEN 45 // Half open position
+
+// Variables
+String barcodeData = "";
+bool scanning = false;
+unsigned long lastScanTime = 0;
+const unsigned long scanCooldown = 3000; // 3 seconds between scans
+
+void setup() {
+  Serial.begin(115200);
+  Serial1.begin(9600); // Barcode scanner on Serial1
+  
+  // Initialize pins
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_YELLOW, OUTPUT);
+  
+  // Initialize Servo
+  gateServo.attach(SERVO_PIN);
+  gateServo.write(GATE_CLOSED); // Close gate on startup
+  
+  // Initialize LCD
+  lcd.init();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print("IRAQ GYM Ready");
+  lcd.setCursor(0, 1);
+  lcd.print("Scan your card");
+  
+  // Connect to WiFi
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("WiFi Connected");
+  delay(1000);
+  
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("IRAQ GYM Ready");
+  lcd.setCursor(0, 1);
+  lcd.print("Scan your card");
+}
+
+void loop() {
+  // Read barcode scanner
+  while (Serial1.available()) {
+    char c = Serial1.read();
+    if (c == '\n' || c == '\r') {
+      if (barcodeData.length() > 0) {
+        processBarcode(barcodeData);
+        barcodeData = "";
+      }
+    } else {
+      barcodeData += c;
+    }
+  }
+  
+  // Check cooldown
+  if (scanning && millis() - lastScanTime > 2000) {
+    scanning = false;
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("IRAQ GYM Ready");
+    lcd.setCursor(0, 1);
+    lcd.print("Scan your card");
+    resetLEDs();
+  }
+}
+
+void processBarcode(String barcode) {
+  // Check cooldown
+  if (millis() - lastScanTime < scanCooldown) {
+    return;
+  }
+  lastScanTime = millis();
+  scanning = true;
+  
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Processing...");
+  
+  // Send to server
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    http.begin(serverUrl);
+    http.addHeader("Content-Type", "application/json");
+    
+    // Create JSON payload
+    StaticJsonDocument&lt;512&gt; doc;
+    doc["barcode"] = barcode;
+    doc["scanner_id"] = scannerId;
+    doc["api_key"] = apiKey;
+    
+    String requestBody;
+    serializeJson(doc, requestBody);
+    
+    int httpResponseCode = http.POST(requestBody);
+    
+    if (httpResponseCode == 200) {
+      String response = http.getString();
+      
+      StaticJsonDocument&lt;1024&gt; responseDoc;
+      DeserializationError error = deserializeJson(responseDoc, response);
+      
+      if (!error) {
+        displayResult(responseDoc);
+      } else {
+        showError("Parse Error");
+      }
+    } else {
+      showError("Server Error: " + String(httpResponseCode));
+    }
+    
+    http.end();
+  } else {
+    showError("No WiFi!");
+  }
+}
+
+void displayResult(JsonDocument& doc) {
+  const char* line1 = doc["lcd_line1"];
+  const char* line2 = doc["lcd_line2"];
+  const char* buzzer = doc["buzzer_pattern"];
+  const char* led = doc["led_color"];
+  bool entry = doc["entry_allowed"];
+  
+  // Get gate control data
+  int servoAngle = GATE_CLOSED;
+  int gateDelay = 5;
+  bool openGate = false;
+  
+  if (doc.containsKey("gate_control")) {
+    JsonObject gateControl = doc["gate_control"];
+    openGate = gateControl["open_gate"];
+    gateDelay = gateControl["gate_delay"] | 5;
+    servoAngle = gateControl["servo_angle"] | (entry ? GATE_OPEN : GATE_CLOSED);
+  }
+  
+  // Display on LCD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(line1);
+  lcd.setCursor(0, 1);
+  lcd.print(line2);
+  
+  // LED
+  if (strcmp(led, "green") == 0) {
+    digitalWrite(LED_GREEN, HIGH);
+  } else if (strcmp(led, "red") == 0) {
+    digitalWrite(LED_RED, HIGH);
+  } else if (strcmp(led, "yellow") == 0) {
+    digitalWrite(LED_YELLOW, HIGH);
+  }
+  
+  // Buzzer
+  if (strcmp(buzzer, "success") == 0) {
+    // Success: 2 beeps
+    tone(BUZZER_PIN, 1000, 200);
+    delay(200);
+    tone(BUZZER_PIN, 1000, 200);
+    
+    // Open gate if allowed
+    if (openGate && entry) {
+      delay(500); // Wait for buzzer to finish
+      openGateWithServo(servoAngle, gateDelay);
+    }
+  } else if (strcmp(buzzer, "error") == 0) {
+    // Error: 3 long beeps - gate stays closed
+    for (int i = 0; i < 3; i++) {
+      tone(BUZZER_PIN, 500, 500);
+      delay(600);
+    }
+  } else if (strcmp(buzzer, "warning") == 0) {
+    // Warning: 1 long beep - gate stays closed
+    tone(BUZZER_PIN, 750, 800);
+  }
+}
+
+void openGateWithServo(int angle, int delaySeconds) {
+  // Open gate
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Gate Opening...");
+  
+  // Gradually open gate
+  for (int pos = GATE_CLOSED; pos <= angle; pos += 5) {
+    gateServo.write(pos);
+    delay(20);
+  }
+  
+  gateServo.write(angle);
+  
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Gate OPEN");
+  lcd.setCursor(0, 1);
+  lcd.print("Please enter...");
+  
+  // Keep gate open for specified time
+  for (int i = delaySeconds; i > 0; i--) {
+    lcd.setCursor(14, 1);
+    lcd.print(i);
+    lcd.print("s");
+    delay(1000);
+  }
+  
+  // Close gate
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Closing gate...");
+  
+  // Gradually close gate
+  for (int pos = angle; pos >= GATE_CLOSED; pos -= 5) {
+    gateServo.write(pos);
+    delay(20);
+  }
+  
+  gateServo.write(GATE_CLOSED);
+}
+
+void showError(String message) {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("ERROR");
+  lcd.setCursor(0, 1);
+  lcd.print(message);
+  digitalWrite(LED_RED, HIGH);
+  for (int i = 0; i < 3; i++) {
+    tone(BUZZER_PIN, 300, 300);
+    delay(400);
+  }
+}
+
+void resetLEDs() {
+  digitalWrite(LED_GREEN, LOW);
+  digitalWrite(LED_RED, LOW);
+  digitalWrite(LED_YELLOW, LOW);
+}</code></pre>
+            
+            <div class="mt-3">
+                <button class="btn btn-primary" onclick="copyCode()">
+                    <i class="fas fa-copy me-2"></i>نسخ الكود
+                </button>
+                <a href="{% url 'users:arduino_dashboard' %}" class="btn btn-secondary ms-2">
+                    <i class="fas fa-sync me-2"></i>تحديث
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hardware Requirements -->
+    <div class="card card-gradient mb-4 animate-fade-in-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-tools text-primary me-2"></i>
+                متطلبات الجهاز
+            </h3>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-microchip text-primary me-3"></i>
+                    <div>
+                        <strong>ESP32</strong>
+                        <div class="text-muted small">لوحة التحكم الرئيسية</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-barcode text-primary me-3"></i>
+                    <div>
+                        <strong>USB Barcode Scanner</strong>
+                        <div class="text-muted small">قارئ باركود يعمل كـ HID Keyboard</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-tv text-primary me-3"></i>
+                    <div>
+                        <strong>LCD 16x2 I2C</strong>
+                        <div class="text-muted small">لعرض النتائج</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-volume-up text-primary me-3"></i>
+                    <div>
+                        <strong>Buzzer</strong>
+                        <div class="text-muted small">للإشارات الصوتية</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-lightbulb text-primary me-3"></i>
+                    <div>
+                        <strong>LEDs (Red, Green, Yellow)</strong>
+                        <div class="text-muted small">للإشارات البصرية</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-cog text-primary me-3"></i>
+                    <div>
+                        <strong>Servo Motor (SG90/MG995)</strong>
+                        <div class="text-muted small">لتحريك البوابة الإلكترونية</div>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="fas fa-wifi text-primary me-3"></i>
+                    <div>
+                        <strong>WiFi Connection</strong>
+                        <div class="text-muted small">للاتصال بالسيرفر</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Wiring Diagram -->
+    <div class="card card-gradient mb-4 animate-fade-in-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-project-diagram text-primary me-2"></i>
+                مخطط التوصيل
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>المكون</th>
+                            <th>المنفذ/الدبوس</th>
+                            <th>ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LCD I2C</td>
+                            <td>SDA -> GPIO21, SCL -> GPIO22</td>
+                            <td>5V, GND</td>
+                        </tr>
+                        <tr>
+                            <td>Barcode Scanner</td>
+                            <td>USB -> Serial1 (RX: GPIO3, TX: GPIO1)</td>
+                            <td>يعمل كـ HID Keyboard</td>
+                        </tr>
+                        <tr>
+                            <td>Buzzer</td>
+                            <td>GPIO18</td>
+                            <td>مع PWM</td>
+                        </tr>
+                        <tr>
+                            <td>LED Green</td>
+                            <td>GPIO19</td>
+                            <td>220Ω resistor</td>
+                        </tr>
+                        <tr>
+                            <td>LED Red</td>
+                            <td>GPIO21</td>
+                            <td>220Ω resistor</td>
+                        </tr>
+                        <tr>
+                            <td>LED Yellow</td>
+                            <td>GPIO22</td>
+                            <td>220Ω resistor</td>
+                        </tr>
+                        <tr>
+                            <td>Servo Motor</td>
+                            <td>GPIO23 (PWM)</td>
+                            <td>External 5V power recommended</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyCode() {
+    const code = document.querySelector('pre code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        showToast('تم نسخ الكود بنجاح!', 'success');
+    }).catch(() => {
+        showToast('فشل نسخ الكود', 'error');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.sports-hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    padding: 48px 20px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+}
+.sports-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.sports-hero p { opacity: .85; max-width: 640px; margin: 0 auto; }
+.sports-stats {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 24px;
+}
+.sports-stat {
+    background: rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: 14px 28px;
+    min-width: 130px;
+}
+.sports-stat .num { font-size: 1.6rem; font-weight: 700; }
+.sports-stat .lbl { font-size: .85rem; opacity: .8; }
+.sports-filters {
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+    margin-bottom: 28px; flex-wrap: wrap;
+}
+.sports-filters select, .sports-filters input {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd;
+}
+.sports-section { margin-bottom: 40px; }
+.sports-section h2 {
+    font-size: 1.4rem; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+}
+.sports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+.sports-card {
+    background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+}
+.sports-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.sports-card h3 { font-size: 1.05rem; margin: 0; }
+.sports-badge {
+    display: inline-block; font-size: .75rem; padding: 3px 10px;
+    border-radius: 20px; background: #eef2ff; color: #3730a3;
+}
+.sports-rating { color: #f59e0b; font-weight: 700; }
+.sports-meta { font-size: .85rem; color: #666; display: flex; flex-direction: column; gap: 4px; }
+.sports-card .foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.sports-card .foot a, .sports-card .foot span {
+    font-size: .82rem; padding: 6px 12px; border-radius: 8px;
+    background: #f1f5f9; color: #334155; text-decoration: none;
+}
+.sports-card .foot a:hover { background: #e2e8f0; }
+.sports-empty {
+    text-align: center; color: #888; padding: 40px 0; font-size: 1rem;
+}
+@media (max-width: 640px) {
+    .sports-hero h1 { font-size: 1.5rem; }
+    .sports-grid { grid-template-columns: 1fr !important; }
+    .sports-filters { gap: 8px; }
+    .sports-filters select { min-width: 0; flex: 1 1 100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sports-hero">
+    <h1>🏋️ اكتشف أفضل النوادي الرياضية والمدربين</h1>
+    <p>دليل شامل للنوادي الرياضية ومقدمي خدمات التدريب الشخصي في منطقتك — مرتّب حسب تقييم المستخدمين.</p>
+    <div class="sports-stats">
+        <div class="sports-stat"><div class="num">{{ gyms|length }}</div><div class="lbl">نادي رياضي</div></div>
+        <div class="sports-stat"><div class="num">{{ providers|length }}</div><div class="lbl">خدمة تدريبية</div></div>
+        <div class="sports-stat"><div class="num">{{ trainers|length }}</div><div class="lbl">مدرب لياقة</div></div>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 0 16px;">
+    <form method="get" class="sports-filters">
+        <select name="city" onchange="this.form.submit()">
+            <option value="">كل المدن</option>
+            {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+        </select>
+        <a href="{% url 'interactive_map' %}" class="btn btn-primary" style="text-decoration:none;">🗺️ عرض على الخريطة</a>
+        <button type="button" id="near-me-btn" class="btn btn-primary" style="border:none;cursor:pointer;">📍 الأقرب إليّ</button>
+    </form>
+
+    <!-- النوادي الرياضية -->
+    <div class="sports-section">
+        <h2>🏋️ النوادي الرياضية</h2>
+        {% if gyms %}
+        <div class="sports-grid">
+            {% for g in gyms %}
+            <div class="sports-card" {% if g.latitude and g.longitude %}data-lat="{{ g.latitude }}" data-lng="{{ g.longitude }}"{% endif %}>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ g.name }}</h3>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        {% if g.rating %}<span class="sports-rating">⭐ {{ g.rating }}</span>{% endif %}
+                        <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                    </span>
+                </div>
+                <span class="sports-badge">نادي رياضي</span>
+                <div class="sports-meta">
+                    {% if g.district or g.city %}<span>📍 {{ g.district }}{% if g.district and g.city %} - {% endif %}{{ g.city }}</span>{% endif %}
+                    {% if g.address %}<span>{{ g.address }}</span>{% endif %}
+                    {% if g.phone %}<span>📞 {{ g.phone }}</span>{% endif %}
+                </div>
+                <div class="foot">
+                    {% if g.latitude and g.longitude %}
+                    <a href="{% url 'interactive_map' %}">📍 على الخريطة</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="sports-empty">لا توجد نوادٍ رياضية مسجلة بعد.</p>
+        {% endif %}
+    </div>
+
+    <!-- خدمات التدريب -->
+    <div class="sports-section">
+        <h2>🎯 خدمات تدريبية</h2>
+        {% if providers %}
+        <div class="sports-grid">
+            {% for p in providers %}
+            <div class="sports-card" {% if p.latitude and p.longitude %}data-lat="{{ p.latitude }}" data-lng="{{ p.longitude }}"{% endif %}>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ p.name }}</h3>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        {% if p.rating %}<span class="sports-rating">⭐ {{ p.rating }}</span>{% endif %}
+                        <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                    </span>
+                </div>
+                <span class="sports-badge">{{ p.category.name_ar|default:'خدمة تدريبية' }}</span>
+                <div class="sports-meta">
+                    {% if p.years_of_experience %}<span>💼 {{ p.years_of_experience }} سنة خبرة</span>{% endif %}
+                    {% if p.city or p.governorate %}<span>📍 {{ p.city }}{% if p.city and p.governorate %} - {% endif %}{{ p.governorate }}</span>{% endif %}
+                    {% if p.phone %}<span>📞 {{ p.phone }}</span>{% endif %}
+                    {% if p.reviews_count %}<span>📝 {{ p.reviews_count }} تقييم</span>{% endif %}
+                </div>
+                <div class="foot">
+                    {% if p.slug %}<a href="{% url 'service_provider_detail' slug=p.slug %}">عرض الصفحة</a>{% endif %}
+                    {% if p.latitude and p.longitude %}<a href="{% url 'interactive_map' %}">📍 على الخريطة</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="sports-empty">لا توجد خدمات تدريبية معتمدة بعد.</p>
+        {% endif %}
+    </div>
+
+    <!-- مدربو اللياقة -->
+    <div class="sports-section">
+        <h2>💪 مدربو اللياقة</h2>
+        {% if trainers %}
+        <div class="sports-grid">
+            {% for t in trainers %}
+            <div class="sports-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ t.user.full_name|default:t.user.username }}</h3>
+                    {% if t.rating %}<span class="sports-rating">⭐ {{ t.rating }}</span>{% endif %}
+                </div>
+                <span class="sports-badge">{{ t.specialty|default:'مدرب لياقة' }}</span>
+                <div class="sports-meta">
+                    {% if t.experience_years %}<span>💼 {{ t.experience_years }} سنة خبرة</span>{% endif %}
+                    {% if t.hourly_rate %}<span>💰 {{ t.hourly_rate }} / حصة</span>{% endif %}
+                    {% if t.total_reviews %}<span>📝 {{ t.total_reviews }} تقييم</span>{% endif %}
+                    {% if t.max_trainees %}<span>👥 يقبل حتى {{ t.max_trainees }} متدرب</span>{% endif %}
+                </div>
+                {% if t.bio %}<p style="font-size:.85rem;color:#555;margin:0;">{{ t.bio|truncatewords:20 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="sports-empty">لا يوجد مدربون متاحون حالياً.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+    function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) { alert('المتصفح لا يدعم تحديد الموقع'); return; }
+        btn.disabled = true;
+        btn.textContent = '⏳ جارٍ تحديد موقعك...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var myLat = pos.coords.latitude, myLng = pos.coords.longitude;
+            document.querySelectorAll('.sports-grid').forEach(function (grid) {
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('.sports-card'));
+                var located = [], unlocated = [];
+                cards.forEach(function (card) {
+                    var lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+                    var badge = card.querySelector('.store-distance');
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        var d = distKm(myLat, myLng, lat, lng);
+                        card.dataset.distance = d;
+                        if (badge) {
+                            badge.hidden = false;
+                            badge.textContent = '📍 ' + (d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم');
+                        }
+                        located.push(card);
+                    } else {
+                        if (badge) badge.hidden = true;
+                        unlocated.push(card);
+                    }
+                });
+                located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+                located.concat(unlocated).forEach(function (c) { grid.appendChild(c); });
+            });
+            btn.textContent = '✅ تم الترتيب حسب الأقرب';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك — تأكد من السماح بالوصول للموقع');
+            btn.disabled = false;
+            btn.textContent = '📍 الأقرب إليّ';
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

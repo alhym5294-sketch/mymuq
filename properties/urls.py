@@ -18,7 +18,9 @@ from . import contract_api_views
 from . import hotel_travel_views
 from . import crm_api
 from . import office_inbox
+from . import guest_chat
 from . import appointment_reminders
+from . import referrals
 from . import listing_moderation
 try:
     from . import api_views_enterprise as api_enterprise
@@ -60,6 +62,11 @@ urlpatterns = [
     path('jobs/overview/', views.jobs_view, name='jobs'),
     path('jobs/post/', views.job_create, name='job_post'),
     path('jobs/post-redirect/', RedirectView.as_view(url='/jobs/post/', permanent=False)),
+    path('jobs/create/', views.job_create, name='job_create'),
+    path('jobs/my/', views.my_jobs, name='my_jobs'),
+    path('jobs/<int:pk>/edit/', views.job_edit, name='job_edit'),
+    path('jobs/<int:pk>/delete/', views.job_delete, name='job_delete'),
+    path('jobs/<int:pk>/', views.job_detail, name='job_detail'),
     path('jobs/<str:slug>/apply/', views.job_apply_view, name='job_apply'),
     path('jobs/<str:slug>/', views.job_detail_view, name='job_detail_slug'),
     # Channel pages
@@ -70,6 +77,8 @@ urlpatterns = [
     path('channel/broker/<int:channel_id>/', views.broker_channel_detail, name='broker_channel_detail_legacy'),  # Disabled - function not found
     # Broker Channels
     path('broker-channels/', views.channels_list_view, name='channels_list'),
+    path('broker-channel/review/', broker_views.channel_review, name='channel_review'),
+    path('broker-channel/management/', broker_views.channel_management, name='channel_management'),
     path('broker-channel/<slug:slug>/', views.channel_detail_view, name='channel_detail_legacy'),
     path('broker-channel/<int:channel_id>/follow/', views.follow_channel_view, name='follow_channel_legacy'),
     path('broker-channel/<int:channel_id>/save/', views.save_channel_view, name='save_channel'),
@@ -77,12 +86,12 @@ urlpatterns = [
     path('broker-channel/<int:channel_id>/detail/', broker_views.channel_detail, name='broker_channel_detail'),
     path('broker-channel/<int:channel_id>/save-new/', broker_views.channel_save, name='channel_save'),
     path('broker-channel/<int:channel_id>/share/', broker_views.channel_share, name='channel_share'),
-    path('broker-channel/review/', broker_views.channel_review, name='channel_review'),
     path('broker-channel/review/<int:review_id>/helpful/', broker_views.channel_review_helpful, name='channel_review_helpful'),
     path('broker-channel/review/<int:review_id>/reply/', broker_views.channel_review_reply, name='channel_review_reply'),
     path('channels/search/', broker_views.channel_search, name='channel_search'),
     path('brokers/search/', broker_views.public_broker_search, name='public_broker_search'),
-    path('broker-channel/management/', broker_views.channel_management, name='channel_management'),
+    path('offices/search/', broker_views.office_search_view, name='office_search'),
+    path('offices/<int:office_id>/', broker_views.office_detail_view, name='office_detail'),
     path('explore/like/<int:property_id>/', views.like_property, name='like_property'),  # Disabled - function not found
     path('explore/save/<int:property_id>/', views.save_property, name='save_property'),  # Disabled - function not found
     path('explore/comment/<int:property_id>/', views.add_comment, name='add_comment'),  # Disabled - function not found
@@ -101,7 +110,8 @@ urlpatterns = [
     path('broker/standalone-settings/', views.broker_standalone_settings, name='broker_standalone_settings'),  # Disabled - function not found
     path('broker/auctions/', views.broker_auctions, name='broker_auctions'),
     path('d/<slug:slug>/', views.broker_standalone_page, name='broker_standalone_page'),  # Disabled - function not found
-    path('login/', views.login_view, name='login'),  # Disabled - function not found
+    path('login/', views.dalal_login_view, name='login'),  # صفحة تسجيل الدخول الجديدة لمنصة دلال
+    path('login-legacy/', views.login_view, name='login_legacy'),  # Disabled - function not found
     path('register/', views.register_view, name='register'),  # Disabled - function not found
     path('logout/', views.logout_view, name='logout'),  # Disabled - function not found
     path('verify-email/', views.verify_email, name='verify_email'),  # Disabled - function not found
@@ -402,14 +412,14 @@ urlpatterns = [
     path('hotels/old/<int:hotel_id>/delete/', views.hotel_delete, name='hotel_delete'),  # Disabled - function not found
     path('resorts/', views.resorts_list, name='resorts_list'),  # Disabled - function not found
     path('resorts/create/', views.resort_create, name='resort_create'),
+    path('resorts/my-resorts/', views.resort_my_resorts, name='resort_my_resorts'),
+    path('resorts/my-bookings/', views.resort_my_bookings, name='resort_my_bookings'),
     path('resorts/<slug:slug>/', views.resort_detail, name='resort_detail'),
     path('resorts/<slug:slug>/update/', views.resort_update, name='resort_update'),
     path('resorts/<slug:slug>/delete/', views.resort_delete, name='resort_delete'),
     path('resorts/<slug:slug>/booking/', views.resort_booking, name='resort_booking'),
     path('resorts/<slug:slug>/review/', views.resort_review, name='resort_review'),
     path('resorts/<slug:slug>/like/', views.resort_like, name='resort_like'),
-    path('resorts/my-resorts/', views.resort_my_resorts, name='resort_my_resorts'),
-    path('resorts/my-bookings/', views.resort_my_bookings, name='resort_my_bookings'),
     
     # New category views
     path('category/inside-iraq/', views.properties_inside_iraq_view, name='category_inside_iraq'),
@@ -469,11 +479,6 @@ urlpatterns = [
     
     # Jobs / Employment (comprehensive list)
     # Put specific patterns before catch-all to avoid conflicts
-    path('jobs/create/', views.job_create, name='job_create'),
-    path('jobs/my/', views.my_jobs, name='my_jobs'),
-    path('jobs/<int:pk>/edit/', views.job_edit, name='job_edit'),
-    path('jobs/<int:pk>/delete/', views.job_delete, name='job_delete'),
-    path('jobs/<int:pk>/', views.job_detail, name='job_detail'),
     path('jobs/', views.jobs_list, name='jobs_list'),
     path('report/', views.submit_report, name='submit_report'),
     path('dashboard/reports/', views.report_list, name='report_list'),
@@ -709,6 +714,16 @@ urlpatterns = [
     path('api/office/tasks/<int:task_id>/', office_inbox.office_task_detail_api, name='office_task_detail'),
     path('api/office/tasks/<int:task_id>/assign/', office_inbox.office_task_assign_api, name='office_task_assign'),
     path('api/office/tasks/<int:task_id>/status/', office_inbox.office_task_status_api, name='office_task_status'),
+    # Guest chat: تواصل الزائر مع الدلال بدون تسجيل + رمز QR للعقار
+    path('property/<str:slug>/guest-chat/', guest_chat.guest_chat_start, name='guest_chat_start'),
+    path('property/<str:slug>/qr.png', guest_chat.property_qr, name='property_qr'),
+    path('g/<uuid:token>/', guest_chat.guest_chat_page, name='guest_chat_page'),
+    path('g/<uuid:token>/send/', guest_chat.guest_chat_send, name='guest_chat_send'),
+    path('g/<uuid:token>/messages/', guest_chat.guest_chat_messages, name='guest_chat_messages'),
+    path('g/<uuid:token>/close/', guest_chat.guest_chat_close, name='guest_chat_close'),
+    # Referral program UI: share link + dashboard (API under /api/referrals/)
+    path('r/<str:code>/', referrals.referral_landing, name='referral_landing'),
+    path('dashboard/referrals/', referrals.referrals_page, name='referrals_dashboard'),
     path('api/automation/management/', views.automation_management, name='automation_management'),
     path('api/integrations/management/', views.integrations_management, name='integrations_management'),
     path('api/performance/reports/', views.performance_reports, name='performance_reports'),

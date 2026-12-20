@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+إعلاناتي ونشاطاتي - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        margin: 5px;
+        background: #e8e8e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+    }
+    .btn:hover {
+        background: #d8d8d8;
+    }
+    .btn-success {
+        background: #6e6e6e;
+    }
+    .btn-success:hover {
+        background: #218838;
+    }
+    .btn-info {
+        background: #6e6e6e;
+    }
+    .btn-info:hover {
+        background: #138496;
+    }
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .stat-card i {
+        font-size: 2rem;
+        color: #e8e8e8;
+        margin-bottom: 10px;
+    }
+    .stat-card h3 {
+        margin: 0;
+        color: #333;
+    }
+    .stat-card p {
+        color: #666;
+        margin: 5px 0 0 0;
+        font-size: 0.9rem;
+    }
+    .announcement-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    .announcement-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    .announcement-card:hover {
+        transform: translateY(-5px);
+    }
+    .announcement-image {
+        width: 100%;
+        height: 180px;
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+    .announcement-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .announcement-content {
+        padding: 20px;
+    }
+    .announcement-content h3 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 1.1rem;
+    }
+    .announcement-content p {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin: 0 0 15px 0;
+    }
+    .badge {
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        display: inline-block;
+    }
+    .badge-announcement { background: #6e6e6e; color: white; }
+    .badge-activity { background: #6e6e6e; color: white; }
+    .badge-event { background: #6e6e6e; color: white; }
+    .badge-offer { background: #6e6e6e; color: white; }
+    .badge-active { background: #6e6e6e; color: white; }
+    .badge-inactive { background: #6c757d; color: white; }
+    .announcement-actions {
+        display: flex;
+        gap: 5px;
+        margin-top: 15px;
+    }
+    .announcement-actions .btn {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        margin: 0;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 0;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    .modal-header {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+        padding: 20px;
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.3rem;
+    }
+    .modal-body {
+        padding: 20px;
+    }
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #eee;
+        text-align: center;
+    }
+    .close-btn {
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close-btn:hover {
+        color: #ddd;
+    }
+    .preview-image {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .preview-content {
+        line-height: 1.8;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-bullhorn"></i> إعلاناتي ونشاطاتي</h1>
+        <p>إدارة الإعلانات والأنشطة والعروض</p>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <a href="{% url 'coaches:add_announcement' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> إضافة جديد
+        </a>
+        <a href="{% url 'coaches:dashboard' %}" class="btn">
+            <i class="fas fa-arrow-right"></i> العودة
+        </a>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <i class="fas fa-bullhorn"></i>
+            <h3>{{ total_count }}</h3>
+            <p>الإجمالي</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-check-circle"></i>
+            <h3>{{ active_count }}</h3>
+            <p>نشطة</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-pause-circle"></i>
+            <h3>{{ inactive_count }}</h3>
+            <p>معطلة</p>
+        </div>
+    </div>
+
+    {% if announcements %}
+    <div class="announcement-grid">
+        {% for announcement in announcements %}
+        <div class="announcement-card">
+            <div class="announcement-image">
+                {% if announcement.image %}
+                    <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}">
+                {% else %}
+                    <i class="fas fa-bullhorn"></i>
+                {% endif %}
+            </div>
+            <div class="announcement-content">
+                <div style="margin-bottom: 10px;">
+                    {% if announcement.announcement_type == 'announcement' %}
+                        <span class="badge badge-announcement">إعلان</span>
+                    {% elif announcement.announcement_type == 'activity' %}
+                        <span class="badge badge-activity">نشاط</span>
+                    {% elif announcement.announcement_type == 'event' %}
+                        <span class="badge badge-event">حدث</span>
+                    {% else %}
+                        <span class="badge badge-offer">عرض</span>
+                    {% endif %}
+                    
+                    {% if announcement.is_active %}
+                        <span class="badge badge-active">نشط</span>
+                    {% else %}
+                        <span class="badge badge-inactive">معطل</span>
+                    {% endif %}
+                </div>
+                <h3>{{ announcement.title }}</h3>
+                <p>{{ announcement.content|truncatewords:15 }}</p>
+                <small style="color: #999;">
+                    <i class="fas fa-calendar"></i> {{ announcement.created_at|date:"Y-m-d" }}
+                </small>
+                
+                <div class="announcement-actions">
+                    <button class="btn btn-info" onclick="openModal({{ announcement.id }})">
+                        <i class="fas fa-eye"></i> معاينة
+                    </button>
+                    <a href="{% url 'coaches:edit_announcement' announcement.id %}" class="btn" style="background: #c8c8c8; color: #333;">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="post" action="{% url 'coaches:toggle_announcement_status' announcement.id %}" style="display: inline;" onsubmit="return confirm('تغيير الحالة؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn" style="background: {% if announcement.is_active %}#606060{% else %}#e8e8e8{% endif %}; color: {% if announcement.is_active %}#fff{% else %}#111{% endif %};">
+                            <i class="fas fa-{% if announcement.is_active %}pause{% else %}play{% endif %}"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <h3>لا توجد إعلانات</h3>
+        <p>ابدأ بإضافة إعلان أو نشاط جديد</p>
+        <a href="{% url 'coaches:add_announcement' %}" class="btn btn-success" style="margin-top: 15px;">
+            <i class="fas fa-plus"></i> إضافة إعلان
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Preview Modal -->
+<div id="previewModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-eye"></i> معاينة الإعلان</h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be loaded dynamically -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeModal()">
+                <i class="fas fa-times"></i> إغلاق
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(announcementId) {
+        // For now, show a simple preview
+        // In production, you would fetch the data via AJAX
+        document.getElementById('previewModal').style.display = 'block';
+        document.getElementById('modalBody').innerHTML = '<p style="text-align: center; color: #666;">جاري التحميل...</p>';
+        
+        // Fetch announcement details
+        fetch(`/coaches/announcements/${announcementId}/preview/`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalBody').innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById('modalBody').innerHTML = '<p style="text-align: center; color: red;">حدث خطأ في التحميل</p>';
+            });
+    }
+    
+    function closeModal() {
+        document.getElementById('previewModal').style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        var modal = document.getElementById('previewModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

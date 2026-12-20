@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📄 صفحات الهبوط</h1>
+        <p class="subtitle">عرض وإدارة صفحات الهبوط</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ pages.count }}</div>
+                <div class="stat-label">إجمالي الصفحات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الصفحة</th>
+                    <th>النادي</th>
+                    <th>العنوان</th>
+                    <th>الحالة</th>
+                    <th>المشاهدات</th>
+                    <th>التحويلات</th>
+                    <th>معدل التحويل %</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for page in pages %}
+                <tr>
+                    <td>{{ page.name }}</td>
+                    <td>{{ page.gym.get_full_name|default:page.gym.username }}</td>
+                    <td>{{ page.title }}</td>
+                    <td>
+                        <span class="badge {% if page.status == 'published' %}badge-success{% else %}badge-secondary{% endif %}">
+                            {{ page.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ page.views }}</td>
+                    <td>{{ page.conversions }}</td>
+                    <td>{{ page.conversion_rate }}%</td>
+                    <td>{{ page.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد صفحات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+حالة طلب التحويل - IRAQ GYM
+{% endblock %}
+
+{% block content %}
+<div class="request-status-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1><i class="fas fa-clipboard-check"></i> حالة طلب التحويل</h1>
+            <p>تتبع حالة طلبك للتحويل إلى مدرب</p>
+        </div>
+    </div>
+
+    <!-- Requests List -->
+    <div class="requests-container">
+        {% if requests %}
+            <div class="requests-list">
+                {% for request_item in requests %}
+                <div class="request-card">
+                    <div class="request-header">
+                        <div class="request-info">
+                            <div class="request-id">
+                                <span class="label">رقم الطلب:</span>
+                                <span class="value">#{{ request_item.id }}</span>
+                            </div>
+                            <div class="request-date">
+                                <span class="label">تاريخ التقديم:</span>
+                                <span class="value">{{ request_item.created_at|date:"Y/m/d H:i" }}</span>
+                            </div>
+                        </div>
+                        <div class="request-status">
+                            {% if request_item.status == 'pending' %}
+                                <span class="status-badge pending">
+                                    <i class="fas fa-clock"></i>
+                                    قيد المراجعة
+                                </span>
+                            {% elif request_item.status == 'approved' %}
+                                <span class="status-badge approved">
+                                    <i class="fas fa-check-circle"></i>
+                                    موافق عليه
+                                </span>
+                            {% elif request_item.status == 'rejected' %}
+                                <span class="status-badge rejected">
+                                    <i class="fas fa-times-circle"></i>
+                                    مرفوض
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="request-content">
+                        <div class="request-details">
+                            <div class="detail-item">
+                                <i class="fas fa-user-tie"></i>
+                                <div class="detail-content">
+                                    <h4>التخصص</h4>
+                                    <p>{{ request_item.specialization }}</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <div class="detail-content">
+                                    <h4>سنوات الخبرة</h4>
+                                    <p>{{ request_item.experience_years }} سنة</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-phone"></i>
+                                <div class="detail-content">
+                                    <h4>رقم الهاتف</h4>
+                                    <p>{{ request_item.phone }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if request_item.status == 'rejected' and request_item.rejection_reason %}
+                        <div class="rejection-reason">
+                            <h4><i class="fas fa-exclamation-triangle"></i> سبب الرفض</h4>
+                            <p>{{ request_item.rejection_reason }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if request_item.status == 'approved' %}
+                        <div class="approval-message">
+                            <h4><i class="fas fa-check-circle"></i> مبروك!</h4>
+                            <p>تم الموافقة على طلبك. يمكنك الآن البدء كمدرب في النظام.</p>
+                            <a href="{% url 'users:trainer_dashboard' %}" class="dashboard-btn">
+                                <i class="fas fa-tachometer-alt"></i>
+                                لوحة تحكم المدرب
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="request-actions">
+                        <a href="{% url 'users:trainer_request_detail' request_item.id %}" class="action-btn primary">
+                            <i class="fas fa-eye"></i>
+                            عرض التفاصيل
+                        </a>
+                        {% if request_item.status == 'pending' %}
+                        <a href="{% url 'users:cancel_trainer_request' request_item.id %}" class="action-btn danger">
+                            <i class="fas fa-times"></i>
+                            إلغاء الطلب
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-requests">
+                <div class="no-requests-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>لا توجد طلبات</h3>
+                <p>لم تقم بتقديم أي طلب للتحويل إلى مدرب بعد</p>
+                <a href="{% url 'users:become_trainer' %}" class="submit-btn">
+                    <i class="fas fa-plus"></i>
+                    تقديم طلب جديد
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Help Section -->
+    <div class="help-section">
+        <div class="help-card">
+            <h3><i class="fas fa-question-circle"></i> تحتاج مساعدة؟</h3>
+            <p>إذا كان لديك أي استفسارات بخصوص طلبك، يمكنك التواصل معنا</p>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>support@iraqgym.com</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>07xxxxxxxxx</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.request-status-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Cairo', sans-serif;
+}
+
+.page-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 20px;
+    padding: 50px 40px;
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.header-content h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.header-content p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.requests-container {
+    margin-bottom: 40px;
+}
+
+.requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.request-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.request-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.request-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.request-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.request-id,
+.request-date {
+    display: flex;
+    gap: 10px;
+}
+
+.label {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.value {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.status-badge.pending {
+    background: rgba(241, 196, 15, 0.2);
+    color: #f39c12;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.status-badge.approved {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+    border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.status-badge.rejected {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.request-content {
+    margin-bottom: 25px;
+}
+
+.request-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.detail-item i {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.detail-content h4 {
+    color: var(--text-main);
+    font-size: 1rem;
+    margin-bottom: 5px;
+}
+
+.detail-content p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.rejection-reason {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.rejection-reason h4 {
+    color: #e74c3c;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rejection-reason p {
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.approval-message {
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1));
+    border: 1px solid rgba(39, 174, 96, 0.3);
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+}
+
+.approval-message h4 {
+    color: #27ae60;
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.approval-message p {
+    color: var(--text-main);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.dashboard-btn {
+    background: var(--primary-gradient);
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.dashboard-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+}
+
+.request-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+}
+
+.action-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+    background: rgba(52, 152, 219, 0.1);
+    color: #3498db;
+    border: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.action-btn.primary:hover {
+    background: rgba(52, 152, 219, 0.2);
+    transform: translateY(-2px);
+}
+
+.action-btn.danger {
+    background: rgba(231, 76, 60, 0.1);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.action-btn.danger:hover {
+    background: rgba(231, 76, 60, 0.2);
+    transform: translateY(-2px);
+}
+
+.no-requests {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+}
+
+.no-requests-icon {
+    width: 100px;
+    height: 100px;
+    background: rgba(52, 152, 219, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 3rem;
+    color: #3498db;
+}
+
+.no-requests h3 {
+    color: var(--text-main);
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.no-requests p {
+    color: var(--text-muted);
+    margin-bottom: 30px;
+}
+
+.submit-btn {
+    background: var(--primary-gradient);
+    color: white;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+}
+
+.help-section {
+    margin-top: 40px;
+}
+
+.help-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+}
+
+.help-card h3 {
+    color: var(--text-main);
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.help-card p {
+    color: var(--text-muted);
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.contact-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.contact-item i {
+    color: var(--primary-color);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-header {
+        padding: 40px 20px;
+    }
+    
+    .header-content h1 {
+        font-size: 2rem;
+    }
+    
+    .request-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .request-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .request-actions {
+        flex-direction: column;
+    }
+    
+    .action-btn {
+        justify-content: center;
+    }
+    
+    .contact-info {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .no-requests {
+        padding: 40px 20px;
+    }
+}
+</style>
+{% endblock %}

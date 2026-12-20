@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+الرسائل المرسلة - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .messaging-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(22, 33, 62, 0.98), rgba(30, 41, 59, 0.98));
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    .page-header h1 {
+        color: #e8e8e8;
+        font-size: 2rem;
+        margin: 0;
+    }
+    
+    .message-actions {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-message {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-compose {
+        background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
+        color: white;
+    }
+    
+    .btn-compose:hover {
+        background: linear-gradient(135deg, #d8d8d8, #e8e8e8);
+        transform: translateY(-2px);
+    }
+    
+    .btn-inbox {
+        background: rgba(255, 255, 255, 0.2);
+        color: #e8e8e8;
+        border: 1px solid #e8e8e8;
+    }
+    
+    .btn-inbox:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-threads {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+        border: 1px solid #3498db;
+    }
+    
+    .btn-threads:hover {
+        background: rgba(52, 152, 219, 0.3);
+    }
+    
+    .message-list {
+        background: rgba(22, 33, 62, 0.98);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    .message-item {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .message-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .message-receiver {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .receiver-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+    
+    .receiver-info h4 {
+        color: #3498db;
+        margin: 0;
+        font-size: 1.1rem;
+    }
+    
+    .receiver-info p {
+        color: #ccc;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    
+    .message-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ccc;
+        font-size: 0.9rem;
+    }
+    
+    .message-subject {
+        color: #fff;
+        font-size: 1.1rem;
+        margin: 10px 0;
+        font-weight: 600;
+    }
+    
+    .message-preview {
+        color: #ccc;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        max-height: 2.8rem;
+        overflow: hidden;
+    }
+    
+    .message-actions-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .btn-action {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-view {
+        background: rgba(255, 255, 255, 0.2);
+        color: #e8e8e8;
+    }
+    
+    .btn-view:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-delete {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+    
+    .btn-delete:hover {
+        background: rgba(231, 76, 60, 0.3);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #ccc;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #e8e8e8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        color: #fff;
+        margin-bottom: 15px;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 30px;
+    }
+    
+    .pagination a, .pagination span {
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .pagination a {
+        background: rgba(255, 255, 255, 0.2);
+        color: #e8e8e8;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .pagination a:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .pagination .current {
+        background: #e8e8e8;
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .messaging-container {
+            padding: 20px;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .message-actions {
+            flex-direction: column;
+        }
+        
+        .btn-message {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .message-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .message-meta {
+            align-self: flex-end;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messaging-container">
+    <div class="page-header">
+        <h1><i class="fas fa-paper-plane"></i> الرسائل المرسلة</h1>
+    </div>
+
+    <div class="message-actions">
+        <a href="{% url 'coaches:inbox' %}" class="btn-message btn-inbox">
+            <i class="fas fa-inbox"></i> صندوق الوارد
+        </a>
+        <a href="{% url 'coaches:compose_message' %}" class="btn-message btn-compose">
+            <i class="fas fa-plus"></i> رسالة جديدة
+        </a>
+        <a href="{% url 'coaches:message_threads' %}" class="btn-message btn-threads">
+            <i class="fas fa-comments"></i> المحادثات
+        </a>
+        <a href="{% url 'coaches:search_messages' %}" class="btn-message btn-threads">
+            <i class="fas fa-search"></i> بحث في الرسائل
+        </a>
+    </div>
+
+    <div class="message-list">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="message-item" onclick="viewMessage({{ message.id }})">
+                <div class="message-header">
+                    <div class="message-receiver">
+                        <div class="receiver-avatar">
+                            {{ message.receiver.username|first|upper }}
+                        </div>
+                        <div class="receiver-info">
+                            <h4>{{ message.receiver.username }}</h4>
+                            <p>{{ message.receiver.email }}</p>
+                        </div>
+                    </div>
+                    <div class="message-meta">
+                        <span><i class="fas fa-clock"></i> {{ message.created_at|date:"H:i" }}</span>
+                        <span><i class="fas fa-calendar"></i> {{ message.created_at|date:"Y-m-d" }}</span>
+                    </div>
+                </div>
+                
+                <div class="message-subject">
+                    {{ message.subject }}
+                </div>
+                
+                <div class="message-preview">
+                    {{ message.content|truncatewords:20 }}
+                </div>
+                
+                <div class="message-actions-row">
+                    <button class="btn-action btn-view" onclick="event.stopPropagation(); viewMessage({{ message.id }})">
+                        <i class="fas fa-eye"></i> عرض
+                    </button>
+                    {% if message.attachment %}
+                        <button class="btn-action btn-view">
+                            <i class="fas fa-paperclip"></i> مرفق
+                        </button>
+                    {% endif %}
+                    <button class="btn-action btn-delete" onclick="event.stopPropagation(); deleteMessage({{ message.id }})">
+                        <i class="fas fa-trash"></i> حذف
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-paper-plane"></i>
+                <h3>لا توجد رسائل مرسلة</h3>
+                <p>لم ترسل أي رسائل بعد. ابدأ بإرسال رسالة إلى متدربيك!</p>
+                <a href="{% url 'coaches:compose_message' %}" class="btn-message btn-compose" style="margin-top: 20px;">
+                    <i class="fas fa-plus"></i> إرسال رسالة جديدة
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if messages.has_other_pages %}
+    <div class="pagination">
+        {% if messages.has_previous %}
+            <a href="?page={{ messages.previous_page_number }}">
+                <i class="fas fa-chevron-right"></i> السابق
+            </a>
+        {% endif %}
+        
+        <span class="current">
+            الصفحة {{ messages.number }} من {{ messages.paginator.num_pages }}
+        </span>
+        
+        {% if messages.has_next %}
+            <a href="?page={{ messages.next_page_number }}">
+                التالي <i class="fas fa-chevron-left"></i>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function viewMessage(messageId) {
+        window.location.href = `/coaches/messages/${messageId}/`;
+    }
+    
+    function deleteMessage(messageId) {
+        if (confirm('هل أنت متأكد من حذف هذه الرسالة؟')) {
+            fetch(`/coaches/messages/${messageId}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('تم حذف الرسالة بنجاح');
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                alert('حدث خطأ: ' + error.message);
+            });
+        }
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

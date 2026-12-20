@@ -1,0 +1,302 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.stores-hero {
+    background: linear-gradient(135deg, #e8590c 0%, #f76707 50%, #fd7e14 100%);
+    color: #fff;
+    padding: 48px 20px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+}
+.stores-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.stores-hero p { opacity: .9; max-width: 640px; margin: 0 auto; }
+.stores-stats {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 24px;
+}
+.stores-stat {
+    background: rgba(255,255,255,.15);
+    border-radius: 14px;
+    padding: 14px 28px;
+    min-width: 130px;
+}
+.stores-stat .num { font-size: 1.6rem; font-weight: 700; }
+.stores-stat .lbl { font-size: .85rem; opacity: .85; }
+.stores-filters {
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+    margin-bottom: 28px; flex-wrap: wrap;
+}
+.stores-filters select, .stores-filters input {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd;
+}
+.stores-section { margin-bottom: 40px; }
+.stores-section h2 {
+    font-size: 1.4rem; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+}
+.stores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+.stores-card {
+    background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+}
+.stores-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.stores-card h3 { font-size: 1.05rem; margin: 0; }
+.stores-badge {
+    display: inline-block; font-size: .75rem; padding: 3px 10px;
+    border-radius: 20px; background: #fff3e0; color: #e8590c;
+}
+.stores-rating { color: #f59e0b; font-weight: 700; }
+.stores-meta { font-size: .85rem; color: #666; display: flex; flex-direction: column; gap: 4px; }
+.stores-card .foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.stores-card .foot a, .stores-card .foot span {
+    font-size: .82rem; padding: 6px 12px; border-radius: 8px;
+    background: #f1f5f9; color: #334155; text-decoration: none;
+}
+.stores-card .foot a:hover { background: #e2e8f0; }
+.stores-empty {
+    text-align: center; color: #888; padding: 40px 0; font-size: 1rem;
+}
+.prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+.prod-card {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,.07);
+    display: flex; flex-direction: column;
+    transition: transform .2s;
+}
+.prod-card:hover { transform: translateY(-3px); }
+.prod-card img { width: 100%; height: 150px; object-fit: cover; background: #f1f5f9; }
+.prod-card .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.prod-card .name { font-weight: 700; font-size: .95rem; margin: 0; }
+.prod-card .store-name { font-size: .8rem; color: #e8590c; }
+.prod-card .price-row { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.prod-card .price { font-weight: 800; color: #e8590c; }
+.prod-card .old-price { font-size: .8rem; color: #999; text-decoration: line-through; }
+.prod-card .disc {
+    font-size: .7rem; background: #dc3545; color: #fff;
+    padding: 2px 8px; border-radius: 10px;
+}
+.prod-card .foot { padding: 0 14px 14px; }
+.prod-card .foot a {
+    display: block; text-align: center; font-size: .82rem; padding: 8px;
+    border-radius: 8px; background: #fff3e0; color: #e8590c;
+    text-decoration: none; font-weight: 700;
+}
+.prod-card .foot a:hover { background: #ffe0b2; }
+@media (max-width: 640px) {
+    .stores-hero h1 { font-size: 1.5rem; }
+    .stores-grid, .prod-grid { grid-template-columns: 1fr !important; }
+    .stores-filters { gap: 8px; }
+    .stores-filters select, .stores-filters input { min-width: 0; flex: 1 1 100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stores-hero">
+    <h1>🛍️ اكتشف أفضل المتاجر والمنتجات</h1>
+    <p>دليل شامل للمتاجر المعتمدة ومنتجاتها المميزة — تسوق من متاجر موثوقة في منطقتك.</p>
+    <div class="stores-stats">
+        <div class="stores-stat"><div class="num">{{ stats.total_stores }}</div><div class="lbl">متجر معتمد</div></div>
+        <div class="stores-stat"><div class="num">{{ stats.total_products }}</div><div class="lbl">منتج متاح</div></div>
+        <div class="stores-stat"><div class="num">{{ stats.cities }}</div><div class="lbl">مدينة</div></div>
+        <div class="stores-stat"><div class="num">🚚 {{ stats.delivery_stores }}</div><div class="lbl">توصيل</div></div>
+        <div class="stores-stat"><div class="num">⭐ {{ stats.avg_rating }}</div><div class="lbl">متوسط التقييم</div></div>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 0 16px;">
+    <form method="get" class="stores-filters">
+        <input type="text" name="q" value="{{ selected_q }}" placeholder="🔍 ابحث عن متجر أو منتج...">
+        <select name="category" onchange="this.form.submit()">
+            <option value="">كل التصنيفات</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if c.id|stringformat:'s' == selected_category %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="city" onchange="this.form.submit()">
+            <option value="">كل المدن</option>
+            {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <select name="store_type" onchange="this.form.submit()">
+            <option value="">كل أنواع المتاجر</option>
+            {% for val, label in store_types %}
+            <option value="{{ val }}" {% if val == selected_store_type %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>⭐ الأعلى تقييماً</option>
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>🆕 الأحدث</option>
+            <option value="products" {% if selected_sort == 'products' %}selected{% endif %}>🛍️ الأكثر منتجات</option>
+            <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>💰 السعر: من الأقل</option>
+            <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>💰 السعر: من الأعلى</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.9rem;">
+            <input type="checkbox" name="delivery" value="1" {% if selected_delivery %}checked{% endif %} onchange="this.form.submit()">
+            🚚 توصيل فقط
+        </label>
+        <a href="{% url 'interactive_map' %}" class="btn btn-primary" style="text-decoration:none;">🗺️ عرض على الخريطة</a>
+        <button type="button" id="near-me-btn" class="btn btn-primary" style="border:none;cursor:pointer;">📍 الأقرب إليّ</button>
+    </form>
+
+    <!-- منتجات مميزة -->
+    <div class="stores-section">
+        <h2>🔥 منتجات مميزة</h2>
+        {% if products %}
+        <div class="prod-grid">
+            {% for p in products %}
+            <div class="prod-card">
+                {% with img=p.images.all.0 %}
+                {% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}" loading="lazy">{% else %}<div style="height:150px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:2rem;">🛍️</div>{% endif %}
+                {% endwith %}
+                <div class="body">
+                    <span class="stores-badge">{{ p.category.name|default:'منتج' }}</span>
+                    <p class="name">{{ p.name }}</p>
+                    <span class="store-name">🏪 {{ p.store.name }}</span>
+                    <div class="price-row">
+                        <span class="price">{{ p.get_final_price }} د.ع</span>
+                        {% if p.discount_price %}
+                        <span class="old-price">{{ p.price }} د.ع</span>
+                        <span class="disc">-{{ p.get_discount_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="foot">
+                    <a href="{% url 'products:product_detail' product_id=p.id %}">عرض المنتج ←</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="stores-empty">لا توجد منتجات مطابقة حالياً.</p>
+        {% endif %}
+    </div>
+
+    <!-- المتاجر -->
+    <div class="stores-section">
+        <h2>🏪 المتاجر المعتمدة</h2>
+        {% if stores %}
+        <div class="stores-grid">
+            {% for s in stores %}
+            <div class="stores-card" {% if s.latitude and s.longitude %}data-lat="{{ s.latitude }}" data-lng="{{ s.longitude }}"{% endif %}>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <h3>{{ s.name }}</h3>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        {% if s.rating %}<span class="stores-rating">⭐ {{ s.rating }}</span>{% endif %}
+                        <span class="store-distance" hidden style="font-size:.78rem;color:#0d9488;font-weight:700;"></span>
+                    </span>
+                </div>
+                <span class="stores-badge">
+                    {% if s.is_featured %}⭐ مميز · {% endif %}
+                    {{ s.get_store_type_display }}
+                    {% if s.delivery_enabled %} · 🚚 توصيل{% endif %}
+                </span>
+                <div class="stores-meta">
+                    <span>🛍️ {{ s.product_count }} منتج</span>
+                    {% if s.discounted_count %}<span>🏷️ {{ s.discounted_count }} منتج بخصم</span>{% endif %}
+                    {% if s.min_price %}<span>💰 من {{ s.min_price }} د.ع</span>{% endif %}
+                    {% if s.city %}<span>📍 {{ s.city }}</span>{% endif %}
+                    {% if s.phone %}<span>📞 {{ s.phone }}</span>{% endif %}
+                </div>
+                {% if s.description %}<p style="font-size:.85rem;color:#555;margin:0;">{{ s.description|truncatewords:18 }}</p>{% endif %}
+                <div class="foot">
+                    <a href="{% url 'products:store_detail' store_id=s.id %}">🛒 زيارة المتجر</a>
+                    {% if s.latitude and s.longitude %}<a href="{% url 'interactive_map' %}">📍 على الخريطة</a>{% endif %}
+                    {% if s.delivery_enabled and s.same_day_delivery %}<span>⚡ توصيل سريع</span>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="stores-empty">لا توجد متاجر مطابقة حالياً.</p>
+        {% endif %}
+
+        {% if paginator.num_pages > 1 %}
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap;">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ selected_q }}&city={{ selected_city }}&category={{ selected_category }}&store_type={{ selected_store_type }}&sort={{ selected_sort }}{% if selected_delivery %}&delivery=1{% endif %}"
+               style="padding:8px 16px;border-radius:8px;background:#f1f5f9;color:#334155;text-decoration:none;">→ السابق</a>
+            {% endif %}
+            <span style="padding:8px 16px;color:#666;">صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ selected_q }}&city={{ selected_city }}&category={{ selected_category }}&store_type={{ selected_store_type }}&sort={{ selected_sort }}{% if selected_delivery %}&delivery=1{% endif %}"
+               style="padding:8px 16px;border-radius:8px;background:#f1f5f9;color:#334155;text-decoration:none;">التالي ←</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var btn = document.getElementById('near-me-btn');
+    if (!btn) return;
+
+    function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('المتصفح لا يدعم تحديد الموقع');
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = '⏳ جارٍ تحديد موقعك...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var myLat = pos.coords.latitude, myLng = pos.coords.longitude;
+            var grid = document.querySelector('.stores-grid');
+            if (!grid) { btn.disabled = false; btn.textContent = '📍 الأقرب إليّ'; return; }
+
+            var cards = Array.prototype.slice.call(grid.querySelectorAll('.stores-card'));
+            var located = [], unlocated = [];
+            cards.forEach(function (card) {
+                var lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+                var badge = card.querySelector('.store-distance');
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    var d = distKm(myLat, myLng, lat, lng);
+                    card.dataset.distance = d;
+                    if (badge) {
+                        badge.hidden = false;
+                        badge.textContent = '📍 ' + (d < 1 ? Math.round(d * 1000) + ' م' : d.toFixed(1) + ' كم');
+                    }
+                    located.push(card);
+                } else {
+                    if (badge) badge.hidden = true;
+                    unlocated.push(card);
+                }
+            });
+            located.sort(function (a, b) { return a.dataset.distance - b.dataset.distance; });
+            located.concat(unlocated).forEach(function (c) { grid.appendChild(c); });
+            btn.textContent = '✅ تم الترتيب حسب الأقرب';
+            btn.disabled = false;
+        }, function () {
+            alert('تعذّر تحديد موقعك — تأكد من السماح بالوصول للموقع');
+            btn.disabled = false;
+            btn.textContent = '📍 الأقرب إليّ';
+        }, { timeout: 10000 });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}سجل الحضور - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-history"></i> سجل الحضور</h2>
+        <a href="{% url 'users:trainer_attendance' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        {% if attendances %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">التاريخ</th>
+                        <th style="padding: 12px; text-align: right;">المتدرب</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                        <th style="padding: 12px; text-align: right;">ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendances %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ att.date }}</td>
+                        <td style="padding: 12px;">{{ att.trainee.full_name|default:att.trainee.username }}</td>
+                        <td style="padding: 12px;">
+                            {% if att.status == 'present' %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-check"></i> حاضر</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-times"></i> غائب</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; color: #888;">{{ att.notes|default:'-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا يوجد سجل حضور</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'medical/base.html' %}
+{% block title %}بيانات الطبيب{% endblock %}
+{% block content %}
+<div class="med-card" style="max-width:720px; margin:2rem auto;">
+    <h2>بيانات الطبيب — {{ request.user.get_full_name|default:request.user.username }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>رقم الترخيص *<input type="text" name="license_number" required></label>
+            <label>التخصص *
+                <select name="specialty" required>
+                    <option value="general">طب عام</option>
+                    <option value="internal">باطني</option>
+                    <option value="surgery">جراحة</option>
+                    <option value="pediatrics">أطفال</option>
+                    <option value="cardiology">قلب</option>
+                    <option value="dermatology">جلدية</option>
+                    <option value="neurology">أعصاب</option>
+                    <option value="orthopedics">عظام</option>
+                    <option value="ophthalmology">عيون</option>
+                    <option value="ent">أنف وأذن وحنجرة</option>
+                    <option value="psychiatry">نفسي</option>
+                    <option value="radiology">أشعة</option>
+                    <option value="pathology">أمراض</option>
+                    <option value="nurse">ممرض/ة</option>
+                    <option value="pharmacist">صيدلي</option>
+                    <option value="lab_tech">فني مختبر</option>
+                    <option value="other">أخرى</option>
+                </select>
+            </label>
+            <label>التخصص (النظام — اختياري)
+                <select name="specialty_ref">
+                    <option value="">—</option>
+                    {% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>المؤسسة الطبية (اختياري)
+                <select name="clinic">
+                    <option value="">—</option>
+                    {% for c in clinics %}<option value="{{ c.id }}">{{ c.name }} ({{ c.get_clinic_type_display }})</option>{% endfor %}
+                </select>
+            </label>
+            <label>القسم (اختياري)
+                <select name="department">
+                    <option value="">—</option>
+                    {% for d in departments %}<option value="{{ d.id }}">{{ d.clinic.name }} — {{ d.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>المؤهل العلمي<input type="text" name="qualification"></label>
+            <label>الجامعة<input type="text" name="university"></label>
+            <label>سنة التخرج<input type="number" name="graduation_year" min="1950" max="2030"></label>
+            <label>سنوات الخبرة<input type="number" name="experience_years" min="0" max="60"></label>
+            <label>رسوم الاستشارة (ر.س)<input type="number" name="consultation_fee" step="0.01" min="0"></label>
+            <label>هاتف العيادة<input type="tel" name="clinic_phone"></label>
+            <label style="grid-column:1/-1;">عنوان العيادة<input type="text" name="clinic_address"></label>
+            <label>خط العرض (اختياري — لعرضك على الخريطة)<input type="number" name="clinic_latitude" step="0.000001" min="-90" max="90" dir="ltr" placeholder="33.3152"></label>
+            <label>خط الطول (اختياري)<input type="number" name="clinic_longitude" step="0.000001" min="-180" max="180" dir="ltr" placeholder="44.3661"></label>
+            <div style="grid-column:1/-1;">
+                <label>موقع العيادة على الخريطة (اختياري)</label>
+                <div id="geo-map" style="height:220px;border-radius:10px;border:1px solid #ccc;"></div>
+                <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" id="geo-my-location" class="btn btn-outline" style="padding:6px 14px;font-size:.85rem;">📍 موقعي الحالي</button>
+                    <span style="font-size:.8rem;color:#888;">اضغط على الخريطة أو اسحب الدبوس لتعبئة الإحداثيات تلقائياً</span>
+                </div>
+            </div>
+            <label style="grid-column:1/-1;">ساعات الاستشارة<input type="text" name="consultation_hours" placeholder="مثال: الأحد-الخميس 9ص-5م"></label>
+            <label style="grid-column:1/-1;">السيرة الذاتية<textarea name="bio"></textarea></label>
+        </div>
+        <div style="margin-top:1rem; text-align:center;">
+            <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+        </div>
+    </form>
+</div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/static/js/geo-picker.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.DalalGeoPicker) {
+        DalalGeoPicker.init({
+            mapId: 'geo-map',
+            latInput: 'input[name="clinic_latitude"]',
+            lngInput: 'input[name="clinic_longitude"]',
+            locateBtnId: 'geo-my-location'
+        });
+    }
+});
+</script>
+{% endblock %}

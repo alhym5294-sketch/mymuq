@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المراسلات الداخلية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="messages.title"></h1>
+          <p class="page-header__subtitle" data-i18n="messages.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--primary" id="btn-new-message" data-i18n="messages.newMessage"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="messages.totalMessages"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="messages.unread"></div>
+          <div class="kpi-card__value" id="stat-unread">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="messages.sent"></div>
+          <div class="kpi-card__value" id="stat-sent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="messages.groups"></div>
+          <div class="kpi-card__value" id="stat-groups">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="inbox" data-i18n="messages.inbox"></button>
+        <button class="tab__button" data-tab="sent" data-i18n="messages.sent"></button>
+        <button class="tab__button" data-tab="groups" data-i18n="messages.groups"></button>
+        <button class="tab__button" data-tab="chat" data-i18n="messages.chat"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="inbox">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="inbox-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-message-type" class="form-select">
+              <option value="" data-i18n="messages.allTypes"></option>
+              <option value="individual" data-i18n="messages.individual"></option>
+              <option value="group" data-i18n="messages.group"></option>
+            </select>
+            <select id="filter-read-status" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="unread" data-i18n="messages.unread"></option>
+              <option value="read" data-i18n="messages.read"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="messages.from"></th>
+                  <th data-i18n="messages.subject"></th>
+                  <th data-i18n="messages.preview"></th>
+                  <th data-i18n="messages.date"></th>
+                  <th data-i18n="messages.attachments"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="inbox-tbody"></tbody>
+            </table>
+          </div>
+          <div id="inbox-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div class="empty-state__title" data-i18n="messages.noMessages"></div>
+          </div>
+          <div class="card__footer" id="inbox-pagination"></div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="sent">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="sent-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="messages.to"></th>
+                  <th data-i18n="messages.subject"></th>
+                  <th data-i18n="messages.preview"></th>
+                  <th data-i18n="messages.date"></th>
+                  <th data-i18n="messages.attachments"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="sent-tbody"></tbody>
+            </table>
+          </div>
+          <div id="sent-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div class="empty-state__title" data-i18n="messages.noMessages"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="groups">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="messages.manageGroups"></h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-create-group" data-i18n="messages.createGroup"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="messages.groupName"></th>
+                  <th data-i18n="messages.members"></th>
+                  <th data-i18n="messages.type"></th>
+                  <th data-i18n="messages.created"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="groups-tbody"></tbody>
+            </table>
+          </div>
+          <div id="groups-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="empty-state__title" data-i18n="messages.noGroups"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="chat">
+        <div class="chat-container">
+          <div class="chat-sidebar">
+            <div class="chat-sidebar__header">
+              <h3 data-i18n="messages.conversations"></h3>
+            </div>
+            <div class="chat-sidebar__list" id="chat-conversations"></div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-header" id="chat-header">
+              <div class="chat-header__info">
+                <h3 data-i18n="messages.selectConversation"></h3>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-area" id="chat-input-area" hidden>
+              <div class="chat-input-wrapper">
+                <input type="text" id="chat-input" class="form-input" data-i18n-placeholder="messages.typeMessage" placeholder="" />
+                <button class="btn btn--primary" id="btn-send-chat">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+                <button class="btn btn--secondary" id="btn-attach-file">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/messages.js"></script>
+  <script src="js/pages/messages-internal.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'messages-internal',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'messages',
+        breadcrumbs: [{ label: 'messages.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

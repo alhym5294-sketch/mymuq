@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — الإشعارات" />
+  <title>الإشعارات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">الإشعارات</h1>
+          <p class="page-header__subtitle">إدارة الإشعارات الفورية للمعلمين والطلاب وأولياء الأمور</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-mark-all-read">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>تعريف الكل مقروء</span>
+          </button>
+          <button class="btn btn--primary" id="btn-create-notification">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>إشعار جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- فلاتر الإشعارات -->
+      <div class="card">
+        <div class="card__body">
+          <div class="filters-bar">
+            <div class="form-group">
+              <label class="form-label">النوع</label>
+              <select class="form-select" id="notification-type">
+                <option value="all">الكل</option>
+                <option value="academic">أكاديمي</option>
+                <option value="attendance">حضور</option>
+                <option value="finance">مالي</option>
+                <option value="behavior">سلوك</option>
+                <option value="general">عام</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الحالة</label>
+              <select class="form-select" id="notification-status">
+                <option value="all">الكل</option>
+                <option value="unread">غير مقروء</option>
+                <option value="read">مقروء</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المستلم</label>
+              <select class="form-select" id="notification-recipient">
+                <option value="all">الكل</option>
+                <option value="students">الطلاب</option>
+                <option value="teachers">المعلمون</option>
+                <option value="parents">أولياء الأمور</option>
+                <option value="admin">الإدارة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">التاريخ</label>
+              <input type="date" class="form-input" id="notification-date" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- إحصائيات الإشعارات -->
+      <div class="notification-stats">
+        <div class="stat-card">
+          <div class="stat-card__label">إجمالي الإشعارات</div>
+          <div class="stat-card__value">1,234</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">غير مقروء</div>
+          <div class="stat-card__value">56</div>
+          <div class="stat-card__trend stat-card__trend--up">جديد</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">إشعارات اليوم</div>
+          <div class="stat-card__value">23</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">معدل الفتح</div>
+          <div class="stat-card__value">78%</div>
+        </div>
+      </div>
+
+      <!-- قائمة الإشعارات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الإشعارات الأخيرة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="تحديث">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="notification-list">
+            <!-- إشعار غير مقروء -->
+            <div class="notification-item notification-item--unread" data-id="1">
+              <div class="notification-item__icon notification-item__icon--academic">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+              </div>
+              <div class="notification-item__content">
+                <div class="notification-item__header">
+                  <div class="notification-item__title">درجة اختبار الرياضيات</div>
+                  <div class="notification-item__time">منذ 5 دقائق</div>
+                </div>
+                <div class="notification-item__message">تم إصدار درجات اختبار الرياضيات للصف العاشر. متوسط الصف: 85%</div>
+                <div class="notification-item__meta">
+                  <span class="badge badge--academic">أكاديمي</span>
+                  <span class="notification-item__recipient">للطلاب</span>
+                </div>
+              </div>
+              <div class="notification-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- إشعار حضور -->
+            <div class="notification-item notification-item--unread" data-id="2">
+              <div class="notification-item__icon notification-item__icon--attendance">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+              </div>
+              <div class="notification-item__content">
+                <div class="notification-item__header">
+                  <div class="notification-item__title">غياب طالب</div>
+                  <div class="notification-item__time">منذ 15 دقيقة</div>
+                </div>
+                <div class="notification-item__message">الطالب أحمد محمد غائب اليوم دون عذر مسبق. يرجى التواصل مع ولي الأمر.</div>
+                <div class="notification-item__meta">
+                  <span class="badge badge--attendance">حضور</span>
+                  <span class="notification-item__recipient">للمعلمين</span>
+                </div>
+              </div>
+              <div class="notification-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- إشعار مالي -->
+            <div class="notification-item" data-id="3">
+              <div class="notification-item__icon notification-item__icon--finance">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+              </div>
+              <div class="notification-item__content">
+                <div class="notification-item__header">
+                  <div class="notification-item__title">تذكير بالرسوم</div>
+                  <div class="notification-item__time">منذ ساعة</div>
+                </div>
+                <div class="notification-item__message">موعد استحقاق الرسوم الدراسية للفصل الثاني يتبقى 7 أيام.</div>
+                <div class="notification-item__meta">
+                  <span class="badge badge--finance">مالي</span>
+                  <span class="notification-item__recipient">لأولياء الأمور</span>
+                </div>
+              </div>
+              <div class="notification-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- إشعار سلوك -->
+            <div class="notification-item" data-id="4">
+              <div class="notification-item__icon notification-item__icon--behavior">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <div class="notification-item__content">
+                <div class="notification-item__header">
+                  <div class="notification-item__title">إنجاز طالب</div>
+                  <div class="notification-item__time">منذ 3 ساعات</div>
+                </div>
+                <div class="notification-item__message">حصلت سارة علي على شهادة التميز في مسابقة الرياضيات.</div>
+                <div class="notification-item__meta">
+                  <span class="badge badge--behavior">سلوك</span>
+                  <span class="notification-item__recipient">للطلاب وأولياء الأمور</span>
+                </div>
+              </div>
+              <div class="notification-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- إشعار عام -->
+            <div class="notification-item" data-id="5">
+              <div class="notification-item__icon notification-item__icon--general">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <div class="notification-item__content">
+                <div class="notification-item__header">
+                  <div class="notification-item__title">إعلان عام</div>
+                  <div class="notification-item__time">منذ يوم</div>
+                </div>
+                <div class="notification-item__message">تم تحديث سياسة الاستخدام للنظام. يرجى مراجعة المستند الجديد.</div>
+                <div class="notification-item__meta">
+                  <span class="badge badge--general">عام</span>
+                  <span class="notification-item__recipient">للجميع</span>
+                </div>
+              </div>
+              <div class="notification-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="عرض">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'notifications',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'notifications',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'الإشعارات' }]
+      });
+    });
+  </script>
+</body>
+</html>

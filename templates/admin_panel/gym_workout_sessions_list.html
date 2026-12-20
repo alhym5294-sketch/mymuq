@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🏃 جلسات التمرين</h1>
+        <p class="subtitle">عرض وإدارة جلسات التمرين</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🏃</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ sessions.count }}</div>
+                <div class="stat-label">إجمالي الجلسات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>المدرب</th>
+                    <th>التاريخ</th>
+                    <th>نوع التمرين</th>
+                    <th>المدة (دقيقة)</th>
+                    <th>السعرات المحروقة</th>
+                    <th>التمارين المكتملة</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in sessions %}
+                <tr>
+                    <td>{{ session.user.get_full_name|default:session.user.username }}</td>
+                    <td>{{ session.trainer.get_full_name|default:session.trainer.username|default:"-" }}</td>
+                    <td>{{ session.date|date:"Y-m-d" }}</td>
+                    <td>{{ session.workout_type }}</td>
+                    <td>{{ session.duration_minutes }}</td>
+                    <td>{{ session.calories_burned }}</td>
+                    <td>{{ session.exercises_completed }}</td>
+                    <td>
+                        <span class="badge {% if session.status == 'completed' %}badge-success{% elif session.status == 'in_progress' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد جلسات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -11,7 +11,7 @@ from django.db.models import Q
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 
-from .models import Property, Broker, HotelPage, ServiceProviderPage, BuildingAdvertisement
+from .models import Property, Broker, HotelPage, ServiceProviderPage, BuildingAdvertisement, Job
 from .ai_arabic_normalizer import arabic_normalizer
 
 logger = logging.getLogger('properties')
@@ -336,13 +336,56 @@ class SearchJobsTool(Tool):
             if not validation:
                 return ToolResult(success=False, data=None, error=error)
             
-            # Feature not implemented yet - return failure to avoid misleading users
-            self.record_usage(False)
+            query = Job.objects.filter(status='active')
+            
+            job_type = input_data.get('job_type')
+            if job_type:
+                query = query.filter(job_type=job_type)
+            
+            location = input_data.get('location')
+            if location:
+                query = query.filter(
+                    Q(governorate__icontains=location)
+                    | Q(city__icontains=location)
+                    | Q(outside_city__icontains=location)
+                )
+            
+            min_salary = input_data.get('min_salary')
+            if min_salary:
+                query = query.filter(
+                    Q(salary_min__gte=min_salary) | Q(salary_max__gte=min_salary)
+                )
+            
+            limit = input_data.get('limit', 10)
+            jobs = query.select_related('category').order_by('-is_featured', '-id')[:limit]
+            
+            results = []
+            for job in jobs:
+                results.append({
+                    'id': job.id,
+                    'title': job.title,
+                    'company_name': job.company_name,
+                    'job_type': job.get_job_type_display(),
+                    'experience_level': job.get_experience_level_display(),
+                    'governorate': job.governorate,
+                    'city': job.city,
+                    'is_remote': job.is_remote,
+                    'salary_min': str(job.salary_min) if job.salary_min is not None else None,
+                    'salary_max': str(job.salary_max) if job.salary_max is not None else None,
+                    'salary_currency': job.salary_currency,
+                    'is_salary_negotiable': job.is_salary_negotiable,
+                    'is_featured': job.is_featured,
+                    'url': f'/jobs/{job.slug}/'
+                })
+            
+            self.record_usage(True)
             
             return ToolResult(
-                success=False,
-                data=None,
-                error="Job search feature is not implemented yet. Please use the website to search for jobs."
+                success=True,
+                data={
+                    'results': results,
+                    'total_count': len(results)
+                }
             )
             
         except Exception as e:

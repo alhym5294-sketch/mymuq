@@ -1,0 +1,68 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📦 المخزون</h1>
+        <p class="subtitle">عرض وإدارة مخزون النادي</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ inventory.count }}</div>
+                <div class="stat-label">إجمالي العناصر</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ inventory.count }}</div>
+                <div class="stat-label">كمية منخفضة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم العنصر</th>
+                    <th>الفئة</th>
+                    <th>الكمية</th>
+                    <th>الوحدة</th>
+                    <th>سعر الوحدة</th>
+                    <th>المورد</th>
+                    <th>آخر تعبئة</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.get_unit_display }}</td>
+                    <td>{{ item.unit_price }} د.ع</td>
+                    <td>{{ item.supplier|default:"-" }}</td>
+                    <td>{{ item.last_restocked|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        {% if item.is_low_stock %}
+                        <span class="badge badge-danger">منخفض</span>
+                        {% else %}
+                        <span class="badge badge-success">جيد</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد عناصر مخزون حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

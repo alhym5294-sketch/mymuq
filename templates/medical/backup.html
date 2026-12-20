@@ -1,0 +1,37 @@
+{% extends 'medical/base.html' %}
+{% block title %}النسخ الاحتياطي - منصة المستقبل الطبية{% endblock %}
+
+{% block content %}
+<div class="med-card">
+    <h2>💾 النسخ الاحتياطي والاستعادة</h2>
+    <p style="color:#64748b; font-size:0.9rem;">تصدير جميع بيانات النظام الطبي كملف JSON واستيرادها لاحقاً. متاح للكوادر الطبية والإدارة فقط.</p>
+
+    <div class="med-grid" style="margin-bottom:1.25rem;">
+        {% for name, count in counts.items %}
+        <div class="med-stat"><div class="num">{{ count }}</div><div class="lbl">{{ name }}</div></div>
+        {% endfor %}
+    </div>
+
+    <div class="form-grid" style="max-width:640px;">
+        <div class="med-card" style="margin:0;">
+            <h3 style="font-size:0.95rem;">⬇️ تصدير نسخة احتياطية</h3>
+            <p style="font-size:0.85rem; color:#64748b;">ملف JSON يحتوي جميع سجلات النظام الطبي.</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="export">
+                <button type="submit" class="btn btn-primary">📥 تحميل النسخة الاحتياطية</button>
+            </form>
+        </div>
+        <div class="med-card" style="margin:0;">
+            <h3 style="font-size:0.95rem;">⬆️ استعادة من نسخة</h3>
+            <p style="font-size:0.85rem; color:#64748b;">ارفع ملف JSON مُصدَّر سابقاً — السجلات الموجودة بنفس المفتاح_primary لن تتكرر.</p>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="import">
+                <input type="file" name="backup_file" accept=".json,application/json" required style="margin-bottom:0.75rem;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('سيتم استيراد البيانات — هل أنت متأكد؟')">📤 استيراد واستعادة</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

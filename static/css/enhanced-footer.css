@@ -1,0 +1,350 @@
+/**
+ * Enhanced Footer Styles
+ * Additional visual improvements for the footer
+ */
+
+/* Footer Glow Effect */
+.footer {
+  position: relative;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: radial-gradient(ellipse at center, rgba(255, 122, 0, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Animated Background Pattern */
+.footer-bg-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(255, 122, 0, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(255, 159, 28, 0.03) 0%, transparent 50%);
+  animation: footerPattern 20s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes footerPattern {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-20px, -20px) scale(1.1);
+  }
+}
+
+/* Enhanced Footer Logo */
+.footer-logo {
+  position: relative;
+}
+
+.footer-logo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px;
+  height: 80px;
+  background: var(--gradient-primary);
+  border-radius: 50%;
+  opacity: 0;
+  transition: var(--transition);
+  filter: blur(20px);
+  z-index: -1;
+}
+
+.footer-logo:hover::after {
+  opacity: 0.3;
+}
+
+/* Footer Links Hover Animation */
+.footer-links a {
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-links a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 0, 0.1), transparent);
+  transition: left 0.5s;
+}
+
+.footer-links a:hover::before {
+  left: 100%;
+}
+
+/* Footer Section Title Animation */
+.footer-title {
+  position: relative;
+}
+
+.footer-title::after {
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.footer-links-section:hover .footer-title::after {
+  width: 60px;
+}
+
+/* Contact Card Effect */
+.contact-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: var(--transition);
+  z-index: 0;
+}
+
+.contact-link:hover::before {
+  opacity: 0.1;
+}
+
+.contact-link > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Footer Buttons Enhancement */
+.footer-contact-section .btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-contact-section .btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.footer-contact-section .btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Footer Bottom Enhancement */
+.footer-bottom {
+  position: relative;
+}
+
+.footer-bottom::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 3px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
+  animation: footerPulse 3s ease-in-out infinite;
+}
+
+@keyframes footerPulse {
+  0%, 100% {
+    opacity: 0.5;
+    width: 150px;
+  }
+  50% {
+    opacity: 1;
+    width: 200px;
+  }
+}
+
+/* Social Media Icon Animation */
+.social-link {
+  position: relative;
+}
+
+.social-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: var(--transition);
+  z-index: -1;
+}
+
+.social-link:hover::after {
+  opacity: 0.2;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Footer Section Entrance Animation */
+.footer-links-section,
+.footer-contact-section {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: footerSectionEnter 0.6s ease forwards;
+}
+
+.footer-links-section:nth-child(2) { animation-delay: 0.1s; }
+.footer-links-section:nth-child(3) { animation-delay: 0.2s; }
+.footer-links-section:nth-child(4) { animation-delay: 0.3s; }
+.footer-contact-section { animation-delay: 0.4s; }
+
+@keyframes footerSectionEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer Tagline Enhancement */
+.footer-tagline {
+  position: relative;
+  padding-right: 20px;
+}
+
+.footer-tagline::before {
+  content: '"';
+  position: absolute;
+  right: 0;
+  top: -10px;
+  font-size: 3rem;
+  color: var(--primary);
+  opacity: 0.3;
+  font-family: Georgia, serif;
+}
+
+/* Responsive Footer Improvements */
+@media (max-width: 768px) {
+  .footer {
+    padding: 40px 0 60px;
+  }
+
+  .footer::after {
+    width: 100px;
+  }
+
+  .footer-title::after {
+    width: 30px;
+  }
+
+  .footer-links-section:hover .footer-title::after {
+    width: 40px;
+  }
+
+  .footer-links-section,
+  .footer-contact-section {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Print Footer Styles */
+@media print {
+  .footer {
+    background: white;
+    color: black;
+    border-top: 2px solid #000;
+  }
+
+  .footer::before,
+  .footer::after,
+  .footer-bg-pattern {
+    display: none;
+  }
+
+  .footer-links a,
+  .contact-link {
+    color: black;
+  }
+
+  .social-link {
+    display: none;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .footer-bg-pattern {
+    animation: none;
+  }
+
+  .footer-links-section,
+  .footer-contact-section {
+    animation: none;
+  }
+
+  .footer-bottom::after {
+    animation: none;
+  }
+}
+
+/* Footer Accessibility */
+.footer-links a:focus,
+.contact-link:focus,
+.social-link:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Footer Tooltip Enhancement */
+.footer-links a[data-tooltip] {
+  position: relative;
+}
+
+.footer-links a[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: var(--bg-elevated);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  border: 1px solid var(--border);
+  z-index: 1000;
+  transform: translateY(-8px);
+}
+
+.footer-links a[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}

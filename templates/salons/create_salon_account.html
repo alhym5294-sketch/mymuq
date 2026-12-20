@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب صالون | نظام الصالونات</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <header class="topbar">
+        <div class="brand">نظام الصالونات - إنشاء حساب صالون</div>
+        <a href="/salons/super-admin/" style="color: white; text-decoration: none;">← العودة للسوبر أدمن</a>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>إنشاء حساب صالون جديد</h1>
+        </div>
+
+        <form method="post" class="form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>اسم المستخدم:</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور:</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>البريد الإلكتروني:</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>الاسم الكامل:</label>
+                <input type="text" name="full_name" required>
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف:</label>
+                <input type="text" name="phone" required pattern="07\d{9}">
+            </div>
+            <div class="form-group">
+                <label>اسم الصالون:</label>
+                <input type="text" name="salon_name" required>
+            </div>
+            <button type="submit" class="btn btn-primary">إنشاء الحساب والصالون</button>
+        </form>
+    </main>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

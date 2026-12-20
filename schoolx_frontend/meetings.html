@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الاجتماعات — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="meetings.title"></h1>
+          <p class="page-header__subtitle" data-i18n="meetings.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export" data-i18n="common.export"></button>
+          <button class="btn btn--primary" id="btn-add-meeting" data-i18n="meetings.addMeeting"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="meetings.totalMeetings"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="meetings.upcoming"></div>
+          <div class="kpi-card__value" id="stat-upcoming">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="meetings.past"></div>
+          <div class="kpi-card__value" id="stat-past">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="meetings.cancelled"></div>
+          <div class="kpi-card__value" id="stat-cancelled">0</div>
+        </div>
+      </div>
+
+      <div class="tabs" id="meetings-tabs">
+        <button class="tab tab--active" data-tab="upcoming" data-i18n="meetings.upcoming"></button>
+        <button class="tab" data-tab="past" data-i18n="meetings.past"></button>
+        <button class="tab" data-tab="all" data-i18n="common.all"></button>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="meeting-search" class="form-input" data-i18n-placeholder="meetings.searchPlaceholder" placeholder="" />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="filter-type" class="form-select">
+            <option value="" data-i18n="meetings.allTypes"></option>
+            <option value="staff" data-i18n="meetings.staff"></option>
+            <option value="parent" data-i18n="meetings.parent"></option>
+            <option value="student" data-i18n="meetings.student"></option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper" style="border:none;border-radius:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="meetings.meetingTitle"></th>
+                <th data-i18n="meetings.date"></th>
+                <th data-i18n="meetings.time"></th>
+                <th data-i18n="meetings.location"></th>
+                <th data-i18n="meetings.attendees"></th>
+                <th data-i18n="meetings.status"></th>
+                <th data-i18n="meetings.actions"></th>
+              </tr>
+            </thead>
+            <tbody id="meetings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="meetings-empty" class="empty-state" hidden>
+          <div class="empty-state__title" data-i18n="meetings.empty"></div>
+          <p class="empty-state__description" data-i18n="meetings.emptyDesc"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/meetings.js"></script>
+  <script src="js/pages/meetings.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'meetings',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'meetings',
+        breadcrumbs: [{ label: 'meetings.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

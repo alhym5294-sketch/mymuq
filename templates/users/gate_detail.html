@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ gate.name }} - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 24px auto; padding: 0 15px;">
+    <a href="{% url 'users:gate_list' %}" style="color: #8a8a8a;">&larr; رجوع إلى البوابات</a>
+    <h2 style="margin: 12px 0;"><i class="fas fa-door-open"></i> {{ gate.name }} <span style="color: #7a7a7a; font-size: 1rem;">({{ gate.gate_id }})</span></h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px;">
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">الحالة</p>
+            <strong>{{ gate.get_status_display }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">النوع</p>
+            <strong>{{ gate.get_gate_type_display }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">إجمالي الفتحات</p>
+            <strong>{{ gate.total_openings }}</strong>
+        </div>
+        <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+            <p style="color: #8a8a8a; margin: 0 0 6px; font-size: .85rem;">عمليات اليوم</p>
+            <strong>{{ today_logs }}</strong>
+        </div>
+    </div>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px; margin-bottom: 22px;">
+        <h3 style="margin-top: 0;">معلومات البوابة</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; color: #cfcfcf;">
+            <div>الموقع: <strong>{{ gate.location|default:'-' }}</strong></div>
+            <div>عنوان IP: <strong>{{ gate.ip_address|default:'-' }}</strong></div>
+            <div>مدة الفتح: <strong>{{ gate.auto_close_delay }} ثانية</strong></div>
+            <div>أقصى وقت فتح: <strong>{{ gate.max_open_time }} ثانية</strong></div>
+            <div>آخر فتح: <strong>{{ gate.last_opened_at|date:"Y-m-d H:i"|default:'-' }}</strong></div>
+            <div>آخر فحص: <strong>{{ gate.last_checked_at|date:"Y-m-d H:i"|default:'-' }}</strong></div>
+            <div>نشطة: <strong>{{ gate.is_active|yesno:"نعم,لا" }}</strong></div>
+        </div>
+    </div>
+
+    <div style="background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px;">
+        <h3 style="margin-top: 0;">آخر 50 عملية</h3>
+        {% if logs %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #cfcfcf;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #2a2a2a; color: #8a8a8a;">
+                        <th style="padding: 10px; text-align: right;">الوقت</th>
+                        <th style="padding: 10px; text-align: right;">العملية</th>
+                        <th style="padding: 10px; text-align: right;">التفعيل</th>
+                        <th style="padding: 10px; text-align: right;">المتدرب</th>
+                        <th style="padding: 10px; text-align: right;">الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr style="border-bottom: 1px solid #1d1d1d;">
+                        <td style="padding: 10px;">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                        <td style="padding: 10px;">{{ log.get_action_display }}</td>
+                        <td style="padding: 10px;">{{ log.get_triggered_by_display }}</td>
+                        <td style="padding: 10px;">{{ log.trainee.username|default:'-' }}</td>
+                        <td style="padding: 10px;">{{ log.get_status_display }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: #8a8a8a; text-align: center; padding: 20px 0;">لا توجد عمليات مسجلة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

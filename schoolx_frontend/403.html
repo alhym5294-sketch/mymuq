@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="errors.forbidden"></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="auth-layout__form-panel min-h-screen">
+    <div class="auth-layout__controls">
+      <button class="btn btn--ghost btn--icon" id="auth-theme-toggle" type="button">◐</button>
+    </div>
+    <div class="auth-card text-center">
+      <div class="text-4xl font-bold text-primary mb-4">403</div>
+      <h1 class="auth-card__title" data-i18n="errors.forbidden"></h1>
+      <p class="auth-card__subtitle mb-6" data-i18n="errors.forbiddenMsg"></p>
+      <div class="flex gap-2 justify-center">
+        <a href="dashboard.html" class="btn btn--primary" data-i18n="nav.dashboard"></a>
+        <a href="login.html" class="btn btn--secondary" data-i18n="auth.login"></a>
+      </div>
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      Theme.init(); await I18n.init(); I18n.apply();
+      document.getElementById('auth-theme-toggle')?.addEventListener('click', () => Theme.toggle());
+    });
+  </script>
+</body>
+</html>

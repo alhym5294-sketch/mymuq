@@ -1,0 +1,58 @@
+{% extends 'medical/base.html' %}
+{% block title %}طلبات الشراء{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>طلبات شراء الأدوية</h2>
+    <details style="margin-bottom:1rem;">
+        <summary class="btn btn-primary" style="display:inline-block; cursor:pointer;">+ طلب شراء جديد</summary>
+        <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}<input type="hidden" name="kind" value="create">
+            <div class="form-grid">
+                <label>الدواء *
+                    <select name="medication" required>
+                        <option value="">اختر الدواء</option>
+                        {% for m in medicines %}<option value="{{ m.id }}">{{ m.medication_name }} {{ m.strength }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>الكمية *<input type="number" name="quantity" min="1" required></label>
+                <label>المورد *<input type="text" name="supplier" required></label>
+                <label>سعر الوحدة<input type="number" name="unit_price" step="0.01" min="0" placeholder="اتركه فارغاً لسعر المخزون"></label>
+                <label>التاريخ المتوقع<input type="date" name="expected_date"></label>
+            </div>
+            <div style="margin-top:1rem;"><button type="submit" class="btn btn-primary">إنشاء الطلب</button></div>
+        </form>
+    </details>
+    <table class="med-table">
+        <thead><tr><th>#</th><th>الدواء</th><th>الكمية</th><th>المورد</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>إجراءات</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.medication.medication_name }}</td>
+            <td>{{ o.quantity }}</td>
+            <td>{{ o.supplier }}</td>
+            <td>{{ o.total_price }} ر.س</td>
+            <td><span class="badge {% if o.status == 'delivered' %}badge-success{% elif o.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ o.get_status_display }}</span></td>
+            <td>{{ o.created_at|date:'Y-m-d' }}</td>
+            <td>
+                {% if o.status != 'cancelled' %}
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}<input type="hidden" name="kind" value="status"><input type="hidden" name="order_id" value="{{ o.id }}">
+                    <select name="status" onchange="this.form.submit()" style="font-size:.75rem; padding:.15rem;">
+                        <option value="ordered" {% if o.status == 'ordered' %}selected{% endif %}>تم الطلب</option>
+                        <option value="shipped" {% if o.status == 'shipped' %}selected{% endif %}>في الشحن</option>
+                        <option value="delivered" {% if o.status == 'delivered' %}selected{% endif %}>تم التسليم</option>
+                        <option value="cancelled" {% if o.status == 'cancelled' %}selected{% endif %}>ملغي</option>
+                    </select>
+                </form>
+                {% if o.status == 'delivered' %}<div style="font-size:.7rem; color:green;">+{{ o.quantity }} للمخزون</div>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد طلبات</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="onlineExams.takeExamTitle"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="onlineExams.takeExamTitle"></h1>
+          <p class="page-header__subtitle" id="exam-subtitle" data-i18n="onlineExams.examSubtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <div class="exam-timer">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="onlineExams.timeRemaining"></span>
+            <span id="timer-display" class="exam-timer__display">45:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-container">
+        <div class="exam-sidebar">
+          <div class="exam-info">
+            <h3 data-i18n="onlineExams.instructions"></h3>
+            <ul id="exam-instructions">
+              <li data-i18n="onlineExams.instruction1"></li>
+              <li data-i18n="onlineExams.instruction2"></li>
+              <li data-i18n="onlineExams.instruction3"></li>
+              <li data-i18n="onlineExams.instruction4"></li>
+            </ul>
+          </div>
+          <div class="question-navigator">
+            <h3 data-i18n="onlineExams.questions"></h3>
+            <div id="question-nav" class="question-nav__grid"></div>
+          </div>
+        </div>
+
+        <div class="exam-main">
+          <div class="question-progress">
+            <span data-i18n="onlineExams.question"></span>
+            <span id="current-question">1</span>
+            <span data-i18n="onlineExams.of"></span>
+            <span id="total-questions">10</span>
+          </div>
+
+          <div class="card" id="question-card">
+            <div class="card__body">
+              <div class="question-content">
+                <div class="question-text" id="question-text" data-i18n="onlineExams.sampleQuestion"></div>
+                <div class="question-options" id="question-options">
+                  <label class="radio-option">
+                    <input type="radio" name="answer" value="A" />
+                    <span class="radio-option__text">x = 5</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="answer" value="B" />
+                    <span class="radio-option__text">x = 10</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="answer" value="C" />
+                    <span class="radio-option__text">x = 15</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="answer" value="D" />
+                    <span class="radio-option__text">x = 20</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="exam-actions">
+            <button class="btn btn--secondary" id="btn-previous" data-i18n="common.previous"></button>
+            <button class="btn btn--primary" id="btn-next" data-i18n="common.next"></button>
+            <button class="btn btn--success" id="btn-submit" data-i18n="onlineExams.submitExam"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/exams.js"></script>
+  <script src="js/pages/take-exam.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'take-exam',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'online-exams',
+        breadcrumbs: [
+          { label: 'onlineExams.title', href: 'online-exams.html' },
+          { label: 'onlineExams.takeExamTitle' }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

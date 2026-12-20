@@ -1,0 +1,1514 @@
+﻿{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}{{ display_name }} (@{{ username }}){% endblock %}
+
+{% block content %}
+<style>
+  .up-page{--up-accent:{{ theme_color|default:'#FF7A00' }};max-width:960px;margin:0 auto;padding:0 16px 40px}
+  .up-btn.primary{background:var(--up-accent);color:#fff}
+  .up-badge{background:color-mix(in srgb,var(--up-accent) 12%,transparent);color:var(--up-accent);border-color:color-mix(in srgb,var(--up-accent) 35%,transparent)}
+  .up-cover{position:relative;height:220px;border-radius:0 0 18px 18px;overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#16213e);margin:0 -16px}
+  .up-cover img{width:100%;height:100%;object-fit:cover}
+  .up-head{display:flex;align-items:flex-end;gap:18px;margin-top:-56px;padding:0 20px;position:relative;z-index:2}
+  .up-online{display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2.5px var(--bg,#fff),0 0 8px rgba(34,197,94,.6);vertical-align:middle}
+  .up-avatar{width:112px;height:112px;border-radius:50%;border:4px solid var(--bg,#fff);background:#eee;display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden;flex-shrink:0;color:#999}
+  .up-avatar img{width:100%;height:100%;object-fit:cover}
+  .up-id{flex:1;padding-bottom:6px}
+  .up-name{font-size:24px;font-weight:800;color:var(--text,#222);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .up-username{color:var(--text-muted,#888);font-size:15px;margin-top:2px}
+  .up-badges{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .up-badge{font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(201,162,39,.12);color:#8a6d1a;border:1px solid rgba(201,162,39,.3)}
+  .up-badge.verified{background:rgba(40,167,69,.12);color:#1e7e34;border-color:rgba(40,167,69,.3)}
+  .up-actions{display:flex;gap:10px;padding-bottom:8px}
+  .up-btn{padding:9px 22px;border-radius:10px;border:none;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .up-btn.primary{background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff}
+  .up-btn.ghost{background:var(--card-bg,#f5f5f5);color:var(--text,#333);border:1px solid var(--border,#ddd)}
+  .up-stats{display:flex;gap:26px;margin:22px 0;padding:14px 20px;background:var(--card-bg,#fafafa);border:1px solid var(--border,#eee);border-radius:14px}
+  .up-stat{text-align:center}
+  .up-stat b{display:block;font-size:20px;color:var(--text,#222)}
+  .up-stat span{font-size:12px;color:var(--text-muted,#888)}
+  .up-stat.clickable{cursor:pointer}
+  .up-stat.clickable:hover b{color:#FF7A00}
+  /* modals */
+  .up-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}
+  .up-modal.open{display:flex}
+  .up-modal-card{background:var(--bg,#fff);border-radius:16px;padding:22px;width:min(440px,94vw);max-height:85vh;overflow:auto;direction:rtl}
+  .up-modal-card h3{margin:0 0 14px;font-size:17px;color:var(--text,#222)}
+  .up-modal-card label{display:block;font-size:13px;color:var(--text-muted,#777);margin:10px 0 4px}
+  .up-modal-card input,.up-modal-card select,.up-modal-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--border,#ccc);border-radius:10px;padding:9px;font-family:inherit;font-size:14px;background:var(--bg,#fff);color:var(--text,#222)}
+  .up-modal-card textarea{resize:vertical}
+  .up-modal-actions{display:flex;gap:10px;margin-top:16px}
+  .up-list{list-style:none;margin:0;padding:0}
+  .up-list li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border,#eee)}
+  .up-list li:last-child{border-bottom:none}
+  .up-list .av{width:40px;height:40px;border-radius:50%;background:#eee;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .up-list .av img{width:100%;height:100%;object-fit:cover}
+  .up-list .nm{flex:1;font-size:14px;color:var(--text,#333);font-weight:600}
+  .up-list .un{font-size:12px;color:var(--text-muted,#999)}
+  .up-list .mini-btn{padding:6px 14px;border-radius:16px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:#FF7A00;color:#fff}
+  .up-list .mini-btn.following{background:var(--bg-alt,#eee);color:var(--text,#555)}
+  .up-msg{font-size:13px;margin-top:10px;display:none}
+  .up-msg.ok{color:#1e7e34}.up-msg.err{color:#b00}
+  /* posts */
+  .up-post{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .up-post-img{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+  .up-slider{position:relative;margin-bottom:10px}
+  .up-slide{width:100%;max-height:480px;object-fit:cover;border-radius:10px;display:block}
+  .up-slide.hide{display:none}
+  .up-slide-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .up-slide-btn.prev{right:10px}.up-slide-btn.next{left:10px}
+  .up-slide-count{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 9px;border-radius:10px}
+  .up-poll{margin:10px 0;border:1px solid var(--border,#eee);border-radius:12px;padding:12px;background:var(--bg-alt,#fafafa)}
+  .up-poll-q{font-weight:800;font-size:14.5px;color:var(--text,#222);margin-bottom:10px}
+  .up-poll-opt{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;padding:9px 12px;border:1.5px solid var(--border,#ddd);border-radius:10px;background:var(--card-bg,#fff);cursor:pointer;font-family:inherit;font-size:13.5px;color:var(--text,#333);position:relative;overflow:hidden}
+  .up-poll-opt:hover{border-color:#FF7A00}
+  .up-poll-opt.voted{border-color:#FF7A00;background:#fff7ed;font-weight:700}
+  .up-poll-opt.ended{cursor:default;opacity:.85}
+  .up-poll-num{font-weight:800;color:#FF7A00;font-size:13px}
+  .up-poll-meta{font-size:11.5px;color:var(--text-muted,#999);margin-top:4px}
+  .up-pin-btn{background:none;border:none;cursor:pointer;font-size:14px;opacity:.55;padding:2px 4px}
+  .up-pin-btn:hover{opacity:1}
+  .up-pin-btn.pinned{opacity:1}
+  .up-post-text{white-space:pre-wrap;line-height:1.9;font-size:15px;color:var(--text,#333)}
+  .up-post-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .up-post-date{font-size:12px;color:var(--text-muted,#999)}
+  .up-post-actions{display:flex;gap:10px;align-items:center}
+  .up-like{background:none;border:none;cursor:pointer;font-size:15px;color:var(--text-muted,#999);padding:4px 8px;border-radius:14px;transition:.2s}
+  .up-like:hover{background:rgba(255,60,60,.08)}
+  .up-like.liked{color:#e0245e}
+  .up-post-del{background:none;border:none;cursor:pointer;font-size:14px;opacity:.6}
+  .up-post-del:hover{opacity:1}
+  .up-comment-toggle{background:none;border:none;cursor:pointer;font-size:13px;color:var(--text-muted,#777);padding:4px 8px;border-radius:14px}
+  .up-comment-toggle:hover{background:var(--bg-alt,#f5f5f5)}
+  .up-comments{border-top:1px solid var(--border,#f0f0f0);padding:10px 14px}
+  .up-comment{display:flex;gap:8px;padding:6px 0;font-size:13px}
+  .up-comment .uc-av{width:26px;height:26px;border-radius:50%;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted,#888);flex-shrink:0;overflow:hidden}
+  .up-comment .uc-av img{width:100%;height:100%;object-fit:cover}
+  .up-comment b{color:var(--text,#333)}
+  .up-comment .uc-del{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:11px;margin-right:auto}
+  .up-comment.reply{margin-right:24px}
+  .up-comment .uc-reply{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:11px}
+  .up-comment .uc-reply:hover{color:#FF7A00}
+  .up-comment-form{display:flex;gap:8px;margin-top:8px}
+  .up-comment-form input{flex:1;border:1px solid var(--border,#ddd);border-radius:20px;padding:7px 14px;font-size:13px;background:var(--bg,#fff);color:var(--text,#333);font-family:inherit}
+  .up-comment-form button{background:#FF7A00;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:12px}
+  .up-save.saved{color:#f59e0b}
+  .up-share{background:none;border:none;cursor:pointer;font-size:13px;color:var(--text-muted,#777);padding:4px 8px;border-radius:14px}
+  .up-share:hover{background:var(--bg-alt,#f5f5f5)}
+  .up-saved-post{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px;margin-bottom:12px}
+  .up-saved-post .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+  .up-saved-post .sp-head img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+  .up-saved-post .sp-head a{color:var(--text,#333);font-weight:700;text-decoration:none}
+  .up-saved-post .sp-text{font-size:14px;color:var(--text,#333);white-space:pre-wrap;word-break:break-word}
+  .up-saved-post .sp-img{width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:8px}
+  .up-saved-post .sp-foot{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--text-muted,#888);align-items:center}
+  .up-saved-post .sp-unsave{background:none;border:none;color:#dc2626;cursor:pointer;font-size:12px;margin-right:auto}
+  .up-repost{border:1px solid var(--border,#e5e5e5);border-radius:12px;margin:10px 14px;overflow:hidden;background:var(--bg-alt,#fafafa)}
+  .up-repost-comment{padding:8px 12px;font-size:13px;color:var(--text,#444);border-bottom:1px solid var(--border,#eee)}
+  .up-repost-inner{padding:10px 12px}
+  .up-repost-head{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted,#888);margin-bottom:6px}
+  .up-repost-head a{color:#FF7A00;font-weight:700;text-decoration:none}
+  .up-repost-text{font-size:14px;color:var(--text,#333);white-space:pre-wrap;word-break:break-word}
+  .up-views,.up-repost-btn{background:none;border:none;cursor:pointer;font-size:12px;color:var(--text-muted,#777);padding:4px 8px;border-radius:14px}
+  .up-views:hover,.up-repost-btn:hover{background:var(--bg-alt,#f5f5f5)}
+  .up-info{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+  .up-info h3{margin:0 0 12px;font-size:16px;color:var(--text,#222)}
+  .up-info .row{display:flex;gap:10px;padding:7px 0;font-size:14px;color:var(--text,#444);border-bottom:1px dashed var(--border,#eee)}
+  .up-info .row:last-child{border-bottom:none}
+  .up-info .row i{width:18px;text-align:center;color:#c9a227}
+  .up-bio{white-space:pre-wrap;line-height:1.9}
+  .up-stories-title{font-size:16px;font-weight:800;color:var(--text,#222);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+  .up-stories{display:flex;gap:12px;overflow-x:auto;padding:6px 2px;scrollbar-width:thin}
+  .up-story{flex:0 0 auto;width:86px;text-align:center;cursor:pointer}
+  .up-story .ring{width:76px;height:76px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(#c9a227,#e6c65a,#c9a227)}
+  .up-story.viewed .ring{background:#bbb}
+  .up-story .in{width:100%;height:100%;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .up-story .in img,.up-story .in video{width:100%;height:100%;object-fit:cover}
+  .up-story .t{font-size:10px;color:var(--text-muted,#888);margin-top:4px}
+  .up-empty{color:var(--text-muted,#999);font-size:14px;padding:14px;background:var(--card-bg,#fafafa);border:1px dashed var(--border,#ddd);border-radius:12px;text-align:center}
+  /* story viewer */
+  .up-viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99999;display:none}
+  .up-viewer.open{display:block}
+  .up-vp{position:absolute;top:10px;right:12px;left:12px;display:flex;gap:4px;z-index:3}
+  .up-vp span{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;position:relative;overflow:hidden}
+  .up-vp span i{position:absolute;inset:0;background:#fff;width:0;transform-origin:right center}
+  .up-vp span.on i{width:100%}
+  .up-vh{position:absolute;top:24px;right:16px;left:16px;display:flex;align-items:center;gap:10px;color:#fff;z-index:3}
+  .up-vh img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+  .up-vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 16px}
+  .up-vb img,.up-vb video{max-width:100%;max-height:82vh;border-radius:12px}
+  .up-vt{color:#fff;font-size:18px;max-width:640px;text-align:center;line-height:1.9;white-space:pre-wrap}
+  .up-vbtn{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;z-index:4}
+  .up-vclose{top:52px;left:12px}
+  .up-vprev{top:50%;right:8px;transform:translateY(-50%)}
+  .up-vnext{top:50%;left:8px;transform:translateY(-50%)}
+  @media(max-width:640px){.up-cover{height:160px}.up-head{margin-top:-44px}.up-avatar{width:88px;height:88px;font-size:32px}}
+</style>
+
+<div class="up-page">
+  <div class="up-cover">
+    {% if cover_url %}<img src="{{ cover_url }}" alt="cover">{% endif %}
+  </div>
+
+  <div class="up-head">
+    <div class="up-avatar">
+      {% if avatar_url %}<img src="{{ avatar_url }}" alt="{{ display_name }}">{% else %}👤{% endif %}
+    </div>
+    <div class="up-id">
+      <div class="up-name">
+        {{ display_name }}
+        {% if is_online %}<span class="up-online" title="متصل الآن"></span>{% endif %}
+        {% if is_verified_broker %}<span class="up-badge verified">✔ دلال موثق</span>{% endif %}
+        {% if is_broker %}<span class="up-badge">دلال</span>{% endif %}
+        {% if is_private %}<span class="up-badge" title="حساب خاص">🔒 خاص</span>{% endif %}
+      </div>
+      <div class="up-username">@{{ username }}</div>
+      <div class="up-badges">
+        <span class="up-badge">عضو منذ {{ date_joined|date:"Y" }}</span>
+        {% if governorate %}<span class="up-badge">📍 {{ governorate }}</span>{% endif %}
+        {% if country_name %}<span class="up-badge">🌍 {{ country_name }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="up-actions">
+      {% if is_owner %}
+        <a href="{% url 'user_settings_profile' %}" class="up-btn ghost">✏️ تعديل الملف</a>
+        <a href="{% url 'appointments_management' %}" class="up-btn ghost">📅 مواعيدي</a>
+        <button type="button" id="upQrBtn" class="up-btn ghost" title="رمز QR لملفي">📱 QR</button>
+      {% else %}
+        {% if user.is_authenticated %}
+        <button type="button" id="upFollowBtn" class="up-btn {% if is_following or request_pending %}ghost{% else %}primary{% endif %}">
+          {% if is_following %}✓ متابَع{% elif request_pending %}⏳ طلب معلّق{% else %}+ متابعة{% endif %}
+        </button>
+        <a href="/chat/{{ profile_user_id }}/" class="up-btn ghost">💬 مراسلة</a>
+        <button type="button" id="upBlockBtn" class="up-btn ghost" style="color:#dc2626">{% if is_blocked %}🔓 إلغاء الحظر{% else %}🚫 حظر{% endif %}</button>
+        <button type="button" id="upMuteBtn" class="up-btn ghost">{% if is_muted %}🔔 إلغاء الكتم{% else %}🔕 كتم{% endif %}</button>
+        <button type="button" id="upCloseBtn" class="up-btn ghost">{% if is_close_friend %}⭐ مقرب ✓{% else %}⭐ مقرب{% endif %}</button>
+        <button type="button" id="upRateBtn" class="up-btn ghost">⭐ قيّم</button>
+        <button type="button" id="upFavUserBtn" class="up-btn ghost" data-uid="{{ profile_user_id }}">☆ مفضلة</button>
+        <button type="button" id="upReportBtn" class="up-btn ghost" style="color:#dc2626">🚩 إبلاغ</button>
+        {% endif %}
+        <button type="button" id="upBookBtn" class="up-btn primary">📅 حجز موعد</button>
+      {% endif %}
+      {% if is_broker and broker_slug %}
+        <a href="{% url 'broker_profile' username %}" class="up-btn ghost">🏠 عقارات الدلال</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="up-stats">
+    <div class="up-stat"><b>{{ user_stories|length }}</b><span>قصة نشطة</span></div>
+    <div class="up-stat clickable" id="upStatFollowers"><b id="upFollowersCount">{{ followers_count }}</b><span>متابِع</span></div>
+    <div class="up-stat clickable" id="upStatFollowing"><b id="upFollowingCount">{{ following_count }}</b><span>يتابع</span></div>
+    {% if is_broker %}<div class="up-stat"><b>{{ properties_count }}</b><span>عقار</span></div>{% endif %}
+    <div class="up-stat"><b>★ {{ rating_stats.avg|floatformat:1|default:'0' }}</b><span>التقييم ({{ rating_stats.count|default:0 }})</span></div>
+    {% if social_stats %}<div class="up-stat"><b>{{ social_stats.likes_received }}</b><span>إعجاب مستلم</span></div>{% endif %}
+    <div class="up-stat"><b>{{ date_joined|date:"Y/m/d" }}</b><span>تاريخ الانضمام</span></div>
+  </div>
+
+  {% if mutual_followers %}
+  <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--text-muted,#888)">يتابعك أيضاً:</span>
+    {% for m in mutual_followers %}
+    <a href="/profile/{{ m.username }}/" title="{{ m.get_full_name|default:m.username }}" style="width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--text-muted,#888);text-decoration:none">
+      {% if m.user_profile.profile_image %}<img src="{{ m.user_profile.profile_image.url }}" style="width:100%;height:100%;object-fit:cover" alt="">{% else %}{{ m.username|slice:":1" }}{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if is_owner and follow_backs %}
+  <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--text-muted,#888)">🔄 متابَعون متبادلون ({{ follow_backs|length }}):</span>
+    {% for m in follow_backs %}
+    <a href="/profile/{{ m.username }}/" title="{{ m.get_full_name|default:m.username }}" style="width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--text-muted,#888);text-decoration:none">
+      {% if m.user_profile.profile_image %}<img src="{{ m.user_profile.profile_image.url }}" style="width:100%;height:100%;object-fit:cover" alt="">{% else %}{{ m.username|slice:":1" }}{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if badges or user_level > 1 %}
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 10px;align-items:center">
+    <span style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:12px;font-weight:800;padding:6px 14px;border-radius:999px">{{ level_name }} · مستوى {{ user_level }}</span>
+    {% if level_progress < 100 %}<span style="font-size:11px;color:var(--text-muted,#888)">{{ level_xp }} نقطة · {{ level_progress }}% للمستوى التالي</span>{% endif %}
+    {% for b in badges %}<span style="background:linear-gradient(135deg,#FFF4E8,#FFE8CC);border:1px solid #FFD9A8;color:#B45309;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px">{{ b.icon }} {{ b.label }}</span>{% endfor %}
+  </div>
+  {% if user_level < 10 %}
+  <div style="height:6px;background:var(--bg-alt,#eee);border-radius:99px;margin:0 0 18px;overflow:hidden"><div style="height:100%;width:{{ level_progress }}%;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:99px"></div></div>
+  {% endif %}
+  {% endif %}
+
+  {% if is_owner and profile_visitors %}
+  <div class="up-stories-title">👀 زوار ملفي <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(آخر 10 زوار فريدين)</span></div>
+  <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px">
+    {% for v in profile_visitors %}
+    <a href="/profile/{{ v.username }}/" style="flex-shrink:0;text-align:center;text-decoration:none">
+      <span style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--text-muted,#888)">
+        {% if v.user_profile.profile_image %}<img src="{{ v.user_profile.profile_image.url }}" style="width:100%;height:100%;object-fit:cover" alt="">{% else %}{{ v.username|slice:":1" }}{% endif %}
+      </span>
+      <div style="font-size:11px;color:var(--text,#444);margin-top:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ v.get_full_name|default:v.username }}</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if is_owner %}
+  <div class="up-stories-title">🔥 سلسلة النشر <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(أيام متتالية نشرت فيها)</span></div>
+  <div id="streakBox" style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+    <div style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px">🔥 <span id="streakCur">–</span> يوم</div>
+    <div style="font-size:12px;color:var(--text-muted,#888)">أفضل سلسلة: <b id="streakBest">–</b> يوم</div>
+  </div>
+  <script>
+  fetch('/api/me/streak/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(d.success){document.getElementById('streakCur').textContent=d.current;document.getElementById('streakBest').textContent=d.best;}
+  }).catch(function(){});
+  </script>
+  {% endif %}
+
+  {% if is_owner and user.user_profile.birthday %}
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;background:#fdf2f8;border:1px solid #fbcfe8;border-radius:12px;padding:10px 14px">
+    <span style="font-size:20px">🎂</span>
+    <div><b style="font-size:13px;color:var(--text,#333)">عيد ميلادك</b><br><small style="color:#db2777;font-weight:700">{{ user.user_profile.birthday|date:"j F" }}</small></div>
+  </div>
+  {% endif %}
+
+  {% if is_owner %}
+  <div class="up-stories-title">📊 نشاطي <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(إحصائيات حسابك)</span></div>
+  <div id="myStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:16px">
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stPosts" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">منشور</div></div>
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stLikes" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">إعجاب مستلم</div></div>
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stComR" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">تعليق مستلم</div></div>
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stPV" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">مشاهدة منشوراتي</div></div>
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stProfV" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">زيارة ملفي</div></div>
+    <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px;text-align:center"><b id="stDM" style="font-size:18px;color:#FF7A00">–</b><div style="font-size:11px;color:var(--text-muted,#888)">رسالة مرسلة</div></div>
+  </div>
+  <script>
+  fetch('/api/me/stats/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success)return;
+    var s=d.stats;
+    document.getElementById('stPosts').textContent=s.posts;
+    document.getElementById('stLikes').textContent=s.likes_received;
+    document.getElementById('stComR').textContent=s.comments_received;
+    document.getElementById('stPV').textContent=s.post_views;
+    document.getElementById('stProfV').textContent=s.profile_views;
+    document.getElementById('stDM').textContent=s.dms_sent;
+  }).catch(function(){});
+  // ملخص آخر 7 أيام
+  fetch('/api/me/weekly-digest/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.stats)return;
+    var s=d.stats,box=document.getElementById('weekDigest');
+    if(!box)return;
+    box.style.display='block';
+    box.innerHTML='<div style="font-size:12px;color:var(--text-muted,#888);margin-bottom:6px">📅 آخر 7 أيام</div>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px">'
+      +'<span style="background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:4px 10px">📝 '+s.posts+' منشور</span>'
+      +'<span style="background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:4px 10px">❤️ '+s.likes_received+' إعجاب</span>'
+      +'<span style="background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:4px 10px">💬 '+s.comments_received+' تعليق</span>'
+      +'<span style="background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:4px 10px">➕ '+s.new_followers+' متابع</span>'
+      +'<span style="background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:4px 10px">👁 '+s.views+' مشاهدة</span></div>';
+  }).catch(function(){});
+  </script>
+  <div id="weekDigest" style="display:none;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:12px;margin-bottom:16px"></div>
+  {% endif %}
+
+  {% if memories %}
+  <div class="up-stories-title">📅 ذكريات <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(منشورات من هذا اليوم بسنوات سابقة)</span></div>
+  <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px">
+    {% for m in memories %}
+    <a href="{{ m.post_url }}" style="flex-shrink:0;width:170px;text-decoration:none;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;overflow:hidden">
+      {% if m.image_url %}<img src="{{ m.image_url }}" style="width:100%;height:90px;object-fit:cover" alt="">{% endif %}
+      <div style="padding:8px 10px">
+        <div style="font-size:11px;color:#7c3aed;font-weight:700">{{ m.year }}</div>
+        <div style="font-size:12px;color:var(--text,#444);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.content|default:'منشور' }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if bio or phone or governorate or country_name %}
+  <div class="up-info">
+    <h3>ℹ️ معلومات الملف</h3>
+    {% if bio %}<div class="row"><i>📝</i><span class="up-bio">{{ bio }}</span></div>{% endif %}
+    {% if phone %}<div class="row"><i>📞</i><span dir="ltr">{{ phone }}</span></div>{% endif %}
+    {% if governorate %}<div class="row"><i>📍</i><span>{{ governorate }}</span></div>{% endif %}
+    {% if country_name %}<div class="row"><i>🌍</i><span>{{ country_name }}</span></div>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if is_private and not can_view_content %}
+  <div class="up-empty" style="padding:44px 16px">
+    🔒 هذا الحساب <b>خاص</b> — {% if request_pending %}طلب المتابعة معلق، ستظهر المحتويات بعد موافقة @{{ username }}{% else %}تابعه لعرض المنشورات والقصص{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="up-stories-title">⭐ أبرز اللحظات {% if is_owner %}<button type="button" id="upHlNew" class="up-btn primary" style="padding:5px 14px;font-size:12px">＋ جديد</button>{% endif %}</div>
+  <div class="up-stories" id="upHighlights"></div>
+
+  <div class="up-stories-title">📸 القصص <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(تختفي بعد 24 ساعة)</span></div>
+  {% if user_stories %}
+  <div class="up-stories" id="upStories">
+    {% for s in user_stories %}
+    <div class="up-story{% if s.viewed %} viewed{% endif %}" data-idx="{{ forloop.counter0 }}">
+      <div class="ring"><div class="in">
+        {% if s.image_url %}<img src="{{ s.image_url }}" alt="" loading="lazy">
+        {% elif s.video_url %}<video src="{{ s.video_url }}" muted></video>
+        {% else %}📝{% endif %}
+      </div></div>
+      <div class="t">{{ s.remaining_seconds|floatformat:0 }}ث</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="up-empty">لا توجد قصص نشطة — {% if is_owner %}انشر أول قصة من زر "قصتك" بالأعلى{% else %}هذا المستخدم لم ينشر قصصاً بعد{% endif %}</div>
+  {% endif %}
+
+  {% if archived_stories %}
+  <div class="up-stories-title">📁 الأرشيف <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(قصص منتهية)</span></div>
+  <div class="up-stories">
+    {% for s in archived_stories %}
+    <div class="up-story" data-aidx="{{ forloop.counter0 }}" style="opacity:.75">
+      <div class="ring" style="background:#999"><div class="in">
+        {% if s.image_url %}<img src="{{ s.image_url }}" alt="" loading="lazy">
+        {% elif s.video_url %}<video src="{{ s.video_url }}" muted></video>
+        {% else %}📝{% endif %}
+      </div></div>
+      <div class="t">منتهي</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if recent_ratings %}
+  <div class="up-stories-title" style="justify-content:space-between">
+    <span>⭐ التقييمات</span>
+    <button type="button" id="upRateListBtn" class="up-btn ghost" style="padding:5px 14px;font-size:12px">عرض الكل ({{ rating_stats.count }})</button>
+  </div>
+  <div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;overflow:hidden">
+    {% for r in recent_ratings %}
+    <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border,#f0f0f0);align-items:flex-start">
+      <span style="font-size:17px;white-space:nowrap">{% for i in "12345"|make_list %}{% if forloop.counter <= r.rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{% endfor %}</span>
+      <span style="flex:1;min-width:0">
+        <a href="/profile/{{ r.rater.username }}/" style="color:var(--text,#333);font-weight:700;font-size:13px;text-decoration:none">{{ r.rater.get_full_name|default:r.rater.username }}</a>
+        {% if r.review %}<div style="font-size:13px;color:var(--text-muted,#777);margin-top:3px">{{ r.review }}</div>{% endif %}
+      </span>
+      <span style="font-size:11px;color:var(--text-muted,#aaa);white-space:nowrap">{{ r.created_at|timesince }} مضت</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Posts -->
+  <div class="up-stories-title" style="justify-content:space-between">
+    <span>📝 المنشورات</span>
+    <span style="display:flex;gap:8px;align-items:center">
+      <select id="upPostSort" style="font-size:12px;border:1px solid var(--border,#ddd);border-radius:8px;padding:4px 8px;background:var(--card-bg,#fff);color:var(--text,#444)">
+        <option value="newest"{% if posts_sort == 'newest' %} selected{% endif %}>الأحدث</option>
+        <option value="top"{% if posts_sort == 'top' %} selected{% endif %}>الأكثر إعجاباً</option>
+        <option value="oldest"{% if posts_sort == 'oldest' %} selected{% endif %}>الأقدم</option>
+      </select>
+      <select id="upPostType" style="font-size:12px;border:1px solid var(--border,#ddd);border-radius:8px;padding:4px 8px;background:var(--card-bg,#fff);color:var(--text,#444)">
+        <option value="all">الكل</option>
+        <option value="media">🖼️ وسائط</option>
+        <option value="text">📝 نصوص</option>
+        <option value="poll">📊 استطلاعات</option>
+      </select>
+      {% if is_owner %}<button type="button" id="upNewPostBtn" class="up-btn primary" style="padding:7px 16px;font-size:13px">＋ منشور</button>{% endif %}
+    </span>
+  </div>
+  <script>
+  document.getElementById('upPostSort').onchange=function(){
+    var u=new URL(location.href);u.searchParams.set('sort',this.value);location.href=u.toString();
+  };
+  // فلتر نوع المنشور — فوري بدون إعادة تحميل
+  var typeSel=document.getElementById('upPostType');
+  if(typeSel)typeSel.onchange=function(){
+    var v=this.value;
+    document.querySelectorAll('#upPosts .up-post').forEach(function(card){
+      var hasPoll=!!card.querySelector('.up-poll');
+      var hasMedia=!!(card.querySelector('.up-slide')||card.querySelector('.up-post-img')||card.querySelector('.up-repost .up-post-img'));
+      var show=(v==='all')||(v==='poll'&&hasPoll)||(v==='media'&&hasMedia&&!hasPoll)||(v==='text'&&!hasMedia&&!hasPoll);
+      card.style.display=show?'':'none';
+    });
+  };
+  </script>
+  <div id="upPosts">
+    {% for p in user_posts %}
+    <div class="up-post" data-pid="{{ p.id }}">
+      {% if p.repost %}
+      <div class="up-repost">
+        {% if p.repost_comment %}<div class="up-repost-comment">💬 {{ p.repost_comment }}</div>{% endif %}
+        <div class="up-repost-inner">
+          <div class="up-repost-head"><a href="{{ p.repost.profile_url }}">@{{ p.repost.author_username }}</a><span>{{ p.repost.created_at|date:"Y/m/d" }}</span></div>
+          {% if p.repost.content %}<div class="up-repost-text">{{ p.repost.content }}</div>{% endif %}
+          {% if p.repost.image_url %}<img class="up-post-img" src="{{ p.repost.image_url }}" alt="" loading="lazy">{% endif %}
+        </div>
+      </div>
+      {% else %}
+      {% if p.images %}
+      <div class="up-slider">
+        {% for url in p.images %}<img class="up-slide{% if not forloop.first %} hide{% endif %}" src="{{ url }}" alt="" loading="lazy">{% endfor %}
+        {% if p.images|length > 1 %}
+        <button type="button" class="up-slide-btn prev" title="السابق">›</button>
+        <button type="button" class="up-slide-btn next" title="التالي">‹</button>
+        <span class="up-slide-count">1/{{ p.images|length }}</span>
+        {% endif %}
+      </div>
+      {% elif p.image_url %}<img class="up-post-img" src="{{ p.image_url }}" alt="" loading="lazy">{% endif %}
+      {% if p.content %}<div class="up-post-text">{{ p.content }}</div>{% endif %}
+      {% if p.scheduled %}<div style="margin:8px 14px;background:#eff6ff;color:#3b82f6;font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px">📅 مجدول للنشر — {{ p.scheduled_at|date:"Y/m/d H:i" }}</div>{% endif %}
+      {% if p.mood %}<div style="padding:0 14px 8px"><span style="background:var(--bg-alt,#f0f0f0);border:1px solid var(--border,#e5e5e5);border-radius:20px;padding:4px 12px;font-size:12.5px">{{ p.mood }}</span></div>{% endif %}
+      {% if p.hashtags %}<div style="padding:0 14px 8px;display:flex;flex-wrap:wrap;gap:8px">{% for t in p.hashtags %}<a href="/discover/tag/{{ t }}/" style="font-size:12.5px;font-weight:700;color:#7c3aed;text-decoration:none">#{{ t }}</a>{% endfor %}</div>{% endif %}
+      {% endif %}
+      {% if p.poll %}
+      <div class="up-poll" data-poll="{{ p.poll.id }}">
+        <div class="up-poll-q">📊 {{ p.poll.question }}</div>
+        {% for c in p.poll.choices %}
+        <button type="button" class="up-poll-opt{% if p.poll.my_vote == forloop.counter0 %} voted{% endif %}{% if p.poll.ended %} ended{% endif %}" data-idx="{{ forloop.counter0 }}" {% if p.poll.ended %}disabled{% endif %}>
+          <span class="up-poll-label">{{ c.text }}</span>
+          <span class="up-poll-num">{{ c.count }}</span>
+        </button>
+        {% endfor %}
+        <div class="up-poll-meta">{{ p.poll.total }} صوت{% if p.poll.ended %} · انتهى{% endif %}</div>
+      </div>
+      {% endif %}
+      <div class="up-post-meta">
+        <span class="up-post-date">{{ p.created_at|date:"Y/m/d H:i" }}{% if p.is_edited %} · معدّل{% endif %}</span>
+        {% if is_owner %}<button type="button" class="up-views" data-pid="{{ p.id }}" title="المشاهدات">👁 {{ p.views_count }}</button>{% endif %}
+        <span class="up-post-actions">
+          <button type="button" class="up-like{% if p.liked %} liked{% endif %}" data-pid="{{ p.id }}">❤️ <span class="up-like-count">{% if p.likes_count is not None %}{{ p.likes_count }}{% endif %}</span></button>
+          <button type="button" class="up-comment-toggle" data-pid="{{ p.id }}">💬 <span class="up-comment-count">{{ p.comments_count }}</span></button>
+          <button type="button" class="up-repost-btn" data-pid="{{ p.id }}" title="إعادة نشر" {% if p.reposts_enabled == False %}disabled style="opacity:.4;cursor:not-allowed"{% endif %}>🔁 <span class="up-repost-count">{{ p.reposts_count }}</span></button>
+          {% if p.is_pinned %}<span title="مثبت">📌</span>{% endif %}
+          {% if p.is_archived %}<span title="مؤرشف — مخفي عن زوار ملفك" style="opacity:.6">⏸️</span>{% endif %}
+          <button type="button" class="up-save{% if p.saved %} saved{% endif %}" data-pid="{{ p.id }}" title="حفظ">🔖</button>
+          <button type="button" class="up-fav" data-pid="{{ p.id }}" title="مفضلة">⭐</button>
+          {% if is_owner %}<button type="button" class="up-pin-btn{% if p.is_pinned %} pinned{% endif %}" data-pid="{{ p.id }}" title="تثبيت">📌</button>{% endif %}
+          {% if is_owner and p.content and not p.image_url and not p.images and not p.poll %}<button type="button" class="up-edit-btn" data-pid="{{ p.id }}" data-content="{{ p.content|escape }}" title="تعديل">✏️</button>{% endif %}
+          {% if is_owner %}<button type="button" class="up-set-btn" data-pid="{{ p.id }}" data-ce="{{ p.comments_enabled|yesno:'1,0' }}" data-re="{{ p.reposts_enabled|yesno:'1,0' }}" data-ar="{{ p.is_archived|yesno:'1,0' }}" title="إعدادات المنشور">⚙️</button>{% endif %}
+          <button type="button" class="up-share" data-pid="{{ p.id }}" title="مشاركة">↗️</button>
+          {% if request.user.is_authenticated and not p.is_mine %}<button type="button" class="up-story-share" data-pid="{{ p.id }}" title="مشاركة كقصة">📖</button>{% endif %}
+          {% if p.is_mine %}<button type="button" class="up-post-del" data-pid="{{ p.id }}">🗑</button>
+          {% else %}<button type="button" class="up-report-btn" data-pid="{{ p.id }}" title="إبلاغ">🚩</button>{% endif %}
+        </span>
+      </div>
+      <div class="up-comments" id="upComments-{{ p.id }}" style="display:none">
+        <div class="up-comments-list"></div>
+        {% if request.user.is_authenticated %}
+        {% if p.comments_enabled == False %}<div style="font-size:12px;color:var(--text-muted,#999);padding:6px 0">🔒 التعليقات مغلقة على هذا المنشور</div>
+        {% else %}
+        <div class="up-comment-form">
+          <input type="text" maxlength="1000" placeholder="أضف تعليقاً...">
+          <button type="button" data-pid="{{ p.id }}">إرسال</button>
+        </div>
+        {% endif %}
+        {% else %}
+        <div style="font-size:12px;color:var(--text-muted,#888);padding:6px 0"><a href="/login/">سجّل الدخول</a> لتعلّق</div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="up-empty">لا توجد منشورات بعد</div>
+    {% endfor %}
+  </div>
+
+  {% if is_owner %}
+  <div class="up-stories-title">🕘 شاهدت مؤخراً</div>
+  <div id="upHistory"><div class="up-empty" style="padding:10px">جارٍ التحميل...</div></div>
+
+  <div class="up-stories-title">🔖 المحفوظات <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(منشورات حفظتها)</span></div>
+  <div id="upSavedPosts">
+    {% for s in saved_posts %}
+    <div class="up-saved-post" data-pid="{{ s.id }}">
+      <div class="sp-head">
+        <a href="{{ s.profile_url }}">
+          <b>{{ s.author_name }}</b> <span style="color:var(--text-muted,#888);font-size:12px">@{{ s.author_username }}</span>
+        </a>
+        <span style="color:var(--text-muted,#aaa);font-size:12px;margin-right:auto">{{ s.created_at|date:"Y/m/d" }}</span>
+      </div>
+      {% if s.repost %}
+      <div class="up-repost" style="margin:8px 0 0">
+        {% if s.repost_comment %}<div class="up-repost-comment">💬 {{ s.repost_comment }}</div>{% endif %}
+        <div class="up-repost-inner">
+          <div class="up-repost-head"><a href="{{ s.repost.profile_url }}">@{{ s.repost.author_username }}</a></div>
+          {% if s.repost.content %}<div class="up-repost-text">{{ s.repost.content }}</div>{% endif %}
+          {% if s.repost.image_url %}<img class="sp-img" src="{{ s.repost.image_url }}" alt="" loading="lazy">{% endif %}
+        </div>
+      </div>
+      {% else %}
+      {% if s.content %}<div class="sp-text">{{ s.content }}</div>{% endif %}
+      {% if s.image_url %}<img class="sp-img" src="{{ s.image_url }}" alt="" loading="lazy">{% endif %}
+      {% endif %}
+      <div class="sp-foot">
+        <span>❤️ {{ s.likes_count }}</span><span>💬 {{ s.comments_count }}</span>
+        <a href="/post/{{ s.id }}/" style="color:#FF7A00;text-decoration:none">فتح المنشور ↗</a>
+        <button type="button" class="sp-unsave" data-pid="{{ s.id }}">إزالة من المحفوظات</button>
+      </div>
+    </div>
+    {% empty %}
+    <div class="up-empty">لا توجد منشورات محفوظة — اضغط 🔖 على أي منشور لحفظه هنا</div>
+    {% endfor %}
+  </div>
+
+  <div class="up-stories-title" style="justify-content:space-between">
+    <span>⭐ المفضلة <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(منشورات ومستخدمون)</span></span>
+    <button type="button" id="upColNew" class="up-btn ghost" style="padding:5px 14px;font-size:12px">＋ مجموعة</button>
+  </div>
+  <div id="upCollections"></div>
+  <div id="upFavorites">
+    {% for f in favorites %}
+    <div class="up-saved-post">
+      <div class="sp-head">
+        {% if f.type == 'post' %}
+        <span>📝</span><b>{{ f.author_name }}</b>
+        <button type="button" class="fav-to-col" data-pid="{{ f.post_id }}" title="أضف لمجموعة" style="background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:3px 10px;font-size:11px;cursor:pointer;color:var(--text-muted,#777)">📁</button>
+        <a href="{{ f.post_url }}" style="color:#FF7A00;text-decoration:none;font-size:12px;margin-right:auto">فتح المنشور ↗</a>
+        {% else %}
+        <span>👤</span><b>{{ f.user_name }}</b>
+        <a href="{{ f.profile_url }}" style="color:#FF7A00;text-decoration:none;font-size:12px;margin-right:auto">فتح الملف ↗</a>
+        {% endif %}
+      </div>
+      {% if f.type == 'post' %}
+      {% if f.content %}<div class="sp-text">{{ f.content }}</div>{% endif %}
+      {% if f.image_url %}<img class="sp-img" src="{{ f.image_url }}" alt="" loading="lazy">{% endif %}
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="up-empty">لا مفضلة بعد — اضغط ⭐ على أي منشور أو مستخدم</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{% if is_owner %}
+<!-- QR modal -->
+<div class="up-modal" id="upQrModal">
+  <div class="up-modal-card" style="text-align:center">
+    <h3>📱 رمز QR لملفي</h3>
+    <img src="{% url 'user_profile_qr' username %}" alt="QR" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:10px">
+    <div style="font-size:13px;color:var(--text-muted,#888);margin-top:10px">امسح الرمز لفتح ملفك: /profile/{{ username }}/</div>
+    <div class="up-modal-actions" style="justify-content:center">
+      <button type="button" class="up-btn ghost" onclick="document.getElementById('upQrModal').classList.remove('open')">إغلاق</button>
+      <a class="up-btn primary" href="{% url 'user_profile_qr' username %}" download="dalal-profile-qr.png">⬇️ حفظ</a>
+    </div>
+  </div>
+</div>
+
+<!-- Activity section -->
+{% if activity %}
+<div class="up-stories-title">📊 نشاطي <span style="font-weight:400;font-size:13px;color:var(--text-muted,#888)">(آخر التفاعلات على محتواي)</span></div>
+<div style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;overflow:hidden">
+  {% for a in activity %}
+  <a href="{{ a.link|default:'#' }}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border,#f0f0f0);text-decoration:none;color:inherit">
+    <span style="font-size:16px">{{ a.notification.notification_type|default:'🔔' }}</span>
+    <span style="flex:1;min-width:0">
+      <span style="font-size:13px;font-weight:700;color:var(--text,#222);display:block">{{ a.title }}</span>
+      <span style="font-size:12px;color:var(--text-muted,#888)">{{ a.message }}</span>
+    </span>
+    <span style="font-size:11px;color:var(--text-muted,#aaa);white-space:nowrap">{{ a.created_at|timesince }} مضت</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if not is_owner %}
+<!-- Follow list modal -->
+<div class="up-modal" id="upListModal">
+  <div class="up-modal-card">
+    <h3 id="upListTitle">المتابِعون</h3>
+    <ul class="up-list" id="upListItems"></ul>
+    <div class="up-modal-actions"><button type="button" class="up-btn ghost" onclick="document.getElementById('upListModal').classList.remove('open')">إغلاق</button></div>
+  </div>
+</div>
+
+{% if user.is_authenticated %}
+<!-- Book appointment modal -->
+<div class="up-modal" id="upBookModal">
+  <div class="up-modal-card">
+    <h3>📅 حجز موعد مع {{ display_name }}</h3>
+    <label>نوع الموعد</label>
+    <select id="bkType">
+      <option value="meeting">اجتماع</option>
+      <option value="phone_call">مكالمة هاتفية</option>
+      <option value="video_call">مكالمة فيديو</option>
+      <option value="office_visit">زيارة</option>
+    </select>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label>التاريخ</label><input type="date" id="bkDate" min=""></div>
+      <div style="flex:1"><label>الوقت</label><input type="time" id="bkTime"></div>
+    </div>
+    <label>المدة (دقيقة)</label>
+    <select id="bkDuration"><option>30</option><option>60</option><option>90</option><option>120</option></select>
+    <label>المكان (اختياري)</label>
+    <input type="text" id="bkLocation" maxlength="200" placeholder="مثال: مقهى، اتصال هاتفي...">
+    <label>ملاحظات (اختياري)</label>
+    <textarea id="bkNotes" rows="3" maxlength="2000" placeholder="اكتب تفاصيل الموعد..."></textarea>
+    <div class="up-msg" id="bkMsg"></div>
+    <div class="up-modal-actions">
+      <button type="button" class="up-btn primary" id="bkSubmit">تأكيد الحجز</button>
+      <button type="button" class="up-btn ghost" onclick="document.getElementById('upBookModal').classList.remove('open')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rate user modal -->
+<div class="up-modal" id="upRateModal">
+  <div class="up-modal-card">
+    <h3>⭐ قيّم {{ display_name }}</h3>
+    <div id="rateStars" style="font-size:34px;text-align:center;letter-spacing:6px;cursor:pointer;margin:10px 0">★★★★★</div>
+    <input type="hidden" id="rateValue" value="{{ my_rating.rating|default:0 }}">
+    <label>مراجعة (اختياري)</label>
+    <textarea id="rateReview" rows="3" maxlength="1000" placeholder="اكتب رأيك عنه...">{{ my_rating.review|default:'' }}</textarea>
+    <div class="up-msg" id="rateMsg"></div>
+    <div class="up-modal-actions">
+      <button type="button" class="up-btn primary" id="rateSubmit">إرسال التقييم</button>
+      <button type="button" class="up-btn ghost" onclick="document.getElementById('upRateModal').classList.remove('open')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- All ratings modal -->
+<div class="up-modal" id="upRateListModal">
+  <div class="up-modal-card">
+    <h3>⭐ كل التقييمات ({{ rating_stats.count }})</h3>
+    <div id="rateListItems" style="max-height:50vh;overflow:auto"></div>
+    <div class="up-modal-actions"><button type="button" class="up-btn ghost" onclick="document.getElementById('upRateListModal').classList.remove('open')">إغلاق</button></div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if is_owner %}
+<!-- New post modal -->
+<div class="up-modal" id="upPostModal">
+  <div class="up-modal-card">
+    <h3>＋ منشور جديد</h3>
+    <label>اكتب النص...</label>
+    <textarea id="npContent" rows="4" maxlength="5000" placeholder="ماذا يدور في بالك؟"></textarea>
+    <label>صور (اختياري — حتى 6)</label>
+    <input type="file" id="npImage" accept="image/*" multiple>
+    <div id="npPreviewStrip" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">
+      <input type="checkbox" id="npPollToggle"> 📊 إضافة استطلاع
+    </label>
+    <div id="npPollBox" style="display:none;margin-top:8px">
+      <input type="text" id="npPollQ" maxlength="300" placeholder="سؤال الاستطلاع..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:8px">
+      <div id="npPollOpts">
+        <input type="text" class="np-poll-opt-in" maxlength="120" placeholder="الخيار 1" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px">
+        <input type="text" class="np-poll-opt-in" maxlength="120" placeholder="الخيار 2" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px">
+      </div>
+      <button type="button" id="npPollAdd" style="background:none;border:1px dashed var(--border,#ccc);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text-muted,#888)">+ خيار آخر</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--text,#444)">😊 المزاج
+      <select id="npMood" style="border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;background:var(--card-bg,#fff)">
+        <option value="">— بدون —</option>
+        <option>😊 سعيد</option><option>😢 حزين</option><option>😡 غاضب</option>
+        <option>😴 متعب</option><option>🤩 متحمس</option><option>😍 معجب</option>
+        <option>😌 هادئ</option><option>💪 نشيط</option><option>🥳 يحتفل</option>
+        <option>🤔 يفكر</option><option>❤️ يحب</option><option>🌙 سهران</option>
+      </select>
+    </label>
+    <div class="up-msg" id="npMsg"></div>
+    <div class="up-modal-actions">
+      <button type="button" class="up-btn primary" id="npSubmit">نشر</button>
+      <button type="button" class="up-btn ghost" onclick="document.getElementById('upPostModal').classList.remove('open')">إلغاء</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user_stories or archived_stories or highlights %}
+<div class="up-viewer" id="upViewer">
+  <div class="up-vp" id="upVp"></div>
+  <div class="up-vh"><img id="upVhImg" src="{{ avatar_url|default:'' }}" alt="" onerror="this.style.display='none'"><strong>{{ display_name }}</strong></div>
+  <div class="up-vb" id="upVb"></div>
+  <button class="up-vbtn up-vclose" id="upVClose">✕</button>
+  <button class="up-vbtn up-vprev" id="upVPrev">›</button>
+  <button class="up-vbtn up-vnext" id="upVNext">‹</button>
+</div>
+
+{{ user_stories|json_script:"up-stories-data" }}
+{{ archived_stories|json_script:"up-archive-data" }}
+{{ highlights|json_script:"up-highlights-data" }}
+<script>
+(function(){
+  var activeStories = JSON.parse(document.getElementById('up-stories-data').textContent);
+  var archiveEl = document.getElementById('up-archive-data');
+  var archivedStories = archiveEl ? JSON.parse(archiveEl.textContent) : [];
+  var stories = activeStories.concat(archivedStories);
+  var cur = -1, timer = null;
+  var IS_OWNER = {% if is_owner %}true{% else %}false{% endif %};
+  var AUTHED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  var CSRF = (window.getCsrfTokenFromMeta && getCsrfTokenFromMeta())
+    || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function render(){
+    var track=document.getElementById('upStories');
+    if(track) track.querySelectorAll('.up-story[data-idx]').forEach(function(el){
+      el.onclick=function(){open(parseInt(el.dataset.idx,10));};
+    });
+    document.querySelectorAll('.up-story[data-aidx]').forEach(function(el){
+      el.onclick=function(){open(activeStories.length + parseInt(el.dataset.aidx,10));};
+    });
+  }
+  function open(i){cur=i;document.getElementById('upViewer').classList.add('open');show();}
+  function show(){
+    var s=stories[cur]; if(!s){close();return;}
+    clearInterval(timer);
+    var wait=s.remaining_seconds>0?Math.min(s.remaining_seconds,8)*1000:5000;
+    if(s.video_url)wait=0;
+    var vp=document.getElementById('upVp');
+    vp.innerHTML=stories.map(function(_,j){return '<span class="'+(j<cur?'on':'')+'"><i></i></span>';}).join('');
+    var curSeg=vp.children[cur];
+    if(curSeg&&wait){var bar=curSeg.querySelector('i');bar.style.transition='none';bar.style.width='0';requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition='width '+wait+'ms linear';bar.style.width='100%';});});}
+    var body=document.getElementById('upVb');
+    if(s.video_url){body.innerHTML='<video src="'+esc(s.video_url)+'" autoplay playsinline controls style="max-width:100%;max-height:80vh"></video>';var v=body.querySelector('video');v.onended=function(){step(1);};wait=0;}
+    else if(s.image_url){body.innerHTML='<img src="'+esc(s.image_url)+'" alt="">';}
+    else{body.innerHTML='<div class="up-vt">'+esc(s.content)+'</div>';}
+    if(AUTHED) markViewed(s);
+    if(wait) timer=setInterval(function(){step(1);},wait);
+  }
+  function markViewed(s){
+    if(s.viewed) return;
+    s.viewed = true;
+    fetch('/api/user-stories/'+s.id+'/view/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}}).catch(function(){});
+  }
+  function step(d){
+    if(cur+d>=stories.length){close();return;}
+    if(cur+d<0)return;
+    cur+=d;show();
+  }
+  function close(){clearInterval(timer);document.getElementById('upViewer').classList.remove('open');var v=document.querySelector('#upVb video');if(v)v.pause();}
+  document.getElementById('upVClose').onclick=close;
+  document.getElementById('upVNext').onclick=function(){step(1);};
+  document.getElementById('upVPrev').onclick=function(){step(-1);};
+  document.addEventListener('keydown',function(e){if(!document.getElementById('upViewer').classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1);});
+  window.__upOpenStories=function(list){if(list&&list.length){stories=list;open(0);}};
+  render();
+})();
+</script>
+{% endif %}
+
+<script>
+(function(){
+  var box=document.getElementById('upHighlights');
+  if(!box)return;
+  var el=document.getElementById('up-highlights-data');
+  var highlights=el?JSON.parse(el.textContent):[];
+  var IS_OWNER={% if is_owner %}true{% else %}false{% endif %};
+  var AUTHED={% if user.is_authenticated %}true{% else %}false{% endif %};
+  var CSRF=(window.getCsrfTokenFromMeta&&getCsrfTokenFromMeta())||(document.querySelector('meta[name="csrf-token"]')||{}).content||'';
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function render(){
+    if(!highlights.length){box.innerHTML='<div style="font-size:12px;color:var(--text-muted,#999);padding:8px 4px">لا توجد أبرز لحظات</div>';return;}
+    box.innerHTML=highlights.map(function(h){
+      return '<div class="up-story" data-hl="'+h.id+'" style="position:relative">'
+        +'<div class="ring" style="background:linear-gradient(135deg,#c9a227,#e6c65a)"><div class="in">'
+        +(h.cover_url?'<img src="'+esc(h.cover_url)+'" alt="" loading="lazy">':'⭐')
+        +'</div></div><div class="t">'+esc(h.title)+'</div></div>';
+    }).join('');
+    box.querySelectorAll('.up-story[data-hl]').forEach(function(elm){
+      elm.onclick=function(){
+        var h=highlights.find(function(x){return x.id==elm.dataset.hl;});
+        if(h&&h.stories.length&&window.__upOpenStories)window.__upOpenStories(h.stories);
+      };
+    });
+  }
+  render();
+
+  // create highlight modal
+  var newBtn=document.getElementById('upHlNew');
+  if(newBtn){
+    var modal=document.createElement('div');
+    modal.className='up-modal';modal.id='upHlModal';
+    modal.innerHTML='<div class="up-modal-card"><h3>＋ أبرز لحظات جديدة</h3>'
+      +'<label>العنوان</label><input type="text" id="hlTitle" maxlength="80" placeholder="مثال: رحلتي">'
+      +'<label>اختر القصص (من الأرشيف)</label><div id="hlStoryPick" style="max-height:220px;overflow:auto;border:1px solid var(--border,#ddd);border-radius:10px;padding:8px"></div>'
+      +'<div class="up-modal-actions"><button type="button" class="up-btn ghost" id="hlCancel">إلغاء</button>'
+      +'<button type="button" class="up-btn primary" id="hlCreate">إنشاء</button></div></div>';
+    document.body.appendChild(modal);
+    var archEl=document.getElementById('up-archive-data');
+    var archived=archEl?JSON.parse(archEl.textContent):[];
+    var picked={};
+    function renderPick(){
+      var box2=document.getElementById('hlStoryPick');
+      if(!archived.length){box2.innerHTML='<div style="font-size:12px;color:var(--text-muted,#999);padding:8px">لا توجد قصص منتهية — انشر قصة أولاً ثم أضفها بعد انتهاءها</div>';return;}
+      box2.innerHTML=archived.map(function(s,i){
+        var on=picked[s.id];
+        return '<label style="display:flex;gap:8px;align-items:center;padding:6px;cursor:pointer;font-size:13px">'
+          +'<input type="checkbox" data-sid="'+s.id+'" '+(on?'checked':'')+'>'
+          +(s.image_url?'<img src="'+esc(s.image_url)+'" style="width:34px;height:34px;border-radius:8px;object-fit:cover">':'📝')
+          +'<span>'+(s.content?esc(s.content).slice(0,40):'قصة')+'</span></label>';
+      }).join('');
+      box2.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+        cb.onchange=function(){if(cb.checked)picked[cb.dataset.sid]=1;else delete picked[cb.dataset.sid];};
+      });
+    }
+    renderPick();
+    newBtn.onclick=function(){modal.classList.add('open');};
+    document.getElementById('hlCancel').onclick=function(){modal.classList.remove('open');};
+    document.getElementById('hlCreate').onclick=function(){
+      var title=document.getElementById('hlTitle').value.trim();
+      var ids=Object.keys(picked);
+      if(!title){alert('أدخل عنواناً');return;}
+      if(!ids.length){alert('اختر قصة واحدة على الأقل');return;}
+      fetch('/api/story-highlights/create/',{method:'POST',credentials:'same-origin',
+        headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
+        body:JSON.stringify({title:title,story_ids:ids.map(Number)})})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+          else alert(d.error||'حدث خطأ');
+        }).catch(function(){alert('تعذّر الاتصال');});
+    };
+  }
+})();
+</script>
+
+{% if not is_owner %}
+<script>
+(function(){
+  var UID = {{ profile_user_id }};
+  var AUTHED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  var CSRF = (window.getCsrfTokenFromMeta && getCsrfTokenFromMeta())
+    || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  var esc = function(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;};
+  function post(url, data){
+    return fetch(url,{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/json'},body:JSON.stringify(data||{})}).then(function(r){return r.json();});
+  }
+
+  // Follow toggle
+  var fb = document.getElementById('upFollowBtn');
+  if (fb) fb.onclick = function(){
+    post('/api/users/'+UID+'/follow/',{}).then(function(d){
+      if(!d.success) return;
+      if(d.action==='requested'){ fb.textContent='⏳ طلب معلّق'; fb.className='up-btn ghost'; return; }
+      fb.textContent = d.is_following ? '✓ متابَع' : '+ متابعة';
+      fb.className = 'up-btn ' + (d.is_following ? 'ghost' : 'primary');
+      document.getElementById('upFollowersCount').textContent = d.followers_count;
+    });
+  };
+
+  // Mute / unmute
+  var muteBtn = document.getElementById('upMuteBtn');
+  if (muteBtn) muteBtn.onclick = function(){
+    post('/api/users/'+UID+'/mute/',{}).then(function(d){
+      if(d.success){ muteBtn.textContent = d.muted ? '🔔 إلغاء الكتم' : '🔕 كتم'; }
+    });
+  };
+
+  // Close friend toggle
+  var closeBtn = document.getElementById('upCloseBtn');
+  if (closeBtn) closeBtn.onclick = function(){
+    post('/api/users/'+UID+'/close-friend/',{}).then(function(d){
+      if(d.success){ closeBtn.textContent = d.is_close_friend ? '⭐ مقرب ✓' : '⭐ مقرب'; }
+    });
+  };
+
+  // Favorite user
+  var favU = document.getElementById('upFavUserBtn');
+  if (favU) {
+    fetch('/api/favorites/status/user/'+favU.dataset.uid+'/',{credentials:'same-origin'})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success&&d.favorited){favU.textContent='★ مفضلة';favU.classList.add('fav-on');}
+      }).catch(function(){});
+    favU.onclick=function(){
+      var fd=new FormData();fd.append('type','user');fd.append('target_id',favU.dataset.uid);
+      fetch('/api/favorites/toggle/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){var on=d.favorited;favU.textContent=on?'★ مفضلة':'☆ مفضلة';favU.classList.toggle('fav-on',on);}
+        }).catch(function(){});
+    };
+  }
+
+  // Collections (مجموعات المفضلة)
+  var colBox = document.getElementById('upCollections');
+  function colFetch(url, fd){
+    var opt={method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}};
+    if(fd)opt.body=fd;
+    return fetch(url,opt).then(function(r){return r.json();});
+  }
+  window.deleteCollection=function(id){
+    if(!confirm('حذف المجموعة؟'))return;
+    colFetch('/api/me/collections/'+id+'/delete/',new FormData()).then(function(d){if(d.success)loadCollections();});
+  };
+  function loadCollections(){
+    if(!colBox)return;
+    fetch('/api/me/collections/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(res){
+      if(!res.success||!res.collections.length){colBox.innerHTML='';return;}
+      colBox.innerHTML='<div class="up-stories-title" style="margin-top:14px">📁 المجموعات</div>'+res.collections.map(function(c){
+        return '<div style="border:1px solid var(--border,#eee);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card-bg,#fff)">'
+          +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px;color:var(--text,#333)">'+esc(c.name)+'</b>'
+          +'<span style="font-size:11px;color:var(--text-muted,#888)">'+c.posts_count+' منشور</span>'
+          +'<button type="button" class="mini-btn" onclick="deleteCollection('+c.id+')" style="font-size:11px">حذف</button></div>'
+          +(c.posts||[]).map(function(p){
+            return '<div style="font-size:12.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border,#f5f5f5);color:var(--text,#444)">'
+              +esc((p.content||'').slice(0,90))+' <a href="'+p.post_url+'" style="color:#FF7A00;text-decoration:none">↗</a></div>';
+          }).join('')+'</div>';
+      }).join('');
+    }).catch(function(){});
+  }
+  var colNew=document.getElementById('upColNew');
+  if(colNew)colNew.onclick=function(){
+    var name=prompt('اسم المجموعة الجديدة:');if(!name||!name.trim())return;
+    var fd=new FormData();fd.append('name',name.trim());
+    colFetch('/api/me/collections/create/',fd).then(function(d){if(d.success)loadCollections();});
+  };
+  document.querySelectorAll('.fav-to-col').forEach(function(b){
+    b.onclick=function(){
+      var name=prompt('أضف إلى مجموعة — اكتب اسمها (تُنشأ إن لم توجد):');if(!name||!name.trim())return;
+      var fd=new FormData();fd.append('name',name.trim());
+      colFetch('/api/me/collections/create/',fd).then(function(d){
+        if(!d.success||!d.collection)return;
+        var fd2=new FormData();fd2.append('post_id',b.dataset.pid);
+        return colFetch('/api/me/collections/'+d.collection.id+'/posts/',fd2);
+      }).then(function(d2){if(d2&&d2.success){alert('تمت الإضافة إلى "'+name.trim()+'"');loadCollections();}});
+    };
+  });
+  loadCollections();
+
+  // Block / unblock
+  var blkBtn = document.getElementById('upBlockBtn');
+  if (blkBtn) blkBtn.onclick = function(){
+    var doBlock = !{% if is_blocked %}true{% else %}false{% endif %};
+    var msg = doBlock ? 'حظر @{{ username }}؟ لن يظهر محتواه لك.' : 'إلغاء حظر @{{ username }}؟';
+    if(!confirm(msg)) return;
+    post('/api/users/'+UID+'/block/',{}).then(function(d){
+      if(d.success){ location.reload(); }
+    });
+  };
+
+  // Report user
+  var repBtn=document.getElementById('upReportBtn');
+  if(repBtn)repBtn.onclick=function(){
+    var reason=prompt('سبب الإبلاغ عن هذا المستخدم:\n1=سبام 2=تحرش 3=انتحال شخصية 4=أخرى','1');
+    if(!reason)return;
+    var map={'1':'spam','2':'harassment','3':'fake','4':'other'};
+    var fd=new URLSearchParams();
+    fd.append('target_type','user');fd.append('target_id',PROFILE_UID||'{{ profile_user_id }}');
+    fd.append('reason',map[reason.trim()]||'other');
+    fetch('/api/report/',{method:'POST',credentials:'same-origin',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();}).then(function(d){
+        alert(d.success?(d.already?'تم إرسال بلاغك مسبقاً':'تم إرسال البلاغ — شكراً'):'فشل الإرسال');
+      }).catch(function(){});
+  };
+
+  // Followers / following lists
+  function openList(kind){
+    var title = kind==='followers' ? 'المتابِعون' : 'يتابع';
+    document.getElementById('upListTitle').textContent = title;
+    var ul = document.getElementById('upListItems');
+    ul.innerHTML = '<li><span class="nm">جارٍ التحميل...</span></li>';
+    document.getElementById('upListModal').classList.add('open');
+    fetch('/api/users/'+UID+'/'+kind+'/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success || !d.users.length){ ul.innerHTML='<li><span class="nm">لا يوجد</span></li>'; return; }
+      ul.innerHTML = d.users.map(function(u){
+        return '<li><span class="av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc((u.display_name||'?').slice(0,1)))+'</span>'
+          +'<span class="nm">'+esc(u.display_name)+'<br><span class="un">@'+esc(u.username)+'</span></span>'
+          +(AUTHED && !u.is_following ? '<button type="button" class="mini-btn" data-uid="'+u.id+'">متابعة</button>'
+            : (u.is_following ? '<button type="button" class="mini-btn following" data-uid="'+u.id+'">متابَع</button>' : ''))
+          +'</li>';
+      }).join('');
+      ul.querySelectorAll('.mini-btn').forEach(function(btn){
+        btn.onclick=function(){
+          var uid=btn.dataset.uid;
+          post('/api/users/'+uid+'/follow/',{}).then(function(d2){
+            if(d2.success){ btn.textContent = d2.is_following?'متابَع':'متابعة'; btn.className='mini-btn'+(d2.is_following?' following':''); }
+          });
+        };
+      });
+    }).catch(function(){ ul.innerHTML='<li><span class="nm">تعذّر التحميل</span></li>'; });
+  }
+  document.getElementById('upStatFollowers').onclick=function(){openList('followers');};
+  document.getElementById('upStatFollowing').onclick=function(){openList('following');};
+
+  // Rate user
+  var MY_RATING = {% if my_rating %}{{ my_rating.rating }}{% else %}0{% endif %};
+  function paintStars(v){
+    document.getElementById('rateStars').innerHTML=[1,2,3,4,5].map(function(i){
+      return '<span data-v="'+i+'" style="color:'+(i<=v?'#f59e0b':'#ddd')+'">★</span>';
+    }).join('');
+    document.querySelectorAll('#rateStars span').forEach(function(s){
+      s.onclick=function(){document.getElementById('rateValue').value=s.dataset.v;paintStars(+s.dataset.v);};
+    });
+  }
+  var rateBtn=document.getElementById('upRateBtn'), rateModal=document.getElementById('upRateModal');
+  if(rateBtn&&rateModal){
+    rateBtn.onclick=function(){
+      document.getElementById('rateValue').value=MY_RATING;
+      paintStars(MY_RATING);
+      rateModal.classList.add('open');
+    };
+    paintStars(MY_RATING);
+    document.getElementById('rateSubmit').onclick=function(){
+      var msg=document.getElementById('rateMsg');msg.style.display='none';msg.className='up-msg';
+      post('/api/users/'+UID+'/ratings/create/',{
+        rating:+document.getElementById('rateValue').value,
+        review:document.getElementById('rateReview').value,
+      }).then(function(d){
+        if(d.success){location.reload();}
+        else{msg.textContent=d.error||'حدث خطأ';msg.className='up-msg err';msg.style.display='block';}
+      }).catch(function(){msg.textContent='تعذّر الاتصال';msg.className='up-msg err';msg.style.display='block';});
+    };
+  }
+  var rateListBtn=document.getElementById('upRateListBtn');
+  if(rateListBtn){
+    rateListBtn.onclick=function(){
+      var box=document.getElementById('rateListItems');
+      box.innerHTML='<div style="padding:14px;text-align:center;color:var(--text-muted,#888)">جارٍ التحميل...</div>';
+      document.getElementById('upRateListModal').classList.add('open');
+      fetch('/api/users/'+UID+'/ratings/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+        if(!d.success||!d.ratings.length){box.innerHTML='<div style="padding:14px;text-align:center;color:var(--text-muted,#888)">لا تقييمات بعد</div>';return;}
+        box.innerHTML=d.ratings.map(function(r){
+          return '<div style="display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border,#f0f0f0)">'
+            +'<span style="font-size:15px;white-space:nowrap">'+[1,2,3,4,5].map(function(i){return '<span style="color:'+(i<=r.rating?'#f59e0b':'#ddd')+'">★</span>';}).join('')+'</span>'
+            +'<span style="flex:1"><a href="'+esc(r.rater.profile_url)+'" style="color:var(--text,#333);font-weight:700;font-size:13px;text-decoration:none">'+esc(r.rater.display_name)+'</a>'
+            +(r.review?'<div style="font-size:13px;color:var(--text-muted,#777);margin-top:2px">'+esc(r.review)+'</div>':'')+'</span></div>';
+        }).join('');
+      }).catch(function(){box.innerHTML='<div style="padding:14px;text-align:center;color:#dc2626">تعذّر التحميل</div>';});
+    };
+  }
+
+  // Book appointment
+  var bb = document.getElementById('upBookBtn'), bm = document.getElementById('upBookModal');
+  if (bb) {
+    if (!bm) { bb.onclick = function(){ location.href = '/login/'; }; }
+    else {
+    var today = new Date().toISOString().slice(0,10);
+    document.getElementById('bkDate').min = today;
+    bb.onclick=function(){ bm.classList.add('open'); };
+    document.getElementById('bkSubmit').onclick=function(){
+      var msg=document.getElementById('bkMsg'); msg.style.display='none'; msg.className='up-msg';
+      post('/api/users/'+UID+'/appointments/',{
+        appointment_type: document.getElementById('bkType').value,
+        appointment_date: document.getElementById('bkDate').value,
+        appointment_time: document.getElementById('bkTime').value,
+        duration: document.getElementById('bkDuration').value,
+        location: document.getElementById('bkLocation').value,
+        notes: document.getElementById('bkNotes').value,
+      }).then(function(d){
+        if(d.success){
+          msg.textContent='✓ تم إرسال طلب الموعد — بانتظار تأكيد المستقبِل'; msg.className='up-msg ok'; msg.style.display='block';
+          setTimeout(function(){ bm.classList.remove('open'); },1200);
+        } else {
+          msg.textContent=d.error||'حدث خطأ'; msg.className='up-msg err'; msg.style.display='block';
+        }
+      }).catch(function(){ msg.textContent='تعذّر الاتصال'; msg.className='up-msg err'; msg.style.display='block'; });
+    };
+    }
+  }
+})();
+</script>
+{% endif %}
+
+{% if user_posts or is_owner %}
+<script>
+(function(){
+  var AUTHED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  var CSRF = (window.getCsrfTokenFromMeta && getCsrfTokenFromMeta())
+    || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function linkify(s){return esc(s).replace(/@([A-Za-z0-9_.]{2,30})/g,'<a href="/profile/$1/" style="color:#FF7A00;font-weight:700;text-decoration:none">@$1</a>').replace(/#([\w\u0600-\u06FF_]{2,50})/g,'<a href="/discover/tag/$1/" style="color:#7c3aed;font-weight:700;text-decoration:none">#$1</a>');}
+
+  // Multi-image sliders
+  document.querySelectorAll('.up-slider').forEach(function(sl){
+    var slides=sl.querySelectorAll('.up-slide'),idx=0;
+    var countEl=sl.querySelector('.up-slide-count');
+    function show(i){
+      idx=(i+slides.length)%slides.length;
+      slides.forEach(function(s,j){s.classList.toggle('hide',j!==idx);});
+      if(countEl)countEl.textContent=(idx+1)+'/'+slides.length;
+    }
+    var prev=sl.querySelector('.up-slide-btn.prev'),next=sl.querySelector('.up-slide-btn.next');
+    if(prev)prev.onclick=function(e){e.stopPropagation();show(idx-1);};
+    if(next)next.onclick=function(e){e.stopPropagation();show(idx+1);};
+  });
+
+  // Linkify @mentions in server-rendered post bodies
+  document.querySelectorAll('.up-post-text').forEach(function(el){
+    el.innerHTML=linkify(el.textContent);
+  });
+
+  // Like / unlike
+  document.querySelectorAll('.up-like').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var pid=btn.dataset.pid;
+      fetch('/api/user-posts/'+pid+'/like/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){
+            btn.classList.toggle('liked',d.liked);
+            btn.querySelector('.up-like-count').textContent=d.likes_count==null?'':d.likes_count;
+          }
+        }).catch(function(){});
+    };
+  });
+
+  // Poll voting
+  document.querySelectorAll('.up-poll-opt').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var poll=btn.closest('.up-poll');
+      fetch('/api/polls/'+poll.dataset.poll+'/vote/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/json'},body:JSON.stringify({option:+btn.dataset.idx})})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+        }).catch(function(){});
+    };
+  });
+
+  // Pin post (owner)
+  document.querySelectorAll('.up-pin-btn').forEach(function(btn){
+    btn.onclick=function(){
+      fetch('/api/user-posts/'+btn.dataset.pid+'/pin/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+        }).catch(function(){});
+    };
+  });
+
+  // Edit own text post
+  document.querySelectorAll('.up-edit-btn').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid;
+      var nv=prompt('تعديل المنشور:',btn.dataset.content||'');
+      if(nv===null||!nv.trim())return;
+      var fd=new URLSearchParams();fd.append('content',nv.trim());
+      fetch('/api/user-posts/'+pid+'/edit/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+          else if(d.error){alert(d.error);}
+        }).catch(function(){});
+    };
+  });
+
+  // Post privacy settings (comments / reposts)
+  document.querySelectorAll('.up-set-btn').forEach(function(btn){
+    btn.onclick=function(){
+      var ce=btn.dataset.ce==='1', re=btn.dataset.re==='1', ar=btn.dataset.ar==='1';
+      var nce=confirm('السماح بالتعليقات على هذا المنشور؟\n(موافق = سماح، إلغاء = إغلاق)');
+      var nre=confirm('السماح بإعادة نشر هذا المنشور؟\n(موافق = سماح، إلغاء = إغلاق)');
+      var nar=confirm('أرشفة المنشور؟\n(موافق = مؤرشف ومخفي عن زوار ملفك، إلغاء = ظاهر)');
+      if(nce===ce&&nre===re&&nar===ar)return;
+      var fd=new URLSearchParams();
+      fd.append('comments_enabled',nce?'1':'0');
+      fd.append('reposts_enabled',nre?'1':'0');
+      fd.append('is_archived',nar?'1':'0');
+      fetch('/api/user-posts/'+btn.dataset.pid+'/settings/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){btn.dataset.ce=d.comments_enabled?'1':'0';btn.dataset.re=d.reposts_enabled?'1':'0';btn.dataset.ar=d.is_archived?'1':'0';location.reload();}
+        }).catch(function(){});
+    };
+  });
+
+  // Delete own post
+  document.querySelectorAll('.up-post-del').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid;
+      if(!confirm('حذف هذا المنشور؟'))return;
+      fetch('/api/user-posts/'+pid+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){var el=btn.closest('.up-post');if(el)el.remove();}
+        }).catch(function(){});
+    };
+  });
+
+  // Report post
+  document.querySelectorAll('.up-report-btn').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid;
+      var reason=prompt('سبب البلاغ:\n1=سبام 2=تحرش 3=معلومات مضللة 4=محتوى غير لائق 5=أخرى','1');
+      if(!reason)return;
+      var map={'1':'spam','2':'harassment','3':'fake','4':'inappropriate','5':'other'};
+      var fd=new URLSearchParams();
+      fd.append('target_type','post');fd.append('target_id',pid);
+      fd.append('reason',map[reason.trim()]||'other');
+      fetch('/api/report/',{method:'POST',credentials:'same-origin',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          alert(d.success?(d.already?'تم إرسال بلاغك مسبقاً':'تم إرسال البلاغ — شكراً'):'فشل الإرسال');
+        }).catch(function(){});
+    };
+  });
+
+  // Save / unsave post
+  document.querySelectorAll('.up-save').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var pid=btn.dataset.pid;
+      fetch('/api/user-posts/'+pid+'/save/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){btn.classList.toggle('saved',d.saved);}
+        }).catch(function(){});
+    };
+  });
+
+  // Favorite post
+  document.querySelectorAll('.up-fav').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var fd=new FormData();fd.append('type','post');fd.append('target_id',btn.dataset.pid);
+      fetch('/api/favorites/toggle/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){btn.classList.toggle('faved',d.favorited);btn.textContent=d.favorited?'⭐':'☆';}
+        }).catch(function(){});
+    };
+  });
+
+  // Share post permalink
+  document.querySelectorAll('.up-share').forEach(function(btn){
+    btn.onclick=function(){
+      var url=location.origin+'/post/'+btn.dataset.pid+'/';
+      if(navigator.share){navigator.share({title:'منشور من دلال',url:url}).catch(function(){});}
+      else{navigator.clipboard.writeText(url).then(function(){alert('تم نسخ رابط المنشور');});}
+    };
+  });
+
+  // Unsave from saved section
+  document.querySelectorAll('.sp-unsave').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid, card=btn.closest('.up-saved-post');
+      fetch('/api/user-posts/'+pid+'/save/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success&&!d.saved&&card)card.remove();
+        }).catch(function(){});
+    };
+  });
+
+  // Repost
+  document.querySelectorAll('.up-repost-btn').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var pid=btn.dataset.pid;
+      var comment=prompt('تعليق على إعادة النشر (اختياري):','')||'';
+      fetch('/api/user-posts/'+pid+'/repost/',{method:'POST',credentials:'same-origin',
+        headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
+        body:JSON.stringify({comment:comment})})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+          else if(d.error){alert(d.error);}
+        }).catch(function(){alert('تعذّر إعادة النشر');});
+    };
+  });
+
+  // Post viewers (owner)
+  document.querySelectorAll('.up-views').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid;
+      fetch('/api/user-posts/'+pid+'/viewers/',{credentials:'same-origin'})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){
+            var names=d.viewers.map(function(v){return v.display_name||v.username;});
+            alert('شاهدها '+d.views_count+' شخص:\n'+(names.join('\n')||'—'));
+          }
+        }).catch(function(){});
+    };
+  });
+
+  // Share post as story
+  document.querySelectorAll('.up-story-share').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      fetch('/api/user-posts/'+btn.dataset.pid+'/share-to-story/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){alert('تمت المشاركة كقصة — تظهر في ملفك الشخصي');}
+          else if(d.error){alert(d.error);}
+        }).catch(function(){alert('تعذّرت المشاركة');});
+    };
+  });
+
+  // Comments on posts
+  var REPLY_TO={};
+  function setReply(pid,cid,username){
+    REPLY_TO[pid]=cid;
+    var box=document.getElementById('upComments-'+pid);
+    var banner=box.querySelector('.up-reply-banner');
+    if(!banner){banner=document.createElement('div');banner.className='up-reply-banner';banner.style.cssText='font-size:12px;color:#FF7A00;margin:4px 0';box.querySelector('.up-comment-form').before(banner);}
+    banner.innerHTML='↩ رد على @'+esc(username)+' <a href="#" onclick="REPLY_TO[\''+pid+'\']=null;this.parentElement.style.display=\'none\';return false" style="color:#dc2626">✕</a>';
+    banner.style.display='block';
+  }
+  function commentHtml(c){
+    var u=c.user||{};
+    var av=u.avatar_url?'<img src="'+esc(u.avatar_url)+'">':esc(((u.display_name)||'?')[0]);
+    return '<div class="up-comment'+(c.parent_id?' reply':'')+'"><span class="uc-av">'+av+'</span><div style="flex:1"><b>'+esc(u.display_name||'')+'</b>'
+      +(c.reply_to?' <span style="font-size:11px;color:var(--text-muted,#999)">رد على @'+esc(c.reply_to)+'</span>':'')
+      +(c.edited?' <span style="font-size:10px;color:var(--text-muted,#bbb)">(معدّل)</span>':'')
+      +' '+linkify(c.content)
+      +' <button type="button" class="uc-like" data-cid="'+c.id+'" style="background:none;border:none;cursor:pointer;font-size:11px;color:'+(c.liked?'#e11d48':'var(--text-muted,#999)')+'">'+(c.liked?'❤️':'🤍')+' '+(c.likes_count||0)+'</button>'
+      +' <button type="button" class="uc-reply" data-cid="'+c.id+'" data-pid="'+c.post_id+'" data-user="'+esc(u.username||'')+'">↩ رد</button>'
+      +(c.is_pinned?' <span style="font-size:10px;color:#B45309;font-weight:700">📌 مثبت</span>':'')
+      +(c.can_pin?' <button type="button" class="uc-pin" data-cid="'+c.id+'" data-pid="'+c.post_id+'" title="تثبيت" style="background:none;border:none;cursor:pointer;font-size:11px;color:'+(c.is_pinned?'#B45309':'var(--text-muted,#999)')+'">'+(c.is_pinned?'📌':'📍')+'</button>':'')
+      +(c.can_edit?' <button type="button" class="uc-edit" data-cid="'+c.id+'" data-pid="'+c.post_id+'" data-content="'+esc(c.content||'')+'" style="background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:11px">✏️</button>':'')
+      +(c.can_delete?' <button type="button" class="uc-del" data-cid="'+c.id+'" data-pid="'+c.post_id+'">حذف</button>':'')
+      +'</div></div>';
+  }
+  function bindCommentExtras(scope){
+    scope.querySelectorAll('.uc-del').forEach(function(b){
+      b.onclick=function(){
+        var cid=b.dataset.cid,pid=b.dataset.pid;
+        fetch('/api/post-comments/'+cid+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+          .then(function(r){return r.json();}).then(function(d){
+            if(d.success){b.closest('.up-comment').remove();
+              var cnt=document.querySelector('.up-post[data-pid="'+pid+'"] .up-comment-count');
+              if(cnt)cnt.textContent=d.comments_count;}
+          }).catch(function(){});
+      };
+    });
+    scope.querySelectorAll('.uc-reply').forEach(function(b){
+      b.onclick=function(){setReply(b.dataset.pid,b.dataset.cid,b.dataset.user);};
+    });
+    scope.querySelectorAll('.uc-like').forEach(function(b){
+      b.onclick=function(){
+        if(!AUTHED){location.href='/login/';return;}
+        fetch('/api/post-comments/'+b.dataset.cid+'/like/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+          .then(function(r){return r.json();}).then(function(d){
+            if(d.success){
+              b.style.color=d.liked?'#e11d48':'var(--text-muted,#999)';
+              b.textContent=(d.liked?'❤️':'🤍')+' '+(d.likes_count||0);
+            }
+          }).catch(function(){});
+      };
+    });
+    scope.querySelectorAll('.uc-pin').forEach(function(b){
+      b.onclick=function(){
+        fetch('/api/post-comments/'+b.dataset.cid+'/pin/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+          .then(function(r){return r.json();}).then(function(d){
+            if(d.success){location.reload();}
+          }).catch(function(){});
+      };
+    });
+    scope.querySelectorAll('.uc-edit').forEach(function(b){
+      b.onclick=function(){
+        var cid=b.dataset.cid, content=prompt('تعديل التعليق:',b.dataset.content||'');
+        if(content===null)return;
+        fetch('/api/post-comments/'+cid+'/edit/',{method:'POST',credentials:'same-origin',
+          headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/x-www-form-urlencoded'},
+          body:'content='+encodeURIComponent(content)})
+          .then(function(r){return r.json();}).then(function(d){
+            if(d.success){location.reload();}
+            else if(d.error){alert(d.error);}
+          }).catch(function(){});
+      };
+    });
+  }
+  function bindCommentDels(scope){bindCommentExtras(scope);}
+  document.querySelectorAll('.up-comment-toggle').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.pid, box=document.getElementById('upComments-'+pid);
+      var open=box.style.display!=='none';
+      box.style.display=open?'none':'block';
+      if(!open&&!box.dataset.loaded){
+        fetch('/api/user-posts/'+pid+'/comments/',{credentials:'same-origin'})
+          .then(function(r){return r.json();}).then(function(d){
+            if(d.success){
+              var list=box.querySelector('.up-comments-list');
+              list.innerHTML=d.comments.map(commentHtml).join('')||'<div style="font-size:12px;color:var(--text-muted,#999);padding:4px">لا تعليقات بعد</div>';
+              bindCommentDels(list);box.dataset.loaded='1';
+            }
+          }).catch(function(){});
+      }
+    };
+  });
+  document.querySelectorAll('.up-comment-form button').forEach(function(btn){
+    btn.onclick=function(){
+      if(!AUTHED){location.href='/login/';return;}
+      var pid=btn.dataset.pid, form=btn.closest('.up-comment-form');
+      var input=form.querySelector('input'), content=input.value.trim();
+      if(!content)return;
+      var body={content:content};
+      if(REPLY_TO[pid])body.parent_id=REPLY_TO[pid];
+      fetch('/api/user-posts/'+pid+'/comments/create/',{method:'POST',credentials:'same-origin',
+        headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/json'},
+        body:JSON.stringify(body)})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){
+            input.value='';REPLY_TO[pid]=null;
+            var rb=document.querySelector('#upComments-'+pid+' .up-reply-banner');if(rb)rb.style.display='none';
+            var box=document.getElementById('upComments-'+pid);
+            var list=box.querySelector('.up-comments-list');
+            if(list.innerHTML.indexOf('لا تعليقات')>-1)list.innerHTML='';
+            list.insertAdjacentHTML('beforeend',commentHtml(d.comment));
+            bindCommentDels(list);
+            var cnt=document.querySelector('.up-post[data-pid="'+pid+'"] .up-comment-count');
+            if(cnt)cnt.textContent=d.comments_count;
+            box.dataset.loaded='1';
+          }else if(d.error){alert(d.error);}
+        }).catch(function(){});
+    };
+  });
+
+  // Viewing history (owner)
+  var histBox=document.getElementById('upHistory');
+  if(histBox){
+    fetch('/api/me/history/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success||!d.items.length){histBox.innerHTML='<div class="up-empty" style="padding:10px">لا سجل مشاهدة بعد</div>';return;}
+      histBox.innerHTML=d.items.map(function(h){
+        return '<a href="'+esc(h.post_url)+'" style="display:flex;gap:10px;align-items:center;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:inherit">'
+          +(h.image_url?'<img src="'+esc(h.image_url)+'" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0">':'<span style="width:52px;height:52px;border-radius:10px;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📝</span>')
+          +'<span style="flex:1;min-width:0"><b style="font-size:13px;color:var(--text,#222);display:block">'+esc(h.author.display_name)+'</b>'
+          +'<span style="font-size:12.5px;color:var(--text-muted,#777);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(h.content||'')+'</span></span>'
+          +'<span style="font-size:11px;color:var(--text-muted,#aaa);flex-shrink:0">'+esc(h.viewed_at.slice(5,10))+'</span></a>';
+      }).join('');
+    }).catch(function(){histBox.innerHTML='';});
+  }
+
+  // QR modal (owner)
+  var qrBtn=document.getElementById('upQrBtn'), qrModal=document.getElementById('upQrModal');
+  if(qrBtn&&qrModal){qrBtn.onclick=function(){qrModal.classList.add('open');};}
+
+  // Create post (owner only)
+  var npBtn=document.getElementById('upNewPostBtn'), npModal=document.getElementById('upPostModal');
+  if(npBtn&&npModal){
+    npBtn.onclick=function(){npModal.classList.add('open');};
+    document.getElementById('npPollToggle').onchange=function(){
+      document.getElementById('npPollBox').style.display=this.checked?'block':'none';
+    };
+    document.getElementById('npPollAdd').onclick=function(){
+      var box=document.getElementById('npPollOpts');
+      if(box.querySelectorAll('.np-poll-opt-in').length>=6)return;
+      var i=document.createElement('input');
+      i.type='text';i.className='np-poll-opt-in';i.maxLength=120;
+      i.placeholder='الخيار '+(box.querySelectorAll('.np-poll-opt-in').length+1);
+      i.style.cssText='width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px';
+      box.appendChild(i);
+    };
+    var npStrip=document.getElementById('npPreviewStrip');
+    document.getElementById('npImage').addEventListener('change',function(e){
+      npStrip.innerHTML='';
+      Array.from(e.target.files).slice(0,6).forEach(function(f){
+        var r=new FileReader();
+        r.onload=function(ev){
+          var w=document.createElement('div');
+          w.style.cssText='position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--border,#ddd)';
+          w.innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover">';
+          npStrip.appendChild(w);
+        };
+        r.readAsDataURL(f);
+      });
+    });
+    document.getElementById('npSubmit').onclick=function(){
+      var msg=document.getElementById('npMsg');msg.style.display='none';msg.className='up-msg';
+      var fd=new FormData();
+      fd.append('content',document.getElementById('npContent').value);
+      var files=Array.from(document.getElementById('npImage').files).slice(0,6);
+      if(files.length){
+        fd.append('image',files[0]);
+        files.slice(1).forEach(function(f){fd.append('images',f);});
+      }
+      if(document.getElementById('npPollToggle').checked){
+        var q=document.getElementById('npPollQ').value.trim();
+        var opts=Array.from(document.querySelectorAll('.np-poll-opt-in')).map(function(i){return i.value.trim();}).filter(Boolean);
+        if(q&&opts.length>=2){fd.append('poll_question',q);fd.append('poll_options',JSON.stringify(opts.slice(0,6)));}
+      }
+      var mood=document.getElementById('npMood').value;
+      if(mood)fd.append('mood',mood);
+      fetch('/api/me/posts/',{method:'POST',body:fd,credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d.success){location.reload();}
+          else{msg.textContent=d.error||'حدث خطأ';msg.className='up-msg err';msg.style.display='block';}
+        }).catch(function(){msg.textContent='تعذّر الاتصال';msg.className='up-msg err';msg.style.display='block';});
+    };
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

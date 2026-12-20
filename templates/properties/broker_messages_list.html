@@ -575,6 +575,16 @@ body {
   font-weight: 600;
 }
 
+.guest-pill {
+  background: rgba(212, 175, 55, 0.18);
+  color: #d4af37;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
 .recipient-subtext {
   font-size: 0.78rem;
   color: var(--msg-text-muted);
@@ -1094,27 +1104,36 @@ body {
         <div class="chat-recipient-meta">
           <button class="mobile-back-trigger" onclick="toggleMobileSidebar()" title="رجوع للقائمة">✕</button>
           <div class="recipient-avatar-box">
-            {% if active_conversation.other_user.user_profile and active_conversation.other_user.user_profile.avatar %}
+            {% if active_conversation.is_guest %}
+              <div class="avatar-placeholder">🌐</div>
+            {% elif active_conversation.other_user.user_profile and active_conversation.other_user.user_profile.avatar %}
               <img src="{{ active_conversation.other_user.user_profile.avatar.url }}" alt="{{ active_conversation.other_user.username }}">
             {% else %}
               <div class="avatar-placeholder">{{ active_conversation.other_user.username|slice:":1"|upper }}</div>
             {% endif %}
-            <div class="online-dot"></div>
+            {% if not active_conversation.is_guest %}<div class="online-dot"></div>{% endif %}
           </div>
           <div class="recipient-title-box">
             <h3>
-              {{ active_conversation.other_user.get_full_name|default:active_conversation.other_user.username }}
-              {% if active_conversation.other_user.broker_profile.is_verified %}
+              {{ active_conversation.display_name }}
+              {% if active_conversation.is_guest %}
+                <span class="guest-pill">زائر بدون حساب</span>
+              {% elif active_conversation.other_user.broker_profile.is_verified %}
                 <span class="badge-verified">✓ دلال موثق</span>
               {% elif active_conversation.other_user.is_staff %}
                 <span class="badge-verified" style="background:rgba(255,122,0,0.15);color:var(--msg-primary);border-color:rgba(255,122,0,0.3);">👑 الإدارة</span>
               {% endif %}
             </h3>
             <div class="recipient-subtext">
-              {% if active_conversation.other_user.broker_profile.office_name %}
-                🏢 {{ active_conversation.other_user.broker_profile.office_name }} •
+              {% if active_conversation.is_guest %}
+                {% if active_conversation.guest_phone %}📞 {{ active_conversation.guest_phone }} •{% endif %}
+                <span id="active-user-status">الرد يصل للزائر فوراً على رابطه</span>
+              {% else %}
+                {% if active_conversation.other_user.broker_profile.office_name %}
+                  🏢 {{ active_conversation.other_user.broker_profile.office_name }} •
+                {% endif %}
+                <span id="active-user-status">متصل الآن</span>
               {% endif %}
-              <span id="active-user-status">متصل الآن</span>
             </div>
           </div>
         </div>
@@ -1150,18 +1169,20 @@ body {
           {% else %}
           <div class="msg-bubble">
             {% if message.message_type == 'property' or message.link_url %}
+              {% with prop=message.property %}
               <div class="chat-property-card">
-                {% if message.link_image %}
-                  <img src="{{ message.link_image }}" class="chat-property-img" alt="عقار">
+                {% if message.link_image or prop.get_main_image %}
+                  <img src="{{ message.link_image|default:prop.get_main_image }}" class="chat-property-img" alt="عقار">
                 {% endif %}
                 <div class="chat-property-body">
-                  <div class="chat-property-title">{{ message.link_title|default:'عقار مميز' }}</div>
-                  {% if message.link_description %}
-                    <div class="chat-property-price">{{ message.link_description }}</div>
+                  <div class="chat-property-title">{{ message.link_title|default:prop.display_title|default:'عقار مميز' }}</div>
+                  {% if message.link_description or prop.price %}
+                    <div class="chat-property-price">{{ message.link_description|default:prop.price }}</div>
                   {% endif %}
-                  <a href="{{ message.link_url }}" target="_blank" class="chat-property-link">معاينة العقار 🏠</a>
+                  <a href="{% if message.link_url %}{{ message.link_url }}{% elif prop.slug %}/property/{{ prop.slug }}/{% else %}#{% endif %}" target="_blank" class="chat-property-link">معاينة العقار 🏠</a>
                 </div>
               </div>
+              {% endwith %}
             {% elif message.message_type == 'image' and message.file %}
               <img src="{{ message.file.url }}" class="chat-img-attachment" alt="صورة مرفقة" onclick="window.open(this.src, '_blank')">
             {% elif message.message_type == 'audio' and message.file %}
@@ -1306,16 +1327,18 @@ body {
           {% for conv in conversations %}
           <div class="conv-item {% if conv.id == active_conversation_id %}active{% endif %}" onclick="goToConversation('{{ conv.id }}')">
             <div class="conv-avatar-box">
-              {% if conv.other_user.user_profile and conv.other_user.user_profile.avatar %}
+              {% if conv.is_guest %}
+                <div class="avatar-placeholder">🌐</div>
+              {% elif conv.other_user.user_profile and conv.other_user.user_profile.avatar %}
                 <img src="{{ conv.other_user.user_profile.avatar.url }}" alt="{{ conv.other_user.username }}">
               {% else %}
                 <div class="avatar-placeholder">{{ conv.other_user.username|slice:":1"|upper }}</div>
               {% endif %}
-              <div class="online-dot"></div>
+              {% if not conv.is_guest %}<div class="online-dot"></div>{% endif %}
             </div>
             <div class="conv-info">
               <div class="conv-top-row">
-                <span class="conv-name">{{ conv.other_user.get_full_name|default:conv.other_user.username }}</span>
+                <span class="conv-name">{{ conv.display_name }}{% if conv.is_guest %} <span class="guest-pill">زائر</span>{% endif %}</span>
                 <span class="conv-time">{{ conv.last_message_time|timesince }}</span>
               </div>
               <div class="conv-bottom-row">
@@ -1388,8 +1411,9 @@ window.messagesData = [
   {% for message in messages %}
   {
     id: '{{ message.message_id }}',
-    sender_id: {{ message.sender.id }},
-    sender_name: '{{ message.sender.get_full_name|default:message.sender.username|escapejs }}',
+    sender_id: {% if message.sender_id %}{{ message.sender_id }}{% else %}null{% endif %},
+    sender_name: '{% if message.guest_session %}{{ message.guest_session.guest_name|escapejs }}{% elif message.sender %}{{ message.sender.get_full_name|default:message.sender.username|escapejs }}{% else %}النظام{% endif %}',
+    is_guest: {% if message.guest_session %}true{% else %}false{% endif %},
     is_from_me: {% if message.sender == request.user %}true{% else %}false{% endif %},
     content: '{{ message.content|escapejs }}',
     message_type: '{{ message.message_type }}',

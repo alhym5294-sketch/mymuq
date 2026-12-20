@@ -1,0 +1,22 @@
+{% extends 'dalal_id/admin/base.html' %}
+{% block admin_content %}
+<div class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+  <h2 class="font-semibold mb-3">سجل العمليات الإدارية</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-right text-gray-500 border-b">
+      <th class="py-2">العملية</th><th>الفاعل</th><th>الهدف</th><th>التفاصيل</th><th>الوقت</th>
+    </tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr class="border-b">
+        <td class="py-1.5 font-mono text-xs">{{ l.action }}</td>
+        <td>{{ l.actor.username|default:"—" }}</td>
+        <td class="text-xs">{{ l.target_type }} #{{ l.target_id }}</td>
+        <td class="text-xs text-gray-500 max-w-xs truncate">{{ l.details }}</td>
+        <td class="text-xs text-gray-400">{{ l.created_at|date:"m-d H:i" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📚 المقالات التعليمية</h1>
+        <p class="subtitle">عرض وإدارة المقالات التعليمية</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ articles.count }}</div>
+                <div class="stat-label">إجمالي المقالات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>الكاتب</th>
+                    <th>الفئة</th>
+                    <th>وقت القراءة</th>
+                    <th>الحالة</th>
+                    <th>المشاهدات</th>
+                    <th>تاريخ الإنشاء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in articles %}
+                <tr>
+                    <td>{{ article.title }}</td>
+                    <td>{{ article.author.get_full_name|default:article.author.username }}</td>
+                    <td>{{ article.get_category_display }}</td>
+                    <td>{{ article.reading_time }} دقيقة</td>
+                    <td>
+                        <span class="badge {% if article.is_published %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if article.is_published %}منشور{% else %}مسودة{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ article.views }}</td>
+                    <td>{{ article.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد مقالات تعليمية حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}مكافآت الولاء{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🎁 مكافآت نقاط الولاء</h4>
+                    <span class="badge badge-primary" style="font-size:1rem;">رصيدك: {{ loyalty.points }} نقطة</span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for reward in rewards %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 text-center" style="border:1px solid #e2e8f0;">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title" style="color:#ff6600;">{{ reward.name }}</h5>
+                                    <p class="card-text text-muted" style="flex-grow:1;">{{ reward.description }}</p>
+                                    <div class="mb-3">
+                                        <span class="badge badge-warning" style="font-size:0.95rem; padding:8px 14px;">{{ reward.points }} نقطة</span>
+                                    </div>
+                                    <button class="btn btn-primary claim-reward-btn"
+                                            data-points="{{ reward.points }}"
+                                            data-name="{{ reward.name }}"
+                                            {% if loyalty.points < reward.points %}disabled{% endif %}>
+                                        {% if loyalty.points < reward.points %}نقاط غير كافية{% else %}استبدال الآن{% endif %}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.claim-reward-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        var original = btn.textContent;
+        btn.textContent = 'جارٍ الاستبدال...';
+        fetch("{% url 'users:claim_reward' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: 'points=' + encodeURIComponent(btn.dataset.points) +
+                  '&name=' + encodeURIComponent(btn.dataset.name)
+        }).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.success) {
+                alert(data.message || 'تم الاستبدال بنجاح');
+                location.reload();
+            } else {
+                alert(data.error || 'حدث خطأ');
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        }).catch(function() {
+            alert('حدث خطأ في الاتصال');
+            btn.disabled = false;
+            btn.textContent = original;
+        });
+    });
+});
+</script>
+{% endblock %}

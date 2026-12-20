@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📈 أدوات لوحة المعلومات</h1>
+        <p class="subtitle">عرض وإدارة أدوات لوحة المعلومات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ widgets.count }}</div>
+                <div class="stat-label">إجمالي الأدوات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الأداة</th>
+                    <th>النادي</th>
+                    <th>نوع الأداة</th>
+                    <th>نوع الرسم</th>
+                    <th>مصدر البيانات</th>
+                    <th>الموضع</th>
+                    <th>الحجم</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for widget in widgets %}
+                <tr>
+                    <td>{{ widget.name }}</td>
+                    <td>{{ widget.gym.get_full_name|default:widget.gym.username }}</td>
+                    <td>{{ widget.get_widget_type_display }}</td>
+                    <td>{{ widget.get_chart_type_display|default:"-" }}</td>
+                    <td>{{ widget.data_source }}</td>
+                    <td>{{ widget.position_x }}, {{ widget.position_y }}</td>
+                    <td>{{ widget.width }}x{{ widget.height }}</td>
+                    <td>
+                        <span class="badge {% if widget.is_visible %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if widget.is_visible %}مرئي{% else %}مخفي{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد أدوات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

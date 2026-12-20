@@ -1,0 +1,83 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}حجوزات الستايلات{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.sb-wrap { max-width: 1000px; margin: 40px auto; padding: 0 20px 60px; }
+.sb-header {
+  background: linear-gradient(135deg, #4c1d95, #7c3aed); color: #fff;
+  border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 35px;
+}
+.sb-header h1 { font-size: 1.9rem; margin-bottom: 8px; }
+.sb-card {
+  display: flex; gap: 20px; background: var(--card-bg,#fff);
+  border: 1px solid var(--border,#e5e7eb); border-radius: 18px; padding: 22px;
+  margin-bottom: 20px; align-items: center; flex-wrap: wrap;
+}
+.sb-img { width: 110px; height: 110px; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+.sb-img img { width: 100%; height: 100%; object-fit: cover; }
+.sb-info { flex: 1; min-width: 220px; }
+.sb-info h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.sb-info .meta { color: var(--text-muted,#6b7280); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 14px; }
+.sb-info .meta i { color: #7c3aed; margin-left: 5px; }
+.sb-status { padding: 8px 20px; border-radius: 20px; font-size: .85rem; font-weight: 700; }
+.st-pending { background: #fef3c7; color: #92400e; }
+.st-confirmed { background: #d1fae5; color: #065f46; }
+.st-completed { background: #dcfce7; color: #166534; }
+.st-cancelled { background: #fee2e2; color: #991b1b; }
+.st-no_show { background: #f3f4f6; color: #374151; }
+.sb-actions { display: flex; gap: 10px; }
+.sb-cancel {
+  padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+  background: #fee2e2; color: #991b1b; font-weight: 700; text-decoration: none;
+}
+.sb-cancel:hover { background: #fecaca; }
+.sb-empty { text-align: center; padding: 80px 20px; color: var(--text-muted,#6b7280); }
+.sb-empty i { font-size: 4rem; color: #7c3aed; margin-bottom: 18px; }
+.sb-empty a { display: inline-block; margin-top: 18px; padding: 13px 30px; border-radius: 12px; background: linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; text-decoration:none; font-weight:700; }
+@media (max-width: 600px) { .sb-card { flex-direction: column; text-align: center; } .sb-img { margin: 0 auto; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sb-wrap">
+  <div class="sb-header">
+    <h1><i class="fas fa-calendar-check"></i> حجوزات الستايلات</h1>
+    <p>تابع مواعيدك المحجوزة لدى الكوافير ومقدمي الخدمات</p>
+  </div>
+
+  {% if bookings %}
+    {% for b in bookings %}
+    <div class="sb-card">
+      <a href="{% url 'style_detail' b.style.id %}" class="sb-img"><img src="{{ b.style.image.url }}" alt=""></a>
+      <div class="sb-info">
+        <h3>{{ b.style.title }}</h3>
+        <div class="meta">
+          <span><i class="fas fa-user"></i>{{ b.display_provider.name }}</span>
+          <span><i class="fas fa-calendar"></i>{{ b.date }}</span>
+          <span><i class="fas fa-clock"></i>{{ b.time }}</span>
+          {% if b.style.price %}<span><i class="fas fa-money-bill"></i>{{ b.style.price }} د.ع</span>{% endif %}
+        </div>
+        {% if b.notes %}<p style="margin-top:8px;font-size:.88rem;color:var(--text-muted,#6b7280);">{{ b.notes }}</p>{% endif %}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+        <span class="sb-status st-{{ b.status }}">{{ b.get_status_display }}</span>
+        {% if b.status == 'pending' or b.status == 'confirmed' %}
+        <a href="{% url 'style_booking_cancel' b.id %}" class="sb-cancel" onclick="return confirm('هل أنت متأكد من إلغاء الحجز؟');">إلغاء</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="sb-empty">
+      <i class="fas fa-calendar-times"></i>
+      <h3>لا توجد حجوزات</h3>
+      <p>تصفح معرض الستايلات واحجز موعدك الأول</p>
+      <a href="{% url 'styles_gallery' %}">تصفح الستايلات</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

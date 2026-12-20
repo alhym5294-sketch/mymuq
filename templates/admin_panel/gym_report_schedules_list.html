@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📅 جدولات التقارير</h1>
+        <p class="subtitle">عرض وإدارة جدولات التقارير</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ schedules.count }}</div>
+                <div class="stat-label">إجمالي الجدولات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>التقرير</th>
+                    <th>وقت الجدولة</th>
+                    <th>الحالة</th>
+                    <th>وقت البدء</th>
+                    <th>وقت الانتهاء</th>
+                    <th>ملف الإخراج</th>
+                    <th>إرسال البريد</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                <tr>
+                    <td>{{ schedule.report.name }}</td>
+                    <td>{{ schedule.scheduled_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="badge {% if schedule.status == 'completed' %}badge-success{% elif schedule.status == 'running' %}badge-warning{% elif schedule.status == 'failed' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ schedule.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ schedule.started_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                    <td>{{ schedule.completed_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                    <td>{{ schedule.output_file|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if schedule.email_sent %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if schedule.email_sent %}تم الإرسال{% else %}لم يرسل{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد جدولات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

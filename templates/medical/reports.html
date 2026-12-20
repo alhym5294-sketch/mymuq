@@ -1,0 +1,36 @@
+{% extends 'medical/base.html' %}
+{% block title %}التقارير الطبية{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>📊 توليد تقرير طبي</h2>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        <div><label>نوع التقرير</label><select name="report_type">
+            <option value="appointment_stats">إحصائيات المواعيد</option>
+            <option value="prescription_stats">إحصائيات الوصفات</option>
+            <option value="test_stats">إحصائيات الفحوصات</option>
+            <option value="revenue">الإيرادات</option>
+            <option value="doctor_performance">أداء الأطباء</option>
+            <option value="patient_summary">ملخص المرضى</option>
+        </select></div>
+        <div><label>من تاريخ</label><input type="date" name="start_date"></div>
+        <div><label>إلى تاريخ</label><input type="date" name="end_date"></div>
+        <div><button class="btn btn-primary">توليد التقرير</button></div>
+    </form>
+</div>
+
+<div class="med-card">
+    <h2>📁 التقارير المولدة</h2>
+    {% if reports %}
+    <table class="med-table">
+        <tr><th>العنوان</th><th>النوع</th><th>الفترة</th><th>الحالة</th><th>التاريخ</th></tr>
+        {% for r in reports %}
+        <tr><td>{{ r.title }}</td><td>{{ r.get_report_type_display }}</td>
+            <td>{{ r.start_date }} → {{ r.end_date }}</td>
+            <td><span class="badge {% if r.status == 'completed' %}badge-success{% else %}badge-warning{% endif %}">{{ r.get_status_display }}</span></td>
+            <td>{{ r.created_at|date:'Y-m-d H:i' }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد تقارير — ولّد أول تقرير من الأعلى</div>{% endif %}
+</div>
+{% endblock %}

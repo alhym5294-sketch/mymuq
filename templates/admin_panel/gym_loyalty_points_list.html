@@ -1,0 +1,58 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🎁 نقاط الولاء</h1>
+        <p class="subtitle">عرض وإدارة نقاط الولاء للمستخدمين</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🎁</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ loyalty_points.count }}</div>
+                <div class="stat-label">إجمالي المستخدمين</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ loyalty_points.aggregate|default:0 }}</div>
+                <div class="stat-label">إجمالي النقاط</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>النقاط</th>
+                    <th>المستوى</th>
+                    <th>آخر تحديث</th>
+                    <th>المكافآت المستلمة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loyalty in loyalty_points %}
+                <tr>
+                    <td>{{ loyalty.user.get_full_name|default:loyalty.user.username }}</td>
+                    <td>
+                        <span class="badge badge-success">{{ loyalty.points }}</span>
+                    </td>
+                    <td>{{ loyalty.get_tier_display }}</td>
+                    <td>{{ loyalty.updated_at|date:"Y-m-d" }}</td>
+                    <td>{{ loyalty.rewards_redeemed }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">لا توجد نقاط ولاء حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

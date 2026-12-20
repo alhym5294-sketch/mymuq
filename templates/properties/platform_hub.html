@@ -1,0 +1,61 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}استكشف المنصة | دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.hub-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0d9488 100%);
+    color: #fff; padding: 48px 20px; text-align: center;
+    border-radius: 0 0 24px 24px; margin-bottom: 32px;
+}
+.hub-hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.hub-hero p { opacity: .85; max-width: 640px; margin: 0 auto; }
+.hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px; max-width: 1100px; margin: 0 auto; padding: 0 16px 48px;
+}
+.hub-card {
+    display: flex; flex-direction: column; gap: 10px;
+    background: #fff; border-radius: 16px; padding: 22px;
+    border: 1px solid #eef0f4; text-decoration: none; color: inherit;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.hub-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,.10); }
+.hub-card .icon { font-size: 2rem; }
+.hub-card h3 { margin: 0; font-size: 1.1rem; }
+.hub-card .desc { color: #64748b; font-size: .88rem; margin: 0; flex: 1; }
+.hub-card .meta { display: flex; align-items: center; justify-content: space-between; }
+.hub-badge {
+    display: inline-block; padding: 3px 12px; border-radius: 999px;
+    color: #fff; font-size: .8rem; font-weight: 700;
+}
+.hub-link { font-size: .82rem; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hub-hero">
+    <h1>🧭 استكشف منصة دلال</h1>
+    <p>كل أقسام المنصة في مكان واحد — عقارات، خدمات، رياضة، طب، تجميل، متاجر، ترفيه، تعليم، وظائف، وال خريطة</p>
+</div>
+
+<div class="hub-grid">
+    {% for s in sections %}
+    <a class="hub-card" href="{{ s.url }}">
+        <div class="icon">{{ s.icon }}</div>
+        <h3>{{ s.title }}</h3>
+        <p class="desc">{{ s.desc }}</p>
+        <div class="meta">
+            {% if s.count %}
+            <span class="hub-badge" style="background:{{ s.color }}">{{ s.count }} عنصر</span>
+            {% else %}
+            <span class="hub-badge" style="background:{{ s.color }}">استكشف</span>
+            {% endif %}
+            <span class="hub-link" style="color:{{ s.color }}">← دخول</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

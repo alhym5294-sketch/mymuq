@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+إنشاء برنامج تدريبي - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'coaches/coaches.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .create-program-container {
+        padding: 20px;
+        max-width: 600px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, rgba(22, 33, 62, 0.98), rgba(30, 41, 59, 0.98));
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .form-header h2 {
+        color: #e8e8e8;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    .form-header p {
+        color: #ccc;
+        font-size: 1.1rem;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        color: #ffffff;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        background: rgba(40, 40, 40, 0.8);
+        color: #ffffff;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    .form-group select {
+        cursor: pointer;
+    }
+    .form-group select option {
+        background: #2a2a3e;
+        color: #fff;
+    }
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #e8e8e8;
+        background: rgba(50, 50, 50, 0.9);
+    }
+    .btn-submit {
+        width: 100%;
+        background: linear-gradient(135deg, #e8e8e8, #cfcfcf);
+        color: #ffffff;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(255, 255, 255, 0.4);
+    }
+    .btn-back {
+        display: inline-block;
+        margin-top: 15px;
+        color: #aaa;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .btn-back:hover {
+        color: #e8e8e8;
+    }
+
+    /* Search functionality styles */
+    #traineeSearch:focus {
+        outline: none;
+        border-color: #e8e8e8;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    #trainee {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+    }
+
+    #trainee::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    #trainee::-webkit-scrollbar-track {
+        background: rgba(40, 40, 40, 0.5);
+        border-radius: 4px;
+    }
+
+    #trainee::-webkit-scrollbar-thumb {
+        background: #e8e8e8;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-program-container">
+    <div class="form-header">
+        <h2>💪 إنشاء برنامج تدريبي جديد</h2>
+        <p>أدخل تفاصيل البرنامج التدريبي</p>
+    </div>
+
+    {% if messages %}
+    <div class="messages-container" style="margin-bottom: 20px;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="padding: 15px; border-radius: 10px; margin-bottom: 10px;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name"><i class="fas fa-dumbbell"></i> اسم البرنامج</label>
+            <input type="text" name="name" id="name" required placeholder="مثال: برنامج تضخيم العضلات">
+        </div>
+
+        <div class="form-group">
+            <label for="trainee"><i class="fas fa-user"></i> اسم المتدرب</label>
+            <div style="position: relative;">
+                <i class="fas fa-search" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #e8e8e8; z-index: 2;"></i>
+                <input type="text" 
+                       id="traineeSearch" 
+                       placeholder="البحث عن متدرب..." 
+                       style="width: 100%; padding: 12px 15px 12px 45px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 10px; background: rgba(40, 40, 40, 0.8); color: #fff; font-size: 1rem; margin-bottom: 10px;">
+            </div>
+            <select name="trainee" id="trainee" required style="max-height: 200px; overflow-y: auto;">
+                <option value="">اختر المتدرب</option>
+                {% for trainee in linked_trainees %}
+                <option value="{{ trainee.id }}" data-name="{{ trainee.full_name|default:trainee.username|lower }}" data-username="{{ trainee.username|lower }}">{{ trainee.full_name|default:trainee.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="program_type"><i class="fas fa-list"></i> نوع التدريب</label>
+            <select name="program_type" id="program_type" required>
+                <option value="">اختر نوع التدريب</option>
+                <option value="muscle_gain">تضخيم</option>
+                <option value="weight_loss">تنشيف</option>
+                <option value="fitness">لياقة عامة</option>
+                <option value="strength">قوة</option>
+                <option value="endurance">تحمل</option>
+                <option value="custom">مخصص</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="difficulty_level"><i class="fas fa-signal"></i> مستوى المتدرب</label>
+            <select name="difficulty_level" id="difficulty_level" required>
+                <option value="">اختر المستوى</option>
+                <option value="beginner">مبتدئ</option>
+                <option value="intermediate">متوسط</option>
+                <option value="advanced">متقدم</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="description"><i class="fas fa-info-circle"></i> الوصف</label>
+            <textarea name="description" id="description" placeholder="وصف البرنامج التدريبي..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-plus"></i> إنشاء البرنامج
+        </button>
+    </form>
+
+    <a href="{% url 'coaches:dashboard' %}" class="btn-back">
+        <i class="fas fa-arrow-right"></i> العودة للوحة التحكم
+    </a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const traineeSearch = document.getElementById('traineeSearch');
+    const traineeSelect = document.getElementById('trainee');
+    
+    if (traineeSearch && traineeSelect) {
+        traineeSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const options = traineeSelect.querySelectorAll('option');
+            
+            options.forEach(option => {
+                if (option.value === '') {
+                    option.style.display = 'block';
+                    return;
+                }
+                
+                const name = option.dataset.name || '';
+                const username = option.dataset.username || '';
+                const searchText = (name + ' ' + username).toLowerCase();
+                
+                if (searchText.includes(searchTerm)) {
+                    option.style.display = 'block';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+        });
+        
+        // Clear search when trainee is selected
+        traineeSelect.addEventListener('change', function() {
+            if (this.value) {
+                traineeSearch.value = '';
+                // Reset all options to visible
+                const options = traineeSelect.querySelectorAll('option');
+                options.forEach(option => {
+                    option.style.display = 'block';
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

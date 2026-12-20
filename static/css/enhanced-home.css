@@ -1,0 +1,308 @@
+/**
+ * Enhanced Home Page Styles
+ * Additional visual improvements for the Dalal platform
+ */
+
+/* Enhanced Platform Cards with Gradients */
+.platform-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.platform-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.platform-card:hover::after {
+  transform: scaleX(1);
+}
+
+/* Service-specific gradients */
+.platform-card:nth-child(1)::after { background: var(--gradient-primary); }
+.platform-card:nth-child(2)::after { background: var(--gradient-gold); }
+.platform-card:nth-child(3)::after { background: var(--gradient-purple); }
+.platform-card:nth-child(4)::after { background: var(--gradient-blue); }
+.platform-card:nth-child(5)::after { background: var(--gradient-green); }
+.platform-card:nth-child(6)::after { background: linear-gradient(135deg, #E91E63 0%, #9C27B0 100%); }
+.platform-card:nth-child(7)::after { background: linear-gradient(135deg, #FF5722 0%, #FF9800 100%); }
+.platform-card:nth-child(8)::after { background: linear-gradient(135deg, #00BCD4 0%, #2196F3 100%); }
+.platform-card:nth-child(9)::after { background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%); }
+
+/* Glowing Effect on Hover */
+.platform-card:hover {
+  box-shadow:
+    0 0 0 1px var(--primary),
+    0 12px 32px rgba(255, 122, 0, 0.25),
+    0 0 60px rgba(255, 122, 0, 0.1);
+}
+
+/* Enhanced Search Box */
+.quick-search-box {
+  position: relative;
+}
+
+.quick-search-box::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-xl);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.quick-search-box:hover::before {
+  opacity: 0.5;
+}
+
+/* Animated Search Icon */
+.search-icon {
+  animation: iconBounce 2s ease-in-out infinite;
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Enhanced Filter Buttons */
+.filter-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.filter-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 122, 0, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.filter-btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Smooth Section Transitions */
+.section {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Enhanced Property Cards */
+.property-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.property-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.1) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.property-card:hover::before {
+  opacity: 1;
+}
+
+/* Floating Animation for Featured Items */
+.featured-section .property-card {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Loading Animation */
+.loading-skeleton {
+  background: linear-gradient(90deg,
+    var(--bg-secondary) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Pulse Animation for CTAs */
+.btn-primary {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 122, 0, 0);
+  }
+}
+
+/* Enhanced Typography */
+.text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-gold {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Smooth Image Loading */
+img {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+img.loaded {
+  opacity: 1;
+}
+
+/* Tooltip Enhancement */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: var(--bg-elevated);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  border: 1px solid var(--border);
+  z-index: 1000;
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive Improvements */
+@media (max-width: 768px) {
+  .hero-stats {
+    gap: 20px;
+  }
+
+  .stat-item {
+    padding: 16px 20px;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+  }
+
+  .platforms-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+
+  .search-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    min-height: 70vh;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .platforms-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark Mode Optimization */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0B0B;
+    --bg-alt: #161616;
+    --text: #FFFFFF;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .navbar,
+  .mobile-bottom-nav,
+  .fab-whatsapp,
+  .btn {
+    display: none !important;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 40px 0;
+  }
+
+  .platform-card {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,129 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}طلب #{{ order.id }} - دلال{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:40px; max-width:800px;">
+  <h2 style="margin-bottom:20px;">طلب #{{ order.id }}</h2>
+
+  <div class="card" style="padding:24px; margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+      <div>
+        <div style="font-weight:700;">🏪 {{ order.store.name }}</div>
+        <div style="color:var(--text-muted); font-size:0.85rem;">{{ order.created_at|date:"Y-m-d H:i" }}</div>
+      </div>
+      <span class="badge" style="background:{% if order.status == 'DELIVERED' %}#dcfce7; color:#166534{% elif order.status == 'CANCELLED' %}#fee2e2; color:#991b1b{% elif order.status == 'PENDING' %}#fef3c7; color:#92400e{% else %}var(--bg-alt); color:var(--text){% endif %}; font-size:0.95rem; padding:8px 16px;">{{ order.get_status_display }}</span>
+    </div>
+
+    <h3 style="margin-bottom:12px;">📦 المنتجات</h3>
+    {% for item in order.items.all %}
+    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
+      <span>{{ item.product_name }} × {{ item.quantity }}</span>
+      <span style="font-weight:700;">{{ item.get_total }} د.ع</span>
+    </div>
+    {% endfor %}
+    <div style="display:flex; justify-content:space-between; padding-top:16px; font-size:1.2rem; font-weight:800; color:var(--primary);">
+      <span>الإجمالي:</span>
+      <span>{{ order.total_amount }} د.ع</span>
+    </div>
+  </div>
+
+  <div class="card" style="padding:24px; margin-bottom:24px;">
+    <h3 style="margin-bottom:12px;">🚚 بيانات التوصيل</h3>
+    {% if order.delivery_zone %}
+    <p style="margin-bottom:8px;"><strong>المنطقة:</strong> {{ order.delivery_zone.name }}{% if order.delivery_zone.city %} — {{ order.delivery_zone.city }}{% endif %}</p>
+    {% endif %}
+    {% if estimated_delivery %}
+    <p style="margin-bottom:8px; color:#ff6600; font-weight:700;">📅 الوصول المتوقع: {{ estimated_delivery|date:"Y-m-d" }}</p>
+    {% endif %}
+    <p style="margin-bottom:8px;"><strong>العنوان:</strong> {{ order.delivery_address }}</p>
+    <p style="margin-bottom:8px;"><strong>الهاتف:</strong> {{ order.phone }}</p>
+    {% if order.delivery_fee %}
+    <p style="margin-bottom:8px;"><strong>أجرة التوصيل:</strong> {{ order.delivery_fee }} د.ع</p>
+    <p style="margin-bottom:8px; color:#16a34a; font-weight:700;">إجمالي المنتجات: {{ items_total }} د.ع (شامل التوصيل {{ order.total_amount }} د.ع)</p>
+    {% endif %}
+    {% if order.notes %}<p><strong>ملاحظات:</strong> {{ order.notes }}</p>{% endif %}
+  </div>
+
+  {% if status_logs %}
+  <div class="card" style="padding:20px 24px; margin-bottom:24px;">
+    <h3 style="margin-bottom:16px; font-size:1.05rem;">🕘 سجل الطلب</h3>
+    {% for log in status_logs %}
+    <div style="display:flex; gap:12px; padding:10px 0; border-bottom:1px dashed var(--border);">
+      <div style="width:10px; height:10px; border-radius:50%; background:#ff6600; margin-top:6px; flex-shrink:0;"></div>
+      <div>
+        <div style="font-weight:700; font-size:.9em;">{{ log.get_status_display|default:log.status }}</div>
+        {% if log.note %}<div style="color:var(--text-muted); font-size:.82em; margin-top:2px;">💬 {{ log.note }}</div>{% endif %}
+        <div style="color:var(--text-muted); font-size:.75em; margin-top:2px;">{{ log.created_at|date:"Y-m-d H:i" }}{% if log.created_by %} — {{ log.created_by.username }}{% endif %}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- تتبع حالة الطلب -->
+  {% if order.status != 'CANCELLED' %}
+  <div class="card" style="padding:20px 24px; margin-bottom:24px;">
+    <h3 style="margin-bottom:16px; font-size:1.05rem;">📍 تتبع حالة الطلب</h3>
+    <div style="display:flex; justify-content:space-between; position:relative;">
+      {% for step in order_status_steps %}
+      <div style="flex:1; text-align:center; position:relative;">
+        {% if not forloop.last %}<div style="position:absolute; top:17px; right:50%; width:100%; height:3px; background:{% if forloop.counter <= order_status_index %}#ff6600{% else %}var(--border){% endif %}; z-index:0;"></div>{% endif %}
+        <div style="width:34px; height:34px; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:.9rem; position:relative; z-index:1;
+          {% if forloop.counter <= order_status_index %}background:#ff6600; color:#fff;
+          {% else %}background:var(--border); color:var(--text-muted);{% endif %}">✓</div>
+        <div style="font-size:.78rem; font-weight:600;">{{ step }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="padding:16px 24px; margin-bottom:24px; background:#fef2f2; border-color:#fecaca; color:#991b1b; font-weight:700;">
+    ❌ تم إلغاء هذا الطلب
+  </div>
+  {% endif %}
+
+  {% if order.status == 'PENDING' %}
+  <form method="post" action="{% url 'products:cancel_order' order.id %}" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline" style="width:100%; color:#991b1b; padding:14px;">إلغاء الطلب</button>
+  </form>
+  {% endif %}
+
+  <!-- تقييم التوصيل -->
+  {% if order.status == 'DELIVERED' %}
+  <div class="card" style="padding:20px 24px; margin-bottom:24px;">
+    <h3 style="margin-bottom:14px; font-size:1.05rem;">⭐ قيّم خدمة التوصيل</h3>
+    {% if order.delivery_rating %}
+    <div style="font-size:1.3rem; letter-spacing:2px; color:#f59e0b;">{% for i in '12345' %}{% if forloop.counter <= order.delivery_rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+    {% if order.delivery_review %}<p style="margin-top:8px; color:var(--text-muted); font-size:.9em;">"{{ order.delivery_review }}"</p>{% endif %}
+    <p style="margin-top:6px; font-size:.8em; color:var(--text-muted);">شكراً لتقييمك</p>
+    {% else %}
+    <form method="post" action="{% url 'products:order_rate_delivery' order.id %}">
+      {% csrf_token %}
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        {% for i in '12345' %}
+        <label style="cursor:pointer;"><input type="radio" name="rating" value="{{ forloop.counter }}" required style="display:none;" onchange="this.form.submit()"><span style="font-size:1.8rem; color:#f59e0b;">★</span></label>
+        {% endfor %}
+      </div>
+      <input type="text" name="review" maxlength="300" placeholder="ملاحظة عن التوصيل (اختياري)" class="form-control" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+      <button type="submit" class="btn btn-primary" style="padding:10px 24px; font-size:.9em;">إرسال التقييم</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div style="display:flex; gap:10px; margin-top:10px;">
+    <a href="{% url 'products:orders_list' %}" class="btn btn-outline" style="flex:1; text-align:center; display:block;">← كل الطلبات</a>
+    <button onclick="window.print()" class="btn btn-primary" style="flex:1;">🖨️ طباعة الإيصال</button>
+  </div>
+</div>
+<style>
+@media print {
+  nav, footer, .btn, form, a.btn { display: none !important; }
+  body { background: #fff !important; }
+  .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}

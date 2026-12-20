@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل طلب المدرب - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 30px auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-file-alt"></i> تفاصيل الطلب</h2>
+        <a href="{% url 'users:trainer_request_status' %}" class="btn btn-secondary"><i class="fas fa-arrow-right"></i> العودة</a>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <p><strong>حالة الطلب:</strong>
+            {% if request.status == 'pending' %}<span style="color: #c8c8c8;"><i class="fas fa-clock"></i> قيد الانتظار</span>
+            {% elif request.status == 'approved' %}<span style="color: #dcdcdc;"><i class="fas fa-check"></i> مقبول</span>
+            {% else %}<span style="color: #dcdcdc;"><i class="fas fa-times"></i> مرفوض</span>
+            {% endif %}
+        </p>
+        <p><strong>تاريخ التقديم:</strong> {{ request.created_at|date:"Y/m/d" }}</p>
+        <p><strong>آخر تحديث:</strong> {{ request.updated_at|date:"Y/m/d" }}</p>
+        {% if request.notes %}<p><strong>ملاحظات:</strong> {{ request.notes }}</p>{% endif %}
+        {% if request.status == 'pending' %}
+        <a href="{% url 'users:cancel_trainer_request' request.id %}" class="btn btn-danger" style="margin-top: 15px;"><i class="fas fa-times"></i> إلغاء الطلب</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

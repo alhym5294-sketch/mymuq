@@ -1,0 +1,72 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}ريلز — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .reels-page{position:fixed;inset:0;top:0;background:#000;z-index:1;display:flex;align-items:center;justify-content:center}
+  .reels-wrap{position:relative;width:min(480px,100vw);height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+  .reels-wrap::-webkit-scrollbar{display:none}
+  .reel{scroll-snap-align:start;height:100vh;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
+  .reel video{max-width:100%;max-height:100%;object-fit:contain}
+  .reel .reel-info{position:absolute;bottom:24px;right:16px;left:16px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);z-index:2}
+  .reel .reel-user{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+  .reel .reel-av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#333;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #FF7A00}
+  .reel .reel-av img{width:100%;height:100%;object-fit:cover}
+  .reel .reel-name{font-weight:700;font-size:14px}
+  .reel .reel-name small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+  .reel .reel-content{margin-top:8px;font-size:14.5px;line-height:1.7}
+  .reels-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px;text-align:center;padding:20px}
+  .reels-empty a{color:#FF9F1C;font-weight:700}
+  .reels-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;background:rgba(0,0,0,.5);padding:6px 16px;border-radius:20px;z-index:3}
+</style>
+
+<div class="reels-page">
+  <div class="reels-hint">اسحب للأسفل للمزيد ↓</div>
+  <div class="reels-wrap" id="reelsWrap"><div class="reels-empty" id="reelsLoading">جارٍ التحميل...</div></div>
+</div>
+
+<script>
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  var wrap=document.getElementById('reelsWrap');
+  fetch('/api/user-stories/feed/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var reels=[];
+    (d.results||[]).forEach(function(g){
+      (g.stories||[]).forEach(function(s){
+        if(s.video_url)reels.push({story:s,user:g.user});
+      });
+    });
+    if(!reels.length){
+      wrap.innerHTML='<div class="reels-empty"><div style="font-size:60px">🎬</div><div>لا ريلز الآن</div><div style="font-size:13px;opacity:.8">انشر قصة فيديو من زر "＋ قصتك" لتظهر هنا</div><a href="/">← العودة للرئيسية</a></div>';
+      return;
+    }
+    wrap.innerHTML='';
+    reels.forEach(function(r){
+      var s=r.story,u=r.user;
+      var el=document.createElement('div');
+      el.className='reel';
+      el.innerHTML='<video src="'+esc(s.video_url)+'" autoplay muted loop playsinline></video>'
+        +'<div class="reel-info"><a class="reel-user" href="/profile/'+esc(u.username)+'/">'
+        +'<span class="reel-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc((u.display_name||'?')[0]))+'</span>'
+        +'<span class="reel-name">'+esc(u.display_name)+'<small>@'+esc(u.username)+' · 👁 '+(s.views_count||0)+'</small></span></a>'
+        +(s.content?'<div class="reel-content">'+esc(s.content)+'</div>':'')
+        +'</div>';
+      wrap.appendChild(el);
+    });
+    // شغّل الفيديو الظاهر فقط
+    var vids=wrap.querySelectorAll('video');
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.play().catch(function(){});}
+        else{en.target.pause();}
+      });
+    },{threshold:.6});
+    vids.forEach(function(v){io.observe(v);});
+  }).catch(function(){
+    wrap.innerHTML='<div class="reels-empty"><div>تعذّر التحميل</div><a href="/">← العودة</a></div>';
+  });
+})();
+</script>
+{% endblock %}

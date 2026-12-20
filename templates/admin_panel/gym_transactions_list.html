@@ -1,0 +1,55 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>💰 معاملات الدفع</h1>
+        <p class="subtitle">عرض وإدارة معاملات الدفع</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ transactions.count }}</div>
+                <div class="stat-label">إجمالي المعاملات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>المبلغ</th>
+                    <th>طريقة الدفع</th>
+                    <th>الحالة</th>
+                    <th>رقم المعاملة</th>
+                    <th>تاريخ الدفع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in transactions %}
+                <tr>
+                    <td>{{ txn.user.get_full_name|default:txn.user.username }}</td>
+                    <td>{{ txn.amount }} د.ع</td>
+                    <td>{{ txn.get_payment_method_display }}</td>
+                    <td>
+                        <span class="badge {% if txn.status == 'completed' %}badge-success{% elif txn.status == 'failed' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ txn.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ txn.transaction_id|default:"-" }}</td>
+                    <td>{{ txn.payment_date|date:"Y-m-d H:i"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">لا توجد معاملات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

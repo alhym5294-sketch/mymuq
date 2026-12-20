@@ -1,0 +1,175 @@
+/* Unicode Icons for IRAQ GYM - Universal Solution */
+
+/* Icon Base Styles */
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    color: #e8e8e8;
+}
+
+/* Navigation Icons */
+.nav-icon {
+    font-size: 1.2rem;
+    width: 25px;
+    height: 25px;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+}
+
+/* Action Icons */
+.action-icon {
+    font-size: 2rem;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #e8e8e8;
+}
+
+/* Unicode Icon Classes */
+.icon-home::before { content: "🏠"; }
+.icon-users::before { content: "👥"; }
+.icon-user::before { content: "👤"; }
+.icon-user-plus::before { content: "👤+"; }
+.icon-dumbbell::before { content: "🏋️"; }
+.icon-utensils::before { content: "🍽️"; }
+.icon-calendar::before { content: "📅"; }
+.icon-calendar-check::before { content: "✅"; }
+.icon-chart::before { content: "📊"; }
+.icon-chart-line::before { content: "📈"; }
+.icon-envelope::before { content: "✉️"; }
+.icon-id-card::before { content: "🪪"; }
+.icon-qr::before { content: "📱"; }
+.icon-dollar::before { content: "💵"; }
+.icon-archive::before { content: "📁"; }
+.icon-bullhorn::before { content: "📢"; }
+.icon-clipboard::before { content: "📋"; }
+.icon-clipboard-check::before { content: "✅"; }
+.icon-signout::before { content: "🚪"; }
+.icon-bars::before { content: "☰"; }
+.icon-plus::before { content: "➕"; }
+.icon-eye::before { content: "👁️"; }
+.icon-edit::before { content: "✏️"; }
+.icon-trash::before { content: "🗑️"; }
+.icon-check::before { content: "✓"; }
+.icon-times::before { content: "✗"; }
+.icon-search::before { content: "🔍"; }
+.icon-arrow-left::before { content: "←"; }
+.icon-arrow-right::before { content: "→"; }
+.icon-cog::before { content: "⚙️"; }
+.icon-bell::before { content: "🔔"; }
+.icon-clock::before { content: "🕐"; }
+.icon-phone::before { content: "📞"; }
+.icon-map::before { content: "📍"; }
+
+/* Fallback for Font Awesome */
+.fas, .far, .fab {
+    font-family: inherit !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.fas.fa-home::before { content: "🏠" !important; }
+.fas.fa-users::before { content: "👥" !important; }
+.fas.fa-user::before { content: "👤" !important; }
+.fas.fa-user-plus::before { content: "👤+" !important; }
+.fas.fa-dumbbell::before { content: "🏋️" !important; }
+.fas.fa-utensils::before { content: "🍽️" !important; }
+.fas.fa-calendar::before { content: "📅" !important; }
+.fas.fa-calendar-alt::before { content: "📅" !important; }
+.fas.fa-calendar-check::before { content: "✅" !important; }
+.fas.fa-chart::before { content: "📊" !important; }
+.fas.fa-chart-line::before { content: "📈" !important; }
+.fas.fa-envelope::before { content: "✉️" !important; }
+.fas.fa-id-card::before { content: "🪪" !important; }
+.fas.fa-qrcode::before { content: "📱" !important; }
+.fas.fa-dollar-sign::before { content: "💵" !important; }
+.fas.fa-archive::before { content: "📁" !important; }
+.fas.fa-bullhorn::before { content: "📢" !important; }
+.fas.fa-clipboard::before { content: "📋" !important; }
+.fas.fa-clipboard-list::before { content: "📋" !important; }
+.fas.fa-clipboard-check::before { content: "✅" !important; }
+.fas.fa-sign-out-alt::before { content: "🚪" !important; }
+.fas.fa-bars::before { content: "☰" !important; }
+.fas.fa-plus::before { content: "➕" !important; }
+.fas.fa-eye::before { content: "👁️" !important; }
+.fas.fa-edit::before { content: "✏️" !important; }
+.fas.fa-trash::before { content: "🗑️" !important; }
+.fas.fa-check::before { content: "✓" !important; }
+.fas.fa-times::before { content: "✗" !important; }
+.fas.fa-search::before { content: "🔍" !important; }
+.fas.fa-arrow-left::before { content: "←" !important; }
+.fas.fa-arrow-right::before { content: "→" !important; }
+.fas.fa-cog::before { content: "⚙️" !important; }
+.fas.fa-bell::before { content: "🔔" !important; }
+.fas.fa-clock::before { content: "🕐" !important; }
+.fas.fa-phone::before { content: "📞" !important; }
+.fas.fa-map-marker::before { content: "📍" !important; }
+
+/* Hide empty Font Awesome icons */
+.fas:empty::before,
+.far:empty::before,
+.fab:empty::before {
+    content: "•" !important;
+}
+
+/* إخفاء كل المربعات الصغيرة */
+.square, .box, .icon-placeholder {
+    display: none !important;
+}
+
+/* إذا كانت مربعات داخل الكروت */
+.card div:empty,
+.stat-card div:empty,
+.action-card div:empty {
+    display: none !important;
+}
+
+/* إذا كانت مستخدمة pseudo-elements */
+.card::before,
+.card::after,
+.stat-card::before,
+.stat-card::after,
+.action-card::before,
+.action-card::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* إخفاء أيقونات Font Awesome الفارغة */
+.fas:empty,
+.far:empty,
+.fab:empty,
+i[class*="fa-"]:empty {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر فارغة داخل البطاقات */
+.stat-card i:empty,
+.action-card i:empty,
+.section-header i:empty {
+    display: none !important;
+}
+
+/* إخفاء مربعات التصميم */
+.icon-box,
+.icon-container,
+.icon-wrapper {
+    display: none !important;
+}
+
+/* إخفاء أي عناصر لا تحتوي على محتوى مرئي */
+div:empty:not([data-keep]),
+span:empty:not([data-keep]),
+i:empty:not([data-keep]) {
+    display: none !important;
+}

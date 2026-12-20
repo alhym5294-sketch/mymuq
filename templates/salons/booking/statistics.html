@@ -1,0 +1,303 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}إحصائيات الحجوزات - دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.stats-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.stats-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 50px 30px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.stats-header h1 {
+  font-size: 2.5em;
+  font-weight: 800;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.stats-header p {
+  font-size: 1.1em;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card.total::before { background: #3B82F6; }
+.stat-card.pending::before { background: #F59E0B; }
+.stat-card.confirmed::before { background: #10B981; }
+.stat-card.completed::before { background: #8B5CF6; }
+.stat-card.cancelled::before { background: #EF4444; }
+
+.stat-icon {
+  font-size: 3em;
+  margin-bottom: 15px;
+}
+
+.stat-value {
+  font-size: 2.5em;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.stat-card.total .stat-value { color: #3B82F6; }
+.stat-card.pending .stat-value { color: #F59E0B; }
+.stat-card.confirmed .stat-value { color: #10B981; }
+.stat-card.completed .stat-value { color: #8B5CF6; }
+.stat-card.cancelled .stat-value { color: #EF4444; }
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 1em;
+}
+
+/* Spending Summary */
+.spending-card {
+  background: var(--card-bg);
+  padding: 35px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-title i {
+  color: var(--primary);
+}
+
+.spending-amount {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  color: white;
+}
+
+.spending-amount-label {
+  font-size: 1.1em;
+  margin-bottom: 10px;
+  opacity: 0.95;
+}
+
+.spending-amount-value {
+  font-size: 3em;
+  font-weight: 800;
+}
+
+/* Quick Actions */
+.actions-card {
+  background: var(--card-bg);
+  padding: 35px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.action-btn {
+  padding: 18px 30px;
+  border-radius: 15px;
+  font-size: 1em;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
+}
+
+.action-btn.secondary {
+  background: var(--bg-input);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+.action-btn.secondary:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stats-header {
+    padding: 35px 20px;
+  }
+
+  .stats-header h1 {
+    font-size: 1.8em;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-container">
+  <!-- Header -->
+  <div class="stats-header">
+    <h1><i class="fas fa-chart-bar"></i> إحصائيات الحجوزات</h1>
+    <p>نظرة عامة على حجوزاتك ونشاطك</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-icon">📊</div>
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-label">إجمالي الحجوزات</div>
+    </div>
+
+    <div class="stat-card pending">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-value">{{ stats.pending }}</div>
+      <div class="stat-label">قيد الانتظار</div>
+    </div>
+
+    <div class="stat-card confirmed">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value">{{ stats.confirmed }}</div>
+      <div class="stat-label">مؤكد</div>
+    </div>
+
+    <div class="stat-card completed">
+      <div class="stat-icon">🎉</div>
+      <div class="stat-value">{{ stats.completed }}</div>
+      <div class="stat-label">مكتمل</div>
+    </div>
+
+    <div class="stat-card cancelled">
+      <div class="stat-icon">❌</div>
+      <div class="stat-value">{{ stats.cancelled }}</div>
+      <div class="stat-label">ملغي</div>
+    </div>
+  </div>
+
+  <!-- Spending Summary -->
+  <div class="spending-card">
+    <div class="section-title">
+      <i class="fas fa-wallet"></i>
+      <span>الإنفاق الكلي</span>
+    </div>
+    <div class="spending-amount">
+      <div class="spending-amount-label">المبلغ الإجمالي الذي تم إنفاقه</div>
+      <div class="spending-amount-value">{{ stats.total_spent|floatformat:0 }} د.ع</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-card">
+    <div class="section-title">
+      <i class="fas fa-bolt"></i>
+      <span>إجراءات سريعة</span>
+    </div>
+    <div class="actions-grid">
+      <a href="{% url 'salons:booking_list' %}" class="action-btn primary">
+        <i class="fas fa-list"></i> عرض الحجوزات
+      </a>
+      <a href="/salons/list/" class="action-btn secondary">
+        <i class="fas fa-search"></i> تصفح الصالونات
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

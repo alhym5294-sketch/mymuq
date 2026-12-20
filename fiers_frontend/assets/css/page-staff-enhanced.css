@@ -1,0 +1,514 @@
+/* ============================================
+   ENHANCED STAFF PAGES - MODERN DESIGN
+   ============================================ */
+
+.staff-theme {
+  background: var(--background);
+}
+
+/* Staff Login Section */
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--spacing-2xl);
+  align-items: stretch;
+  max-width: var(--max-w);
+  margin: var(--spacing-lg) auto;
+  padding: 0 var(--spacing-lg);
+}
+
+#staffAuth {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-2xl);
+  animation: card-entrance var(--transition-slow) ease-out;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#staffAuth::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#staffAuth h2 {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+#staffAuth p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+#staffAuth .form {
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+#staffAuth .field {
+  animation: smooth-slide var(--transition-base) ease-out;
+}
+
+#staffAuth .field:nth-child(1) { animation-delay: 0.1s; }
+#staffAuth .field:nth-child(2) { animation-delay: 0.15s; }
+#staffAuth .field:nth-child(3) { animation-delay: 0.2s; }
+
+#staffAuth .field label {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--spacing-sm);
+}
+
+#staffAuth .field input {
+  width: 100%;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 14px;
+  transition: all var(--transition-base);
+}
+
+#staffAuth .field input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+#staffAuth .btn {
+  width: 100%;
+  margin-top: var(--spacing-lg);
+  animation: bounce-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+}
+
+.auth-visual {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-2xl);
+  position: relative;
+  overflow: hidden;
+  animation: smooth-slide var(--transition-slow) ease-out 0.1s both;
+}
+
+.auth-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 60% at 30% 10%, rgba(59, 130, 246, 0.08) 0%, transparent 60%),
+              radial-gradient(80% 60% at 80% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.auth-visual img {
+  width: min(400px, 45vw);
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 20px 40px rgba(59, 130, 246, 0.15));
+  transition: transform var(--transition-base);
+  position: relative;
+  z-index: 1;
+}
+
+.auth-visual img:hover {
+  transform: translateY(-8px);
+}
+
+.auth-caption {
+  margin-top: var(--spacing-lg);
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Staff Dashboard */
+.grid.two {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-base);
+  animation: card-entrance var(--transition-slow) ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: var(--spacing-lg);
+}
+
+/* Table Styles */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table thead {
+  background: var(--surface-light);
+  border-bottom: 2px solid var(--border);
+}
+
+.table th {
+  padding: var(--spacing-md);
+  text-align: right;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  text-align: right;
+}
+
+.table tbody tr {
+  transition: all var(--transition-base);
+  background: var(--surface);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-light);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Details Section */
+.details-section {
+  background: var(--surface-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  border: 1px solid var(--border);
+}
+
+.details-section p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: var(--spacing-md);
+}
+
+.details-section strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Form Group */
+.field-group {
+  display: grid;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--surface-light);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  transition: all var(--transition-base);
+  cursor: pointer;
+}
+
+.checkbox-field:hover {
+  border-color: var(--primary);
+  background: rgba(59, 130, 246, 0.05);
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.checkbox-field label {
+  flex: 1;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.pin-field {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  transition: all var(--transition-base);
+}
+
+.pin-field:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Union-Specific Colors */
+.union-doctors {
+  --union-color: #3b82f6;
+  --union-light: #dbeafe;
+  --union-dark: #1e40af;
+}
+
+.union-pharmacy {
+  --union-color: #8b5cf6;
+  --union-light: #ede9fe;
+  --union-dark: #6d28d9;
+}
+
+.union-radiology {
+  --union-color: #ec4899;
+  --union-light: #fce7f3;
+  --union-dark: #be185d;
+}
+
+.union-nursing {
+  --union-color: #06b6d4;
+  --union-light: #cffafe;
+  --union-dark: #0891b2;
+}
+
+.union-hospitals {
+  --union-color: #10b981;
+  --union-light: #d1fae5;
+  --union-dark: #047857;
+}
+
+.union-clinics {
+  --union-color: #f59e0b;
+  --union-light: #fef3c7;
+  --union-dark: #d97706;
+}
+
+.union-labs {
+  --union-color: #6366f1;
+  --union-light: #e0e7ff;
+  --union-dark: #4f46e5;
+}
+
+.union-physio {
+  --union-color: #14b8a6;
+  --union-light: #ccfbf1;
+  --union-dark: #0d9488;
+}
+
+.union-ambulance {
+  --union-color: #ef4444;
+  --union-light: #fee2e2;
+  --union-dark: #dc2626;
+}
+
+/* Union-Specific Card Styling */
+.card.union-themed {
+  border-left: 4px solid var(--union-color);
+}
+
+.card.union-themed h2 {
+  color: var(--union-color);
+}
+
+.card.union-themed:hover {
+  border-color: var(--union-color);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .auth-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xl);
+  }
+  
+  .grid.two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-grid {
+    padding: 0 var(--spacing-md);
+  }
+  
+  #staffAuth {
+    padding: var(--spacing-lg);
+  }
+  
+  .grid.two {
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+  
+  .card {
+    padding: var(--spacing-md);
+  }
+  
+  .table {
+    font-size: 12px;
+  }
+  
+  .table th,
+  .table td {
+    padding: var(--spacing-sm);
+  }
+  
+  .checkbox-field {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Light Theme Adjustments */
+[data-theme="light"] #staffAuth {
+  background: var(--surface);
+}
+
+[data-theme="light"] .auth-visual {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+}
+
+[data-theme="light"] .card {
+  background: var(--surface);
+}
+
+/* Midnight Theme Adjustments */
+[data-theme="midnight"] #staffAuth {
+  background: var(--surface);
+}
+
+[data-theme="midnight"] .auth-visual {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+}
+
+[data-theme="midnight"] .card {
+  background: var(--surface);
+}
+
+/* Animations */
+@keyframes card-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smooth-slide {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

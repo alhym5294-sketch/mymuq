@@ -1,0 +1,312 @@
+/* ==========================================================================
+   Security Surveillance Page
+   ========================================================================== */
+
+.security-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1280px) {
+  .security-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .security-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cameras Grid */
+.cameras-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+@media (max-width: 1024px) {
+  .cameras-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.camera-feed {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+}
+
+.camera-feed__video {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, var(--color-bg-subtle), var(--color-border));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-feed__status {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.camera-feed__status--live {
+  background-color: var(--color-success);
+}
+
+.camera-feed__status--offline {
+  background-color: var(--color-danger);
+}
+
+.camera-feed__location {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: var(--text-xs);
+}
+
+.camera-feed__info {
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.camera-feed__name {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.camera-feed__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Access Control */
+.access-control-panel {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--space-4);
+}
+
+@media (max-width: 1024px) {
+  .access-control-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.access-logs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.access-log-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.access-log-item__time {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  min-width: 80px;
+}
+
+.access-log-item__person {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.access-log-item__gate {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.access-log-item__status {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.access-log-item__status--entry {
+  background-color: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.access-log-item__status--exit {
+  background-color: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.access-log-item__status--denied {
+  background-color: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+/* Security Alerts */
+.security-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.security-alert {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+  display: flex;
+  gap: var(--space-3);
+}
+
+.security-alert--critical {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-subtle);
+}
+
+.security-alert--warning {
+  border-color: var(--color-warning);
+  background-color: var(--color-warning-subtle);
+}
+
+.security-alert__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.security-alert--critical .security-alert__icon {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+.security-alert--warning .security-alert__icon {
+  background-color: var(--color-warning);
+  color: #fff;
+}
+
+.security-alert__content {
+  flex: 1;
+}
+
+.security-alert__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.security-alert__message {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.security-alert__time {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.security-alert__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* User Management */
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+}
+
+.user-item__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-weight: var(--font-semibold);
+}
+
+.user-item__info {
+  flex: 1;
+}
+
+.user-item__name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text);
+}
+
+.user-item__role {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.user-item__access {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.user-item__access--granted {
+  background-color: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.user-item__access--denied {
+  background-color: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.user-item__actions {
+  display: flex;
+  gap: var(--space-1);
+}

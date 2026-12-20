@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — الدروس الإلكترونية" />
+  <title>الدروس الإلكترونية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">الدروس الإلكترونية</h1>
+          <p class="page-header__subtitle">إدارة الفصول الافتراضية والدروس المباشرة</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-schedule">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>جدولة درس</span>
+          </button>
+          <button class="btn btn--primary" id="btn-start-class">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <span>بدء درس مباشر</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- إحصائيات الدروس -->
+      <div class="class-stats">
+        <div class="stat-card">
+          <div class="stat-card__label">الدروس النشطة</div>
+          <div class="stat-card__value">12</div>
+          <div class="stat-card__trend stat-card__trend--up">جارية الآن</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">الدروس المجدولة</div>
+          <div class="stat-card__value">48</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">إجمالي المشاركين</div>
+          <div class="stat-card__value">342</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">ساعات التدريس</div>
+          <div class="stat-card__value">156</div>
+        </div>
+      </div>
+
+      <!-- الدروس الجارية الآن -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الدروس الجارية الآن</h2>
+          <div class="card__actions">
+            <span class="badge badge--success">3 دروس نشطة</span>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="live-classes-grid">
+            <div class="live-class-card">
+              <div class="live-class-card__thumbnail">
+                <div class="live-class-card__status live-class-card__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="live-class-card__participants">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>45 طالب</span>
+                </div>
+              </div>
+              <div class="live-class-card__content">
+                <div class="live-class-card__subject">الرياضيات</div>
+                <div class="live-class-card__class">الصف العاشر - أ</div>
+                <div class="live-class-card__teacher">أ. محمد علي</div>
+                <div class="live-class-card__time">بدأ منذ 25 دقيقة</div>
+              </div>
+              <div class="live-class-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">انضمام</button>
+              </div>
+            </div>
+
+            <div class="live-class-card">
+              <div class="live-class-card__thumbnail">
+                <div class="live-class-card__status live-class-card__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="live-class-card__participants">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>38 طالب</span>
+                </div>
+              </div>
+              <div class="live-class-card__content">
+                <div class="live-class-card__subject">العلوم</div>
+                <div class="live-class-card__class">الصف الحادي عشر - ب</div>
+                <div class="live-class-card__teacher">أ. فاطمة حسن</div>
+                <div class="live-class-card__time">بدأ منذ 15 دقيقة</div>
+              </div>
+              <div class="live-class-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">انضمام</button>
+              </div>
+            </div>
+
+            <div class="live-class-card">
+              <div class="live-class-card__thumbnail">
+                <div class="live-class-card__status live-class-card__status--live">
+                  <span class="live-indicator"></span>
+                  مباشر
+                </div>
+                <div class="live-class-card__participants">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>32 طالب</span>
+                </div>
+              </div>
+              <div class="live-class-card__content">
+                <div class="live-class-card__subject">اللغة الإنجليزية</div>
+                <div class="live-class-card__class">الصف التاسع - ج</div>
+                <div class="live-class-card__teacher">أ. سارة أحمد</div>
+                <div class="live-class-card__time">بدأ منذ 10 دقائق</div>
+              </div>
+              <div class="live-class-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">انضمام</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الدروس المجدولة -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الدروس المجدولة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض الكل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="scheduled-classes-list">
+            <div class="scheduled-class-item">
+              <div class="scheduled-class-item__date">
+                <div class="scheduled-class-item__day">15</div>
+                <div class="scheduled-class-item__month">تشرين الثاني</div>
+              </div>
+              <div class="scheduled-class-item__time">10:00 ص - 11:00 ص</div>
+              <div class="scheduled-class-item__details">
+                <div class="scheduled-class-item__subject">الفيزياء</div>
+                <div class="scheduled-class-item__class">الصف الثاني عشر - أ</div>
+                <div class="scheduled-class-item__teacher">أ. كريم عبدالله</div>
+              </div>
+              <div class="scheduled-class-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="scheduled-class-item">
+              <div class="scheduled-class-item__date">
+                <div class="scheduled-class-item__day">15</div>
+                <div class="scheduled-class-item__month">تشرين الثاني</div>
+              </div>
+              <div class="scheduled-class-item__time">11:30 ص - 12:30 م</div>
+              <div class="scheduled-class-item__details">
+                <div class="scheduled-class-item__subject">الكيمياء</div>
+                <div class="scheduled-class-item__class">الصف الثاني عشر - ب</div>
+                <div class="scheduled-class-item__teacher">أ. نور الدين</div>
+              </div>
+              <div class="scheduled-class-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="scheduled-class-item">
+              <div class="scheduled-class-item__date">
+                <div class="scheduled-class-item__day">16</div>
+                <div class="scheduled-class-item__month">تشرين الثاني</div>
+              </div>
+              <div class="scheduled-class-item__time">09:00 ص - 10:00 ص</div>
+              <div class="scheduled-class-item__details">
+                <div class="scheduled-class-item__subject">الأحياء</div>
+                <div class="scheduled-class-item__class">الصف العاشر - ج</div>
+                <div class="scheduled-class-item__teacher">أ. هالة يوسف</div>
+              </div>
+              <div class="scheduled-class-item__actions">
+                <button class="btn btn--ghost btn--icon" aria-label="تعديل">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="btn btn--ghost btn--icon" aria-label="حذف">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- السجل والفيديوهات المسجلة -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الفيديوهات المسجلة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض الكل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="recorded-classes-grid">
+            <div class="recorded-class-card">
+              <div class="recorded-class-card__thumbnail">
+                <div class="recorded-class-card__duration">45:32</div>
+                <div class="recorded-class-card__play">
+                  <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+              </div>
+              <div class="recorded-class-card__content">
+                <div class="recorded-class-card__subject">الرياضيات - الجبر</div>
+                <div class="recorded-class-card__class">الصف العاشر - أ</div>
+                <div class="recorded-class-card__meta">
+                  <span>14 تشرين الثاني 2024</span>
+                  <span>•</span>
+                  <span>156 مشاهدة</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="recorded-class-card">
+              <div class="recorded-class-card__thumbnail">
+                <div class="recorded-class-card__duration">52:18</div>
+                <div class="recorded-class-card__play">
+                  <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+              </div>
+              <div class="recorded-class-card__content">
+                <div class="recorded-class-card__subject">العلوم - الفيزياء</div>
+                <div class="recorded-class-card__class">الصف الحادي عشر - ب</div>
+                <div class="recorded-class-card__meta">
+                  <span>13 تشرين الثاني 2024</span>
+                  <span>•</span>
+                  <span>203 مشاهدة</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="recorded-class-card">
+              <div class="recorded-class-card__thumbnail">
+                <div class="recorded-class-card__duration">38:45</div>
+                <div class="recorded-class-card__play">
+                  <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+              </div>
+              <div class="recorded-class-card__content">
+                <div class="recorded-class-card__subject">اللغة الإنجليزية - المحادثة</div>
+                <div class="recorded-class-card__class">الصف التاسع - ج</div>
+                <div class="recorded-class-card__meta">
+                  <span>12 تشرين الثاني 2024</span>
+                  <span>•</span>
+                  <span>178 مشاهدة</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/online-classes.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'online-classes',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'online-classes',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'الدروس الإلكترونية' }]
+      });
+    });
+  </script>
+</body>
+</html>

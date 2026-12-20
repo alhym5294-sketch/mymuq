@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}إدارة طلبات التجميد - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-tasks"></i> طلبات تجميد الاشتراكات</h2>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="stat-card" style="background: rgba(255,193,7,0.2); border-radius: 12px; padding: 15px; text-align: center;">
+            <h3 style="color: #c8c8c8; margin: 0;">{{ pending_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">قيد الانتظار</p>
+        </div>
+        <div class="stat-card" style="background: rgba(40,167,69,0.2); border-radius: 12px; padding: 15px; text-align: center;">
+            <h3 style="color: #dcdcdc; margin: 0;">{{ approved_count }}</h3>
+            <p style="margin: 5px 0 0 0; color: #ccc;">تمت الموافقة</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        {% if freeze_requests %}
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                        <th style="padding: 12px; text-align: right;">المتدرب</th>
+                        <th style="padding: 12px; text-align: right;">الأيام</th>
+                        <th style="padding: 12px; text-align: right;">السبب</th>
+                        <th style="padding: 12px; text-align: right;">الحالة</th>
+                        <th style="padding: 12px; text-align: right;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for freeze in freeze_requests %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ freeze.trainee.full_name|default:freeze.trainee.username }}</td>
+                        <td style="padding: 12px;">{{ freeze.days }} يوم</td>
+                        <td style="padding: 12px;">{{ freeze.reason|truncatechars:40 }}</td>
+                        <td style="padding: 12px;">
+                            {% if freeze.status == 'pending' %}
+                            <span style="color: #c8c8c8;"><i class="fas fa-clock"></i> قيد الانتظار</span>
+                            {% elif freeze.status == 'approved' %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-check"></i> مقبول</span>
+                            {% else %}
+                            <span style="color: #dcdcdc;"><i class="fas fa-times"></i> مرفوض</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">
+                            {% if freeze.status == 'pending' %}
+                            <a href="{% url 'users:approve_freeze' freeze.id %}" class="btn btn-sm btn-success" style="margin-left: 5px;">قبول</a>
+                            <a href="{% url 'users:reject_freeze' freeze.id %}" class="btn btn-sm btn-danger">رفض</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد طلبات تجميد</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

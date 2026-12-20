@@ -1,0 +1,215 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}من تفاعل معي — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .act-page{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+  .act-head{margin-bottom:18px}
+  .act-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0 0 4px}
+  .act-head p{margin:0;font-size:13px;color:var(--text-muted,#888)}
+  .act-item{display:flex;gap:12px;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:12px 14px;margin-bottom:10px;align-items:flex-start;text-decoration:none;color:inherit}
+  .act-item:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .act-av{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--text-muted,#888);flex-shrink:0}
+  .act-av img{width:100%;height:100%;object-fit:cover}
+  .act-body{flex:1;min-width:0}
+  .act-line{font-size:14px;color:var(--text,#222);line-height:1.6}
+  .act-line b{color:#FF7A00}
+  .act-sub{font-size:12.5px;color:var(--text-muted,#777);margin-top:4px;background:var(--bg-alt,#f6f6f6);border-radius:8px;padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .act-meta{font-size:11.5px;color:var(--text-muted,#aaa);margin-top:5px}
+  .act-icon{font-size:20px;flex-shrink:0}
+  .act-empty{text-align:center;color:var(--text-muted,#999);padding:60px 20px;font-size:14px}
+</style>
+
+<div class="act-page">
+  <div class="act-head">
+    <h1>💫 من تفاعل معي</h1>
+    <p>آخر الإعجابات والتعليقات والمتابعات على محتواك</p>
+  </div>
+  <div id="digestWrap" style="display:none;margin-bottom:20px"></div>
+  <div id="visitorsWrap" style="display:none;margin-bottom:20px">
+    <div class="act-head" style="margin-bottom:10px"><h1 style="font-size:17px">🕵️ زوار ملفي</h1></div>
+    <div id="visitorsList"></div>
+  </div>
+  <div id="topPostsWrap" style="display:none;margin-bottom:20px">
+    <div class="act-head" style="margin-bottom:10px"><h1 style="font-size:17px">🏆 أفضل منشوراتك</h1></div>
+    <div id="topPosts"></div>
+  </div>
+  <div id="actList"><div class="act-empty">جارٍ التحميل...</div></div>
+</div>
+
+<script>
+// الملخص الأسبوعي + أفضل أوقات النشر
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  var box=document.getElementById('digestWrap');
+  Promise.all([
+    fetch('/api/me/weekly-digest/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/best-times/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/follower-growth/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/top-engagers/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/activity-heatmap/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/activity-hours/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};}),
+    fetch('/api/me/top-hashtags/',{credentials:'same-origin'}).then(function(r){return r.json();}).catch(function(){return{};})
+  ]).then(function(res){
+    var d=res[0],b=res[1],g=res[2],e=res[3],h=res[4],hh=res[5],tg=res[6],html='';
+    if(d.success&&d.stats){
+      var s=d.stats;
+      html+='<div class="act-head" style="margin-bottom:10px"><h1 style="font-size:17px">📅 ملخص آخر 7 أيام</h1></div>'
+        +'<div class="act-item" style="cursor:default">'
+        +'<div class="act-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.posts+'</b><br><small style="color:var(--text-muted,#888)">منشور</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.likes_received+'</b><br><small style="color:var(--text-muted,#888)">إعجاب مستلم</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.comments_received+'</b><br><small style="color:var(--text-muted,#888)">تعليق</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">+'+s.new_followers+'</b><br><small style="color:var(--text-muted,#888)">متابع</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.views+'</b><br><small style="color:var(--text-muted,#888)">مشاهدة</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.profile_views+'</b><br><small style="color:var(--text-muted,#888)">زيارة ملف</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.messages_sent+'</b><br><small style="color:var(--text-muted,#888)">رسالة</small></div>'
+        +'<div><b style="font-size:18px;color:#FF7A00">'+s.stories+'</b><br><small style="color:var(--text-muted,#888)">قصة</small></div>'
+        +'</div></div>';
+      if(s.top_post){
+        html+='<a class="act-item" href="/post/'+s.top_post.id+'/" style="margin-top:10px">'
+          +(s.top_post.image_url?'<img src="'+esc(s.top_post.image_url)+'" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0">':'<span class="act-av" style="border-radius:12px">🏆</span>')
+          +'<div class="act-body"><div class="act-line" style="font-weight:700">أفضل منشور هذا الأسبوع</div>'
+          +'<div class="act-sub">'+esc(s.top_post.preview)+'</div></div></a>';
+      }
+    }
+    if(b.success&&b.hours&&b.hours.length){
+      html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">⏰ أفضل أوقاتك للنشر</h1><p style="font-size:12px">بناءً على تفاعل آخر '+b.posts+' منشور</p></div>'
+        +'<div class="act-item" style="cursor:default"><div class="act-body" style="display:flex;gap:10px;align-items:center">'
+        +b.hours.map(function(h,i){
+          var medal=['🥇','🥈','🥉'][i]||'⭐';
+          return '<span style="background:var(--bg-alt,#f6f6f6);border-radius:10px;padding:8px 14px;font-weight:800">'+medal+' '+h.label+'</span>';
+        }).join('')+'</div></div>';
+    }
+    if(g.success&&g.days&&g.days.length){
+      var max=Math.max.apply(null,g.days.map(function(x){return x.count;}))||1;
+      html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">📈 نمو المتابعين — 14 يوم</h1><p style="font-size:12px">+'+g.total+' متابع جديد هذا الأسبوعين</p></div>'
+        +'<div class="act-item" style="cursor:default"><div class="act-body">'
+        +'<div style="display:flex;align-items:flex-end;gap:4px;height:70px">'
+        +g.days.map(function(x){
+          var h=Math.max(4,Math.round(x.count/max*64));
+          return '<div title="'+x.date+': +'+x.count+'" style="flex:1;background:'+(x.count?'linear-gradient(180deg,#FF7A00,#FF9F1C)':'#eee')+';height:'+h+'px;border-radius:4px 4px 0 0;min-width:8px"></div>';
+        }).join('')+'</div>'
+        +'<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted,#999);margin-top:4px"><span>'+g.days[0].label+'</span><span>'+g.days[g.days.length-1].label+'</span></div>'
+        +'</div></div>';
+    }
+    if(e.success&&e.engagers&&e.engagers.length){
+      var medals=['🥇','🥈','🥉'];
+      html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">🏅 أكثر معجبيك</h1><p style="font-size:12px">آخر 30 يوماً — من تفاعل أكثر مع محتواك</p></div>'
+        +'<div class="act-item" style="cursor:default;flex-direction:column;gap:8px">'
+        +e.engagers.slice(0,5).map(function(x,i){
+          var u=x.user;
+          return '<a href="'+u.profile_url+'" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;width:100%">'
+            +'<span style="font-size:16px;width:26px;text-align:center">'+(medals[i]||'⭐')+'</span>'
+            +'<span class="act-av" style="width:36px;height:36px">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc((u.display_name||'?')[0]))+'</span>'
+            +'<span style="flex:1"><b style="font-size:13.5px;color:var(--text,#222)">'+esc(u.display_name||u.username)+'</b>'
+            +'<br><small style="color:var(--text-muted,#888)">❤️ '+x.likes+' · 💬 '+x.comments+'</small></span></a>';
+        }).join('')+'</div>';
+    }
+    if(h.success&&h.days&&h.days.length){
+      var COLORS=['#eee','#FED7AA','#FDBA74','#FB923C','#FF7A00'];
+      html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">🔥 خريطة نشاطك — 30 يوم</h1><p style="font-size:12px">'+h.total+' نشاط هذا الشهر (منشورات ×2 + إعجابات + تعليقات ×2 + متابعات)</p></div>'
+        +'<div class="act-item" style="cursor:default"><div class="act-body">'
+        +'<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px">'
+        +h.days.map(function(x){
+          return '<div title="'+x.date+': '+x.count+'" style="aspect-ratio:1;background:'+COLORS[x.level]+';border-radius:6px"></div>';
+        }).join('')+'</div>'
+        +'<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted,#999);margin-top:6px"><span>أقدم</span><span>اليوم</span></div>'
+        +'</div></div>';
+    }
+    if(hh.success&&hh.hours){
+      var maxH=Math.max.apply(null,hh.hours.map(function(x){return x.count;}))||1;
+      var activeH=hh.hours.filter(function(x){return x.count>0;});
+      if(activeH.length){
+        html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">🕐 نشاطك حسب الساعة — 30 يوم</h1><p style="font-size:12px">'+hh.total+' نشاط إجمالاً</p></div>'
+          +'<div class="act-item" style="cursor:default"><div class="act-body">'
+          +'<div style="display:flex;align-items:flex-end;gap:3px;height:64px">'
+          +hh.hours.map(function(x){
+            var bh=Math.max(3,Math.round(x.count/maxH*56));
+            return '<div title="'+x.label+': '+x.count+'" style="flex:1;background:'+(x.count?'linear-gradient(180deg,#7c3aed,#a855f7)':'#eee')+';height:'+bh+'px;border-radius:3px 3px 0 0;min-width:6px"></div>';
+          }).join('')+'</div>'
+          +'<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted,#999);margin-top:4px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>'
+          +'</div></div>';
+      }
+    }
+    if(tg.success&&tg.tags&&tg.tags.length){
+      html+='<div class="act-head" style="margin:14px 0 10px"><h1 style="font-size:17px">🏷️ هاشتاقاتي الأكثر</h1><p style="font-size:12px">آخر 90 يوماً</p></div>'
+        +'<div class="act-item" style="cursor:default;flex-wrap:wrap;gap:8px">'
+        +tg.tags.map(function(t){
+          return '<a href="/discover/tag/'+encodeURIComponent(t.tag)+'/" style="background:#f5f3ff;color:#7c3aed;border:1px solid #ddd6fe;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;text-decoration:none">#'+esc(t.tag)+' <span style="opacity:.7;font-weight:400">'+t.count+'</span></a>';
+        }).join('')+'</div>';
+    }
+    if(html){box.innerHTML=html;box.style.display='block';}
+  });
+})();
+
+(function(){
+  fetch('/api/me/top-posts/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.posts.length)return;
+    var hasEngagement=d.posts.some(function(p){return p.likes_count||p.comments_count;});
+    if(!hasEngagement)return;
+    document.getElementById('topPostsWrap').style.display='block';
+    document.getElementById('topPosts').innerHTML=d.posts.map(function(p,i){
+      return '<a class="act-item" href="'+p.post_url+'">'
+        +(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0">':'<span class="act-av" style="border-radius:12px">'+(i+1)+'</span>')
+        +'<div class="act-body"><div class="act-line" style="font-weight:700">'+esc(p.content||'منشور')+'</div>'
+        +'<div class="act-meta">❤️ '+(p.likes_count==null?'':p.likes_count)+' · 💬 '+p.comments_count+' · 🔁 '+p.reposts_count+'</div></div></a>';
+    }).join('');
+  }).catch(function(){});
+})();
+
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function ago(iso){
+    var d=(Date.now()-new Date(iso).getTime())/1000;
+    if(d<60)return'الآن';if(d<3600)return Math.floor(d/60)+' د';
+    if(d<86400)return Math.floor(d/3600)+' س';if(d<604800)return Math.floor(d/86400)+' يوم';
+    return new Date(iso).toLocaleDateString('ar');
+  }
+  fetch('/api/me/profile-visitors/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.success||!d.visitors||!d.visitors.length)return;
+    document.getElementById('visitorsWrap').style.display='block';
+    document.getElementById('visitorsList').innerHTML='<div class="act-item" style="cursor:default;margin-bottom:10px">'
+      +'<span class="act-icon">👁</span><div class="act-body"><div class="act-line"><b>'+d.total+'</b> زيارة إجمالاً · <b>'+d.today+'</b> اليوم</div></div></div>'
+      +d.visitors.map(function(v){
+        var u=v.user||{};
+        return '<a class="act-item" href="'+esc(u.profile_url||'#')+'">'
+          +'<span class="act-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc(((u.display_name)||'?')[0]))+'</span>'
+          +'<div class="act-body"><div class="act-line"><b>'+esc(u.display_name||u.username)+'</b> زار ملفك</div>'
+          +'<div class="act-meta">'+ago(v.visited_at)+'</div></div></a>';
+      }).join('');
+  }).catch(function(){});
+})();
+
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function ago(iso){
+    var d=(Date.now()-new Date(iso).getTime())/1000;
+    if(d<60)return'الآن';if(d<3600)return Math.floor(d/60)+' د';
+    if(d<86400)return Math.floor(d/3600)+' س';if(d<604800)return Math.floor(d/86400)+' يوم';
+    return new Date(iso).toLocaleDateString('ar');
+  }
+  fetch('/api/me/activity-feed/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var box=document.getElementById('actList');
+    if(!d.success||!d.items.length){box.innerHTML='<div class="act-empty">لا تفاعلات بعد — انشر محتوى وسيصلك هنا ❤️</div>';return;}
+    var ICON={like:'❤️',comment:'💬',follow:'➕'};
+    var TXT={like:'أعجب بمنشورك',comment:'علّق على منشورك',follow:'تابعك'};
+    box.innerHTML=d.items.map(function(it){
+      var u=it.user;
+      var href=it.post_id?('/post/'+it.post_id+'/'):u.profile_url;
+      return '<a class="act-item" href="'+href+'">'
+        +'<span class="act-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':esc((u.display_name||'?')[0]))+'</span>'
+        +'<div class="act-body">'
+        +'<div class="act-line"><b>'+esc(u.display_name||u.username)+'</b> '+TXT[it.type]+'</div>'
+        +(it.comment?'<div class="act-sub">«'+esc(it.comment)+'»</div>':(it.post_preview?'<div class="act-sub">'+esc(it.post_preview)+'</div>':''))
+        +'<div class="act-meta">'+ago(it.at)+(it.post_image?' · <img src="'+esc(it.post_image)+'" style="width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:middle">':'')+'</div>'
+        +'</div><span class="act-icon">'+(ICON[it.type]||'✨')+'</span></a>';
+    }).join('');
+  }).catch(function(){
+    document.getElementById('actList').innerHTML='<div class="act-empty">تعذّر التحميل</div>';
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,316 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}تركيب الأحواض السمكية - منصة دلال{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.aq-hero {
+  background: linear-gradient(135deg, #0b3d4f 0%, #1284a8 60%, #1fb6d4 100%);
+  color: #fff;
+  padding: 80px 20px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.aq-hero::before {
+  content: '🐠';
+  position: absolute;
+  font-size: 10rem;
+  opacity: 0.08;
+  top: -30px;
+  right: -30px;
+  transform: rotate(15deg);
+}
+.aq-hero h1 { font-size: 2.6rem; font-weight: 800; margin-bottom: 12px; position: relative; }
+.aq-hero p { font-size: 1.15rem; opacity: 0.95; max-width: 720px; margin: 0 auto 25px; position: relative; }
+.aq-hero .aq-cta {
+  display: inline-block;
+  background: #fff;
+  color: #1284a8;
+  padding: 14px 34px;
+  border-radius: 30px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.aq-hero .aq-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+
+.aq-section { max-width: 1200px; margin: 0 auto; padding: 55px 20px; }
+.aq-section h2 { text-align: center; font-size: 1.9rem; font-weight: 800; margin-bottom: 12px; color: var(--text, #1f2937); }
+.aq-section .aq-sub { text-align: center; color: var(--text-muted, #6b7280); margin-bottom: 40px; }
+
+.aq-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 22px;
+}
+.aq-feature-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 18px;
+  padding: 28px 24px;
+  text-align: center;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.aq-feature-card:hover { transform: translateY(-6px); box-shadow: 0 14px 35px rgba(18,132,168,.15); border-color: #1284a8; }
+.aq-feature-card .aq-icon {
+  width: 70px; height: 70px; margin: 0 auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1284a8, #1fb6d4);
+  color: #fff; font-size: 1.8rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.aq-feature-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text, #1f2937); }
+.aq-feature-card p { color: var(--text-muted, #6b7280); font-size: .95rem; line-height: 1.7; }
+
+.aq-packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; align-items: stretch; }
+.aq-package {
+  background: var(--card-bg, #fff);
+  border: 2px solid var(--border, #e5e7eb);
+  border-radius: 20px;
+  padding: 35px 30px;
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.aq-package:hover { transform: translateY(-8px); box-shadow: 0 18px 45px rgba(18,132,168,.18); }
+.aq-package.popular { border-color: #1284a8; box-shadow: 0 12px 40px rgba(18,132,168,.22); }
+.aq-package .aq-popular-badge {
+  position: absolute; top: -16px; right: 50%; transform: translateX(50%);
+  background: linear-gradient(135deg, #1284a8, #1fb6d4);
+  color: #fff; padding: 6px 22px; border-radius: 20px;
+  font-size: .85rem; font-weight: 700; white-space: nowrap;
+}
+.aq-package h3 { font-size: 1.4rem; margin-bottom: 6px; color: var(--text, #1f2937); text-align: center; }
+.aq-package .aq-price { text-align: center; font-size: 2rem; font-weight: 800; color: #1284a8; margin: 12px 0 4px; }
+.aq-package .aq-price-note { text-align: center; color: var(--text-muted, #6b7280); font-size: .9rem; margin-bottom: 22px; }
+.aq-package ul { list-style: none; padding: 0; margin: 0 0 28px; flex: 1; }
+.aq-package ul li { padding: 9px 0 9px 30px; position: relative; color: var(--text, #374151); font-size: .95rem; border-bottom: 1px dashed var(--border, #e5e7eb); }
+.aq-package ul li:last-child { border-bottom: none; }
+.aq-package ul li::before { content: '✔'; position: absolute; right: 0; color: #10b981; font-weight: 800; }
+.aq-package .aq-order-btn {
+  display: block; text-align: center; padding: 14px; border-radius: 12px;
+  background: linear-gradient(135deg, #1284a8, #1fb6d4); color: #fff;
+  font-weight: 700; text-decoration: none; transition: opacity .25s ease;
+}
+.aq-package .aq-order-btn:hover { opacity: .9; }
+.aq-package .aq-order-btn.outline { background: transparent; color: #1284a8; border: 2px solid #1284a8; }
+
+.aq-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; counter-reset: step; }
+.aq-step {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 18px; padding: 30px 24px; text-align: center;
+  position: relative;
+}
+.aq-step .aq-num {
+  width: 52px; height: 52px; margin: 0 auto 16px; border-radius: 50%;
+  background: linear-gradient(135deg, #1284a8, #1fb6d4); color: #fff;
+  font-size: 1.3rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.aq-step h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text, #1f2937); }
+.aq-step p { color: var(--text-muted, #6b7280); font-size: .92rem; line-height: 1.7; }
+
+.aq-form-wrap {
+  max-width: 860px; margin: 0 auto;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 22px; padding: 40px;
+  box-shadow: 0 15px 45px rgba(18,132,168,.10);
+}
+.aq-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.aq-field { display: flex; flex-direction: column; gap: 7px; }
+.aq-field.full { grid-column: 1 / -1; }
+.aq-field label { font-weight: 600; font-size: .92rem; color: var(--text, #374151); }
+.aq-field label .req { color: #ef4444; }
+.aq-field input, .aq-field select, .aq-field textarea {
+  padding: 13px 16px; border: 2px solid var(--border, #e5e7eb); border-radius: 12px;
+  font-size: .95rem; background: var(--bg-input, #f9fafb); color: var(--text, #1f2937);
+  transition: border-color .25s ease, box-shadow .25s ease; font-family: inherit;
+}
+.aq-field input:focus, .aq-field select:focus, .aq-field textarea:focus {
+  outline: none; border-color: #1284a8; box-shadow: 0 0 0 4px rgba(18,132,168,.12);
+}
+.aq-field textarea { resize: vertical; min-height: 110px; }
+.aq-submit {
+  grid-column: 1 / -1; margin-top: 8px;
+  padding: 16px; border: none; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg, #1284a8, #1fb6d4); color: #fff;
+  font-size: 1.05rem; font-weight: 800; transition: transform .25s ease, box-shadow .25s ease;
+}
+.aq-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(18,132,168,.35); }
+.aq-note { text-align: center; color: var(--text-muted, #6b7280); font-size: .88rem; margin-top: 15px; }
+
+.aq-types { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.aq-type-pill {
+  background: var(--card-bg, #fff); border: 2px solid var(--border, #e5e7eb);
+  border-radius: 30px; padding: 10px 22px; font-weight: 600; color: var(--text, #374151);
+}
+.aq-type-pill i { color: #1284a8; margin-left: 6px; }
+
+@media (max-width: 768px) {
+  .aq-hero h1 { font-size: 1.9rem; }
+  .aq-form-wrap { padding: 25px 18px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aq-hero">
+  <h1><i class="fas fa-fish"></i> تركيب الأحواض السمكية للمنزل</h1>
+  <p>نحوّل منزلك إلى عالم بحري ساحر — من التصميم والتركيب إلى الأسماك والنباتات، فريقنا يعتني بكل التفاصيل حتى تستلم حوضاً جاهزاً للحياة</p>
+  <a href="#request-form" class="aq-cta">اطلب حوضك الآن</a>
+</div>
+
+<div class="aq-section">
+  <h2>لماذا تختار خدمة الأحواض من دلال؟</h2>
+  <p class="aq-sub">خبرة عملية في تصميم وتركيب وصيانة الأحواض السكنية</p>
+  <div class="aq-features-grid">
+    {% for f in features %}
+    <div class="aq-feature-card">
+      <div class="aq-icon"><i class="fas {{ f.icon }}"></i></div>
+      <h3>{{ f.title }}</h3>
+      <p>{{ f.desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="aq-section" style="background: var(--bg-secondary, #f3f4f6); border-radius: 24px;">
+  <h2>باقات تركيب الأحواض</h2>
+  <p class="aq-sub">أسعار شفافة تشمل الحوض والمعدات والتركيب — كل ما تحتاجه في باقة واحدة</p>
+  <div class="aq-packages">
+    {% for pkg in packages %}
+    <div class="aq-package {% if pkg.popular %}popular{% endif %}">
+      {% if pkg.popular %}<span class="aq-popular-badge">الأكثر طلباً</span>{% endif %}
+      <h3>{{ pkg.name }}</h3>
+      <div class="aq-price">{{ pkg.price }}</div>
+      <div class="aq-price-note">{{ pkg.price_note }}</div>
+      <ul>
+        {% for feat in pkg.features %}<li>{{ feat }}</li>{% endfor %}
+      </ul>
+      <a href="#request-form" class="aq-order-btn {% if pkg.popular %}outline{% endif %}" onclick="document.getElementById('package').value='{{ pkg.id }}'">اختر هذه الباقة</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="aq-section">
+  <h2>أنواع الأحواض المدعومة</h2>
+  <p class="aq-sub">مياه عذبة أو مالحة — نركب ما يناسب ذوقك وميزانيتك</p>
+  <div class="aq-types">
+    <span class="aq-type-pill"><i class="fas fa-tint"></i> ماء عذب</span>
+    <span class="aq-type-pill"><i class="fas fa-water"></i> ماء مالح</span>
+    <span class="aq-type-pill"><i class="fas fa-leaf"></i> حوض نباتات</span>
+    <span class="aq-type-pill"><i class="fas fa-palette"></i> ديكور مخصص</span>
+  </div>
+</div>
+
+<div class="aq-section" style="background: var(--bg-secondary, #f3f4f6); border-radius: 24px;">
+  <h2>كيف تطلب؟</h2>
+  <p class="aq-sub">4 خطوات بسيطة تفصلك عن حوضك الخاص</p>
+  <div class="aq-steps">
+    {% for s in steps %}
+    <div class="aq-step">
+      <div class="aq-num">{{ s.num }}</div>
+      <h3>{{ s.title }}</h3>
+      <p>{{ s.desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="aq-section" id="request-form">
+  <h2>اطلب حوضك الآن</h2>
+  <p class="aq-sub">املأ النموذج وسيتواصل معك خبير الأحواض مجاناً خلال 24 ساعة</p>
+  <div class="aq-form-wrap">
+    <form method="post" action="{% url 'aquarium_request' %}">
+      {% csrf_token %}
+      <div class="aq-form-grid">
+        <div class="aq-field">
+          <label>الاسم الكامل <span class="req">*</span></label>
+          <input type="text" name="full_name" required placeholder="مثال: أحمد محمد">
+        </div>
+        <div class="aq-field">
+          <label>رقم الهاتف <span class="req">*</span></label>
+          <input type="tel" name="phone" required placeholder="07xxxxxxxxx">
+        </div>
+        <div class="aq-field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" name="email" placeholder="example@mail.com">
+        </div>
+        <div class="aq-field">
+          <label>المحافظة <span class="req">*</span></label>
+          <select name="governorate" required>
+            <option value="">اختر المحافظة</option>
+            {% for code, name in governorates %}
+            <option value="{{ code }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="aq-field">
+          <label>المدينة</label>
+          <input type="text" name="city" placeholder="مثال: بغداد">
+        </div>
+        <div class="aq-field">
+          <label>العنوان / أقرب نقطة دالة</label>
+          <input type="text" name="address" placeholder="المنطقة، الشارع، أقرب معلم">
+        </div>
+        <div class="aq-field">
+          <label>نوع الحوض</label>
+          <select name="aquarium_type">
+            <option value="freshwater">ماء عذب</option>
+            <option value="saltwater">ماء مالح</option>
+            <option value="planted">حوض نباتات</option>
+            <option value="mixed">مختلط</option>
+          </select>
+        </div>
+        <div class="aq-field">
+          <label>حجم الحوض</label>
+          <select name="size">
+            <option value="small">صغير (حتى 100 لتر)</option>
+            <option value="medium" selected>متوسط (100 - 300 لتر)</option>
+            <option value="large">كبير (300 - 700 لتر)</option>
+            <option value="xl">ضخم (+700 لتر)</option>
+          </select>
+        </div>
+        <div class="aq-field">
+          <label>نمط التركيب</label>
+          <select name="style">
+            <option value="wall_mounted">حائطي</option>
+            <option value="floor_standing" selected>أرضي</option>
+            <option value="tabletop">طاولة</option>
+            <option value="custom">حسب الطلب / ديكور مخصص</option>
+          </select>
+        </div>
+        <div class="aq-field">
+          <label>الباقة</label>
+          <select name="package" id="package">
+            <option value="basic">الباقة الأساسية</option>
+            <option value="standard" selected>الباقة المتوسطة</option>
+            <option value="premium">الباقة المميزة</option>
+            <option value="custom">حسب الطلب</option>
+          </select>
+        </div>
+        <div class="aq-field">
+          <label>الميزانية المتوقعة (د.ع)</label>
+          <input type="number" name="budget" min="0" placeholder="مثال: 400000">
+        </div>
+        <div class="aq-field">
+          <label>التاريخ المفضل للتركيب</label>
+          <input type="date" name="preferred_date">
+        </div>
+        <div class="aq-field full">
+          <label>ملاحظات وتفاصيل إضافية</label>
+          <textarea name="notes" placeholder="صف المساحة المتوفرة، هل يوجد نقطة كهرباء قريبة، أي تفضيلات خاصة..."></textarea>
+        </div>
+        <button type="submit" class="aq-submit"><i class="fas fa-paper-plane"></i> إرسال طلب التركيب</button>
+      </div>
+      <p class="aq-note">بالإرسال أنت توافق على تواصل فريقنا معك لتنسيق موعد المعاينة والعرض النهائي</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

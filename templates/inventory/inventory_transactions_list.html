@@ -1,0 +1,36 @@
+{% extends "inventory/base.html" %}
+{% block inventory_content %}
+<a href="{% url "inventory:dashboard" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="table-responsive">
+    <table class="table table-dark table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">العنصر</th>
+                <th scope="col">النوع</th>
+                <th scope="col">الكمية</th>
+                <th scope="col">قبل</th>
+                <th scope="col">بعد</th>
+                <th scope="col">بواسطة</th>
+                <th scope="col">التاريخ</th>
+                <th scope="col">عرض</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in transactions %}
+            <tr>
+                <td>{{ row.item.name }}</td>
+                <td>{{ row.get_transaction_type_display }}</td>
+                <td>{{ row.quantity }}</td>
+                <td>{{ row.previous_quantity }}</td>
+                <td>{{ row.new_quantity }}</td>
+                <td>{{ row.performed_by.username }}</td>
+                <td>{{ row.created_at|date:"Y-m-d H:i" }}</td>
+                <td><a class="btn btn-sm btn-outline-light" href="{% url 'inventory:inventory_item_detail' row.item.id %}">تفاصيل</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">لا توجد حركات مخزون</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

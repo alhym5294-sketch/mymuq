@@ -1,0 +1,192 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}ملاحظاتي — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .notes-page{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+  .notes-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .notes-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0}
+  .nt-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+  .nt-card.done{opacity:.55}
+  .nt-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border,#ccc);cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+  .nt-card.done .nt-check{background:#22c55e;border-color:#22c55e}
+  .nt-body{flex:1;min-width:0}
+  .nt-title{font-weight:700;font-size:14.5px;color:var(--text,#222)}
+  .nt-content{font-size:13px;color:var(--text-muted,#777);margin-top:3px;white-space:pre-wrap}
+  .nt-meta{font-size:11.5px;color:var(--text-muted,#999);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap}
+  .nt-remind{color:#f59e0b;font-weight:700}
+  .nt-overdue{color:#ef4444;font-weight:700}
+  .nt-del{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:14px}
+  .nt-del:hover{color:#dc2626}
+  .nt-empty{text-align:center;color:var(--text-muted,#999);padding:50px 20px}
+  .nt-form{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:16px;margin-bottom:20px}
+  .nt-form input,.nt-form textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:8px;background:var(--bg,#fff);color:var(--text,#222)}
+  .nt-form textarea{resize:vertical}
+  .nt-btn{background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;border:none;border-radius:10px;padding:9px 22px;cursor:pointer;font-weight:700}
+  .section-title{font-size:17px;font-weight:800;color:var(--text,#222);margin:26px 0 12px}
+  .pa-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .pa-info{flex:1;min-width:200px}
+  .pa-info b{font-size:14px;color:var(--text,#222);display:block}
+  .pa-info span{font-size:12.5px;color:var(--text-muted,#888)}
+  .pa-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pa-badge.below{background:#ecfdf5;color:#059669}
+  .pa-badge.above{background:#eff6ff;color:#3b82f6}
+  .pa-badge.hit{background:#fef2f2;color:#ef4444}
+  .pa-del{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:14px}
+  .pa-del:hover{color:#dc2626}
+</style>
+
+<div class="notes-page">
+  <div class="notes-head">
+    <h1>📝 ملاحظاتي</h1>
+  </div>
+
+  <div class="nt-form">
+    <input type="text" id="ntTitle" maxlength="150" placeholder="عنوان الملاحظة">
+    <textarea id="ntContent" rows="2" maxlength="2000" placeholder="تفاصيل (اختياري)"></textarea>
+    <input type="datetime-local" id="ntRemind" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:8px;background:var(--bg,#fff);color:var(--text,#222)">
+    <button class="nt-btn" id="ntAdd">＋ إضافة ملاحظة</button>
+  </div>
+
+  <div id="ntList"><div class="nt-empty">جارٍ التحميل...</div></div>
+
+  <div class="section-title">🔔 تنبيهات أسعار العقارات</div>
+  <div class="nt-form">
+    <input type="text" id="paProp" placeholder="رقم العقار (ID) — تجده برابط /property/id/<ID>/">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="paDir" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;background:var(--bg,#fff);color:var(--text,#222)">
+        <option value="below">عند النزول إلى</option>
+        <option value="above">عند الارتفاع إلى</option>
+      </select>
+      <input type="number" id="paPrice" placeholder="السعر المستهدف (د.ع)" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px">
+      <button class="nt-btn" id="paAdd">＋ تنبيه</button>
+    </div>
+  </div>
+  <div id="paList"><div class="nt-empty">جارٍ التحميل...</div></div>
+</div>
+
+<script>
+(function(){
+  var CSRF='{{ csrf_token }}';
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function fmt(n){return (n||0).toLocaleString('ar-IQ');}
+
+  function loadNotes(){
+    fetch('/api/me/notes/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      var box=document.getElementById('ntList');
+      if(!d.success||!d.notes.length){box.innerHTML='<div class="nt-empty">لا ملاحظات بعد</div>';return;}
+      box.innerHTML=d.notes.map(function(n){
+        return '<div class="nt-card'+(n.is_done?' done':'')+'">'
+          +'<div class="nt-check" data-id="'+n.id+'">'+(n.is_done?'✓':'')+'</div>'
+          +'<div class="nt-body"><div class="nt-title">'+esc(n.title)+'</div>'
+          +(n.content?'<div class="nt-content">'+esc(n.content)+'</div>':'')
+          +'<div class="nt-meta">'+(n.remind_at?'<span class="'+(n.overdue?'nt-overdue':'nt-remind')+'">⏰ '+new Date(n.remind_at).toLocaleString('ar-IQ')+'</span>':'')
+          +'<span>'+new Date(n.created_at).toLocaleDateString('ar-IQ')+'</span></div></div>'
+          +'<button class="nt-send" data-id="'+n.id+'" title="إرسال لصديق" style="background:none;border:none;cursor:pointer;font-size:15px">✉️</button>'
+          +'<button class="nt-del" data-id="'+n.id+'">🗑</button></div>';
+      }).join('');
+      box.querySelectorAll('.nt-check').forEach(function(c){
+        c.onclick=function(){
+          var fd=new FormData();fd.append('is_done',c.closest('.nt-card').classList.contains('done')?'0':'1');
+          fetch('/api/me/notes/'+c.dataset.id+'/update/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd}).then(function(){loadNotes();});
+        };
+      });
+      box.querySelectorAll('.nt-send').forEach(function(b){
+        b.onclick=function(){openNoteSend(b.dataset.id);};
+      });
+      box.querySelectorAll('.nt-del').forEach(function(b){
+        b.onclick=function(){
+          if(!confirm('حذف الملاحظة؟'))return;
+          var fd=new FormData();
+          fetch('/api/me/notes/'+b.dataset.id+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd}).then(function(){loadNotes();});
+        };
+      });
+    }).catch(function(){document.getElementById('ntList').innerHTML='<div class="nt-empty">تعذّر التحميل</div>';});
+  }
+
+  function loadAlerts(){
+    fetch('/api/me/price-alerts/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      var box=document.getElementById('paList');
+      if(!d.success||!d.alerts.length){box.innerHTML='<div class="nt-empty">لا تنبيهات بعد</div>';return;}
+      box.innerHTML=d.alerts.map(function(a){
+        var badge=a.triggered?'hit':(a.direction==='below'?'below':'above');
+        return '<div class="pa-card">'
+          +'<div class="pa-info"><b><a href="'+esc(a.property_url)+'" style="color:#FF7A00;text-decoration:none">'+esc(a.property_title||'عقار #'+a.property_id)+'</a></b>'
+          +'<span>'+a.direction_label+' '+fmt(a.target_price)+' د.ع — الحالي: '+fmt(a.current_price)+'</span></div>'
+          +'<span class="pa-badge '+badge+'">'+(a.triggered?'✓ تحقق':'نشط')+'</span>'
+          +'<button class="pa-del" data-id="'+a.id+'">🗑</button></div>';
+      }).join('');
+      box.querySelectorAll('.pa-del').forEach(function(b){
+        b.onclick=function(){
+          if(!confirm('حذف التنبيه؟'))return;
+          var fd=new FormData();
+          fetch('/api/me/price-alerts/'+b.dataset.id+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd}).then(function(){loadAlerts();});
+        };
+      });
+    }).catch(function(){document.getElementById('paList').innerHTML='<div class="nt-empty">تعذّر التحميل</div>';});
+  }
+
+  // إرسال ملاحظة كرسالة
+  var noteSendModal=document.createElement('div');
+  noteSendModal.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center';
+  noteSendModal.innerHTML='<div style="background:var(--card-bg,#fff);border-radius:16px;padding:18px;width:min(92vw,380px);max-height:70vh;overflow-y:auto">'
+    +'<h3 style="margin:0 0 12px;font-size:16px">✉️ إرسال الملاحظة لصديق</h3>'
+    +'<div id="noteSendList"><p style="color:var(--text-muted,#888);font-size:13px">جارٍ التحميل...</p></div></div>';
+  document.body.appendChild(noteSendModal);
+  noteSendModal.addEventListener('click',function(e){if(e.target===noteSendModal)noteSendModal.style.display='none';});
+  var _noteSendId=null;
+  function openNoteSend(id){
+    _noteSendId=id;
+    noteSendModal.style.display='flex';
+    var list=document.getElementById('noteSendList');
+    fetch('/api/chat/inbox/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success||!d.conversations||!d.conversations.length){list.innerHTML='<p style="color:var(--text-muted,#888);font-size:13px">لا محادثات بعد — راسل أحداً أولاً</p>';return;}
+      list.innerHTML=d.conversations.map(function(c){
+        var u=c.partner||{};
+        return '<button type="button" class="note-send-pick" data-uid="'+u.id+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;border-bottom:1px solid var(--border,#eee);padding:9px 4px;cursor:pointer;font-family:inherit">'
+          +(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">':'<span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">'+esc((u.display_name||'?')[0])+'</span>')
+          +'<span style="flex:1"><b style="font-size:13.5px;color:var(--text,#222)">'+esc(u.display_name||u.username)+'</b><br><small style="color:var(--text-muted,#888)">@'+esc(u.username)+'</small></span></button>';
+      }).join('');
+      list.querySelectorAll('.note-send-pick').forEach(function(b){
+        b.onclick=function(){
+          var fd=new FormData();fd.append('user_id',b.dataset.uid);
+          fetch('/api/notes/'+_noteSendId+'/send/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+            .then(function(r){return r.json();}).then(function(d2){
+              if(d2.success){noteSendModal.style.display='none';location.href=d2.chat_url;}
+              else alert(d2.error||'فشل الإرسال');
+            }).catch(function(){alert('تعذّر الاتصال');});
+        };
+      });
+    }).catch(function(){list.innerHTML='<p style="color:#dc2626;font-size:13px">تعذّر التحميل</p>';});
+  }
+
+  document.getElementById('ntAdd').onclick=function(){
+    var fd=new FormData();
+    fd.append('title',document.getElementById('ntTitle').value);
+    fd.append('content',document.getElementById('ntContent').value);
+    fd.append('remind_at',document.getElementById('ntRemind').value);
+    fetch('/api/me/notes/create/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){document.getElementById('ntTitle').value='';document.getElementById('ntContent').value='';document.getElementById('ntRemind').value='';loadNotes();}
+        else alert(d.error||'فشل');
+      }).catch(function(){alert('تعذّر الاتصال');});
+  };
+
+  document.getElementById('paAdd').onclick=function(){
+    var fd=new FormData();
+    fd.append('property_id',document.getElementById('paProp').value);
+    fd.append('direction',document.getElementById('paDir').value);
+    fd.append('target_price',document.getElementById('paPrice').value);
+    fetch('/api/me/price-alerts/create/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){document.getElementById('paProp').value='';document.getElementById('paPrice').value='';loadAlerts();}
+        else alert(d.error||'فشل');
+      }).catch(function(){alert('تعذّر الاتصال');});
+  };
+
+  loadNotes();loadAlerts();
+})();
+</script>
+{% endblock %}

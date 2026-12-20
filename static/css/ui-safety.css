@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Dalal UI Safety Net — responsive & RTL safeguards loaded by all base layouts
+   ========================================================================== */
+
+/*Media must never overflow its container */
+img,
+video,
+canvas,
+picture,
+svg:not(.icon-emoji):not(.emoji) {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+/* Long unbreakable strings (URLs, IDs, codes) wrap instead of overflowing */
+body {
+  overflow-wrap: break-word;
+}
+
+pre,
+code,
+kbd,
+samp {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Tables that JS wraps get horizontal scroll on small screens */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.table-scroll > table {
+  margin-bottom: 0;
+}
+
+/* Prevent flex/grid children from forcing page-wide overflow */
+.flex-row,
+.d-flex,
+.row {
+  min-width: 0;
+}
+
+/* iOS input zoom prevention: keep inputs at >=16px on small screens */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Fixed-column grids declared via inline styles collapse to one column,
+     preventing squashed two/three-column layouts on phones.
+     Responsive grids (auto-fit/auto-fill/minmax) are excluded. */
+  [style*="grid-template-columns"]:not([style*="auto-fit"]):not([style*="auto-fill"]):not([style*="minmax"]) {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Inline flex rows without wrap get wrapping so items never overflow */
+  [style*="display:flex"]:not([style*="flex-wrap"]):not([style*="nowrap"]),
+  [style*="display: flex"]:not([style*="flex-wrap"]):not([style*="nowrap"]) {
+    flex-wrap: wrap !important;
+  }
+}
+
+/* Respect device safe areas (notched phones) */
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ==========================================================================
+   Large / Ultra-wide screens — use the extra space wisely
+   ========================================================================== */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1440px;
+  }
+  .nav-container {
+    max-width: 1440px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1680px;
+  }
+  /* Keep navbar edges aligned with widened content */
+  .nav-container {
+    max-width: 1680px;
+  }
+  /* Keep readable line lengths for prose blocks */
+  .content p,
+  .post-content p,
+  .article-body p,
+  .description,
+  .about-text {
+    max-width: 80ch;
+  }
+}
+
+@media (min-width: 2560px) {
+  .container {
+    max-width: 2200px;
+  }
+  .nav-container {
+    max-width: 2200px;
+  }
+}
+
+/* Very large screens: modestly larger UI scale for dashboards & forms */
+@media (min-width: 1920px) {
+  .dashboard-main,
+  .admin-content,
+  .content-wrapper {
+    padding: 32px 40px;
+  }
+}

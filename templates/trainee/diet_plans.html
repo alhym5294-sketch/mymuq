@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}الخطط الغذائية - IRAQ GYM{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 30px auto; padding: 0 15px;">
+    <h2><i class="fas fa-utensils"></i> خططي الغذائية</h2>
+
+    <div class="card" style="background: rgba(30,30,30,0.8); border-radius: 12px; padding: 20px; border: 1px solid rgba(255, 255, 255,0.2);">
+        {% if diet_plans %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+            {% for plan in diet_plans %}
+            <div style="background: rgba(255, 255, 255,0.1); border-radius: 8px; padding: 15px; border: 1px solid rgba(255, 255, 255,0.2);">
+                <h4>{{ plan.name }}</h4>
+                <p style="color: #888; font-size: 0.9rem;">{{ plan.description|truncatewords:20 }}</p>
+                <p style="color: #e8e8e8;"><strong>{{ plan.total_calories }}</strong> سعرة حرارية/يوم</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد خطط غذائية مخصصة لك</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

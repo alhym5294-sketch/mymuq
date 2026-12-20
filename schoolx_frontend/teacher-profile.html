@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملف المعلم — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="profile-hero">
+        <div class="profile-hero__avatar" id="tp-avatar">T</div>
+        <div class="profile-hero__info">
+          <h1 class="profile-hero__name" id="tp-name">—</h1>
+          <div class="profile-hero__meta" id="tp-meta">—</div>
+        </div>
+        <div class="profile-hero__actions">
+          <a href="teachers.html" class="btn btn--secondary" data-i18n="common.back"></a>
+          <button id="tp-edit" class="btn btn--primary" data-i18n="common.edit"></button>
+        </div>
+      </div>
+      <div class="card" data-tabs><div class="card__body"><div class="tabs">
+        <div class="tabs__list">
+          <button class="tabs__tab tabs__tab--active" data-tab="ov" data-i18n="profile.overview"></button>
+          <button class="tabs__tab" data-tab="at" data-i18n="profile.attendance"></button>
+          <button class="tabs__tab" data-tab="pf" data-i18n="teachers.performance"></button>
+        </div>
+        <div class="tabs__panel tabs__panel--active" data-panel="ov" id="tp-overview"></div>
+        <div class="tabs__panel" data-panel="at" id="tp-attendance"></div>
+        <div class="tabs__panel" data-panel="pf" id="tp-performance"></div>
+      </div></div></div>
+
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/list-helper.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/components/entity-forms.js"></script>
+  <script src="js/data/teachers.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'teacherProfile', requireAuth: true, shell: true, activeNav: 'teachers', breadcrumbs: [{"label":"teachers.title","href":"teachers.html"},{"label":"teachers.profile"}] });
+    });
+  </script>
+</body>
+</html>

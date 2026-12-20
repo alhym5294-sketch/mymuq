@@ -1,0 +1,41 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}محظور{% endblock %}
+
+{% block content %}
+<style>
+  .ub-page{max-width:480px;margin:60px auto;padding:0 16px;text-align:center}
+  .ub-card{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:18px;padding:40px 24px}
+  .ub-icon{font-size:52px;margin-bottom:14px}
+  .ub-card h2{margin:0 0 8px;font-size:20px;color:var(--text,#222)}
+  .ub-card p{color:var(--text-muted,#888);font-size:14px;line-height:1.8;margin:0 0 22px}
+  .ub-btn{display:inline-block;padding:10px 26px;border-radius:10px;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;text-decoration:none;font-weight:700;border:none;cursor:pointer;font-size:14px}
+  .ub-btn.ghost{background:var(--bg-alt,#f5f5f5);color:var(--text,#333);border:1px solid var(--border,#ddd)}
+</style>
+
+<div class="ub-page">
+  <div class="ub-card">
+    {% if mode == 'i_blocked' %}
+    <div class="ub-icon">🚫</div>
+    <h2>حظرت هذا الحساب</h2>
+    <p>لا يمكنك عرض ملف <b>@{{ blocked_user.username }}</b> أو التفاعل معه.<br>يمكنك إلغاء الحظر من إعدادات حسابك.</p>
+    <button class="ub-btn ghost" onclick="unblock()">إلغاء الحظر</button>
+    {% else %}
+    <div class="ub-icon">🙈</div>
+    <h2>هذا الملف غير متاح</h2>
+    <p>لا يمكنك عرض ملف <b>@{{ blocked_user.username }}</b>.</p>
+    {% endif %}
+    <div style="margin-top:14px"><a href="{% url 'home' %}" class="ub-btn">العودة للرئيسية</a></div>
+  </div>
+</div>
+
+{% if mode == 'i_blocked' %}
+<script>
+function unblock(){
+  fetch('/api/users/{{ blocked_user.id }}/block/',{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'}})
+    .then(r=>r.json()).then(d=>{if(d.success)location.reload();});
+}
+</script>
+{% endif %}
+{% endblock %}

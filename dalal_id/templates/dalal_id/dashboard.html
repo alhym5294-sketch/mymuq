@@ -1,0 +1,84 @@
+{% extends 'properties/base.html' %}
+{% load i18n %}
+{% block title %}حسابي — دلال{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-10 max-w-5xl" dir="rtl">
+  <h1 class="text-3xl font-bold mb-2">لوحة هويتي</h1>
+  <p class="text-gray-500 mb-8">أهلاً {{ user.username }} — {{ user.email|default:"" }}</p>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">مشاريعي</h2>
+      {% if memberships %}
+      <ul class="space-y-2">
+        {% for m in memberships %}
+        <li class="flex items-center justify-between border rounded-lg px-4 py-2">
+          <span>
+            <a href="{{ m.project.url_prefix }}" class="font-medium text-blue-700 hover:underline">{{ m.project.name }}</a>
+            {% if m.project.name_en %}<span class="text-gray-400 text-sm">({{ m.project.name_en }})</span>{% endif %}
+          </span>
+          <span class="text-xs px-2 py-1 rounded {% if m.role == 'project_admin' %}bg-purple-100 text-purple-700{% elif m.role == 'super_admin' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+            {% if m.role == 'project_admin' %}مدير مشروع{% elif m.role == 'super_admin' %}مدير منصة{% else %}عضو{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-gray-500">لا عضويات بعد — اطلب الانضمام إلى مشروع أدناه.</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">الانضمام إلى مشروع</h2>
+      {% if joinable_projects %}
+      <ul class="space-y-2">
+        {% for p in joinable_projects %}
+        <li class="border rounded-lg px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="font-medium">{{ p.name }}</div>
+            <div class="text-xs text-gray-400">{{ p.name_en }}</div>
+          </div>
+          <form method="post" action="{% url 'dalal_id:join' p.code %}" class="flex gap-2">
+            {% csrf_token %}
+            <input name="message" placeholder="رسالة (اختياري)" class="text-sm border rounded px-2 py-1 w-36">
+            <button class="bg-blue-600 text-white text-sm px-3 py-1.5 rounded hover:bg-blue-700">طلب انضمام</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-gray-500">كل المشاريع التي تستطيع الانضمام إليها لديك طلبات أو عضويات فيها.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">طلبات قيد المراجعة</h2>
+      {% if pending_requests %}
+      <ul class="space-y-2">
+        {% for r in pending_requests %}
+        <li class="border rounded-lg px-4 py-2 flex items-center justify-between">
+          <span>{{ r.project.name }} — <span class="text-xs text-gray-500">{{ r.created_at|date:"Y-m-d" }}</span></span>
+          <form method="post" action="{% url 'dalal_id:cancel_join' r.pk %}">
+            {% csrf_token %}
+            <button class="text-xs text-red-600 hover:underline">سحب الطلب</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-gray-500">لا طلبات معلقة.</p>{% endif %}
+    </div>
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">إجراءات سريعة</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a class="text-blue-700 hover:underline" href="{% url 'dalal_id:sessions' %}">جلساتي النشطة</a></li>
+        <li><a class="text-blue-700 hover:underline" href="{% url 'password_change' %}">تغيير كلمة المرور</a></li>
+        {% if is_platform_admin %}
+        <li><a class="text-red-700 font-semibold hover:underline" href="{% url 'dalal_id:admin_dashboard' %}">لوحة مدير المنصة</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

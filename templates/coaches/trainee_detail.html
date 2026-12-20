@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+تفاصيل المتدرب - {{ trainee.full_name|default:trainee.username }} - IRAQ GYM
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+        color: #ffffff;
+        min-height: 100vh;
+    }
+    
+    .detail-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 25px 30px;
+        background: rgba(20, 20, 20, 0.6);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-header h1 {
+        color: #e8e8e8;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #aaa;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        color: #e8e8e8;
+    }
+    
+    .info-card {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .info-card h3 {
+        color: #e8e8e8;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+    }
+    
+    .info-item i {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e8e8e8, #cfcfcf);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #ffffff;
+    }
+    
+    .info-item div strong {
+        display: block;
+        color: #ffffff;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .info-item div span {
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="page-header">
+        <h1><i class="fas fa-user"></i> تفاصيل المتدرب</h1>
+        <a href="{% url 'coaches:dashboard' %}" class="btn-back">
+            <i class="fas fa-arrow-right"></i> العودة للوحة التحكم
+        </a>
+    </div>
+
+    <div class="info-card">
+        <h3><i class="fas fa-id-card"></i> المعلومات الشخصية</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <i class="fas fa-user"></i>
+                <div>
+                    <strong>الاسم الكامل</strong>
+                    <span>{{ trainee.full_name|default:trainee.username }}</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-envelope"></i>
+                <div>
+                    <strong>اسم المستخدم</strong>
+                    <span>{{ trainee.username }}</span>
+                </div>
+            </div>
+            {% if trainee.trainee_profile %}
+            <div class="info-item">
+                <i class="fas fa-ruler-vertical"></i>
+                <div>
+                    <strong>الطول</strong>
+                    <span>{{ trainee.trainee_profile.height }} سم</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-weight"></i>
+                <div>
+                    <strong>الوزن</strong>
+                    <span>{{ trainee.trainee_profile.weight }} كغم</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-birthday-cake"></i>
+                <div>
+                    <strong>العمر</strong>
+                    <span>{{ trainee.trainee_profile.age }} سنة</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-bullseye"></i>
+                <div>
+                    <strong>الهدف</strong>
+                    <span>{{ trainee.trainee_profile.goal|default:"-" }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h3><i class="fas fa-utensils"></i> الخطط الغذائية</h3>
+        {% if diet_plans %}
+        <ul style="list-style: none;">
+            {% for plan in diet_plans %}
+            <li style="padding: 15px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                <strong style="color: #ffffff;">{{ plan.name }}</strong>
+                <p style="color: #888; font-size: 0.9rem; margin-top: 5px;">{{ plan.daily_calories }} سعرة حرارية يومياً</p>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 30px;">لا توجد خطط غذائية مخصصة</p>
+        {% endif %}
+    </div>
+
+    <div class="info-card">
+        <h3><i class="fas fa-receipt"></i> الاشتراكات والدفعات
+            <span style="float: inline-end; font-size: 0.9rem; color: #888;">
+                <i class="fas fa-calendar-check"></i> {{ attendance_count }} حضور
+            </span>
+        </h3>
+        {% if messages %}
+            {% for message in messages %}
+            <div style="padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #f0f0f0;">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% for subscription in subscriptions %}
+        <div style="padding: 16px; margin-bottom: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                <strong style="color: #ffffff;">{{ subscription.get_plan_type_display }}</strong>
+                <span style="color: #888; font-size: 0.88rem;">
+                    {{ subscription.start_date|date:"Y/m/d" }} ← {{ subscription.end_date|date:"Y/m/d"|default:"-" }}
+                </span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; font-size: 0.92rem; color: #cfcfcf;">
+                <span>السعر: <strong>{{ subscription.price|floatformat:0 }}</strong></span>
+                <span>المدفوع: <strong>{{ subscription.paid_amount|floatformat:0 }}</strong></span>
+                <span>المتبقي: <strong style="color: {% if subscription.remaining > 0 %}#ffffff{% else %}#9e9e9e{% endif %};">{{ subscription.remaining|floatformat:0 }}</strong></span>
+                {% if subscription.is_paid %}<span class="badge" style="background:#e8e8e8;color:#111;">مدفوع بالكامل</span>
+                {% elif subscription.remaining > 0 %}<span class="badge" style="background:#606060;color:#fff;">غير مكتمل</span>{% endif %}
+            </div>
+            <form method="post" action="{% url 'coaches:add_payment' subscription.id %}"
+                  style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+                {% csrf_token %}
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: #9a9a9a;">
+                    المبلغ (د.ع)
+                    <input type="number" name="amount" min="1" step="1" required
+                           value="{{ subscription.remaining|floatformat:0 }}"
+                           style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.35); color: #fff; width: 140px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: #9a9a9a;">
+                    طريقة الدفع
+                    <select name="payment_method" style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.35); color: #fff;">
+                        {% for value, label in payment_methods %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: #9a9a9a; flex: 1; min-width: 160px;">
+                    ملاحظات
+                    <input type="text" name="notes"
+                           style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.35); color: #fff; width: 100%;">
+                </label>
+                <button type="submit" class="btn" style="background: #e8e8e8; color: #111; padding: 9px 18px; border-radius: 8px; border: 0; cursor: pointer;">
+                    <i class="fas fa-plus"></i> تسجيل دفعة
+                </button>
+            </form>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: #888; padding: 20px;">لا توجد اشتراكات لهذا المتدرب</p>
+        {% endfor %}
+
+        {% if payments %}
+        <h4 style="color: #e8e8e8; margin-top: 22px;"><i class="fas fa-history"></i> آخر الدفعات</h4>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                    <tr style="color: #9a9a9a; text-align: start; border-bottom: 1px solid rgba(255,255,255,0.15);">
+                        <th style="padding: 8px;">المبلغ</th>
+                        <th style="padding: 8px;">الطريقة</th>
+                        <th style="padding: 8px;">التاريخ</th>
+                        <th style="padding: 8px;">استلمها</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.07); color: #d8d8d8;">
+                        <td style="padding: 8px;">{{ payment.amount|floatformat:0 }} د.ع</td>
+                        <td style="padding: 8px;">{{ payment.get_payment_method_display }}</td>
+                        <td style="padding: 8px;">{{ payment.payment_date|date:"Y/m/d H:i" }}</td>
+                        <td style="padding: 8px;">{% if payment.received_by %}{{ payment.received_by.full_name|default:payment.received_by.username }}{% else %}-{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

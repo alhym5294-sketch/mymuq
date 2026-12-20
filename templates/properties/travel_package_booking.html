@@ -1,0 +1,83 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}حجز: {{ package.title }} - دلال{% endblock %}
+
+{% block extra_css %}
+<style>
+.book-wrap { max-width: 720px; margin: 30px auto; padding: 0 20px; }
+.book-card { background: var(--card-bg); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 30px; box-shadow: var(--shadow-md); }
+.book-card h1 { font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.book-sub { color: var(--text-light); font-size: 0.9rem; margin-bottom: 22px; }
+.book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.book-grid .full { grid-column: 1 / -1; }
+.book-grid label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.book-grid input, .book-grid textarea { width: 100%; padding: 11px 14px; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--bg-alt); color: var(--text); font-family: inherit; box-sizing: border-box; }
+.book-grid input:focus, .book-grid textarea:focus { outline: none; border-color: var(--primary); }
+.book-summary { background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin: 20px 0; }
+.book-summary .row { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-light); padding: 4px 0; }
+.book-summary .total { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+.book-btn { width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); background: var(--gradient-primary); color: #fff; font-weight: 700; font-size: 1.05rem; cursor: pointer; font-family: inherit; }
+.book-btn:hover { opacity: .93; }
+.book-back { display: inline-block; margin-top: 14px; color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+@media (max-width: 600px) { .book-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-wrap">
+  <div class="book-card">
+    <h1>🎫 حجز رحلة</h1>
+    <div class="book-sub">{{ package.title }} — {{ package.destination }} | 🏢 {{ package.company.name }}</div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="book-grid">
+        <div class="full">
+          <label>الاسم الكامل</label>
+          <input type="text" name="full_name" value="{{ request.user.get_full_name|default:request.user.username }}" required>
+        </div>
+        <div>
+          <label>البريد الإلكتروني</label>
+          <input type="email" name="email" value="{{ request.user.email }}" required>
+        </div>
+        <div>
+          <label>رقم الهاتف</label>
+          <input type="tel" name="phone" placeholder="07xxxxxxxxx" required>
+        </div>
+        <div>
+          <label>عدد البالغين</label>
+          <input type="number" name="adults_count" value="1" min="1" max="{{ package.max_participants }}" required>
+        </div>
+        <div>
+          <label>عدد الأطفال</label>
+          <input type="number" name="children_count" value="0" min="0" max="{{ package.max_participants }}">
+        </div>
+        <div class="full">
+          <label>متطلبات خاصة (اختياري)</label>
+          <textarea name="special_requirements" rows="3" placeholder="مثل: مقعد بجانب النافذة، نظام غذائي خاص..."></textarea>
+        </div>
+      </div>
+
+      <div class="book-summary">
+        <div class="row"><span>السعر للشخص</span><span>{{ price|floatformat:0 }} {{ package.price_currency }}</span></div>
+        <div class="row"><span>المقاعد المتاحة</span><span>{{ package.available_seats }} من {{ package.max_participants }}</span></div>
+        <div class="row total"><span>الإجمالي (تقديري)</span><span id="bookTotal">{{ price|floatformat:0 }} {{ package.price_currency }}</span></div>
+      </div>
+
+      <button type="submit" class="book-btn">تأكيد الحجز</button>
+      <a href="{{ package.get_absolute_url }}" class="book-back">→ العودة لتفاصيل الرحلة</a>
+    </form>
+  </div>
+</div>
+<script>
+document.querySelectorAll('input[name="adults_count"], input[name="children_count"]').forEach(function(i){
+  i.addEventListener('input', updateTotal);
+});
+function updateTotal(){
+  var p = parseFloat('{{ price }}') || 0;
+  var a = parseInt(document.querySelector('input[name="adults_count"]').value, 10) || 0;
+  var c = parseInt(document.querySelector('input[name="children_count"]').value, 10) || 0;
+  document.getElementById('bookTotal').textContent = Math.round(p * (a + c)).toLocaleString() + ' {{ package.price_currency }}';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'medical/base.html' %}
+{% block title %}قائمة انتظار المواعيد{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>⏳ الانضمام لقائمة انتظار موعد</h2>
+    <p style="color:#6b7280;font-size:.9rem;">عندما يكون الطبيب غير متاح في الوقت المناسب، سجّل هنا وسنُشعرك فور توفر موعد.</p>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        <div><label>الطبيب</label><select name="doctor">
+            {% for d in doctors %}<option value="{{ d.id }}">د. {{ d.user.get_full_name|default:d.user.username }} — {{ d.specialty }}</option>{% endfor %}
+        </select></div>
+        <div><label>التاريخ المفضل</label><input type="date" name="preferred_date" required></div>
+        <div><label>الوقت المفضل</label><input type="time" name="preferred_time"></div>
+        <div><label>السبب</label><input name="reason"></div>
+        <div><button class="btn btn-primary">انضمام للقائمة</button></div>
+    </form>
+</div>
+
+{% if user.waitlist_entries.all %}
+<div class="med-card">
+    <h2>📋 عضوياتي في قوائم الانتظار</h2>
+    <table class="med-table">
+        <tr><th>الطبيب</th><th>التاريخ المفضل</th><th>الحالة</th><th></th></tr>
+        {% for w in user.waitlist_entries.all %}
+        <tr>
+            <td>د. {{ w.doctor.user.get_full_name|default:w.doctor.user.username }} — {{ w.doctor.specialty }}</td>
+            <td>{{ w.preferred_date }} {{ w.preferred_time|default:'' }}</td>
+            <td><span class="badge {% if w.status == 'waiting' %}badge-warning{% elif w.status == 'offered' %}badge-info{% elif w.status == 'booked' %}badge-success{% else %}badge-gray{% endif %}">{{ w.get_status_display }}</span></td>
+            <td>
+                {% if w.status == 'offered' %}
+                <a class="btn btn-primary btn-sm" href="{% url 'medical:appointment_create' %}?doctor={{ w.doctor.id }}">⚡ احجز الآن</a>
+                {% elif w.status == 'waiting' %}
+                <form method="post" action="{% url 'medical:waitlist_cancel' w.id %}" style="display:inline">{% csrf_token %}
+                    <button class="btn btn-outline btn-sm">إلغاء</button></form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}

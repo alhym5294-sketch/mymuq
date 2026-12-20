@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام إدارة المدارس — المكتبة الرقمية" />
+  <title>المكتبة الرقمية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">المكتبة الرقمية</h1>
+          <p class="page-header__subtitle">مكتبة شاملة من الكتب والموارد التعليمية</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-upload">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>رفع كتاب</span>
+          </button>
+          <button class="btn btn--primary" id="btn-add-resource">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>إضافة مورد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط البحث والتصفية -->
+      <div class="card">
+        <div class="card__body">
+          <div class="library-search-bar">
+            <div class="library-search-bar__input">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="form-input" placeholder="ابحث عن كتب، مقالات، فيديوهات..." id="library-search" />
+            </div>
+            <select class="form-select" id="library-category">
+              <option value="all">جميع الفئات</option>
+              <option value="textbooks">الكتب المدرسية</option>
+              <option value="reference">مراجع علمية</option>
+              <option value="fiction">روايات وقصص</option>
+              <option value="videos">فيديوهات تعليمية</option>
+              <option value="audio">مواد صوتية</option>
+              <option value="articles">مقالات وأبحاث</option>
+            </select>
+            <select class="form-select" id="library-grade">
+              <option value="all">جميع المراحل</option>
+              <option value="primary">الابتدائية</option>
+              <option value="middle">المتوسطة</option>
+              <option value="high">الثانوية</option>
+            </select>
+            <select class="form-select" id="library-type">
+              <option value="all">جميع الأنواع</option>
+              <option value="pdf">PDF</option>
+              <option value="epub">EPUB</option>
+              <option value="video">فيديو</option>
+              <option value="audio">صوت</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- إحصائيات المكتبة -->
+      <div class="library-stats">
+        <div class="stat-card">
+          <div class="stat-card__label">إجمالي الكتب</div>
+          <div class="stat-card__value">2,456</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">الفيديوهات</div>
+          <div class="stat-card__value">328</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">المواد الصوتية</div>
+          <div class="stat-card__value">156</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">التحميلات</div>
+          <div class="stat-card__value">12,345</div>
+        </div>
+      </div>
+
+      <!-- الكتب المميزة -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">الكتب المميزة</h2>
+          <div class="card__actions">
+            <button class="btn btn--ghost btn--icon" aria-label="عرض الكل">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="books-grid">
+            <div class="book-card">
+              <div class="book-card__cover">
+                <div class="book-card__badge">جديد</div>
+                <div class="book-card__type">PDF</div>
+              </div>
+              <div class="book-card__content">
+                <div class="book-card__title">الرياضيات للصف العاشر</div>
+                <div class="book-card__author">وزارة التربية</div>
+                <div class="book-card__meta">
+                  <span>2024</span>
+                  <span>•</span>
+                  <span>320 صفحة</span>
+                </div>
+                <div class="book-card__rating">
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span class="book-card__rating-count">(245)</span>
+                </div>
+              </div>
+              <div class="book-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">قراءة</button>
+                <button class="btn btn--secondary btn--sm">تحميل</button>
+              </div>
+            </div>
+
+            <div class="book-card">
+              <div class="book-card__cover">
+                <div class="book-card__badge book-card__badge--popular">الأكثر تحميلاً</div>
+                <div class="book-card__type">PDF</div>
+              </div>
+              <div class="book-card__content">
+                <div class="book-card__title">الفيزياء الحديثة</div>
+                <div class="book-card__author">د. أحمد كريم</div>
+                <div class="book-card__meta">
+                  <span>2023</span>
+                  <span>•</span>
+                  <span>450 صفحة</span>
+                </div>
+                <div class="book-card__rating">
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span class="book-card__rating-count">(512)</span>
+                </div>
+              </div>
+              <div class="book-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">قراءة</button>
+                <button class="btn btn--secondary btn--sm">تحميل</button>
+              </div>
+            </div>
+
+            <div class="book-card">
+              <div class="book-card__cover">
+                <div class="book-card__type">EPUB</div>
+              </div>
+              <div class="book-card__content">
+                <div class="book-card__title">قصص للأطفال</div>
+                <div class="book-card__author">سارة محمد</div>
+                <div class="book-card__meta">
+                  <span>2024</span>
+                  <span>•</span>
+                  <span>180 صفحة</span>
+                </div>
+                <div class="book-card__rating">
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span class="book-card__rating-count">(128)</span>
+                </div>
+              </div>
+              <div class="book-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">قراءة</button>
+                <button class="btn btn--secondary btn--sm">تحميل</button>
+              </div>
+            </div>
+
+            <div class="book-card">
+              <div class="book-card__cover">
+                <div class="book-card__type">فيديو</div>
+              </div>
+              <div class="book-card__content">
+                <div class="book-card__title">مقدمة في البرمجة</div>
+                <div class="book-card__author">معهد التكنولوجيا</div>
+                <div class="book-card__meta">
+                  <span>2024</span>
+                  <span>•</span>
+                  <span>12 ساعة</span>
+                </div>
+                <div class="book-card__rating">
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg class="icon-xs text-warning" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span class="book-card__rating-count">(89)</span>
+                </div>
+              </div>
+              <div class="book-card__actions">
+                <button class="btn btn--primary btn--sm btn--block">مشاهدة</button>
+                <button class="btn btn--secondary btn--sm">تحميل</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- الفئات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">تصفح حسب الفئة</h2>
+        </div>
+        <div class="card__body">
+          <div class="categories-grid">
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--textbooks">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+              <div class="category-card__title">الكتب المدرسية</div>
+              <div class="category-card__count">456 كتاب</div>
+            </div>
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--reference">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <div class="category-card__title">مراجع علمية</div>
+              <div class="category-card__count">234 مرجع</div>
+            </div>
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--fiction">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <div class="category-card__title">روايات وقصص</div>
+              <div class="category-card__count">567 كتاب</div>
+            </div>
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--videos">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              </div>
+              <div class="category-card__title">فيديوهات تعليمية</div>
+              <div class="category-card__count">328 فيديو</div>
+            </div>
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--audio">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="category-card__title">مواد صوتية</div>
+              <div class="category-card__count">156 مادة</div>
+            </div>
+            <div class="category-card">
+              <div class="category-card__icon category-card__icon--articles">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              </div>
+              <div class="category-card__title">مقالات وأبحاث</div>
+              <div class="category-card__count">715 مقال</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/pages/digital-library.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'digital-library',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'digital-library',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'المكتبة الرقمية' }]
+      });
+    });
+  </script>
+</body>
+</html>

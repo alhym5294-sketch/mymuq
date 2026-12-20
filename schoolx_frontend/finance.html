@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المالية — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header"><div><h1 class="page-header__title" data-i18n="nav.finance"></h1>
+      <p class="page-header__subtitle" data-i18n="finance.subtitle"></p></div>
+      <div class="page-header__actions"><button class="btn btn--primary" data-i18n="finance.collect"></button></div></div>
+      <div class="stat-strip">
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="dashboard.collected"></div><div class="kpi-card__value" id="fin-collected" style="font-size:var(--text-lg)">—</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="dashboard.pending"></div><div class="kpi-card__value" id="fin-pending" style="font-size:var(--text-lg)">—</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="dashboard.overdue"></div><div class="kpi-card__value" id="fin-overdue" style="font-size:var(--text-lg)">—</div></div>
+        <div class="kpi-card"><div class="kpi-card__label" data-i18n="dashboard.expenses"></div><div class="kpi-card__value" id="fin-expenses" style="font-size:var(--text-lg)">—</div></div>
+      </div>
+      <div class="card" data-tabs><div class="card__body"><div class="tabs">
+        <div class="tabs__list">
+          <button class="tabs__tab tabs__tab--active" data-tab="fees" data-i18n="finance.fees"></button>
+          <button class="tabs__tab" data-tab="inst" data-i18n="finance.installments"></button>
+          <button class="tabs__tab" data-tab="pay" data-i18n="finance.payments"></button>
+          <button class="tabs__tab" data-tab="exp" data-i18n="finance.expenses"></button>
+          <button class="tabs__tab" data-tab="rep" data-i18n="finance.reports"></button>
+        </div>
+        <div class="tabs__panel tabs__panel--active" data-panel="fees"><div class="table-wrapper"><table class="table"><thead><tr>
+          <th data-i18n="students.studentId"></th><th data-i18n="students.name"></th><th data-i18n="finance.amount"></th>
+          <th data-i18n="finance.paidAmount"></th><th data-i18n="common.status"></th></tr></thead><tbody id="fin-fees"></tbody></table></div></div>
+        <div class="tabs__panel" data-panel="inst"><div class="table-wrapper"><table class="table"><thead><tr>
+          <th data-i18n="finance.id"></th><th data-i18n="students.studentId"></th><th data-i18n="academic.due"></th>
+          <th data-i18n="finance.amount"></th><th data-i18n="common.status"></th></tr></thead><tbody id="fin-inst"></tbody></table></div></div>
+        <div class="tabs__panel" data-panel="pay"><div class="table-wrapper"><table class="table"><thead><tr>
+          <th data-i18n="finance.id"></th><th data-i18n="students.studentId"></th><th data-i18n="finance.amount"></th>
+          <th data-i18n="finance.method"></th><th data-i18n="profile.date"></th><th data-i18n="finance.reference"></th></tr></thead><tbody id="fin-pay"></tbody></table></div></div>
+        <div class="tabs__panel" data-panel="exp"><div class="table-wrapper"><table class="table"><thead><tr>
+          <th data-i18n="finance.id"></th><th data-i18n="finance.category"></th><th data-i18n="finance.amount"></th>
+          <th data-i18n="profile.date"></th><th data-i18n="finance.note"></th></tr></thead><tbody id="fin-exp"></tbody></table></div></div>
+        <div class="tabs__panel" data-panel="rep">
+          <div class="alert alert--info mb-4"><div class="alert__content"><div class="alert__message" data-i18n="finance.reportHint"></div></div></div>
+          <a href="reports.html" class="btn btn--primary" data-i18n="nav.reports"></a>
+        </div>
+      </div></div></div>
+
+    </div>
+  </div>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/list-helper.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/finance.js"></script>
+  <script src="js/pages/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ListHelper.ensureAuth();
+      App.init({ page: 'finance', requireAuth: true, shell: true, activeNav: 'finance', breadcrumbs: [{"label":"nav.finance"}] });
+    });
+  </script>
+</body>
+</html>

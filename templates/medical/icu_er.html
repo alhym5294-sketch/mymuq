@@ -1,0 +1,75 @@
+{% extends 'medical/base.html' %}
+{% block title %}العناية المركزة والطوارئ{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>🚨 تسجيل دخول ICU</h2>
+    <form method="post" class="form-grid">
+        {% csrf_token %}<input type="hidden" name="kind" value="icu">
+        <div><label>المريض (ID)</label><select name="patient">
+            {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+        </select></div>
+        <div><label>رقم السرير</label><input name="bed_number" required></div>
+        <div><label>درجة الخطورة (1-10)</label><input type="number" name="severity_score" min="1" max="10" value="1"></div>
+        <div style="grid-column:1/-1"><label>سبب الدخول</label><textarea name="reason" required></textarea></div>
+        <div style="grid-column:1/-1"><label>التشخيص</label><input name="diagnosis" required></div>
+        <div><button class="btn btn-danger">+ تسجيل دخول ICU</button></div>
+    </form>
+</div>
+
+<div class="med-card">
+    <h2>🏥 زيارات الطوارئ — تسجيل</h2>
+    <form method="post" class="form-grid">
+        {% csrf_token %}<input type="hidden" name="kind" value="er">
+        <div><label>المريض (ID)</label><select name="patient">
+            {% for p in patients %}<option value="{{ p.id }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+        </select></div>
+        <div><label>مستوى التسلسل</label><select name="triage_level">
+            <option value="immediate">فوري</option><option value="urgent">عاجل</option>
+            <option value="delayed" selected>مؤجل</option><option value="expectant">متوقع</option>
+        </select></div>
+        <div style="grid-column:1/-1"><label>الشكوى الرئيسية</label><textarea name="chief_complaint" required></textarea></div>
+        <div><button class="btn btn-primary">+ تسجيل زيارة</button></div>
+    </form>
+</div>
+
+<div class="med-card">
+    <h2>🛏️ مرضى ICU الحاليون ({{ icu|length }})</h2>
+    {% if icu %}
+    <table class="med-table">
+        <tr><th>المريض</th><th>السرير</th><th>الخطورة</th><th>التشخيص</th><th>الدخول</th><th>الحالة</th><th></th></tr>
+        {% for a in icu %}
+        <tr>
+            <td>{{ a.patient.get_full_name|default:a.patient.username }}</td>
+            <td>{{ a.bed_number }}</td>
+            <td><span class="badge {% if a.severity_score >= 7 %}badge-danger{% elif a.severity_score >= 4 %}badge-warning{% else %}badge-info{% endif %}">{{ a.severity_score }}</span></td>
+            <td>{{ a.diagnosis|truncatewords:6 }}</td>
+            <td>{{ a.admission_date|date:'Y-m-d H:i' }}</td>
+            <td>{{ a.get_status_display }}</td>
+            <td>{% if a.status == 'admitted' %}
+                <form method="post" style="display:inline">{% csrf_token %}
+                    <input type="hidden" name="kind" value="icu_discharge">
+                    <input type="hidden" name="id" value="{{ a.id }}">
+                    <button class="btn btn-outline btn-sm">خروج</button>
+                </form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا يوجد مرضى في العناية المركزة</div>{% endif %}
+</div>
+
+<div class="med-card">
+    <h2>🚑 زيارات الطوارئ الأخيرة</h2>
+    {% if er %}
+    <table class="med-table">
+        <tr><th>المريض</th><th>الشكوى</th><th>التسلسل</th><th>التاريخ</th><th>التدبير</th></tr>
+        {% for e in er %}
+        <tr><td>{{ e.patient.get_full_name|default:e.patient.username }}</td>
+            <td>{{ e.chief_complaint|truncatewords:8 }}</td>
+            <td><span class="badge {% if e.triage_level == 'immediate' %}badge-danger{% elif e.triage_level == 'urgent' %}badge-warning{% else %}badge-info{% endif %}">{{ e.get_triage_level_display }}</span></td>
+            <td>{{ e.visit_date|date:'Y-m-d H:i' }}</td>
+            <td>{{ e.get_disposition_display|default:'—' }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد زيارات</div>{% endif %}
+</div>
+{% endblock %}

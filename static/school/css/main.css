@@ -1,0 +1,50 @@
+/* ==========================================================================
+   School ERP — Main Stylesheet
+   Single entry point importing all CSS modules
+   ========================================================================== */
+
+/* Core */
+@import url('./core/reset.css');
+@import url('./core/variables.css');
+@import url('./core/typography.css');
+@import url('./core/layout.css');
+@import url('./core/utilities.css');
+
+/* Components */
+@import url('./components/buttons.css');
+@import url('./components/forms.css');
+@import url('./components/cards.css');
+@import url('./components/tables.css');
+@import url('./components/modals.css');
+@import url('./components/alerts.css');
+@import url('./components/toasts.css');
+@import url('./components/breadcrumbs.css');
+@import url('./components/tabs.css');
+@import url('./components/pagination.css');
+@import url('./components/dropdowns.css');
+@import url('./components/empty-states.css');
+@import url('./components/loading.css');
+@import url('./components/skeleton.css');
+@import url('./components/page.css');
+
+/* Layout */
+@import url('./layout/shell.css');
+@import url('./layout/sidebar.css');
+@import url('./layout/topbar.css');
+@import url('./layout/footer.css');
+
+/* Pages */
+@import url('./pages/auth.css');
+@import url('./pages/dashboard.css');
+@import url('./pages/modules.css');
+@import url('./pages/parent-communication.css');
+@import url('./pages/messages.css');
+@import url('./pages/online-exams.css');
+@import url('./pages/medical.css');
+@import url('./pages/meetings.css');
+@import url('./pages/behavior.css');
+@import url('./pages/health.css');
+@import url('./pages/surveys.css');
+@import url('./pages/events.css');
+@import url('./pages/transport-advanced.css');
+@import url('./pages/facilities.css');

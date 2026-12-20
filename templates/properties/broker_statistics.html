@@ -11,19 +11,66 @@
     </div>
     <div class="dashboard-quick-links">
       <a href="{% url 'broker_list' %}" class="btn btn-outline">← إدارة الدلالين</a>
-      
-              </td>
-              <td></td>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stats-card">
+      <h3>نظرة عامة</h3>
+      <div class="stats-list">
+        <div class="stat-item"><span class="stat-label">إجمالي الدلالين</span><span class="stat-value">{{ total_brokers }}</span></div>
+        <div class="stat-item"><span class="stat-label">دلالين نشطين</span><span class="stat-value">{{ active_brokers }}</span></div>
+        <div class="stat-item"><span class="stat-label">دلالين موثقين</span><span class="stat-value">{{ verified_brokers }}</span></div>
+        <div class="stat-item"><span class="stat-label">دلالين موقوفين</span><span class="stat-value">{{ suspended_brokers }}</span></div>
+        <div class="stat-item"><span class="stat-label">إجمالي العقارات</span><span class="stat-value">{{ total_properties }}</span></div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <h3>الدلالين حسب الدور</h3>
+      <div class="broker-stats-table">
+        <table>
+          <thead>
+            <tr><th>الدور</th><th>العدد</th></tr>
+          </thead>
+          <tbody>
+            {% for stat in role_stats %}
+            <tr>
+              <td>{{ stat.role|default:'غير محدد' }}</td>
+              <td>{{ stat.count }}</td>
             </tr>
             {% empty %}
-            <tr>
-              <td colspan="4" style="text-align: center;">لا توجد بيانات</td>
-            </tr>
+            <tr><td colspan="2" style="text-align:center;">لا توجد بيانات</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
+
+    <div class="stats-card full-width">
+      <h3>أكثر الدلالين نشاطاً (بالعقارات)</h3>
+      <div class="broker-stats-table">
+        <table>
+          <thead>
+            <tr><th>الدلال</th><th>العقارات</th><th>الحالة</th></tr>
+          </thead>
+          <tbody>
+            {% for broker in top_brokers %}
+            <tr>
+              <td>{{ broker.user.get_full_name|default:broker.user.username }}</td>
+              <td>{{ broker.property_count }}</td>
+              <td>
+                {% if broker.is_active %}<span class="badge badge-success">نشط</span>{% else %}<span class="badge badge-danger">موقوف</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;">لا توجد بيانات</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
     <!-- Activity Statistics -->
     <div class="stats-card">

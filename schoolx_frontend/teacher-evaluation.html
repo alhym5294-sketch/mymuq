@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقييم المعلمين — نظام إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages/teacher-evaluation.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">تقييم المعلمين</h1>
+          <p class="page-header__subtitle">نظام شامل لتقييم أداء المعلمين</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-export">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            تصدير التقرير
+          </button>
+          <button class="btn btn--primary" id="btn-new-evaluation">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            تقييم جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- الإحصائيات السريعة -->
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label">إجمالي التقييمات</div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">المتوسط العام</div>
+          <div class="kpi-card__value" id="stat-average">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">المعلمون الممتازون</div>
+          <div class="kpi-card__value" id="stat-excellent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">يحتاجون تحسين</div>
+          <div class="kpi-card__value" id="stat-improvement">0</div>
+        </div>
+      </div>
+
+      <!-- الفلاتر -->
+      <div class="page-toolbar">
+        <div class="page-toolbar__search form-search">
+          <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="eval-search" class="form-input" placeholder="ابحث عن معلم..." />
+        </div>
+        <div class="page-toolbar__filters">
+          <select id="eval-department" class="form-select">
+            <option value="">جميع الأقسام</option>
+            <option value="math">الرياضيات</option>
+            <option value="science">العلوم</option>
+            <option value="language">اللغات</option>
+            <option value="arts">الفنون</option>
+            <option value="pe">التربية البدنية</option>
+          </select>
+          <select id="eval-period" class="form-select">
+            <option value="">جميع الفترات</option>
+            <option value="q1">الفصل الأول</option>
+            <option value="q2">الفصل الثاني</option>
+            <option value="q3">الفصل الثالث</option>
+            <option value="q4">الفصل الرابع</option>
+          </select>
+          <select id="eval-year" class="form-select">
+            <option value="">جميع السنوات</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- المعلمون والتقييمات -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">قائمة المعلمين</h2>
+          <div class="card__actions">
+            <button class="btn btn--link btn--sm" id="btn-view-all">عرض الكل</button>
+          </div>
+        </div>
+        <div class="table-wrapper" style="border:none">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>المعلم</th>
+                <th>القسم</th>
+                <th>التقييم العام</th>
+                <th>التقييم الأخير</th>
+                <th>عدد التقييمات</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="eval-tbody"></tbody>
+          </table>
+        </div>
+        <div id="eval-empty" class="empty-state" hidden>
+          <div class="empty-state__title">لا توجد تقييمات</div>
+          <div class="empty-state__description">ابدأ بإضافة تقييمات للمعلمين</div>
+        </div>
+        <div class="card__footer" id="eval-pagination"></div>
+      </div>
+
+      <!-- التقييمات التفصيلية -->
+      <div class="card" style="margin-top: 2rem;">
+        <div class="card__header">
+          <h2 class="card__title">تفاصيل التقييم</h2>
+        </div>
+        <div id="evaluation-details" class="evaluation-details">
+          <div class="empty-state">
+            <div class="empty-state__title">اختر معلماً لعرض التفاصيل</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: تقييم جديد -->
+  <div id="modal-new-evaluation" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__container modal__container--lg">
+      <div class="modal__header">
+        <h3 class="modal__title">تقييم معلم جديد</h3>
+        <button class="modal__close" data-close-modal>
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <form id="form-new-evaluation" class="form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">المعلم</label>
+              <select id="eval-teacher" class="form-select" required>
+                <option value="">اختر المعلم</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الفترة</label>
+              <select id="eval-eval-period" class="form-select" required>
+                <option value="q1">الفصل الأول</option>
+                <option value="q2">الفصل الثاني</option>
+                <option value="q3">الفصل الثالث</option>
+                <option value="q4">الفصل الرابع</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">السنة</label>
+              <select id="eval-eval-year" class="form-select" required>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المقيم</label>
+              <select id="eval-evaluator" class="form-select" required>
+                <option value="">اختر المقيم</option>
+              </select>
+            </div>
+          </div>
+
+          <h4 style="margin: 1.5rem 0 1rem;">معايير التقييم</h4>
+          
+          <div class="evaluation-criteria">
+            <div class="criteria-item">
+              <div class="criteria-label">
+                <span>جودة التدريس</span>
+                <span class="criteria-score" id="score-teaching">0</span>
+              </div>
+              <input type="range" id="range-teaching" class="range-slider" min="0" max="100" value="0" />
+              <div class="range-labels">
+                <span>ضعيف</span>
+                <span>ممتاز</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <div class="criteria-label">
+                <span>إدارة الصف</span>
+                <span class="criteria-score" id="score-management">0</span>
+              </div>
+              <input type="range" id="range-management" class="range-slider" min="0" max="100" value="0" />
+              <div class="range-labels">
+                <span>ضعيف</span>
+                <span>ممتاز</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <div class="criteria-label">
+                <span>التواصل مع الطلاب</span>
+                <span class="criteria-score" id="score-communication">0</span>
+              </div>
+              <input type="range" id="range-communication" class="range-slider" min="0" max="100" value="0" />
+              <div class="range-labels">
+                <span>ضعيف</span>
+                <span>ممتاز</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <div class="criteria-label">
+                <span>الاحترافية والالتزام</span>
+                <span class="criteria-score" id="score-professionalism">0</span>
+              </div>
+              <input type="range" id="range-professionalism" class="range-slider" min="0" max="100" value="0" />
+              <div class="range-labels">
+                <span>ضعيف</span>
+                <span>ممتاز</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <div class="criteria-label">
+                <span>التفاعل مع أولياء الأمور</span>
+                <span class="criteria-score" id="score-engagement">0</span>
+              </div>
+              <input type="range" id="range-engagement" class="range-slider" min="0" max="100" value="0" />
+              <div class="range-labels">
+                <span>ضعيف</span>
+                <span>ممتاز</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="overall-score">
+            <span>التقييم العام:</span>
+            <span class="overall-score__value" id="overall-score">0%</span>
+          </div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">ملاحظات وتوصيات</label>
+            <textarea id="eval-comments" class="form-textarea" rows="3" placeholder="أضف ملاحظاتك هنا..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-close-modal>إلغاء</button>
+        <button type="button" class="btn btn--primary" id="btn-submit-evaluation">حفظ التقييم</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/data/teachers.js"></script>
+  <script src="js/pages/teacher-evaluation.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) {
+        Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      }
+      App.init({
+        page: 'teacher-evaluation',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'teachers',
+        breadcrumbs: [{ label: 'لوحة التحكم', href: 'dashboard.html' }, { label: 'تقييم المعلمين' }]
+      });
+    });
+  </script>
+</body>
+</html>

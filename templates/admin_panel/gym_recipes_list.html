@@ -1,0 +1,61 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>🍳 الوصفات</h1>
+        <p class="subtitle">عرض وإدارة الوصفات</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🍳</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ recipes.count }}</div>
+                <div class="stat-label">إجمالي الوصفات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>العنوان</th>
+                    <th>الكاتب</th>
+                    <th>نوع الوجبة</th>
+                    <th>الصعوبة</th>
+                    <th>السعرات لكل حصة</th>
+                    <th>البروتين</th>
+                    <th>الكربوهيدرات</th>
+                    <th>الحالة</th>
+                    <th>المشاهدات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recipe in recipes %}
+                <tr>
+                    <td>{{ recipe.title }}</td>
+                    <td>{{ recipe.author.get_full_name|default:recipe.author.username }}</td>
+                    <td>{{ recipe.get_meal_type_display }}</td>
+                    <td>{{ recipe.get_difficulty_display }}</td>
+                    <td>{{ recipe.calories_per_serving }}</td>
+                    <td>{{ recipe.protein }}g</td>
+                    <td>{{ recipe.carbs }}g</td>
+                    <td>
+                        <span class="badge {% if recipe.is_published %}badge-success{% else %}badge-secondary{% endif %}">
+                            {% if recipe.is_published %}منشور{% else %}مسودة{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ recipe.views }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد وصفات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

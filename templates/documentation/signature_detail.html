@@ -1,0 +1,28 @@
+{% extends "documentation/base.html" %}
+{% block documentation_content %}
+<a href="{% url "documentation:signatures_list" %}" class="btn btn-sm btn-outline-light mb-3">&larr; رجوع</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">تفاصيل التوقيع</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">المتدرب</dt>
+            <dd class="col-sm-8">{{ signature.trainee.username }}</dd>
+            <dt class="col-sm-4 text-muted">عنوان المستند</dt>
+            <dd class="col-sm-8">{{ signature.document_title }}</dd>
+            <dt class="col-sm-4 text-muted">نوع التوقيع</dt>
+            <dd class="col-sm-8">{{ signature.get_signature_type_display }}</dd>
+            <dt class="col-sm-4 text-muted">الحالة</dt>
+            <dd class="col-sm-8">{{ signature.get_status_display }}</dd>
+            <dt class="col-sm-4 text-muted">وقت التوقيع</dt>
+            <dd class="col-sm-8">{{ signature.signed_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">ينتهي في</dt>
+            <dd class="col-sm-8">{{ signature.expires_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">عنوان IP</dt>
+            <dd class="col-sm-8">{{ signature.ip_address|default:"-" }}</dd>
+            <dt class="col-sm-4 text-muted">تاريخ الإنشاء</dt>
+            <dd class="col-sm-8">{{ signature.created_at|date:"Y-m-d H:i" }}</dd>
+        </dl>
+    </div>
+</div>
+<div class="card"><div class="card-body"><h5 class="card-title">محتوى المستند</h5><p class="card-text" style="white-space: pre-wrap;">{{ signature.document_content }}</p></div></div>
+{% endblock %}

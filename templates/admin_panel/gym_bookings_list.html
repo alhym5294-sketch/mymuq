@@ -1,0 +1,57 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}الحجوزات - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📅 الحجوزات والمواعيد</h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>المتدرب</th>
+                  <th>المدرب</th>
+                  <th>التاريخ</th>
+                  <th>الوقت</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for booking in bookings %}
+                <tr>
+                  <td>{{ booking.trainee.username }}</td>
+                  <td>{{ booking.trainer.username }}</td>
+                  <td>{{ booking.date }}</td>
+                  <td>{{ booking.time }}</td>
+                  <td>
+                    {% if booking.status == 'confirmed' %}
+                      <span class="badge badge-success">مؤكد</span>
+                    {% elif booking.status == 'pending' %}
+                      <span class="badge badge-warning">معلق</span>
+                    {% elif booking.status == 'completed' %}
+                      <span class="badge badge-info">مكتمل</span>
+                    {% else %}
+                      <span class="badge badge-danger">ملغي</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center">لا توجد حجوزات</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

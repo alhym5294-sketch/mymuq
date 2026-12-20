@@ -1,0 +1,1176 @@
+﻿{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}الخلاصة — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .feed-page{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+  .feed-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .feed-head h1{font-size:22px;font-weight:800;color:var(--text,#222);margin:0}
+  .feed-post-btn{background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;border:none;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+  /* stories rings */
+  .feed-stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+  .feed-stories::-webkit-scrollbar{display:none}
+  .fs-ring{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;text-decoration:none}
+  .fs-ring .fs-av{width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#FF7A00,#FF9F1C)}
+  .fs-ring.seen .fs-av{background:#ccc}
+  .fs-ring .fs-av img,.fs-ring .fs-av span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--card-bg,#eee);color:var(--text-muted,#888);font-size:22px;border:2.5px solid var(--bg,#fff)}
+  .fs-ring b{font-size:12px;color:var(--text,#333);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* post cards */
+  .feed-post{background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:16px;margin-bottom:16px;overflow:hidden}
+  .fp-head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .fp-av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;color:var(--text-muted,#888);font-weight:700;flex-shrink:0;position:relative;text-decoration:none}
+  .fp-av .online-dot{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--card-bg,#fff)}
+  .fp-id{flex:1;min-width:0}
+  .fp-id a{color:var(--text,#222);font-weight:700;font-size:14px;text-decoration:none}
+  .fp-id .fp-time{font-size:12px;color:var(--text-muted,#888)}
+  .fp-body{padding:0 14px 10px;color:var(--text,#333);font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .fp-img{width:100%;max-height:480px;object-fit:cover;display:block;background:var(--bg-alt,#f5f5f5)}
+  .fp-slider{position:relative}
+  .fp-slide{width:100%;max-height:480px;object-fit:cover;display:block;background:var(--bg-alt,#f5f5f5)}
+  .fp-slide.hide{display:none}
+  .fp-slide-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .fp-slide-btn.prev{right:10px}.fp-slide-btn.next{left:10px}
+  .fp-slide-count{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 9px;border-radius:10px;z-index:2}
+  .fp-poll{margin:10px 14px;border:1px solid var(--border,#eee);border-radius:12px;padding:12px;background:var(--bg-alt,#fafafa)}
+  .fp-poll-q{font-weight:800;font-size:14px;color:var(--text,#222);margin-bottom:8px}
+  .fp-poll-opt{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;padding:9px 12px;border:1.5px solid var(--border,#ddd);border-radius:10px;background:var(--card-bg,#fff);cursor:pointer;font-family:inherit;font-size:13px;color:var(--text,#333);position:relative;overflow:hidden;text-align:right}
+  .fp-poll-opt:hover{border-color:#FF7A00}
+  .fp-poll-opt.voted{border-color:#FF7A00;font-weight:700}
+  .fp-poll-opt.ended{cursor:default}
+  .fp-poll-bar{position:absolute;inset:0;background:#fff3e6;width:0;transition:width .4s;z-index:0}
+  .fp-poll-txt,.fp-poll-num{position:relative;z-index:1}
+  .fp-poll-num{font-weight:800;color:#FF7A00}
+  .fp-poll-meta{font-size:11.5px;color:var(--text-muted,#999);margin-top:4px}
+  .fp-actions{display:flex;gap:4px;padding:8px 10px;border-top:1px solid var(--border,#f0f0f0)}
+  .fp-act{background:none;border:none;cursor:pointer;font-size:13.5px;color:var(--text-muted,#777);padding:6px 12px;border-radius:8px;display:flex;align-items:center;gap:5px;font-family:inherit}
+  .fp-act:hover{background:var(--bg-alt,#f5f5f5)}
+  .fp-act.liked{color:#e0245e}
+  .fp-act.saved-act{color:#f59e0b}
+  .fp-act.fav-act{color:#fbbf24}
+  .fp-del{margin-right:auto;color:#dc2626}
+  .fp-comments{padding:0 14px 12px;display:none}
+  .fp-comments.open{display:block}
+  .fp-comment{display:flex;gap:8px;padding:6px 0;font-size:13.5px}
+  .fp-comment .c-av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted,#888);flex-shrink:0}
+  .fp-comment b{color:var(--text,#333)}
+  .fp-comment .c-del{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:12px;margin-right:auto}
+  .fp-comment.reply{margin-right:26px}
+  .fp-comment .c-reply{background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:11.5px;margin-right:8px}
+  .fp-comment .c-reply:hover{color:#FF7A00}
+  .fp-comment-form{display:flex;gap:8px;margin-top:8px}
+  .fp-comment-form input{flex:1;border:1px solid var(--border,#ddd);border-radius:20px;padding:8px 14px;font-size:13.5px;background:var(--bg,#fff);color:var(--text,#333);font-family:inherit}
+  .fp-comment-form button{background:#FF7A00;color:#fff;border:none;border-radius:20px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:13px}
+  .feed-empty{background:var(--card-bg,#fff);border:1px dashed var(--border,#ddd);border-radius:16px;padding:50px 20px;text-align:center;color:var(--text-muted,#888)}
+  .feed-empty a{color:#FF7A00;font-weight:700}
+</style>
+
+<div class="feed-page">
+  <div class="feed-head">
+    <h1>الخلاصة</h1>
+    <button class="feed-post-btn" onclick="openFeedPostModal()">＋ منشور</button>
+  </div>
+  <div class="feed-stories" id="feedStories"></div>
+  <div id="onlineStrip" style="display:none;margin-bottom:14px">
+    <div style="font-size:12px;font-weight:700;color:#22c55e;margin-bottom:8px">🟢 نشطون الآن</div>
+    <div id="onlineRow" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px"></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+    <input type="text" id="feedSearch" placeholder="🔍 بحث في الخلاصة..." style="flex:1;min-width:180px;padding:8px 14px;border:1px solid var(--border,#ddd);border-radius:999px;font-family:inherit;font-size:13px;background:var(--card-bg,#fff);color:var(--text,#333)">
+    <button class="feed-filter active" data-f="all" onclick="setFeedFilter('all',this)">الكل</button>
+    <button class="feed-filter" data-f="media" onclick="setFeedFilter('media',this)">🖼️ صور</button>
+    <button class="feed-filter" data-f="polls" onclick="setFeedFilter('polls',this)">📊 استطلاعات</button>
+    <button class="feed-filter" data-f="text" onclick="setFeedFilter('text',this)">📝 نصوص</button>
+    <button class="feed-filter" data-f="tags" onclick="setFeedFilter('tags',this)">#️⃣ وسومي</button>
+    <button class="feed-filter" id="feedSortBtn" onclick="toggleFeedSort()" title="الترتيب">🔥 الأفضل</button>
+    <button class="feed-filter" onclick="openGlobalSearch()" title="بحث في كل المنشورات">🔎 كل المنشورات</button>
+  </div>
+  <div id="schedPostsStrip" style="display:none;margin-bottom:14px"></div>
+  <div id="birthdayStrip" style="display:none;margin-bottom:14px"></div>
+  <div id="onThisDayCard" style="display:none;margin-bottom:14px"></div>
+  <div id="remindersStrip" style="display:none;margin-bottom:14px"></div>
+  <style>.feed-filter{background:var(--card-bg,#fff);border:1px solid var(--border,#ddd);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text-muted,#777);font-family:inherit}.feed-filter.active{background:#FF7A00;color:#fff;border-color:#FF7A00}</style>
+  <div id="feedSuggestions" style="display:none;margin-bottom:16px">
+    <div style="font-size:14px;font-weight:700;color:var(--text,#333);margin-bottom:10px">👥 اقتراحات لك</div>
+    <div id="feedSuggestionsRow" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px"></div>
+  </div>
+  <div id="feedPosts"></div>
+  <div id="feedSuggested" style="display:none;margin-top:20px"></div>
+</div>
+
+<!-- create post modal -->
+<div class="up-modal" id="feedPostModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:22px;width:min(460px,94vw);direction:rtl">
+    <h3 style="margin:0 0 14px;font-size:17px;color:var(--text,#222)">منشور جديد</h3>
+    <div style="position:relative">
+      <textarea id="feedPostContent" rows="4" maxlength="5000" placeholder="ماذا يدور في ذهنك؟ #وسم @شخص..." style="width:100%;box-sizing:border-box;border:1px solid var(--border,#ccc);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;resize:vertical"></textarea>
+      <div id="tagSuggest" style="display:none;position:absolute;top:100%;right:0;left:0;background:var(--bg,#fff);border:1px solid var(--border,#ddd);border-radius:10px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.15)"></div>
+      <div id="mentionSuggest" style="display:none;position:absolute;bottom:100%;right:0;left:0;background:var(--bg,#fff);border:1px solid var(--border,#ddd);border-radius:10px;margin-bottom:4px;max-height:200px;overflow-y:auto;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.15)"></div>
+    </div>
+    <div id="feedPostPreview" style="margin-top:10px;display:none"><img id="feedPostImg" style="max-width:100%;border-radius:10px;max-height:200px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+      <label style="cursor:pointer;background:var(--card-bg,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text,#333)">
+        🖼️ صور<input type="file" id="feedPostFile" accept="image/*" multiple style="display:none">
+      </label>
+      <span id="feedPostFileName" style="font-size:12px;color:var(--text-muted,#888)"></span>
+      <div id="feedPostPreviewStrip" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;font-size:13px;color:var(--text,#444)">
+        <input type="checkbox" id="feedPollToggle"> 📊 إضافة استطلاع
+      </label>
+      <div id="feedPollBox" style="display:none;margin-top:8px">
+        <input type="text" id="feedPollQ" maxlength="300" placeholder="سؤال الاستطلاع..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:8px">
+        <div id="feedPollOpts">
+          <input type="text" class="fp-poll-in" maxlength="120" placeholder="الخيار 1" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px">
+          <input type="text" class="fp-poll-in" maxlength="120" placeholder="الخيار 2" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px">
+        </div>
+        <button type="button" id="feedPollAdd" style="background:none;border:1px dashed var(--border,#ccc);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text-muted,#888)">+ خيار آخر</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;font-size:13px;color:var(--text,#444)">
+        📅 جدولة النشر
+        <input type="datetime-local" id="feedPostSchedule" style="border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px">
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--text,#444)">
+        😊 المزاج
+        <select id="feedPostMood" style="border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;background:var(--card-bg,#fff)">
+          <option value="">— بدون —</option>
+          <option>😊 سعيد</option><option>😢 حزين</option><option>😡 غاضب</option>
+          <option>😴 متعب</option><option>🤩 متحمس</option><option>😍 معجب</option>
+          <option>😌 هادئ</option><option>💪 نشيط</option><option>🥳 يحتفل</option>
+          <option>🤔 يفكر</option><option>❤️ يحب</option><option>🌙 سهران</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" onclick="openTemplatesModal()" style="background:var(--card-bg,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;color:var(--text,#333)">📝 قوالبي</button>
+      <button type="button" onclick="openDraftsModal()" style="background:var(--card-bg,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;color:var(--text,#333);margin-left:auto">📋 مسوداتي</button>
+      <button type="button" onclick="saveFeedDraft()" style="background:var(--card-bg,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;color:var(--text,#333)">💾 حفظ كمسودة</button>
+      <button onclick="closeFeedPostModal()" style="background:var(--card-bg,#f5f5f5);border:1px solid var(--border,#ddd);border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:700;color:var(--text,#333)">إلغاء</button>
+      <button id="feedPostSubmit" onclick="submitFeedPost()" style="background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;border:none;border-radius:10px;padding:9px 22px;cursor:pointer;font-weight:700">نشر</button>
+    </div>
+  </div>
+</div>
+
+<!-- post templates modal -->
+<div class="up-modal" id="templatesModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:22px;width:min(480px,94vw);max-height:80vh;overflow-y:auto;direction:rtl">
+    <h3 style="margin:0 0 14px;font-size:17px;color:var(--text,#222)">📝 قوالب النصوص</h3>
+    <div id="templatesList"><div style="text-align:center;color:var(--text-muted,#888);padding:20px">جارٍ التحميل...</div></div>
+    <div style="border-top:1px solid var(--border,#eee);margin-top:14px;padding-top:14px">
+      <input type="text" id="tplName" maxlength="80" placeholder="اسم القالب..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:8px">
+      <textarea id="tplBody" rows="3" maxlength="2000" placeholder="نص القالب..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;resize:vertical"></textarea>
+      <button onclick="saveTemplate()" style="margin-top:8px;width:100%;padding:9px;border:none;border-radius:10px;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;font-weight:700;cursor:pointer">＋ حفظ كقالب</button>
+    </div>
+    <button onclick="document.getElementById('templatesModal').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button>
+  </div>
+</div>
+
+<div class="up-modal" id="draftsModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:22px;width:min(480px,94vw);max-height:80vh;overflow-y:auto;direction:rtl">
+    <h3 style="margin:0 0 14px;font-size:17px;color:var(--text,#222)">📋 مسوداتي</h3>
+    <div id="draftsList"><div style="text-align:center;color:var(--text-muted,#888);padding:20px">جارٍ التحميل...</div></div>
+    <button onclick="document.getElementById('draftsModal').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button>
+  </div>
+</div>
+
+<script>
+const FEED_POSTS = {{ feed_posts_json|safe }};
+const FEED_STORIES = {{ feed_stories_json|safe }};
+const CSRF = '{{ csrf_token }}';
+
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function linkify(s){
+  return esc(s)
+    .replace(/@([A-Za-z0-9_.]{2,30})/g,'<a href="/profile/$1/" style="color:#FF7A00;font-weight:700;text-decoration:none">@$1</a>')
+    .replace(/#([\w\u0600-\u06FF_]{2,50})/g,'<a href="/discover/tag/$1/" style="color:#7c3aed;font-weight:700;text-decoration:none">#$1</a>');
+}
+function timeAgo(iso){
+  const diff=(Date.now()-new Date(iso).getTime())/1000;
+  if(diff<60)return'الآن';if(diff<3600)return Math.floor(diff/60)+' د';
+  if(diff<86400)return Math.floor(diff/3600)+' س';return Math.floor(diff/86400)+' يوم';
+}
+function avatarHtml(u,size){
+  const inner=u.avatar_url?`<img src="${esc(u.avatar_url)}" alt="">`:`<span>${esc((u.display_name||'?')[0])}</span>`;
+  const dot=u.is_online?'<span class="online-dot"></span>':'';
+  return `<a class="fp-av" style="width:${size}px;height:${size}px" href="${esc(u.profile_url)}">${inner}${dot}</a>`;
+}
+
+function renderStories(){
+  const box=document.getElementById('feedStories');
+  if(!FEED_STORIES.length){box.innerHTML='';return;}
+  box.innerHTML=FEED_STORIES.map(s=>`
+    <a class="fs-ring ${s.has_unviewed?'':'seen'}" href="/profile/${esc(s.username)}/">
+      <div class="fs-av">${s.avatar?`<img src="${esc(s.avatar)}" alt="">`:`<span>${esc(s.display_name[0]||'?')}</span>`}</div>
+      <b>${esc(s.display_name)}</b>
+    </a>`).join('');
+}
+
+function pollHtml(poll){
+  if(!poll)return'';
+  const opts=(poll.choices||[]).map((c,i)=>{
+    const pct=poll.total?Math.round(c.count/poll.total*100):0;
+    const mine=poll.my_vote===i;
+    return `<button class="fp-poll-opt ${mine?'voted':''} ${poll.ended?'ended':''}" ${poll.ended?'disabled':''} onclick="votePoll(${poll.id},${i},this)">
+      <span class="fp-poll-bar" style="width:${pct}%"></span>
+      <span class="fp-poll-txt">${esc(c.text)}</span>
+      <span class="fp-poll-num">${c.count}</span>
+    </button>`;
+  }).join('');
+  return `<div class="fp-poll"><div class="fp-poll-q">📊 ${esc(poll.question)}</div>${opts}
+    <div class="fp-poll-meta">${poll.total} صوت${poll.ended?' · انتهى':''}</div></div>`;
+}
+async function votePoll(pid,idx,btn){
+  const r=await fetch('/api/polls/'+pid+'/vote/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({option:idx})});
+  const d=await r.json();
+  if(d.success){
+    // حدّث الواجهة محلياً ثم أعد تحميل بعد لحظة لعرض النتائج
+    const wrap=btn.closest('.fp-poll');
+    const np=d.poll;
+    wrap.querySelectorAll('.fp-poll-opt').forEach(function(b,i){
+      b.classList.toggle('voted',np.my_vote===i);
+      const c=np.choices[i];
+      b.querySelector('.fp-poll-num').textContent=c.count;
+      b.querySelector('.fp-poll-bar').style.width=(np.total?Math.round(c.count/np.total*100):0)+'%';
+    });
+    wrap.querySelector('.fp-poll-meta').textContent=np.total+' صوت'+(np.ended?' · انتهى':'');
+    wrap.querySelectorAll('.fp-poll-opt').forEach(b=>b.disabled=true);
+  }
+}
+function imagesHtml(urls){
+  if(!urls||!urls.length)return'';
+  if(urls.length===1)return`<img class="fp-img" src="${esc(urls[0])}" alt="" loading="lazy">`;
+  return `<div class="fp-slider">
+    ${urls.map((u,i)=>`<img class="fp-slide${i?' hide':''}" src="${esc(u)}" alt="" loading="lazy">`).join('')}
+    <button type="button" class="fp-slide-btn prev" onclick="slideImg(this,-1)">›</button>
+    <button type="button" class="fp-slide-btn next" onclick="slideImg(this,1)">‹</button>
+    <span class="fp-slide-count">1/${urls.length}</span>
+  </div>`;
+}
+function slideImg(btn,d){
+  const sl=btn.closest('.fp-slider');
+  const slides=sl.querySelectorAll('.fp-slide');
+  let idx=0;
+  slides.forEach(function(s,i){if(!s.classList.contains('hide'))idx=i;});
+  idx=(idx+d+slides.length)%slides.length;
+  slides.forEach(function(s,i){s.classList.toggle('hide',i!==idx);});
+  sl.querySelector('.fp-slide-count').textContent=(idx+1)+'/'+slides.length;
+}
+
+function postCard(p){
+  const commentsHtml=(p.comments||[]).map(c=>`
+    <div class="fp-comment${c.parent_id?' reply':''}">
+      <span class="c-av">${c.user? (c.user.avatar_url?`<img src="${esc(c.user.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc((c.user.display_name||'?')[0])) : esc((c.author_name||'?')[0])}</span>
+      <div style="flex:1"><b>${esc(c.user?c.user.display_name:c.author_name)}</b>
+        ${c.reply_to?`<span style="font-size:11px;color:var(--text-muted,#999)"> رد على @${esc(c.reply_to)}</span>`:''}
+        ${linkify(c.content)}
+        <button class="c-reply" onclick="setReply(${p.id},${c.id},'${esc(c.user?c.user.username:c.author_username)}')">↩ رد</button>
+        ${c.can_delete?`<button class="c-del" onclick="deleteComment(${c.id},${p.id},this)">حذف</button>`:''}
+      </div>
+    </div>`).join('');
+  return `<div class="feed-post" data-post="${p.id}">
+    <div class="fp-head">
+      ${avatarHtml({avatar_url:p.author_avatar,display_name:p.author_name,profile_url:p.profile_url,is_online:false},42)}
+      <div class="fp-id"><a href="${esc(p.profile_url)}">${esc(p.author_name)}</a><div class="fp-time">${esc(p.author_username)} · ${timeAgo(p.created_at)}${p.is_edited?' · معدّل':''}</div></div>
+    </div>
+    ${p.repost?`<div style="margin:0 14px 10px;border:1px solid var(--border,#e5e5e5);border-radius:12px;overflow:hidden;background:var(--bg-alt,#fafafa)">
+      ${p.repost_comment?`<div style="padding:8px 12px;font-size:13px;border-bottom:1px solid var(--border,#eee)">💬 ${esc(p.repost_comment)}</div>`:''}
+      <div style="padding:10px 12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted,#888);margin-bottom:6px"><a href="${esc(p.repost.profile_url)}" style="color:#FF7A00;font-weight:700;text-decoration:none">@${esc(p.repost.author_username)}</a></div>
+        ${p.repost.content?`<div style="font-size:14px;white-space:pre-wrap;word-break:break-word">${linkify(p.repost.content)}</div>`:''}
+        ${p.repost.image_url?`<img src="${esc(p.repost.image_url)}" style="width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-top:8px" alt="">`:''}
+      </div></div>`
+    :`${p.content?`<div class="fp-body">${linkify(p.content)}</div>`:''}
+    ${p.scheduled?`<div style="margin:0 14px 8px;background:#eff6ff;color:#3b82f6;font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px">📅 مجدول للنشر — ${new Date(p.scheduled_at).toLocaleString('ar-IQ')}</div>`:''}
+    ${p.mood?`<div style="margin:0 14px 8px"><span style="background:var(--bg-alt,#f0f0f0);border:1px solid var(--border,#e5e5e5);border-radius:20px;padding:4px 12px;font-size:12.5px">${esc(p.mood)}</span></div>`:''}
+    ${imagesHtml(p.images||(p.image_url?[p.image_url]:[]))}
+    ${pollHtml(p.poll)}
+    `}
+    <div class="fp-actions">
+      <button class="fp-act ${p.liked?'liked':''}" onclick="toggleLike(${p.id},this)">❤️ <span class="lc" onclick="event.stopPropagation();showLikers(${p.id})">${p.likes_count==null?'':p.likes_count}</span></button>
+      <button class="fp-act" onclick="toggleComments(${p.id},this)">💬 <span class="cc">${p.comments_count}</span></button>
+      <button class="fp-act" onclick="repostPost(${p.id},this)" ${p.reposts_enabled===false?'disabled style="opacity:.4;cursor:not-allowed" title="إعادة النشر مغلقة"':''}>🔁 <span class="rc" ${p.is_mine?`onclick="event.stopPropagation();showReposts(${p.id})" style="cursor:pointer" title="من أعاد النشر"`:''}>${p.reposts_count||0}</span></button>
+      <button class="fp-act ${p.saved?'saved-act':''}" onclick="toggleSave(${p.id},this)" title="حفظ">🔖</button>
+      <button class="fp-act ${p.favorited?'fav-act':''}" onclick="toggleFav(${p.id},this)" title="مفضلة">⭐</button>
+      ${p.is_mine?`<button class="fp-act" onclick="pinPost(${p.id},this)" title="تثبيت">📌${p.is_pinned?'✓':''}</button>`:''}
+      ${p.is_mine&&p.content&&!p.image_url&&!(p.images&&p.images.length)&&!p.poll?`<button class="fp-act" onclick="editPost(${p.id},this)" title="تعديل">✏️</button>`:''}
+      <button class="fp-act" onclick="remindPost(${p.id},this)" title="تذكير لاحقاً">⏰</button>
+      ${p.content?`<button class="fp-act" onclick="copyPostText(${p.id},this)" title="نسخ النص">📋</button>`:''}
+      <button class="fp-act" onclick="sharePost(${p.id})">↗️ مشاركة</button>
+      <button class="fp-act" onclick="sendPostDm(${p.id})" title="إرسال لصديق">✉️</button>
+      <button class="fp-act" onclick="shareToStory(${p.id})" title="مشاركة كقصة">📖</button>
+      ${p.is_mine?`<button class="fp-act" style="cursor:pointer;background:none;border:none;font-family:inherit" onclick="showViewers(${p.id})" title="من شاهد المنشور">👁 ${p.views_count||0}</button>`:''}
+      ${!p.is_mine?`<button class="fp-act" onclick="openReport('post',${p.id})" title="إبلاغ">🚩</button><button class="fp-act" onclick="hidePost(${p.id},this)" title="ليس يهمني">🚫</button>`:''}
+      ${p.can_delete?`<button class="fp-act fp-del" onclick="deletePost(${p.id},this)">🗑</button>`:''}
+    </div>
+    <div class="fp-comments" id="comments-${p.id}">
+      ${commentsHtml}
+      <div class="fp-reply-banner" id="replyBanner-${p.id}" style="display:none;font-size:12px;color:#FF7A00;margin:6px 0"></div>
+      <div style="display:flex;justify-content:flex-end;margin:4px 0"><select class="fp-sort" data-pid="${p.id}" style="font-size:11px;border:1px solid var(--border,#ddd);border-radius:8px;padding:2px 6px;background:var(--card-bg,#fff);color:var(--text-muted,#888)">
+        <option value="newest">⇅ الأحدث</option><option value="oldest">⇅ الأقدم</option><option value="top">🏆 الأكثر إعجاباً</option>
+      </select></div>
+      ${p.comments_enabled===false
+        ?'<div style="font-size:12px;color:var(--text-muted,#999);padding:8px 4px">🔒 التعليقات مغلقة على هذا المنشور</div>'
+        :`<div class="fp-comment-form">
+        <input type="text" placeholder="أضف تعليقاً..." maxlength="1000" onkeydown="if(event.key==='Enter')addComment(${p.id},this)">
+        <button onclick="addComment(${p.id},this.previousElementSibling)">إرسال</button>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function renderPosts(){
+  const box=document.getElementById('feedPosts');
+  if(!FEED_POSTS.length){
+    box.innerHTML=`<div class="feed-empty">لا توجد منشورات بعد.<br>تابع المزيد من المستخدمين أو <a href="/feed/">انشر أول منشور</a> من ملفك.</div>`;
+    return;
+  }
+  box.innerHTML=FEED_POSTS.map(postCard).join('');
+}
+
+function toggleComments(id,btn){
+  const box=document.getElementById('comments-'+id);
+  box.classList.toggle('open');
+}
+
+async function api(url,opts={}){
+  opts.headers=Object.assign({'X-CSRFToken':CSRF,'Content-Type':'application/json'},opts.headers||{});
+  const r=await fetch(url,opts);
+  return r.json();
+}
+
+async function toggleLike(id,btn){
+  const res=await api('/api/user-posts/'+id+'/like/',{method:'POST',body:'{}'});
+  if(res.success){
+    btn.classList.toggle('liked',res.liked);
+    btn.querySelector('.lc').textContent=res.likes_count==null?'':res.likes_count;
+  }
+}
+
+const REPLY_TO={};
+function setReply(postId,cid,username){
+  REPLY_TO[postId]=cid;
+  const b=document.getElementById('replyBanner-'+postId);
+  b.style.display='block';
+  b.innerHTML='↩ رد على @'+esc(username)+' <a href="#" onclick="cancelReply('+postId+');return false" style="color:#dc2626">✕</a>';
+  const inp=document.querySelector('#comments-'+postId+' .fp-comment-form input');
+  if(inp)inp.focus();
+}
+function cancelReply(postId){REPLY_TO[postId]=null;document.getElementById('replyBanner-'+postId).style.display='none';}
+function commentHtml(c,postId){
+  const u=c.user||{avatar_url:c.author_avatar,display_name:c.author_name,username:c.author_username};
+  return `<div class="fp-comment${c.parent_id?' reply':''}">
+    <span class="c-av">${u.avatar_url?`<img src="${esc(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc((u.display_name||'?')[0])}</span>
+    <div style="flex:1"><b>${esc(u.display_name)}</b>
+      ${c.reply_to?`<span style="font-size:11px;color:var(--text-muted,#999)"> رد على @${esc(c.reply_to)}</span>`:''}
+      ${c.is_pinned?'<span style="font-size:10px;color:#B45309;font-weight:700">📌 مثبت</span>':''}
+      ${c.edited?'<span style="font-size:10px;color:var(--text-muted,#bbb)">(معدّل)</span>':''}
+      ${linkify(c.content)}
+      <button class="c-like" onclick="likeComment(${c.id},this)" style="background:none;border:none;cursor:pointer;font-size:11px;color:${c.liked?'#e11d48':'var(--text-muted,#999)'}">${c.liked?'❤️':'🤍'} ${c.likes_count||0}</button>
+      <button class="c-reply" onclick="setReply(${postId},${c.id},'${esc(u.username||'')}')">↩ رد</button>
+      ${c.can_edit?`<button class="c-edit" onclick="editComment(${c.id},this)" style="background:none;border:none;color:var(--text-muted,#999);cursor:pointer;font-size:11px">✏️</button>`:''}
+      ${c.can_pin?`<button class="c-pin" onclick="pinComment(${c.id},this)" title="تثبيت" style="background:none;border:none;cursor:pointer;font-size:11px;color:${c.is_pinned?'#B45309':'var(--text-muted,#999)'}">${c.is_pinned?'📌':'📍'}</button>`:''}
+      ${c.can_delete?`<button class="c-del" onclick="deleteComment(${c.id},${postId},this)">حذف</button>`:''}
+    </div></div>`;
+}
+
+async function toggleCommentsLoad(id,force){
+  const box=document.getElementById('comments-'+id);
+  const sortSel=box.querySelector('.fp-sort');
+  const sort=sortSel?sortSel.value:'newest';
+  if(force||!box.dataset.loaded||box.dataset.sort!==sort){
+    const res=await api('/api/user-posts/'+id+'/comments/?sort='+sort);
+    if(res.success){
+      box.querySelectorAll('.fp-comment').forEach(e=>e.remove());
+      const form=box.querySelector('.fp-comment-form');
+      res.comments.forEach(c=>{
+        const d=document.createElement('div');
+        d.innerHTML=commentHtml(c,id);
+        box.insertBefore(d.firstElementChild,form);
+      });
+      box.dataset.loaded='1';box.dataset.sort=sort;
+    }
+  }
+}
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.classList&&e.target.classList.contains('fp-sort')){
+    toggleCommentsLoad(e.target.dataset.pid,true);
+  }
+});
+// wrap toggle to lazy-load comments
+const _origToggle=toggleComments;
+toggleComments=function(id,btn){_origToggle(id,btn);const b=document.getElementById('comments-'+id);if(b.classList.contains('open'))toggleCommentsLoad(id);};
+
+async function addComment(postId,input){
+  const content=input.value.trim();if(!content)return;
+  const body={content:content};
+  if(REPLY_TO[postId])body.parent_id=REPLY_TO[postId];
+  const res=await api('/api/user-posts/'+postId+'/comments/create/',{method:'POST',body:JSON.stringify(body)});
+  if(res.success){
+    input.value='';
+    cancelReply(postId);
+    const box=document.getElementById('comments-'+postId);
+    const form=box.querySelector('.fp-comment-form');
+    const wrap=document.createElement('div');
+    wrap.innerHTML=commentHtml(res.comment,postId);
+    box.insertBefore(wrap.firstElementChild,form);
+    const cnt=document.querySelector(`.feed-post[data-post="${postId}"] .cc`);
+    if(cnt)cnt.textContent=res.comments_count;
+    box.dataset.loaded='1';
+  }
+}
+
+async function showLikers(postId){
+  const res=await api('/api/user-posts/'+postId+'/likers/');
+  if(!res.success)return;
+  let modal=document.getElementById('likersModal');
+  if(!modal){
+    modal=document.createElement('div');
+    modal.id='likersModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML='<div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(380px,94vw);max-height:70vh;overflow-y:auto"><h3 style="margin:0 0 14px;font-size:16px;color:var(--text,#222)">❤️ المعجبون</h3><div id="likersList"></div><button onclick="this.closest(\'#likersModal\').remove()" style="margin-top:14px;width:100%;padding:9px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button></div>';
+    modal.onclick=function(e){if(e.target===modal)modal.remove();};
+    document.body.appendChild(modal);
+  }
+  document.getElementById('likersList').innerHTML=(res.likers||[]).map(function(u){
+    return '<a href="'+u.profile_url+'" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;text-decoration:none;color:inherit"><span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">'+esc((u.display_name||'?')[0])+'</span><span style="font-weight:700;font-size:14px">'+esc(u.display_name||u.username)+'</span></a>';
+  }).join('')||'<div style="text-align:center;color:var(--text-muted,#999);padding:20px">لا إعجابات بعد</div>';
+  modal.style.display='flex';
+}
+
+async function showViewers(postId){
+  const res=await api('/api/user-posts/'+postId+'/viewers/');
+  if(!res.success)return;
+  let modal=document.getElementById('viewersModal');
+  if(!modal){
+    modal=document.createElement('div');
+    modal.id='viewersModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML='<div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(380px,94vw);max-height:70vh;overflow-y:auto"><h3 style="margin:0 0 14px;font-size:16px;color:var(--text,#222)">👁 المشاهدون <span id="viewersCount" style="font-size:12px;color:var(--text-muted,#999)"></span></h3><div id="viewersList"></div><button onclick="this.closest(\'#viewersModal\').remove()" style="margin-top:14px;width:100%;padding:9px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button></div>';
+    modal.onclick=function(e){if(e.target===modal)modal.remove();};
+    document.body.appendChild(modal);
+  }
+  document.getElementById('viewersCount').textContent='('+res.views_count+')';
+  document.getElementById('viewersList').innerHTML=(res.viewers||[]).map(function(u){
+    return '<a href="'+u.profile_url+'" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;text-decoration:none;color:inherit"><span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">'+esc((u.display_name||'?')[0])+'</span><span style="font-weight:700;font-size:14px">'+esc(u.display_name||u.username)+'</span></a>';
+  }).join('')||'<div style="text-align:center;color:var(--text-muted,#999);padding:20px">لا مشاهدات بعد</div>';
+  modal.style.display='flex';
+}
+
+async function showReposts(postId){
+  const res=await api('/api/user-posts/'+postId+'/reposts/');
+  if(!res.success)return;
+  let modal=document.getElementById('repostsModal');
+  if(!modal){
+    modal=document.createElement('div');
+    modal.id='repostsModal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML='<div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(380px,94vw);max-height:70vh;overflow-y:auto"><h3 style="margin:0 0 14px;font-size:16px;color:var(--text,#222)">🔁 من أعاد النشر <span id="repostsCount" style="font-size:12px;color:var(--text-muted,#999)"></span></h3><div id="repostsList"></div><button onclick="this.closest(\'#repostsModal\').remove()" style="margin-top:14px;width:100%;padding:9px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button></div>';
+    modal.onclick=function(e){if(e.target===modal)modal.remove();};
+    document.body.appendChild(modal);
+  }
+  document.getElementById('repostsCount').textContent='('+res.count+')';
+  document.getElementById('repostsList').innerHTML=(res.reposts||[]).map(function(r){
+    var u=r.user||{};
+    return '<a href="'+esc(u.profile_url||'#')+'" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;text-decoration:none;color:inherit"><span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">'+esc((u.display_name||'?')[0])+'</span><span style="flex:1"><span style="font-weight:700;font-size:14px;display:block">'+esc(u.display_name||u.username)+'</span>'+(r.comment?'<span style="font-size:12px;color:var(--text-muted,#888)">'+esc(r.comment)+'</span>':'')+'</span><span style="font-size:11px;color:var(--text-muted,#999)">'+timeAgo(r.created_at)+'</span></a>';
+  }).join('')||'<div style="text-align:center;color:var(--text-muted,#999);padding:20px">لا إعادات نشر بعد</div>';
+  modal.style.display='flex';
+}
+
+async function shareToStory(postId){
+  const res=await api('/api/user-posts/'+postId+'/share-to-story/',{method:'POST',body:'{}'});
+  if(res.success){alert('تمت المشاركة كقصة — تظهر في ملفك الشخصي');location.href='/profile/{{ user.username }}/';}
+  else{alert(res.error||'تعذّرت المشاركة');}
+}
+
+async function deleteComment(cid,postId,btn){
+  if(!confirm('حذف التعليق؟'))return;
+  const res=await api('/api/post-comments/'+cid+'/delete/',{method:'POST',body:'{}'});
+  if(res.success){btn.closest('.fp-comment').remove();
+    const cnt=document.querySelector(`.feed-post[data-post="${postId}"] .cc`);
+    if(cnt)cnt.textContent=res.comments_count;}
+}
+
+async function likeComment(cid,btn){
+  const res=await api('/api/post-comments/'+cid+'/like/',{method:'POST',body:'{}'});
+  if(res.success){
+    btn.style.color=res.liked?'#e11d48':'var(--text-muted,#999)';
+    btn.textContent=(res.liked?'❤️':'🤍')+' '+(res.likes_count||0);
+  }
+}
+
+async function pinComment(cid,btn){
+  const res=await api('/api/post-comments/'+cid+'/pin/',{method:'POST',body:'{}'});
+  if(res.success){location.reload();}
+  else if(res.error){alert(res.error);}
+}
+
+async function editComment(cid,btn){
+  const c=btn.closest('.fp-comment');
+  const contentEl=c.querySelector('div[style] > span, div');
+  const old=c.dataset.content||'';
+  const content=prompt('تعديل التعليق:',old);
+  if(content===null||!content.trim())return;
+  const fd=new URLSearchParams();fd.append('content',content.trim());
+  const res=await api('/api/post-comments/'+cid+'/edit/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(res.success){location.reload();}
+  else if(res.error){alert(res.error);}
+}
+
+async function deletePost(id,btn){
+  if(!confirm('حذف المنشور؟'))return;
+  const res=await api('/api/user-posts/'+id+'/delete/',{method:'POST',body:'{}'});
+  if(res.success){btn.closest('.feed-post').remove();}
+}
+
+async function toggleSave(id,btn){
+  const res=await api('/api/user-posts/'+id+'/save/',{method:'POST',body:'{}'});
+  if(res.success){btn.classList.toggle('saved-act',res.saved);}
+}
+
+async function toggleFav(id,btn){
+  const fd=new FormData();fd.append('type','post');fd.append('target_id',id);
+  const res=await api('/api/favorites/toggle/',{method:'POST',body:fd});
+  if(res.success){btn.classList.toggle('fav-act',res.favorited);}
+}
+
+// Feed filters + search + sort
+let FEED_FILTER='all',FEED_QUERY='',FEED_SORT='score',FEED_TIMER=null;
+async function applyFeedFilters(){
+  const params=new URLSearchParams();
+  if(FEED_FILTER!=='all')params.set('filter',FEED_FILTER);
+  if(FEED_QUERY)params.set('q',FEED_QUERY);
+  if(FEED_SORT!=='score')params.set('sort',FEED_SORT);
+  const res=await api('/api/feed/?'+params.toString());
+  if(res.success){
+    FEED_POSTS.length=0;
+    FEED_POSTS.push(...res.posts);
+    renderPosts();
+  }
+}
+function toggleFeedSort(){
+  FEED_SORT=FEED_SORT==='score'?'latest':'score';
+  const b=document.getElementById('feedSortBtn');
+  if(b){b.textContent=FEED_SORT==='score'?'🔥 الأفضل':'⏰ الأحدث';b.classList.toggle('active',FEED_SORT==='latest');}
+  applyFeedFilters();
+}
+function setFeedFilter(f,btn){
+  FEED_FILTER=f;
+  document.querySelectorAll('.feed-filter').forEach(b=>b.classList.toggle('active',b===btn));
+  applyFeedFilters();
+}
+document.getElementById('feedSearch').addEventListener('input',function(){
+  clearTimeout(FEED_TIMER);
+  FEED_TIMER=setTimeout(function(){FEED_QUERY=document.getElementById('feedSearch').value.trim();applyFeedFilters();},400);
+});
+
+async function hidePost(id,btn){
+  const res=await api('/api/user-posts/'+id+'/hide/',{method:'POST',body:'{}'});
+  if(res.success){
+    const card=document.querySelector('.feed-post[data-post="'+id+'"]');
+    if(card)card.remove();
+  }
+}
+
+// المنشورات المجدولة
+async function loadScheduledPosts(){
+  const strip=document.getElementById('schedPostsStrip');
+  try{
+    const res=await api('/api/me/scheduled-posts/');
+    if(!res.success||!res.posts||!res.posts.length){strip.style.display='none';return;}
+    strip.style.display='block';
+    strip.innerHTML='<div style="font-size:12px;font-weight:700;color:#3b82f6;margin-bottom:8px">📅 منشوراتك المجدولة</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +res.posts.map(function(p){
+        return '<div style="display:flex;align-items:center;gap:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px">'
+          +'<span style="flex:1;font-size:13px;color:var(--text,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.content||'(منشور بصور)')+'</span>'
+          +'<span style="font-size:12px;color:#3b82f6;font-weight:700;white-space:nowrap">⏰ '+new Date(p.scheduled_at).toLocaleString('ar-IQ')+'</span>'
+          +'<button class="sched-resched" data-pid="'+p.id+'" style="background:none;border:1px solid #93c5fd;color:#3b82f6;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer" title="تعديل الموعد">⏰</button>'
+          +'<button class="sched-pub" data-pid="'+p.id+'" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">نشر الآن</button>'
+          +'<button class="sched-del" data-pid="'+p.id+'" style="background:none;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer">✕</button>'
+          +'</div>';
+      }).join('')+'</div>';
+    strip.querySelectorAll('.sched-resched').forEach(function(b){
+      b.onclick=function(){
+        var mins=prompt('كم دقيقة من الآن الموعد الجديد؟ (5 - 10080)','60');
+        if(!mins)return;
+        var fd=new URLSearchParams();fd.append('minutes',mins.trim());
+        api('/api/user-posts/'+b.dataset.pid+'/reschedule/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+          .then(function(res){if(res.success)loadScheduledPosts();else alert(res.error||'فشل');});
+      };
+    });
+    strip.querySelectorAll('.sched-pub').forEach(function(b){
+      b.onclick=function(){
+        api('/api/user-posts/'+b.dataset.pid+'/unschedule/',{method:'POST',body:'{}'}).then(function(){loadScheduledPosts();location.reload();});
+      };
+    });
+    strip.querySelectorAll('.sched-del').forEach(function(b){
+      b.onclick=function(){
+        if(!confirm('حذف هذا المنشور المجدول؟'))return;
+        api('/api/user-posts/'+b.dataset.pid+'/delete/',{method:'POST',body:'{}'}).then(function(){loadScheduledPosts();});
+      };
+    });
+  }catch(e){}
+}
+loadScheduledPosts();
+
+// ===== بحث شامل بالمنشورات =====
+function openGlobalSearch(){
+  document.getElementById('globalSearchModal').style.display='flex';
+  setTimeout(function(){document.getElementById('globalSearchInput').focus();},50);
+}
+function closeGlobalSearch(){document.getElementById('globalSearchModal').style.display='none';}
+let _gsTimer=null;
+document.getElementById('globalSearchInput').addEventListener('input',function(){
+  clearTimeout(_gsTimer);
+  const q=this.value.trim();
+  const box=document.getElementById('globalSearchResults');
+  if(q.length<2){box.innerHTML='';return;}
+  _gsTimer=setTimeout(async function(){
+    box.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:16px">جارٍ البحث...</div>';
+    const res=await api('/api/posts/search/?q='+encodeURIComponent(q));
+    if(!res.success){box.innerHTML='<div style="text-align:center;padding:16px;color:#dc2626">'+esc(res.error||'خطأ')+'</div>';return;}
+    if(!res.posts.length){box.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:16px">لا نتائج لـ "'+esc(q)+'"</div>';return;}
+    box.innerHTML=res.posts.map(function(p){
+      return '<a href="'+esc(p.url)+'" style="display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--border,#eee);text-decoration:none;color:inherit">'
+        +'<div style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">'+(p.author&&p.author.avatar_url?'<img src="'+esc(p.author.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc(((p.author&&p.author.display_name)||'?')[0]))+'</div>'
+        +'<div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text-muted,#888)">'+esc(p.author?p.author.display_name:'')+' · '+timeAgo(p.created_at)+'</div>'
+        +'<div style="font-size:13px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:line-clamp:2">'+esc(p.content||'(منشور بصور)')+'</div>'
+        +(p.image_url?'<div style="font-size:11px;color:#FF7A00">🖼️ صورة</div>':'')
+        +'</div></a>';
+    }).join('');
+  },400);
+});
+
+async function repostPost(id,btn){
+  const comment=prompt('تعليق على إعادة النشر (اختياري):','')||'';
+  const res=await api('/api/user-posts/'+id+'/repost/',{method:'POST',body:JSON.stringify({comment})});
+  if(res.success){location.reload();}
+  else if(res.error){alert(res.error);}
+}
+
+async function pinPost(id,btn){
+  const res=await api('/api/user-posts/'+id+'/pin/',{method:'POST',body:'{}'});
+  if(res.success){location.reload();}
+}
+
+async function editPost(id,btn){
+  const postEl=btn.closest('.feed-post');
+  const bodyEl=postEl.querySelector('.fp-body');
+  const cur=bodyEl?bodyEl.textContent.trim():'';
+  const nv=prompt('تعديل المنشور:',cur);
+  if(nv===null||!nv.trim()||nv.trim()===cur)return;
+  const fd=new URLSearchParams();fd.append('content',nv.trim());
+  const res=await api('/api/user-posts/'+id+'/edit/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(res.success){location.reload();}
+  else if(res.error){alert(res.error);}
+}
+
+function sharePost(id){
+  const url=location.origin+'/post/'+id+'/';
+  const text='منشور من دلال';
+  if(navigator.share){navigator.share({title:'دلال',text,url}).catch(()=>{});}
+  else{navigator.clipboard.writeText(url).then(()=>alert('تم نسخ رابط المنشور'));}
+}
+
+// إرسال المنشور كرسالة خاصة
+var _dmPostId=null;
+function sendPostDm(id){
+  _dmPostId=id;
+  var modal=document.getElementById('dmPickModal');
+  var list=document.getElementById('dmPickList');
+  list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">جارٍ التحميل...</div>';
+  modal.style.display='flex';
+  fetch('/api/chat/inbox/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var convos=(d.conversations||[]);
+    if(!convos.length){list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">لا محادثات — راسل أحداً أولاً</div>';return;}
+    list.innerHTML=convos.map(function(c){
+      var u=c.partner;
+      return '<button type="button" data-uid="'+u.id+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;padding:9px 8px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px;color:var(--text,#333)">'
+        +(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+esc((u.display_name||'?')[0])+'</span>')
+        +'<span style="flex:1"><b>'+esc(u.display_name)+'</b><br><small style="color:var(--text-muted,#888)">@'+esc(u.username)+'</small></span></button>';
+    }).join('');
+    list.querySelectorAll('button[data-uid]').forEach(function(b){
+      b.onclick=function(){
+        var fd=new URLSearchParams();
+        fd.append('card_type','post');fd.append('card_data',JSON.stringify({id:_dmPostId}));
+        fetch('/api/chat/'+b.dataset.uid+'/send/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+          .then(function(r){return r.json();}).then(function(res){
+            modal.style.display='none';
+            if(res.success){alert('تم الإرسال ✓');window.location.href='/chat/'+b.dataset.uid+'/';}
+            else if(res.error){alert(res.error);}
+          });
+      };
+    });
+  }).catch(function(){list.innerHTML='<div style="text-align:center;padding:20px">تعذّر التحميل</div>';});
+}
+function closeDmPick(){document.getElementById('dmPickModal').style.display='none';}
+
+// ===== الإبلاغ =====
+var _reportCtx=null;
+function openReport(type,id){
+  _reportCtx={type:type,id:id};
+  document.getElementById('reportModal').style.display='flex';
+}
+function closeReport(){document.getElementById('reportModal').style.display='none';_reportCtx=null;}
+async function submitReport(){
+  if(!_reportCtx)return;
+  const reason=document.getElementById('reportReason').value;
+  const details=document.getElementById('reportDetails').value.trim();
+  const fd=new URLSearchParams();
+  fd.append('target_type',_reportCtx.type);fd.append('target_id',_reportCtx.id);
+  fd.append('reason',reason);fd.append('details',details);
+  const res=await api('/api/report/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  closeReport();
+  alert(res.success?(res.already?'تم إرسال بلاغك مسبقاً':'تم إرسال البلاغ — شكراً لك':'فشل الإرسال');
+}
+
+function openFeedPostModal(){document.getElementById('feedPostModal').style.display='flex';}
+function closeFeedPostModal(){document.getElementById('feedPostModal').style.display='none';document.getElementById('feedPostFile').value='';document.getElementById('feedPostPreview').style.display='none';document.getElementById('feedPostPreviewStrip').innerHTML='';document.getElementById('feedPostFileName').textContent='';}
+
+document.getElementById('feedPollToggle').addEventListener('change',function(){
+  document.getElementById('feedPollBox').style.display=this.checked?'block':'none';
+});
+document.getElementById('feedPollAdd').addEventListener('click',function(){
+  const box=document.getElementById('feedPollOpts');
+  if(box.querySelectorAll('.fp-poll-in').length>=6)return;
+  const i=document.createElement('input');
+  i.type='text';i.className='fp-poll-in';i.maxLength=120;
+  i.placeholder='الخيار '+(box.querySelectorAll('.fp-poll-in').length+1);
+  i.style.cssText='width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:6px';
+  box.appendChild(i);
+});
+
+document.getElementById('feedPostFile').addEventListener('change',function(){
+  const files=Array.from(this.files).slice(0,6);
+  document.getElementById('feedPostPreviewStrip').innerHTML='';
+  document.getElementById('feedPostPreview').style.display='none';
+  document.getElementById('feedPostFileName').textContent=files.length?files.length+' صور مختارة':'';
+  files.forEach(function(f){
+    const r=new FileReader();
+    r.onload=function(ev){
+      const w=document.createElement('div');
+      w.style.cssText='width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--border,#ddd)';
+      w.innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover">';
+      document.getElementById('feedPostPreviewStrip').appendChild(w);
+    };
+    r.readAsDataURL(f);
+  });
+});
+
+async function submitFeedPost(){
+  const content=document.getElementById('feedPostContent').value.trim();
+  const files=Array.from(document.getElementById('feedPostFile').files).slice(0,6);
+  if(!content&&!files.length){alert('أضف نصاً أو صورة');return;}
+  const fd=new FormData();fd.append('content',content);
+  if(files.length){fd.append('image',files[0]);files.slice(1).forEach(function(f){fd.append('images',f);});}
+  const sched=document.getElementById('feedPostSchedule').value;
+  if(sched)fd.append('scheduled_at',sched);
+  const mood=document.getElementById('feedPostMood').value;
+  if(mood)fd.append('mood',mood);
+  const pt=document.getElementById('feedPollToggle');
+  if(pt&&pt.checked){
+    const q=document.getElementById('feedPollQ').value.trim();
+    const opts=Array.from(document.querySelectorAll('.fp-poll-in')).map(i=>i.value.trim()).filter(Boolean);
+    if(q&&opts.length>=2){fd.append('poll_question',q);fd.append('poll_options',JSON.stringify(opts.slice(0,6)));}
+  }
+  const btn=document.getElementById('feedPostSubmit');btn.disabled=true;btn.textContent='...';
+  try{
+    const r=await fetch('/api/me/posts/',{method:'POST',headers:{'X-CSRFToken':CSRF},body:fd});
+    const res=await r.json();
+    if(res.success){location.reload();}
+    else{alert(res.error||'فشل النشر');}
+  }catch(e){alert('خطأ في الاتصال');}
+  btn.disabled=false;btn.textContent='نشر';
+}
+
+// Drafts
+async function saveFeedDraft(){
+  const content=document.getElementById('feedPostContent').value.trim();
+  if(!content){alert('اكتب نصاً أولاً لحفظه كمسودة');return;}
+  const fd=new URLSearchParams();fd.append('content',content);
+  const sched=document.getElementById('feedPostSchedule').value;
+  if(sched)fd.append('scheduled_at',sched);
+  const res=await api('/api/me/drafts/save/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(res.success){alert('تم حفظ المسودة');}
+  else if(res.error){alert(res.error);}
+}
+async function openDraftsModal(){
+  document.getElementById('draftsModal').style.display='flex';
+  const list=document.getElementById('draftsList');
+  list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">جارٍ التحميل...</div>';
+  const res=await api('/api/me/drafts/');
+  if(!res.success){list.innerHTML='<div style="text-align:center;padding:20px">تعذّر التحميل</div>';return;}
+  if(!res.drafts.length){list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">لا توجد مسودات بعد</div>';return;}
+  window._DRAFTS={};
+  list.innerHTML=res.drafts.map(d=>{
+    window._DRAFTS[d.id]=d.content;
+    return `
+    <div style="border:1px solid var(--border,#eee);border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="font-size:13px;color:var(--text,#333);white-space:pre-wrap;max-height:90px;overflow:hidden">${esc(d.content)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+        <button onclick="useDraft(${d.id})" style="background:#FF7A00;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">استخدام</button>
+        <button onclick="deleteDraft(${d.id},this)" style="background:none;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function useDraft(id){
+  const content=window._DRAFTS?window._DRAFTS[id]:'';
+  if(!content)return;
+  document.getElementById('feedPostContent').value=content;
+  document.getElementById('draftsModal').style.display='none';
+  document.getElementById('feedPostModal').style.display='flex';
+  await api('/api/me/drafts/'+id+'/delete/',{method:'POST',body:'{}'});
+}
+async function deleteDraft(id,btn){
+  const res=await api('/api/me/drafts/'+id+'/delete/',{method:'POST',body:'{}'});
+  if(res.success){btn.closest('div[style]').remove();}
+}
+
+// ===== اقتراحات الهاشتاقات =====
+let _TAG_CACHE=null;
+async function loadTagCache(){
+  if(_TAG_CACHE)return _TAG_CACHE;
+  try{
+    const res=await api('/api/explore/');
+    if(res.success&&res.tags&&res.tags.length){_TAG_CACHE=res.tags.map(t=>t.tag||t);}
+  }catch(e){}
+  if(!_TAG_CACHE)_TAG_CACHE=[];
+  return _TAG_CACHE;
+}
+const _ta=document.getElementById('feedPostContent');
+const _tagBox=document.getElementById('tagSuggest');
+let _tagTimer=null;
+function hideTagSuggest(){_tagBox.style.display='none';_tagBox.innerHTML='';}
+_ta.addEventListener('input',function(){
+  clearTimeout(_tagTimer);
+  const v=_ta.value,selStart=_ta.selectionStart;
+  const before=v.slice(0,selStart);
+  const m=before.match(/#([^\s#]*)$/);
+  if(!m){hideTagSuggest();return;}
+  const prefix=m[1].toLowerCase();
+  _tagTimer=setTimeout(async function(){
+    const tags=await loadTagCache();
+    const hits=tags.filter(t=>t.toLowerCase().startsWith(prefix)).slice(0,8);
+    if(!hits.length){hideTagSuggest();return;}
+    _tagBox.innerHTML=hits.map(t=>`<div class="tag-sug" data-tag="${esc(t)}" style="padding:9px 14px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border,#eee)">#${esc(t)}</div>`).join('');
+    _tagBox.style.display='block';
+    _tagBox.querySelectorAll('.tag-sug').forEach(el=>{
+      el.onmouseenter=function(){el.style.background='var(--bg-alt,#f5f5f5)';};
+      el.onmouseleave=function(){el.style.background='';};
+      el.onclick=function(){insertTag(el.dataset.tag);};
+    });
+  },200);
+});
+function insertTag(tag){
+  const v=_ta.value,selStart=_ta.selectionStart;
+  const before=v.slice(0,selStart).replace(/#[^\s#]*$/,'#'+tag+' ');
+  _ta.value=before+v.slice(selStart);
+  _ta.focus();
+  hideTagSuggest();
+}
+document.addEventListener('click',function(e){
+  if(!_tagBox.contains(e.target)&&e.target!==_ta)hideTagSuggest();
+});
+_ta.addEventListener('keydown',function(e){
+  if(e.key==='Escape')hideTagSuggest();
+});
+
+// ===== إشارات @ بالمنشئ =====
+const _menBox=document.getElementById('mentionSuggest');
+let _menTimer=null,_menItems=[];
+function hideMentionSuggest(){_menBox.style.display='none';_menBox.innerHTML='';_menItems=[];}
+function showMentionSuggest(items){
+  _menItems=items||[];
+  if(!_menItems.length){hideMentionSuggest();return;}
+  _menBox.innerHTML=_menItems.map(function(u,i){
+    return '<div class="men-sug" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--border,#eee)">'
+      +'<span style="width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc(((u.display_name)||'?')[0]))+'</span>'
+      +'<span style="flex:1"><b style="font-size:13px;color:var(--text,#333)">'+esc(u.display_name||u.username)+'</b><br><small style="color:var(--text-muted,#888)">@'+esc(u.username)+'</small></span></div>';
+  }).join('');
+  _menBox.style.display='block';
+  _menBox.querySelectorAll('.men-sug').forEach(function(el){
+    el.onmouseenter=function(){el.style.background='var(--bg-alt,#f5f5f5)';};
+    el.onmouseleave=function(){el.style.background='';};
+    el.onclick=function(){insertMention(_menItems[+el.dataset.i]);};
+  });
+}
+function insertMention(u){
+  const v=_ta.value,selStart=_ta.selectionStart;
+  const before=v.slice(0,selStart).replace(/@[^\s@]*$/,'@'+u.username+' ');
+  _ta.value=before+v.slice(selStart);
+  _ta.focus();
+  hideMentionSuggest();
+}
+_ta.addEventListener('input',function(){
+  clearTimeout(_menTimer);
+  const v=_ta.value,selStart=_ta.selectionStart;
+  const before=v.slice(0,selStart);
+  const m=before.match(/@([^\s@]{0,30})$/);
+  if(!m){hideMentionSuggest();return;}
+  const prefix=m[1].toLowerCase();
+  if(prefix.length<1){hideMentionSuggest();return;}
+  _menTimer=setTimeout(async function(){
+    try{
+      const res=await api('/api/users/search/?q='+encodeURIComponent(prefix));
+      if(res.success&&res.users&&res.users.length){
+        showMentionSuggest(res.users.slice(0,6));
+      }else{hideMentionSuggest();}
+    }catch(e){hideMentionSuggest();}
+  },250);
+});
+document.addEventListener('click',function(e){
+  if(_menBox&&!_menBox.contains(e.target)&&e.target!==_ta)hideMentionSuggest();
+});
+_ta.addEventListener('keydown',function(e){
+  if(e.key==='Escape')hideMentionSuggest();
+});
+
+// ===== أعياد ميلاد متابعيك =====
+async function loadBirthdays(){
+  const strip=document.getElementById('birthdayStrip');
+  try{
+    const res=await api('/api/me/upcoming-birthdays/');
+    if(!res.success||!res.birthdays||!res.birthdays.length){strip.style.display='none';return;}
+    strip.style.display='block';
+    strip.innerHTML='<div style="font-size:12px;font-weight:700;color:#ec4899;margin-bottom:8px">🎂 أعياد ميلاد هذا الأسبوع</div>'
+      +'<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">'
+      +res.birthdays.map(function(b){
+        const u=b.user||{};
+        const label=b.is_today?'🎉 اليوم!':(b.days_left===1?'غداً':b.days_left+' يوم');
+        return '<a href="'+esc(u.profile_url||'#')+'" style="display:flex;align-items:center;gap:8px;background:#fdf2f8;border:1px solid #fbcfe8;border-radius:12px;padding:8px 14px;text-decoration:none;white-space:nowrap">'
+          +'<span style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:100%;height:100%;object-fit:cover">':esc(((u.display_name)||'?')[0]))+'</span>'
+          +'<span style="font-size:12.5px;color:var(--text,#333)"><b>'+esc(u.display_name||u.username)+'</b><br><small style="color:#db2777;font-weight:700">'+label+'</small></span></a>';
+      }).join('')+'</div>';
+  }catch(e){}
+}
+loadBirthdays();
+
+// ===== ذكريات: في مثل هذا اليوم =====
+async function loadOnThisDay(){
+  const card=document.getElementById('onThisDayCard');
+  try{
+    const res=await api('/api/me/on-this-day/');
+    if(!res.success||!res.items||!res.items.length){card.style.display='none';return;}
+    card.style.display='block';
+    card.innerHTML='<div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-bottom:8px">🧠 في مثل هذا اليوم — قبل '+res.items[0].year+'...</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +res.items.slice(0,3).map(function(p){
+        return '<a href="'+esc(p.post_url)+'" style="display:flex;gap:10px;align-items:center;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 14px;text-decoration:none;color:inherit">'
+          +(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">':'<span style="width:44px;height:44px;border-radius:10px;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📝</span>')
+          +'<span style="flex:1;min-width:0"><span style="font-size:13px;color:var(--text,#333);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:line-clamp:2;overflow:hidden">'+esc(p.content||'(منشور بصور)')+'</span>'
+          +'<small style="color:var(--text-muted,#888);font-size:11.5px">'+p.year+' · ❤️ '+p.likes_count+'</small></span></a>';
+      }).join('')+'</div>';
+  }catch(e){}
+}
+loadOnThisDay();
+
+// ===== تذكيراتي القادمة =====
+async function loadReminders(){
+  const strip=document.getElementById('remindersStrip');
+  try{
+    const res=await api('/api/me/reminders/');
+    if(!res.success||!res.items||!res.items.length){strip.style.display='none';return;}
+    strip.style.display='block';
+    strip.innerHTML='<div style="font-size:12px;font-weight:700;color:#8b5cf6;margin-bottom:8px">⏰ تذكيراتي القادمة</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +res.items.map(function(r){
+        var u=r.author||{};
+        return '<div style="display:flex;align-items:center;gap:10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 14px">'
+          +(r.image_url?'<img src="'+esc(r.image_url)+'" style="width:36px;height:36px;border-radius:10px;object-fit:cover;flex-shrink:0">':'<span style="width:36px;height:36px;border-radius:10px;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📝</span>')
+          +'<span style="flex:1;min-width:0"><b style="font-size:12.5px;color:var(--text,#333)">'+esc(u.display_name||u.username)+'</b><br><small style="color:var(--text-muted,#888)">'+esc(r.content||'(منشور بصور)')+'</small></span>'
+          +'<span style="font-size:11px;color:#7c3aed;font-weight:700;white-space:nowrap">⏰ '+new Date(r.remind_at).toLocaleString('ar-IQ')+'</span>'
+          +'<button onclick="cancelReminder('+r.id+',this)" style="background:none;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer">✕</button>'
+          +'</div>';
+      }).join('')+'</div>';
+    strip.querySelectorAll('button[onclick^="cancelReminder"]').forEach(function(b){
+      b.onclick=function(){
+        var id=+b.getAttribute('onclick').match(/\d+/)[0];
+        cancelReminder(id,b);
+      };
+    });
+  }catch(e){}
+}
+async function cancelReminder(id,btn){
+  if(!confirm('إلغاء هذا التذكير؟'))return;
+  const res=await api('/api/me/reminders/'+id+'/cancel/',{method:'POST',body:'{}'});
+  if(res.success){btn.closest('div[style]').remove();loadReminders();}
+}
+loadReminders();
+
+// ===== تذكير بمنشور =====
+async function remindPost(id,btn){
+  var mins=prompt('كم دقيقة من الآن تريد التذكير؟ (5 - 10080)','60');
+  if(!mins)return;
+  var fd=new URLSearchParams();fd.append('minutes',mins.trim());
+  const res=await api('/api/user-posts/'+id+'/remind/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(res.success){alert('✓ تم ضبط التذكير لـ '+mins+' دقيقة');}
+  else if(res.error){alert(res.error);}
+}
+
+// ===== نسخ نص المنشور =====
+async function copyPostText(id){
+  var card=document.querySelector('.feed-post[data-post="'+id+'"]');
+  if(!card)return;
+  var text=card.querySelector('.fp-content')?.textContent||'';
+  if(!text){alert('لا يوجد نص لنسخه');return;}
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){alert('✓ تم نسخ النص');});
+  }else{
+    var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✓ تم نسخ النص');}
+}
+
+// ===== قوالب نصوص النشر =====
+async function openTemplatesModal(){
+  document.getElementById('templatesModal').style.display='flex';
+  const list=document.getElementById('templatesList');
+  list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">جارٍ التحميل...</div>';
+  const res=await api('/api/me/post-templates/');
+  if(!res.success){list.innerHTML='<div style="text-align:center;padding:20px">تعذّر التحميل</div>';return;}
+  if(!res.templates.length){list.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:20px">لا توجد قوالب بعد — احفظ أول قالب من الأسفل</div>';return;}
+  window._TEMPLATES={};
+  list.innerHTML=res.templates.map(t=>{
+    window._TEMPLATES[t.id]=t.body;
+    return `
+    <div style="border:1px solid var(--border,#eee);border-radius:12px;padding:12px;margin-bottom:10px">
+      <b style="font-size:13px;color:var(--text,#333)">${esc(t.name)}</b>
+      <div style="font-size:13px;color:var(--text-muted,#888);white-space:pre-wrap;max-height:70px;overflow:hidden;margin-top:4px">${esc(t.body)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+        <button onclick="useTemplate(${t.id})" style="background:#FF7A00;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">استخدام</button>
+        <button onclick="deleteTemplate(${t.id},this)" style="background:none;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function useTemplate(id){
+  const body=window._TEMPLATES?window._TEMPLATES[id]:'';
+  if(!body)return;
+  _ta.value=body;
+  document.getElementById('templatesModal').style.display='none';
+  _ta.focus();
+}
+async function deleteTemplate(id,btn){
+  const res=await api('/api/me/post-templates/'+id+'/delete/',{method:'POST',body:'{}'});
+  if(res.success){btn.closest('div[style]').remove();}
+}
+async function saveTemplate(){
+  const name=document.getElementById('tplName').value.trim();
+  const body=document.getElementById('tplBody').value.trim();
+  if(!name||!body){alert('أدخل اسم القالب ونصه');return;}
+  const fd=new URLSearchParams();fd.append('name',name);fd.append('body',body);
+  const res=await api('/api/me/post-templates/save/',{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(res.success){document.getElementById('tplName').value='';document.getElementById('tplBody').value='';openTemplatesModal();}
+  else if(res.error){alert(res.error);}
+}
+
+// suggested users to follow
+(function(){
+  fetch('/api/users/suggestions/').then(r=>r.json()).then(res=>{
+    if(!res.success||!res.users.length)return;
+    const row=document.getElementById('feedSuggestionsRow');
+    row.innerHTML=res.users.map(u=>`
+      <div style="flex-shrink:0;width:130px;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:14px;padding:14px 10px;text-align:center">
+        <a href="${esc(u.profile_url)}" style="text-decoration:none;color:inherit">
+          <div style="width:52px;height:52px;border-radius:50%;margin:0 auto 8px;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-muted,#888)">
+            ${u.avatar_url?`<img src="${esc(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover">`:esc((u.display_name||'?')[0])}
+          </div>
+          <b style="font-size:12.5px;color:var(--text,#333);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.display_name)}</b>
+          <span style="font-size:11px;color:var(--text-muted,#888)">@${esc(u.username)}</span>
+        </a>
+        <button class="fp-act" style="margin-top:8px;font-size:12px" onclick="followSuggestion(${u.id},this)">+ متابعة</button>
+      </div>`).join('');
+    document.getElementById('feedSuggestions').style.display='block';
+  }).catch(()=>{});
+})();
+async function followSuggestion(uid,btn){
+  const res=await api('/api/users/'+uid+'/follow/',{method:'POST',body:'{}'});
+  if(res.success){btn.textContent=res.is_following?'✓ متابَع':'+ متابعة';btn.disabled=res.is_following;}
+}
+
+// online friends strip
+(function(){
+  fetch('/api/users/online/',{credentials:'same-origin'}).then(r=>r.json()).then(res=>{
+    if(!res.success||!res.users.length)return;
+    document.getElementById('onlineRow').innerHTML=res.users.map(u=>`
+      <a href="${esc(u.profile_url)}" style="flex-shrink:0;text-align:center;text-decoration:none">
+        <div style="width:48px;height:48px;border-radius:50%;margin:0 auto;overflow:hidden;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text-muted,#888);position:relative">
+          ${u.avatar_url?`<img src="${esc(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover">`:esc((u.display_name||'?')[0])}
+          <span style="position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--bg,#fff)"></span>
+        </div>
+        <span style="font-size:11px;color:var(--text,#444);display:block;margin-top:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.display_name||u.username)}</span>
+      </a>`).join('');
+    document.getElementById('onlineStrip').style.display='block';
+  }).catch(()=>{});
+})();
+
+// ===== منشورات قد تعجبك =====
+(function(){
+  fetch('/api/explore/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(res){
+    if(!res.success||!res.trending||!res.trending.length)return;
+    var shown=new Set(FEED_POSTS.map(function(p){return p.id;}));
+    var picks=res.trending.filter(function(p){return !shown.has(p.id);}).slice(0,6);
+    if(!picks.length)return;
+    var box=document.getElementById('feedSuggested');
+    box.style.display='block';
+    box.innerHTML='<div style="font-size:15px;font-weight:800;color:var(--text,#222);margin-bottom:10px">✨ قد يعجبك</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">'
+      +picks.map(function(p){
+        var u=p.user||{};
+        return '<a href="/post/'+p.id+'/" style="background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;display:block">'
+          +(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:100%;height:110px;object-fit:cover" loading="lazy">':'<div style="height:70px;background:linear-gradient(135deg,#FFF4E8,#FFE8CC);display:flex;align-items:center;justify-content:center;font-size:26px">📝</div>')
+          +'<div style="padding:9px 11px"><div style="font-size:11.5px;color:var(--text-muted,#888);margin-bottom:3px">'+esc(u.display_name||'')+'</div>'
+          +'<div style="font-size:12.5px;color:var(--text,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc((p.content||'').slice(0,60)||'منشور')+'</div>'
+          +'<div style="font-size:11px;color:var(--text-muted,#aaa);margin-top:4px">❤️ '+(p.likes_count==null?'':p.likes_count)+' · 💬 '+(p.comments_count||0)+'</div></div></a>';
+      }).join('')+'</div>';
+  }).catch(function(){});
+})();
+
+renderStories();
+renderPosts();
+// track post views once per session
+const viewedPosts=new Set(JSON.parse(sessionStorage.getItem('dalal_post_views')||'[]'));
+FEED_POSTS.forEach(p=>{
+  if(p.is_mine||viewedPosts.has(p.id))return;
+  viewedPosts.add(p.id);
+  api('/api/user-posts/'+p.id+'/view/',{method:'POST',body:'{}'}).catch(()=>{});
+});
+sessionStorage.setItem('dalal_post_views',JSON.stringify([...viewedPosts]));
+</script>
+
+<!-- DM picker modal -->
+<div id="dmPickModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeDmPick()">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(380px,94vw);max-height:70vh;overflow-y:auto">
+    <h3 style="margin:0 0 12px;font-size:16px;color:var(--text,#222)">✉️ أرسل المنشور إلى:</h3>
+    <div id="dmPickList"></div>
+    <div style="text-align:left;margin-top:14px"><button type="button" onclick="closeDmPick()" style="background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:7px 16px;cursor:pointer;font-family:inherit">إلغاء</button></div>
+  </div>
+</div>
+
+<!-- report modal -->
+<div id="reportModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeReport()">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(380px,94vw)">
+    <h3 style="margin:0 0 14px;font-size:16px;color:var(--text,#222)">🚩 الإبلاغ</h3>
+    <label style="font-size:13px;color:var(--text,#444);display:block;margin-bottom:6px">السبب:</label>
+    <select id="reportReason" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;margin-bottom:12px">
+      <option value="spam">سبام/إزعاج</option><option value="harassment">تحرش/إساءة</option>
+      <option value="fake">معلومات مضللة</option><option value="inappropriate">محتوى غير لائق</option>
+      <option value="other">أخرى</option>
+    </select>
+    <textarea id="reportDetails" rows="3" maxlength="1000" placeholder="تفاصيل إضافية (اختياري)..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;resize:vertical"></textarea>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button type="button" onclick="closeReport()" style="background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:8px 16px;cursor:pointer;font-family:inherit">إلغاء</button>
+      <button type="button" onclick="submitReport()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 18px;cursor:pointer;font-weight:700;font-family:inherit">إرسال البلاغ</button>
+    </div>
+  </div>
+</div>
+
+<!-- global post search modal -->
+<div id="globalSearchModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeGlobalSearch()">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(520px,94vw);max-height:80vh;display:flex;flex-direction:column;direction:rtl">
+    <h3 style="margin:0 0 12px;font-size:16px;color:var(--text,#222)">🔎 بحث في كل المنشورات</h3>
+    <input type="text" id="globalSearchInput" maxlength="100" placeholder="اكتب كلمة أو عبارة..." style="width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:10px">
+    <div id="globalSearchResults" style="overflow-y:auto;flex:1"></div>
+    <div style="text-align:left;margin-top:12px"><button type="button" onclick="closeGlobalSearch()" style="background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:7px 16px;cursor:pointer;font-family:inherit">إغلاق</button></div>
+  </div>
+</div>
+{% endblock %}

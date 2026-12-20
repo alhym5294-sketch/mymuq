@@ -1,0 +1,150 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}المستخدمين - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> المستخدمين</h2>
+    <a href="?search={{ search|urlencode }}&account_type={{ account_type }}&is_active={{ is_active }}&sport_category={{ sport_category }}&governorate={{ governorate }}&date_from={{ date_from }}&date_to={{ date_to }}&export=csv" class="btn btn-outline-secondary">
+        <i class="fas fa-file-csv"></i> تصدير CSV
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="بحث..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="account_type" class="form-select">
+                    <option value="">كل الأنواع</option>
+                    <option value="trainee" {% if account_type == 'trainee' %}selected{% endif %}>متدرب</option>
+                    <option value="trainer" {% if account_type == 'trainer' %}selected{% endif %}>مدرب</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="sport_category" class="form-select">
+                    <option value="">كل الأنشطة</option>
+                    {% for category in sport_categories %}
+                    <option value="{{ category.id }}" {% if sport_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name_ar }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="is_active" class="form-select">
+                    <option value="">كل الحالات</option>
+                    <option value="true" {% if is_active == 'true' %}selected{% endif %}>نشط</option>
+                    <option value="false" {% if is_active == 'false' %}selected{% endif %}>غير نشط</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="governorate" class="form-select">
+                    <option value="">كل المحافظات</option>
+                    <option value="baghdad" {% if governorate == 'baghdad' %}selected{% endif %}>بغداد</option>
+                    <option value="basra" {% if governorate == 'basra' %}selected{% endif %}>البصرة</option>
+                    <option value="mosul" {% if governorate == 'mosul' %}selected{% endif %}>الموصل</option>
+                    <option value="erbil" {% if governorate == 'erbil' %}selected{% endif %}>أربيل</option>
+                    <option value="sulaymaniyah" {% if governorate == 'sulaymaniyah' %}selected{% endif %}>السليمانية</option>
+                    <option value="najaf" {% if governorate == 'najaf' %}selected{% endif %}>النجف</option>
+                    <option value="karbala" {% if governorate == 'karbala' %}selected{% endif %}>كربلاء</option>
+                    <option value="dhiqar" {% if governorate == 'dhiqar' %}selected{% endif %}>ذي قار</option>
+                    <option value="wasit" {% if governorate == 'wasit' %}selected{% endif %}>واسط</option>
+                    <option value="maysan" {% if governorate == 'maysan' %}selected{% endif %}>ميسان</option>
+                    <option value="muthanna" {% if governorate == 'muthanna' %}selected{% endif %}>المثنى</option>
+                    <option value="qadisiyah" {% if governorate == 'qadisiyah' %}selected{% endif %}>القادسية</option>
+                    <option value="babylon" {% if governorate == 'babylon' %}selected{% endif %}>بابل</option>
+                    <option value="anbar" {% if governorate == 'anbar' %}selected{% endif %}>الأنبار</option>
+                    <option value="kirkuk" {% if governorate == 'kirkuk' %}selected{% endif %}>كركوك</option>
+                    <option value="duhok" {% if governorate == 'duhok' %}selected{% endif %}>دهوك</option>
+                    <option value="halabja" {% if governorate == 'halabja' %}selected{% endif %}>حلبجة</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" placeholder="من تاريخ" value="{{ date_from }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_to" class="form-control" placeholder="إلى تاريخ" value="{{ date_to }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> بحث
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_panel:users_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-times"></i> إعادة تعيين
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المستخدم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th>النشاط الرياضي</th>
+                        <th>النوع</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                            {% if user.full_name %}
+                            <br><small class="text-muted">{{ user.full_name }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email|default:"-" }}</td>
+                        <td>{{ user.phone|default:"-" }}</td>
+                        <td>
+                            {% if user.sport_category %}
+                            <span class="badge" style="background-color: {{ user.sport_category.color }};">
+                                {{ user.sport_category.name_ar }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if user.account_type == 'trainer' %}bg-success{% else %}bg-primary{% endif %}">
+                                {{ user.get_account_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                            {% else %}
+                            <span class="badge bg-danger">غير نشط</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'admin_panel:user_detail' user.id %}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">لا يوجد مستخدمين</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

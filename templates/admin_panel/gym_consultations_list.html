@@ -1,0 +1,64 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>💬 الاستشارات</h1>
+        <p class="subtitle">عرض وإدارة استشارات المتدربين مع المدربين</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ consultations.count }}</div>
+                <div class="stat-label">إجمالي الاستشارات</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ consultations|length }}</div>
+                <div class="stat-label">قيد الانتظار</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المتدرب</th>
+                    <th>المدرب</th>
+                    <th>نوع الاستشارة</th>
+                    <th>الموضوع</th>
+                    <th>الموعد</th>
+                    <th>الحالة</th>
+                    <th>الرسوم</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consultation in consultations %}
+                <tr>
+                    <td>{{ consultation.trainee.get_full_name|default:consultation.trainee.username }}</td>
+                    <td>{{ consultation.trainer.get_full_name|default:consultation.trainer.username }}</td>
+                    <td>{{ consultation.get_consultation_type_display }}</td>
+                    <td>{{ consultation.topic }}</td>
+                    <td>{{ consultation.scheduled_date|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="badge {% if consultation.status == 'completed' %}badge-success{% elif consultation.status == 'confirmed' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ consultation.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ consultation.fee }} د.ع</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">لا توجد استشارات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

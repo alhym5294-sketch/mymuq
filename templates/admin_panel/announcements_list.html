@@ -1,0 +1,73 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}الإعلانات - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-bullhorn"></i> الإعلانات</h2>
+    <a href="{% url 'admin_panel:announcement_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> إضافة إعلان
+    </a>
+</div>
+
+<!-- Announcements Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>العنوان</th>
+                        <th>المحتوى</th>
+                        <th>الفئة المستهدفة</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for announcement in announcements %}
+                    <tr>
+                        <td>{{ announcement.title }}</td>
+                        <td>{{ announcement.content|truncatewords:15 }}</td>
+                        <td>
+                            {% if announcement.target_audience == 'all' %}
+                            <span class="badge bg-primary">الجميع</span>
+                            {% elif announcement.target_audience == 'trainers' %}
+                            <span class="badge bg-success">المدربين</span>
+                            {% else %}
+                            <span class="badge bg-info">المتدربين</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if announcement.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                            {% else %}
+                            <span class="badge bg-secondary">غير نشط</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ announcement.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'admin_panel:announcement_edit' announcement.id %}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="post" action="{% url 'admin_panel:announcement_delete' announcement.id %}"
+                                  style="display: inline;" onsubmit="return confirm('حذف هذا الإعلان؟');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">لا يوجد إعلانات</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

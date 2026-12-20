@@ -1,0 +1,50 @@
+{% extends 'properties/dashboard_base.html' %}
+{% load static humanize %}
+
+{% block title %}إدارة الاشتراكات المتقدمة{% endblock %}
+{% block dashboard_title %}إدارة <span>الاشتراكات المتقدمة</span>{% endblock %}
+
+{% block dashboard_actions %}
+<a href="{% url 'admin_panel' %}" class="btn btn-outline">عودة للوحة الإدارة</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row mb-4">
+    <div class="col-md-4"><div class="stat-card"><h3>{{ total_subscriptions|default:0 }}</h3><p>إجمالي الاشتراكات</p></div></div>
+    <div class="col-md-4"><div class="stat-card"><h3>{{ active_subscriptions|default:0 }}</h3><p>نشطة</p></div></div>
+    <div class="col-md-4"><div class="stat-card"><h3>{{ expired_subscriptions|default:0 }}</h3><p>منتهية</p></div></div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4"><label class="form-label">بحث</label><input type="text" name="search" value="{{ search_query }}" class="form-control" placeholder="اسم الدلال أو الخطة"></div>
+            <div class="col-md-3"><label class="form-label">النوع</label><select name="subscription_type" class="form-select"><option value="">الكل</option><option value="regular" {% if subscription_type == 'regular' %}selected{% endif %}>عادي</option><option value="premium" {% if subscription_type == 'premium' %}selected{% endif %}>مميز</option></select></div>
+            <div class="col-md-3"><label class="form-label">الحالة</label><select name="status" class="form-select"><option value="">الكل</option><option value="active" {% if status == 'active' %}selected{% endif %}>نشط</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>منتهي</option></select></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">تصفية</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>المشترك</th><th>الخطة</th><th>النوع</th><th>البداية</th><th>النهاية</th><th>الحالة</th></tr></thead>
+            <tbody>
+            {% for sub in subscriptions %}
+            <tr>
+                <td>{{ sub.broker|default:sub.user|default:'-' }}</td>
+                <td>{{ sub.plan|default:'-' }}</td>
+                <td>{{ sub.get_subscription_type_display|default:sub.subscription_type|default:'-' }}</td>
+                <td>{{ sub.start_date|date:'Y-m-d'|default:'-' }}</td>
+                <td>{{ sub.end_date|date:'Y-m-d'|default:'-' }}</td>
+                <td>{% if sub.status == 'active' %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">{{ sub.status|default:'منتهي' }}</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">لا توجد اشتراكات</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

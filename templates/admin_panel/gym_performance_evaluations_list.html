@@ -1,0 +1,59 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <h1>📊 تقييمات الأداء</h1>
+        <p class="subtitle">عرض وإدارة تقييمات أداء المتدربين</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ evaluations.count }}</div>
+                <div class="stat-label">إجمالي التقييمات</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المتدرب</th>
+                    <th>المدرب</th>
+                    <th>التاريخ</th>
+                    <th>التقييم العام</th>
+                    <th>القوة</th>
+                    <th>المرونة</th>
+                    <th>التحمل</th>
+                    <th>ملاحظات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evaluation in evaluations %}
+                <tr>
+                    <td>{{ evaluation.trainee.get_full_name|default:evaluation.trainee.username }}</td>
+                    <td>{{ evaluation.trainer.get_full_name|default:evaluation.trainer.username }}</td>
+                    <td>{{ evaluation.evaluation_date|date:"Y-m-d" }}</td>
+                    <td>
+                        <span class="badge {% if evaluation.overall_score >= 80 %}badge-success{% elif evaluation.overall_score >= 60 %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ evaluation.overall_score }}/100
+                        </span>
+                    </td>
+                    <td>{{ evaluation.strength_score }}/10</td>
+                    <td>{{ evaluation.flexibility_score }}/10</td>
+                    <td>{{ evaluation.endurance_score }}/10</td>
+                    <td>{{ evaluation.notes|truncatewords:10 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">لا توجد تقييمات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

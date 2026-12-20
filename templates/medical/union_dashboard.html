@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة النقابة | منصة المستقبل الطبية</title>
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
+    <!-- Dalal unified chrome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dalal-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern-components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+    {% include 'dalal/_navbar.html' %}
+
+    <header class="topbar">
+        <div class="brand">منصة المستقبل الطبية</div>
+        <a href="/" style="color: white; text-decoration: none;">← العودة لمنصة دلال</a>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>لوحة مدير النقابة</h1>
+            <p>مرحباً، {{ request.user.username }}</p>
+        </div>
+
+        <div class="dashboard-sections">
+            <section class="section">
+                <h2>النقابات المدارة</h2>
+                {% for union in unions %}
+                <div class="card">
+                    <h3>{{ union.name }}</h3>
+                    <p>رقم الترخيص: {{ union.license_number }}</p>
+                    <p>عدد الأطباء: {{ union.total_doctors }}</p>
+                    <p>عدد المرضى: {{ union.total_patients }}</p>
+                    <p>العنوان: {{ union.address }}</p>
+                </div>
+                {% empty %}
+                <p>لا توجد نقابات مدارة</p>
+                {% endfor %}
+            </section>
+        </div>
+    </main>
+    {% include 'dalal/_footer.html' %}
+    {% include 'dalal/_chrome_js.html' %}
+</body>
+</html>

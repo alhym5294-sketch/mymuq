@@ -13,7 +13,7 @@ import logging
 from typing import Optional, Dict, List, Any, Union
 from django.contrib.auth.models import User
 from django.db import transaction, IntegrityError
-from django.db.models import Q
+from django.db.models import Q, F
 from django.utils import timezone
 from django.core.files.uploadedfile import UploadedFile
 from django.core.exceptions import ValidationError
@@ -28,6 +28,7 @@ from .models import (
     MessageReadStatus,
     MessageDraft,
     BlockedUser,
+    GuestChatSession,
     # Legacy message models (for compatibility)
     Message,
     MessageAttachment,
@@ -88,6 +89,66 @@ def reactions_payload(message: ChatMessage) -> List[Dict[str, Any]]:
     ]
 
 
+def _card_image(instance) -> str:
+    """Thumbnail URL for a shared card.
+
+    Property exposes images only through get_main_image() (a URL string), while
+    Hotel/Resort may carry a real FileField, so both shapes are accepted here.
+    """
+    image = getattr(instance, 'main_image', None)
+    if image:
+        return getattr(image, 'url', None) or str(image)
+    getter = getattr(instance, 'get_main_image', None)
+    if callable(getter):
+        try:
+            return getter() or ''
+        except Exception:
+            return ''
+    return ''
+
+
+def property_card_payload(prop) -> Dict[str, Any]:
+    """Shared property card, used by the HTTP API and the WebSocket consumer."""
+    return _share_card(
+        prop,
+        title=getattr(prop, 'display_title', None) or prop.title,
+        location='، '.join(x for x in (prop.city, prop.governorate) if x) or prop.location,
+        price=prop.price,
+        image=_card_image(prop),
+        url=f'/property/{prop.slug}/',
+    )
+
+
+def _price_of(instance):
+    """First available price-ish field; Hotel/Resort/Property name them differently."""
+    for field in ('price', 'price_range', 'min_price', 'price_per_night'):
+        if hasattr(instance, field):
+            return getattr(instance, field)
+    return None
+
+
+def hotel_card_payload(hotel) -> Dict[str, Any]:
+    return _share_card(
+        hotel,
+        title=hotel.name,
+        location='، '.join(x for x in (hotel.city, hotel.governorate) if x),
+        price=_price_of(hotel),
+        image=_card_image(hotel),
+        url=f'/hotel/{hotel.slug}/',
+    )
+
+
+def resort_card_payload(resort) -> Dict[str, Any]:
+    return _share_card(
+        resort,
+        title=resort.name,
+        location='، '.join(x for x in (resort.city, resort.governorate) if x),
+        price=_price_of(resort),
+        image=_card_image(resort),
+        url=f'/resort/{resort.slug}/',
+    )
+
+
 def serialize_chat_message(message: ChatMessage, for_user: Optional[User] = None) -> Dict[str, Any]:
     """Single payload shape used by the HTTP API and the WebSocket consumer.
 
@@ -121,8 +182,19 @@ def serialize_chat_message(message: ChatMessage, for_user: Optional[User] = None
         'property_id': message.property_id,
         'hotel_id': message.hotel_id,
         'resort_id': message.resort_id,
+        'is_guest': message.guest_session_id is not None,
         'status': message.STATUS_SENT,
     }
+
+    if message.guest_session_id:
+        session = message.guest_session
+        data['guest_name'] = session.guest_name
+        data['sender_name'] = session.guest_name
+        data['sender_username'] = session.guest_name
+        data['guest_phone'] = session.guest_phone
+    elif message.sender_id is None and message.message_type == ChatMessage.TYPE_SYSTEM:
+        data['sender_name'] = 'النظام'
+        data['sender_username'] = 'النظام'
 
     if message.status == ChatMessage.STATUS_READ or (
             for_user is not None and message.is_read_by_user(for_user)):
@@ -159,35 +231,18 @@ def serialize_chat_message(message: ChatMessage, for_user: Optional[User] = None
     data['reaction_counts'] = counts
 
     if message.property_id:
-        data['property_data'] = _share_card(
-            message.property,
-            title=getattr(message.property, 'display_title', None) or message.property.title,
-            location='، '.join(x for x in (message.property.city, message.property.governorate) if x),
-            price=message.property.price,
-            image=message.property.main_image.url if message.property.main_image else '',
-            url=f'/property/{message.property.slug}/',
-        )
+        data['property_data'] = property_card_payload(message.property)
     elif message.hotel_id:
-        data['hotel_data'] = _share_card(
-            message.hotel,
-            title=message.hotel.name,
-            location='، '.join(x for x in (message.hotel.city, message.hotel.governorate) if x),
-            price=message.hotel.price_range,
-            image=message.hotel.main_image.url if message.hotel.main_image else '',
-            url=f'/hotel/{message.hotel.slug}/',
-        )
+        data['hotel_data'] = hotel_card_payload(message.hotel)
     elif message.resort_id:
-        data['resort_data'] = _share_card(
-            message.resort,
-            title=message.resort.name,
-            location='، '.join(x for x in (message.resort.city, message.resort.governorate) if x),
-            price=message.resort.price_range,
-            image=message.resort.main_image.url if message.resort.main_image else '',
-            url=f'/resort/{message.resort.slug}/',
-        )
+        data['resort_data'] = resort_card_payload(message.resort)
 
     if message.offer_id and message.offer is not None:
         data['offer_data'] = _offer_card(message.offer, for_user)
+
+    if message.document_id and message.document is not None:
+        from .document_sharing import document_card_payload
+        data['document_data'] = document_card_payload(message.document, for_user)
 
     return data
 
@@ -354,12 +409,13 @@ class MessageService:
     TYPE_HOTEL = 'hotel'
     TYPE_RESORT = 'resort'
     TYPE_OFFER = 'offer'
+    TYPE_DOCUMENT = 'document'
     TYPE_SYSTEM = 'system'
 
     MESSAGE_TYPES = [
         TYPE_TEXT, TYPE_IMAGE, TYPE_VIDEO, TYPE_AUDIO,
         TYPE_FILE, TYPE_LOCATION, TYPE_PROPERTY,
-        TYPE_HOTEL, TYPE_RESORT, TYPE_OFFER, TYPE_SYSTEM
+        TYPE_HOTEL, TYPE_RESORT, TYPE_OFFER, TYPE_DOCUMENT, TYPE_SYSTEM
     ]
 
     # Message status
@@ -484,6 +540,7 @@ class MessageService:
         hotel: Optional[Hotel] = None,
         resort: Optional[Resort] = None,
         offer: Optional[PropertyOffer] = None,
+        document=None,
         latitude: Optional[float] = None,
         longitude: Optional[float] = None,
         location_name: str = '',
@@ -563,6 +620,7 @@ class MessageService:
                     hotel=hotel,
                     resort=resort,
                     offer=offer,
+                    document=document,
                     client_message_id=parsed_client_id,
                 )
         except IntegrityError:
@@ -595,6 +653,36 @@ class MessageService:
         # Real-time broadcast + notifications (failures never break messaging)
         _announce(message)
 
+        return message
+
+    @staticmethod
+    def send_guest_message(guest_session: GuestChatSession, content: str) -> ChatMessage:
+        """Store a message written by an anonymous guest on their own thread.
+
+        A guest has no User row, so the message keeps ``sender=None`` and is bound
+        to the session instead - the broker stays the only participant and replies
+        through the normal :meth:`send_message` path.
+        """
+        conversation = guest_session.conversation
+        if not guest_session.is_active:
+            raise MessageServiceError('Guest session is no longer active')
+        if not conversation.is_active:
+            raise MessageServiceError('Conversation is not active')
+
+        with transaction.atomic():
+            message = ChatMessage.objects.create(
+                conversation=conversation,
+                sender=None,
+                guest_session=guest_session,
+                message_type=ChatMessage.TYPE_TEXT,
+                content=content,
+            )
+            conversation.last_message_at = timezone.now()
+            conversation.save(update_fields=['last_message_at', 'updated_at'])
+            GuestChatSession.objects.filter(pk=guest_session.pk).update(
+                message_count=F('message_count') + 1)
+
+        _announce(message)
         return message
 
     @staticmethod

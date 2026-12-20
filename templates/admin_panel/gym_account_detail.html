@@ -1,0 +1,235 @@
+{% extends "admin_panel/base.html" %}
+
+{% block title %}تفاصيل نادي رياضي - IRAQ GYM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="card-title">💪 تفاصيل النادي: {{ gym.gym_name }}</h3>
+          <a href="{% url 'admin_panel:gym_accounts_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> عودة
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h4 class="mb-3">معلومات الحساب</h4>
+              <table class="table table-bordered">
+                <tr>
+                  <th>اسم المستخدم</th>
+                  <td>{{ gym.username }}</td>
+                </tr>
+                <tr>
+                  <th>البريد الإلكتروني</th>
+                  <td>{{ gym.email|default:"-" }}</td>
+                </tr>
+                <tr>
+                  <th>حالة الحساب</th>
+                  <td>
+                    {% if gym.is_active %}
+                      <span class="badge badge-success">نشط</span>
+                    {% else %}
+                      <span class="badge badge-danger">غير نشط</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                <tr>
+                  <th>تاريخ الإنشاء</th>
+                  <td>{{ gym.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <h4 class="mb-3">معلومات النادي</h4>
+              <table class="table table-bordered">
+                <tr>
+                  <th>اسم النادي</th>
+                  <td>{{ gym.gym_name }}</td>
+                </tr>
+                <tr>
+                  <th>اسم المالك</th>
+                  <td>{{ gym.gym_owner_name }}</td>
+                </tr>
+                <tr>
+                  <th>هاتف النادي</th>
+                  <td>{{ gym.gym_phone }}</td>
+                </tr>
+                <tr>
+                  <th>رقم الترخيص</th>
+                  <td>{{ gym.gym_license|default:"-" }}</td>
+                </tr>
+                <tr>
+                  <th>سعة النادي</th>
+                  <td>{{ gym.gym_capacity|default:"-" }}</td>
+                </tr>
+                <tr>
+                  <th>ساعات العمل</th>
+                  <td>{{ gym.gym_opening_hours|default:"-" }}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12">
+              <h4 class="mb-3">العنوان</h4>
+              <p>{{ gym.gym_address }}</p>
+            </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12">
+              <h4 class="mb-3">وصف النادي</h4>
+              <p>{{ gym.gym_description|default:"لا يوجد وصف" }}</p>
+            </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12">
+              <h4 class="mb-3">حالة النادي</h4>
+              <p>
+                {% if gym.gym_is_approved %}
+                  <span class="badge badge-success">مقبول</span>
+                {% else %}
+                  <span class="badge badge-warning">معلق</span>
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row mt-4">
+            <div class="col-12">
+              <h4 class="mb-3">الإجراءات</h4>
+              <form method="POST" action="">
+                {% csrf_token %}
+                {% if not gym.gym_is_approved %}
+                  <button type="submit" name="action" value="approve" class="btn btn-success">
+                    <i class="fas fa-check"></i> قبول النادي
+                  </button>
+                  <button type="submit" name="action" value="reject" class="btn btn-warning">
+                    <i class="fas fa-times"></i> رفض النادي
+                  </button>
+                {% endif %}
+                <button type="submit" name="action" value="delete" class="btn btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا النادي؟')">
+                  <i class="fas fa-trash"></i> حذف النادي
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row mt-4">
+            <div class="col-12">
+              <h4 class="mb-3">التسلسل الهرمي للنادي</h4>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                      <h5>👔 المديرين ({{ managers_count }})</h5>
+                      <a href="{% url 'admin_panel:gym_manager_create' gym.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> إضافة
+                      </a>
+                    </div>
+                    <div class="card-body">
+                      <div class="table-responsive">
+                        <table class="table table-sm">
+                          <thead>
+                            <tr>
+                              <th>الاسم</th>
+                              <th>الهاتف</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for manager in managers %}
+                            <tr>
+                              <td>{{ manager.full_name }}</td>
+                              <td>{{ manager.phone }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                              <td colspan="2" class="text-center">لا يوجد مديرين</td>
+                            </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5>🏋️ المدربين ({{ trainers_count }})</h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="table-responsive">
+                        <table class="table table-sm">
+                          <thead>
+                            <tr>
+                              <th>الاسم</th>
+                              <th>الهاتف</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for trainer in trainers %}
+                            <tr>
+                              <td>{{ trainer.full_name }}</td>
+                              <td>{{ trainer.phone }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                              <td colspan="2" class="text-center">لا يوجد مدربين</td>
+                            </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5>🏃 المتدربين ({{ trainees_count }})</h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="table-responsive">
+                        <table class="table table-sm">
+                          <thead>
+                            <tr>
+                              <th>الاسم</th>
+                              <th>الهاتف</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for trainee in trainees %}
+                            <tr>
+                              <td>{{ trainee.full_name }}</td>
+                              <td>{{ trainee.phone }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                              <td colspan="2" class="text-center">لا يوجد متدربين</td>
+                            </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

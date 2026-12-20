@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="hr.payroll.title"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div data-page-content>
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title" data-i18n="hr.payroll.title"></h1>
+          <p class="page-header__subtitle" data-i18n="hr.payroll.subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button class="btn btn--secondary" id="btn-payslip" data-i18n="hr.payroll.payslip"></button>
+          <button class="btn btn--primary" id="btn-process-payroll" data-i18n="hr.payroll.process"></button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.payroll.totalSalary"></div>
+          <div class="kpi-card__value" id="stat-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.payroll.paid"></div>
+          <div class="kpi-card__value" id="stat-paid">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.payroll.pending"></div>
+          <div class="kpi-card__value" id="stat-pending">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label" data-i18n="hr.payroll.deductions"></div>
+          <div class="kpi-card__value" id="stat-deductions">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab__button tab__button--active" data-tab="all-salaries" data-i18n="common.all"></button>
+        <button class="tab__button" data-tab="monthly" data-i18n="hr.payroll.monthly"></button>
+        <button class="tab__button" data-tab="history" data-i18n="hr.payroll.history"></button>
+        <button class="tab__button" data-tab="deductions" data-i18n="hr.payroll.deductions"></button>
+      </div>
+
+      <div class="tab-content tab-content--active" id="all-salaries">
+        <div class="page-toolbar">
+          <div class="page-toolbar__search form-search">
+            <svg class="form-search__icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="salary-search" class="form-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="" />
+          </div>
+          <div class="page-toolbar__filters">
+            <select id="filter-department" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="teaching" data-i18n="hr.teaching"></option>
+              <option value="admin" data-i18n="hr.admin"></option>
+              <option value="support" data-i18n="hr.support"></option>
+            </select>
+            <select id="filter-month" class="form-select">
+              <option value="" data-i18n="common.all"></option>
+              <option value="1">يناير</option>
+              <option value="2">فبراير</option>
+              <option value="3">مارس</option>
+              <option value="4">أبريل</option>
+              <option value="5">مايو</option>
+              <option value="6">يونيو</option>
+              <option value="7">يوليو</option>
+              <option value="8">أغسطس</option>
+              <option value="9">سبتمبر</option>
+              <option value="10">أكتوبر</option>
+              <option value="11">نوفمبر</option>
+              <option value="12">ديسمبر</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.payroll.employee"></th>
+                  <th data-i18n="hr.payroll.department"></th>
+                  <th data-i18n="hr.payroll.basicSalary"></th>
+                  <th data-i18n="hr.payroll.allowances"></th>
+                  <th data-i18n="hr.payroll.deductions"></th>
+                  <th data-i18n="hr.payroll.netSalary"></th>
+                  <th data-i18n="hr.payroll.status"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="salaries-tbody"></tbody>
+            </table>
+          </div>
+          <div id="salaries-empty" class="empty-state" hidden>
+            <div class="empty-state__icon"><svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v16l8-4 8 4z"/></svg></div>
+            <div class="empty-state__title" data-i18n="common.noData"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="monthly">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="hr.payroll.currentMonth"></h2>
+          </div>
+          <div class="page-header__actions">
+            <select id="current-month" class="form-select">
+              <option value="11">نوفمبر 2024</option>
+              <option value="10">أكتوبر 2024</option>
+              <option value="9">سبتمبر 2024</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.payroll.employee"></th>
+                  <th data-i18n="hr.payroll.daysWorked"></th>
+                  <th data-i18n="hr.payroll.basicSalary"></th>
+                  <th data-i18n="hr.payroll.overtime"></th>
+                  <th data-i18n="hr.payroll.bonuses"></th>
+                  <th data-i18n="hr.payroll.deductions"></th>
+                  <th data-i18n="hr.payroll.netSalary"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="monthly-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="history">
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.payroll.period"></th>
+                  <th data-i18n="hr.payroll.totalPaid"></th>
+                  <th data-i18n="hr.payroll.employees"></th>
+                  <th data-i18n="hr.payroll.processedDate"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="deductions">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title" data-i18n="hr.payroll.deductionsTypes"></h2>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--primary" id="btn-add-deduction" data-i18n="hr.payroll.addDeduction"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th data-i18n="hr.payroll.deductionName"></th>
+                  <th data-i18n="hr.payroll.type"></th>
+                  <th data-i18n="hr.payroll.percentage"></th>
+                  <th data-i18n="hr.payroll.description"></th>
+                  <th data-i18n="common.actions"></th>
+                </tr>
+              </thead>
+              <tbody id="deductions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/locale-ar.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/dropdown.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/shell.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/data/hr-payroll.js"></script>
+  <script src="js/pages/hr-payroll.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Utils.storage.get('auth')) Utils.storage.set('auth', { email: 'admin@school.iq', name: 'أحمد حسن', role: 'admin' });
+      App.init({
+        page: 'hr-payroll',
+        requireAuth: true,
+        shell: true,
+        activeNav: 'hr',
+        breadcrumbs: [{ label: 'hr.payroll.title' }]
+      });
+    });
+  </script>
+</body>
+</html>

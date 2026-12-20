@@ -87,12 +87,14 @@ if DEBUG:
     railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN', '')
     # Get development ports from environment
     dev_ports = os.getenv('DEV_PORTS', '8000,3000').split(',')
-    
+
     CSRF_TRUSTED_ORIGINS = [
         'http://localhost:8000',
         'http://127.0.0.1:8000',
+        'http://localhost:8080',
+        'http://127.0.0.1:8080',
     ]
-    
+
     # Add dynamic development ports
     for port in dev_ports:
         if port and port != '8000':
@@ -100,11 +102,38 @@ if DEBUG:
                 f'http://localhost:{port}',
                 f'http://127.0.0.1:{port}',
             ])
+
+    # Add all common browser preview ports
+    for port in range(50000, 65000):
+        CSRF_TRUSTED_ORIGINS.extend([
+            f'http://localhost:{port}',
+            f'http://127.0.0.1:{port}',
+        ])
     
+    # Add current preview port explicitly
+    CSRF_TRUSTED_ORIGINS.extend([
+        'http://127.0.0.1:49319',
+        'http://localhost:49319',
+        'http://127.0.0.1:56059',
+        'http://localhost:56059',
+        'http://127.0.0.1:56291',
+        'http://localhost:56291',
+        'http://127.0.0.1:49183',
+        'http://localhost:49183',
+        'http://127.0.0.1:55015',
+        'http://localhost:55015',
+        'http://127.0.0.1:58724',
+        'http://localhost:58724',
+        'http://127.0.0.1:54045',
+        'http://localhost:54045',
+        'http://127.0.0.1:51316',
+        'http://localhost:51316',
+    ])
+
     # Add Railway domain if available
     if railway_domain:
         CSRF_TRUSTED_ORIGINS.append(f'https://{railway_domain}')
-    
+
     # Filter out None values
     CSRF_TRUSTED_ORIGINS = [origin for origin in CSRF_TRUSTED_ORIGINS if origin]
     CSRF_COOKIE_SECURE = False
@@ -144,6 +173,10 @@ if not DEBUG and not PUSH_NOTIFICATIONS_ENABLED:
 # --- Advanced Messaging Configuration ---
 # Undo-send (recall) window in seconds; configurable via env for Railway.
 MESSAGE_UNDO_WINDOW_SECONDS = int(os.getenv('MESSAGE_UNDO_WINDOW_SECONDS', '60'))
+# تذكير حجز الخدمة: عدد الدقائق قبل الموعد
+SERVICE_BOOKING_REMINDER_MINUTES = int(os.getenv('SERVICE_BOOKING_REMINDER_MINUTES', '60'))
+# الحد الأقصى لحجم ملف مرفق بالمحادثة ( ميغابايت )
+DOCUMENT_MAX_UPLOAD_MB = int(os.getenv('DOCUMENT_MAX_UPLOAD_MB', '20'))
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -160,6 +193,45 @@ INSTALLED_APPS = [
     'drf_yasg',
     'dalal_project',
     'properties',
+    'salons',
+    'products',
+    # IRAQ GYM Apps
+    'accounts',
+    'users',
+    'coaches',
+    'admin_panel',
+    'inventory',
+    # University Activities
+    'university_activities',
+    # School System
+    'school',
+    # Medical System
+    'medical',
+    # SchoolX System (Advanced School Management)
+    'schoolx.accounts',
+    'schoolx.academics',
+    'schoolx.assessments',
+    'schoolx.attendance',
+    'schoolx.common',
+    'schoolx.comms',
+    'schoolx.finance',
+    'schoolx.hr',
+    'schoolx.operations',
+    'schoolx.reporting',
+    'schoolx.schools',
+    'schoolx.students',
+    'schoolx.wellness',
+    'schoolx.extras',
+    # TOX ERP System
+    'erp',
+    # Cinema System
+    'cinema',
+    # FLMA — منصة الأفلام والمسلسلات
+    'rest_framework_simplejwt',
+    'flma_movies',
+    'flma_api',
+    # Dalal Central Identity
+    'dalal_id',
     # 'social_django',  # Disabled due to Django 4.2 compatibility issue
 ]
 
@@ -176,6 +248,9 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'properties.middleware.GymUserCompatMiddleware',
+    'schoolx.common.middleware.SchoolxUserMiddleware',
+    'dalal_id.middleware.DalalSSOBridgeMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     # 'social_django.middleware.SocialAuthExceptionMiddleware',  # Disabled due to Django 4.2 compatibility
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -183,17 +258,17 @@ MIDDLEWARE = [
     'properties.middleware.MaintenanceModeMiddleware',
     'properties.middleware.ImageOptimizationMiddleware',
     'properties.middleware.CDNMiddleware',
-    'properties.rate_limiting.RateLimitMiddleware',
-    'properties.rate_limiting.APIRateLimitMiddleware',
+    # 'properties.rate_limiting.RateLimitMiddleware',  # Disabled - file not found
+    # 'properties.rate_limiting.APIRateLimitMiddleware',  # Disabled - file not found
     # Super Admin Security Middleware (must be after auth middleware)
-    'properties.super_admin_middleware.SuperAdminSecurityMiddleware',
-    'properties.super_admin_middleware.SuperAdminAuditMiddleware',
-    'properties.super_admin_middleware.SuperAdminCSRFProtection',
-    'properties.super_admin_middleware.SuperAdminSessionSecurity',
+    # 'properties.super_admin_middleware.SuperAdminSecurityMiddleware',  # Disabled - file not found
+    # 'properties.super_admin_middleware.SuperAdminAuditMiddleware',  # Disabled - file not found
+    # 'properties.super_admin_middleware.SuperAdminCSRFProtection',  # Disabled - file not found
+    # 'properties.super_admin_middleware.SuperAdminSessionSecurity',  # Disabled - file not found
 ]
 
 # Rate limiting configuration
-RATE_LIMIT_ENABLED = True
+RATE_LIMIT_ENABLED = False  # Disabled for local development
 RATE_LIMITS = {
     'default': 60,      # 60 requests per minute
     'api': 100,         # 100 requests per minute for API
@@ -243,16 +318,12 @@ WSGI_APPLICATION = 'dalal_project.wsgi.application'
 
 # --- Database Configuration ---
 import dj_database_url
-import logging
-logger = logging.getLogger(__name__)
 
 database_url = os.getenv('DATABASE_URL')
-logger.info(f"DATABASE_URL from env: {'SET' if database_url else 'NOT SET'}")
 
 # Try Railway's automatic DATABASE_URL first
 if not database_url:
     database_url = os.getenv('RAILWAY_POSTGRES_DATABASE_URL')
-    logger.info(f"RAILWAY_POSTGRES_DATABASE_URL: {'SET' if database_url else 'NOT SET'}")
 
 if not database_url:
     db_name = os.getenv('DB_NAME') or os.getenv('POSTGRES_DB')
@@ -263,14 +334,12 @@ if not database_url:
 
     if db_name and db_user and db_password and db_host:
         database_url = f'postgres://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}'
-        logger.info(f"DATABASE_URL constructed from env vars")
 
 # Do not log database URLs: they contain credentials.
 if database_url:
     # Validate database URL - reject placeholder values
     invalid_patterns = ['@host:', 'user:password@']
     if any(pattern in database_url for pattern in invalid_patterns):
-        logger.warning(f"DATABASE_URL rejected - contains invalid pattern: {database_url[:50]}")
         database_url = None
 
 if database_url:
@@ -521,6 +590,7 @@ SITE_NAME = os.getenv('SITE_NAME', 'دلال')
 # --- Social Authentication ---
 # Disabled due to Django 4.2 compatibility issue with python-social-auth
 AUTHENTICATION_BACKENDS = [
+    'schoolx.accounts.backends.SchoolxBackend',
     'django.contrib.auth.backends.ModelBackend',
     # 'social_core.backends.google.GoogleOAuth2',
     # 'social_core.backends.facebook.FacebookOAuth2',
@@ -627,6 +697,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 25,
@@ -639,14 +710,25 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
         'rest_framework.renderers.BrowsableAPIRenderer',
     ],
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle'
-    ],
+    'DEFAULT_THROTTLE_CLASSES': [],  # Disabled for local development
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/hour',
-        'user': '1000/hour'
+        'anon': '1000/hour',  # Increased for local development
+        'user': '10000/hour',
+        'auth': '10/minute',
+        'login': '5/minute',
+        'password-change': '5/minute',
+        'password-reset': '5/minute',
     },
+}
+
+# --- FLMA JWT (SimpleJWT) ---
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': False,
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 # --- Object Storage Configuration (S3/Cloudflare R2) ---
@@ -727,4 +809,11 @@ BACKUP_STORAGE_BACKEND = os.getenv('BACKUP_STORAGE_BACKEND', 'local')  # 'local'
 BACKUP_RETENTION_DAYS = int(os.getenv('BACKUP_RETENTION_DAYS', '30'))
 BACKUP_RETENTION_WEEKLY = int(os.getenv('BACKUP_RETENTION_WEEKLY', '4'))
 BACKUP_RETENTION_MONTHLY = int(os.getenv('BACKUP_RETENTION_MONTHLY', '3'))
+
+# --- SchoolX Configuration ---
+SCHOOLX_URL_PREFIX = '/schoolx'
+SCHOOLX_FRONTEND_ROOT = BASE_DIR / 'schoolx_frontend'
+
+# --- ERP Configuration ---
+ERP_FRONTEND_ROOT = BASE_DIR / 'erp_frontend'
 

@@ -1,0 +1,37 @@
+{% extends 'medical/base.html' %}
+{% block title %}أوقاتي المتاحة{% endblock %}
+{% block content %}
+<div class="med-card">
+    <h2>🗓️ الأوقات المتاحة — د. {{ doctor.user.get_full_name|default:doctor.user.username }}</h2>
+    <form method="post" class="form-grid" style="margin-bottom:1rem;">
+        {% csrf_token %}<input type="hidden" name="kind" value="add">
+        <div><label>التاريخ</label><input type="date" name="date" required></div>
+        <div><label>من</label><input type="time" name="start_time" required></div>
+        <div><label>إلى</label><input type="time" name="end_time" required></div>
+        <div><button class="btn btn-primary">+ إضافة وقت</button></div>
+    </form>
+    {% if slots %}
+    <table class="med-table">
+        <tr><th>التاريخ</th><th>من</th><th>إلى</th><th>الحالة</th><th></th></tr>
+        {% for s in slots %}
+        <tr>
+            <td>{{ s.date }}</td><td>{{ s.start_time|time:'H:i' }}</td><td>{{ s.end_time|time:'H:i' }}</td>
+            <td><span class="badge {% if s.is_available %}badge-success{% else %}badge-gray{% endif %}">{% if s.is_available %}متاح{% else %}محجوز{% endif %}</span></td>
+            <td style="display:flex;gap:.3rem;">
+                <form method="post" style="display:inline">{% csrf_token %}
+                    <input type="hidden" name="kind" value="toggle">
+                    <input type="hidden" name="slot_id" value="{{ s.id }}">
+                    <button class="btn btn-outline btn-sm">{% if s.is_available %}حجز{% else %}إتاحة{% endif %}</button>
+                </form>
+                <form method="post" style="display:inline" onsubmit="return confirm('حذف الوقت؟');">{% csrf_token %}
+                    <input type="hidden" name="kind" value="delete">
+                    <input type="hidden" name="slot_id" value="{{ s.id }}">
+                    <button class="btn btn-danger btn-sm">حذف</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<div class="empty">لا توجد أوقات مضافة — أضف أوقاتك المتاحة من الأعلى</div>{% endif %}
+</div>
+{% endblock %}

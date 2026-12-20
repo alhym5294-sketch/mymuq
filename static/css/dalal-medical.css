@@ -1,0 +1,212 @@
+/* ============================================================
+   Dalal Medical — Orange/Cream override for medical index theme
+   Loaded after medical/css/*.css to reskin the landing page
+   ============================================================ */
+
+:root,
+[data-theme="light"],
+body.patient-theme {
+  --green: #ff7a00;
+  --cyan: #ff9f1c;
+  --accent: #ff7a00;
+  --orange: #ff6600;
+  --blue: #ff7a00;
+  --dark: #fffdf8;
+  --dark-2: #faf3e8;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 122, 0, 0.15);
+  --shadow: 0 15px 45px rgba(180, 120, 40, 0.10);
+  --shadow-lg: 0 25px 70px rgba(180, 120, 40, 0.14);
+}
+
+html, body {
+  background: #faf6ef !important;
+  color: #1f2937;
+}
+
+/* Topbar → Dalal orange gradient */
+.topbar {
+  background: linear-gradient(135deg, #ff6600 0%, #ff9f1c 100%) !important;
+  border-bottom: none !important;
+  box-shadow: 0 6px 24px rgba(255, 102, 0, 0.28) !important;
+}
+.topbar a { color: #fff !important; }
+.brand {
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+  color: #fff !important;
+}
+
+/* Landing background → cream */
+.landing {
+  background: linear-gradient(135deg, #fff8ee 0%, #fdf1dd 50%, #fff8ee 100%) !important;
+}
+.landing::after {
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.12) 0%, transparent 70%) !important;
+}
+.landing::before {
+  background: radial-gradient(circle, rgba(255, 159, 28, 0.10) 0%, transparent 70%) !important;
+}
+
+/* Hero glow → orange */
+.hero::before {
+  background:
+    radial-gradient(40% 40% at 30% 30%, rgba(255, 122, 0, 0.20) 0%, rgba(255, 122, 0, 0) 60%),
+    radial-gradient(40% 40% at 70% 70%, rgba(255, 159, 28, 0.18) 0%, rgba(255, 159, 28, 0) 60%) !important;
+}
+.hero h1 {
+  background: linear-gradient(135deg, #ff6600, #ff9f1c) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Cards → white cream */
+.card,
+.feature-card,
+.about,
+.glass {
+  background: #ffffff !important;
+  border: 1px solid #f0e2cd !important;
+  box-shadow: 0 8px 30px rgba(180, 120, 40, 0.08) !important;
+}
+.about {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.05), rgba(255, 159, 28, 0.05)) !important;
+  border: 1px solid rgba(255, 122, 0, 0.15) !important;
+}
+.about h3 { color: #ff7a00 !important; }
+.feature-title { color: #ff7a00 !important; }
+
+/* Buttons → Dalal orange */
+.btn.primary,
+.btn-primary {
+  background: linear-gradient(135deg, #ff6600 0%, #ff9f1c 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 10px 25px rgba(255, 102, 0, 0.25) !important;
+}
+.btn.primary:hover,
+.btn-primary:hover {
+  background: linear-gradient(135deg, #e65a00 0%, #f08c00 100%) !important;
+  transform: translateY(-2px);
+}
+.btn.dark {
+  background: #1f2937 !important;
+  color: #fff !important;
+}
+
+/* Misc accents */
+.particle { background: #ff7a00 !important; }
+.section-title, h2, h3 { color: #1f2937; }
+a { color: #ff7a00; }
+a:hover { color: #e65a00; }
+
+/* ============================================================
+   Medical sub-pages (standalone templates without medical/base)
+   Dalal orange topbar + cream dashboard styles
+   ============================================================ */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #ff6600 0%, #ff9f1c 100%);
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(255, 102, 0, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar .brand {
+  font-weight: 800;
+  font-size: 18px;
+  background: none;
+  -webkit-text-fill-color: #fff;
+  color: #fff;
+}
+.topbar a { color: #fff !important; text-decoration: none; opacity: 0.92; }
+.topbar a:hover { opacity: 1; }
+
+/* Medical sub-nav strip under topbar (for pages that include it) */
+.med-subnav {
+  background: #fff;
+  border-bottom: 1px solid #f0e2cd;
+  padding: 8px 24px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  overflow-x: auto;
+}
+.med-subnav a {
+  padding: 6px 14px;
+  border-radius: 8px;
+  color: #6b7280;
+  text-decoration: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.med-subnav a:hover { background: #fff3e6; color: #ff6600; }
+
+/* Dashboard blocks used by standalone medical pages */
+.dashboard { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.dashboard-header h1 { color: #1f2937; }
+.dashboard-header p { color: #6b7280; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: #fff;
+  border: 1px solid #f0e2cd;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(180, 120, 40, 0.07);
+}
+.stat-card h3 { margin: 0 0 6px; font-size: 0.9rem; color: #6b7280; }
+.stat-card p { margin: 0; font-size: 1.7rem; font-weight: 800; color: #ff6600; }
+.dashboard-sections .section h2 { color: #1f2937; border-bottom: 2px solid #ffe0c2; padding-bottom: 8px; }
+.card {
+  background: #fff;
+  border: 1px solid #f0e2cd;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(180, 120, 40, 0.05);
+}
+.btn {
+  display: inline-block;
+  padding: 9px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #ff6600, #ff9f1c);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(255, 102, 0, 0.25);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #e65a00, #f08c00); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th, td { padding: 10px 12px; border-bottom: 1px solid #f0e2cd; text-align: right; }
+th { background: #fff7ed; color: #9a3412; font-weight: 700; }
+tr:hover td { background: #fffaf3; }
+
+input, select, textarea {
+  padding: 9px 12px;
+  border: 1px solid #e5d9c5;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #ff9f1c;
+  box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.15);
+}

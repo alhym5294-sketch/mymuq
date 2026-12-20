@@ -1,0 +1,770 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}محادثة مع {{ partner_name }} — دلال{% endblock %}
+
+{% block content %}
+<style>
+  .chat-page{max-width:680px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 140px);min-height:480px;background:var(--card-bg,#fff);border:1px solid var(--border,#eee);border-radius:16px;overflow:hidden}
+  .chat-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border,#eee);background:var(--bg-alt,#fafafa)}
+  .chat-head a{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+  .chat-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0;position:relative;overflow:hidden}
+  .chat-av img{width:100%;height:100%;object-fit:cover}
+  .chat-av .dot{position:absolute;bottom:0;left:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--bg-alt,#fafafa)}
+  .chat-head b{color:var(--text,#222);font-size:15px;display:block}
+  .chat-head small{color:var(--text-muted,#888);font-size:12px}
+  .chat-head .chat-profile-btn{margin-right:auto;background:none;border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 12px;font-size:12.5px;color:var(--text,#444);cursor:pointer;text-decoration:none}
+  .chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg,#f7f7f7)}
+  .cm{max-width:78%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.65;word-break:break-word;white-space:pre-wrap;position:relative}
+  .cm.mine{align-self:flex-end;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;border-bottom-left-radius:4px}
+  .cm.theirs{align-self:flex-start;background:var(--card-bg,#fff);color:var(--text,#333);border:1px solid var(--border,#eee);border-bottom-right-radius:4px}
+  .cm img{max-width:100%;border-radius:10px;display:block;margin-top:4px;cursor:pointer}
+  .cm time{display:block;font-size:10px;opacity:.65;margin-top:3px}
+  .cm .cm-reaction{position:absolute;bottom:-10px;font-size:15px;background:var(--card-bg,#fff);border:1px solid var(--border,#ddd);border-radius:10px;padding:1px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .cm.mine .cm-reaction{left:-6px}.cm.theirs .cm-reaction{right:-6px}
+  .cm .cm-tools{position:absolute;top:-8px;display:none;gap:2px;background:var(--card-bg,#fff);border:1px solid var(--border,#ddd);border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5}
+  .cm.mine .cm-tools{left:-70px}.cm.theirs .cm-tools{right:-70px}
+  .cm:hover .cm-tools{display:flex}
+  .cm-tools button{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:6px}
+  .cm-tools button:hover{background:var(--bg-alt,#eee)}
+  .cm.card-msg{padding:0;overflow:hidden;min-width:200px}
+  .cm-card{display:block;text-decoration:none;color:inherit}
+  .cm-card img{width:100%;max-height:160px;object-fit:cover;display:block}
+  .cm-card .cc-body{padding:10px 12px}
+  .cm-card .cc-title{font-weight:700;font-size:13.5px;color:var(--text,#222)}
+  .cm-card .cc-sub{font-size:12px;color:var(--text-muted,#888);margin-top:2px}
+  .cm-card .cc-price{color:#FF7A00;font-weight:800;font-size:13px;margin-top:4px}
+  .cm.loc-card{display:flex;align-items:center;gap:10px;padding:10px 12px;text-decoration:none;color:inherit}
+  .cm.loc-card .loc-ic{font-size:26px}
+  .cm.loc-card b{font-size:13.5px;color:var(--text,#222);display:block}
+  .cm.loc-card small{font-size:11.5px;color:var(--text-muted,#888)}
+  .cm.deleted{font-style:italic;color:var(--text-muted,#999);background:var(--bg-alt,#eee)!important;border:none!important}
+  .chat-empty{margin:auto;color:var(--text-muted,#999);font-size:14px;text-align:center}
+  .chat-input{display:flex;gap:6px;padding:12px;border-top:1px solid var(--border,#eee);background:var(--card-bg,#fff);align-items:flex-end;flex-wrap:wrap}
+  .chat-input textarea{flex:1;min-width:140px;border:1px solid var(--border,#ddd);border-radius:12px;padding:10px 14px;font-family:inherit;font-size:14px;resize:none;max-height:110px;background:var(--bg,#fff);color:var(--text,#222)}
+  .chat-input textarea:focus{outline:none;border-color:#FF7A00}
+  .chat-send{background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;border:none;border-radius:12px;width:44px;height:44px;cursor:pointer;font-size:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .chat-send:disabled{opacity:.5;cursor:default}
+  .chat-icon-btn{background:none;border:1px solid var(--border,#ddd);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:17px;flex-shrink:0}
+  .chat-typing{font-size:12px;color:var(--text-muted,#888);padding:0 16px 4px;min-height:18px}
+  .chat-typing.on::after{content:'يكتب الآن...';animation:blink 1s infinite;color:#FF7A00}
+  @keyframes blink{50%{opacity:.4}}
+  .react-picker{position:absolute;bottom:100%;display:none;gap:2px;background:var(--card-bg,#fff);border:1px solid var(--border,#ddd);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:10}
+  .react-picker button{background:none;border:none;cursor:pointer;font-size:19px;padding:3px 6px;border-radius:8px}
+  .react-picker button:hover{background:var(--bg-alt,#eee);transform:scale(1.15)}
+  .cm .cm-reply-quote{display:block;font-size:12px;opacity:.85;border-right:3px solid rgba(255,255,255,.55);padding:3px 9px;margin-bottom:5px;background:rgba(0,0,0,.10);border-radius:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cm.theirs .cm-reply-quote{border-right-color:#FF7A00;background:var(--bg-alt,#f0f0f0)}
+  .reply-banner{display:none;align-items:center;gap:8px;padding:8px 14px;background:var(--bg-alt,#f5f5f5);border-top:1px solid var(--border,#eee);font-size:12.5px;color:var(--text,#444)}
+  .reply-banner button{background:none;border:none;cursor:pointer;color:#dc2626;font-size:15px;padding:0 4px}
+  .chat-search-bar{display:none;padding:8px 14px;border-bottom:1px solid var(--border,#eee);background:var(--card-bg,#fff)}
+  .chat-search-bar input{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:10px;font-family:inherit;font-size:13.5px}
+  .qr-panel{position:absolute;bottom:64px;left:14px;right:14px;max-height:230px;overflow-y:auto;background:var(--card-bg,#fff);border:1px solid var(--border,#ddd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none;z-index:30;padding:6px}
+  .qr-panel button{display:block;width:100%;text-align:right;background:none;border:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;font-family:inherit;color:var(--text,#333)}
+  .qr-panel button:hover{background:var(--bg-alt,#eee)}
+  .qr-panel .qr-add{color:#FF7A00;font-weight:700;border-top:1px dashed var(--border,#ddd);margin-top:4px}
+  .chat-page{position:relative}
+</style>
+
+<div class="chat-page">
+  <div class="chat-head">
+    <a href="/profile/{{ partner.username }}/">
+      <div class="chat-av" id="chatAv"><span>{{ partner_name|slice:":1" }}</span></div>
+      <div><b>{{ partner_name }}</b><small>@{{ partner.username }}</small>
+        {% if partner_online %}<small style="color:#22c55e;font-weight:700">🟢 متصل الآن</small>
+        {% elif partner_last_seen %}<small>آخر ظهور: {{ partner_last_seen|timesince }} مضت</small>{% endif %}</div>
+    </a>
+    <a class="chat-profile-btn" href="/profile/{{ partner.username }}/">عرض الملف</a>
+    <button type="button" class="chat-profile-btn" id="chatSearchBtn" title="بحث في المحادثة" style="margin-right:0">🔍</button>
+    <button type="button" class="chat-profile-btn" id="chatStarBtn" title="الرسائل المميزة" style="margin-right:0">⭐</button>
+    <button type="button" class="chat-profile-btn" id="chatDisappearBtn" title="الرسائل المختفية" style="margin-right:0">⏳</button>
+    <button type="button" class="chat-profile-btn" id="chatExportBtn" title="تصدير المحادثة" style="margin-right:0">⬇️</button>
+    <button type="button" class="chat-profile-btn" id="chatSummaryBtn" title="ملخص المحادثة" style="margin-right:0">📊</button>
+    <button type="button" class="chat-profile-btn" id="chatAccentBtn" title="لون المحادثة" style="margin-right:0">🎨</button>
+  </div>
+  <div class="chat-typing" id="chatTyping"></div>
+  <div class="chat-search-bar" id="chatSearchBar">
+    <input type="text" id="chatSearchInput" placeholder="ابحث في الرسائل...">
+  </div>
+  <div class="reply-banner" id="replyBanner"></div>
+  <div id="schedStrip" style="display:none;max-height:120px;overflow-y:auto;padding:6px 14px;background:#FFF8F0;border-bottom:1px solid #FFD9A8"></div>
+  <div id="pinnedStrip" style="display:none;padding:6px 14px;background:#FFFDF5;border-bottom:1px solid #F0E2C8;font-size:12.5px"></div>
+  <div class="qr-panel" id="qrPanel"></div>
+  <div class="qr-panel" id="accentPanel"></div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input">
+    <button type="button" class="chat-icon-btn" id="chatImgBtn" title="إرسال صورة">🖼️</button>
+    <button type="button" class="chat-icon-btn" id="chatLocBtn" title="مشاركة الموقع">📍</button>
+    <button type="button" class="chat-icon-btn" id="chatPropBtn" title="مشاركة عقار">🏠</button>
+    <button type="button" class="chat-icon-btn" id="chatQrBtn" title="ردود سريعة">⚡</button>
+    <button type="button" class="chat-icon-btn" id="chatMicBtn" title="رسالة صوتية">🎤</button>
+    <button type="button" class="chat-icon-btn" id="chatSchedBtn" title="جدولة رسالة">⏰</button>
+    <input type="file" id="chatImgInput" accept="image/*" style="display:none">
+    <textarea id="chatInput" rows="1" placeholder="اكتب رسالة..."></textarea>
+    <button type="button" class="chat-send" id="chatSend" title="إرسال">➤</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PID = {{ partner_id }};
+  var msgs = document.getElementById('chatMsgs');
+  var input = document.getElementById('chatInput');
+  var sendBtn = document.getElementById('chatSend');
+  var imgBtn = document.getElementById('chatImgBtn');
+  var imgInput = document.getElementById('chatImgInput');
+  var typingEl = document.getElementById('chatTyping');
+  var CSRF = (document.querySelector('meta[name="csrf-token"]')||{}).content || '';
+  var seen = {};
+  var EMOJIS = ['👍','❤️','😂','😮','😢','🙏'];
+  var REPLY_TO = null;
+  function m_content_of(cm){
+    var s=cm.querySelector('span:not(.cm-reply-quote)');
+    return s?s.textContent:'';
+  }
+
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+  function fmt(t){try{var d=new Date(t);return d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+  function scrollBottom(){msgs.scrollTop=msgs.scrollHeight;}
+
+  function cardHtml(m){
+    var c=m.card_data||{};
+    if(m.card_type==='location'){
+      var url='https://www.google.com/maps?q='+c.lat+','+c.lng;
+      return '<a class="cm-card loc-card" href="'+url+'" target="_blank" rel="noopener">'
+        +'<span class="loc-ic">📍</span><span><b>'+(c.label?esc(c.label):'موقع مشترك')+'</b><small>اضغط لفتح الخريطة</small></span></a>';
+    }
+    if(m.card_type==='property'){
+      return '<a class="cm-card" href="'+esc(c.url||'#')+'" target="_blank" rel="noopener">'
+        +(c.image?'<img src="'+esc(c.image)+'" alt="">':'')
+        +'<div class="cc-body"><div class="cc-title">'+esc(c.title||'عقار')+'</div>'
+        +(c.price?'<div class="cc-price">'+esc(c.price)+'</div>':'')
+        +'<div class="cc-sub">عرض العقار ↗</div></div></a>';
+    }
+    if(m.card_type==='post'){
+      return '<a class="cm-card" href="'+esc(c.url||'#')+'" target="_blank" rel="noopener">'
+        +(c.image?'<img src="'+esc(c.image)+'" alt="">':'')
+        +'<div class="cc-body"><div class="cc-title">📝 '+esc((c.title||'منشور').slice(0,120))+'</div>'
+        +'<div class="cc-sub">بقلم '+esc(c.author||c.username||'')+'</div>'
+        +'<div class="cc-sub">❤️ '+(c.likes||0)+' · 💬 '+(c.comments||0)+' — عرض المنشور ↗</div></div></a>';
+    }
+    if(m.card_type==='story'){
+      return '<a class="cm-card" href="'+esc(c.url||'#')+'" target="_blank" rel="noopener">'
+        +(c.image?'<img src="'+esc(c.image)+'" alt="">':'')
+        +'<div class="cc-body"><div class="cc-title">📖 قصة</div>'
+        +'<div class="cc-sub">'+esc((c.title||'').slice(0,120))+'</div>'
+        +'<div class="cc-sub">بقلم '+esc(c.author||c.username||'')+' — عرض الملف ↗</div></div></a>';
+    }
+    if(m.card_type==='note'){
+      return '<div class="cm-card"><div class="cc-body" style="border-right:3px solid #FF7A00">'
+        +'<div class="cc-title">📝 '+esc(c.title||'ملاحظة')+'</div>'
+        +(c.content?'<div class="cc-sub" style="white-space:pre-wrap">'+esc(c.content)+'</div>':'')
+        +(c.remind_at?'<div class="cc-sub">⏰ تذكير: '+esc(c.remind_at)+'</div>':'')
+        +'</div></div>';
+    }
+    return '';
+  }
+
+  function bubble(m){
+    if(m.deleted){
+      var dd=document.createElement('div');
+      dd.className='cm '+(m.is_mine?'mine':'theirs')+' deleted';
+      dd.innerHTML='<i>🗑️ رسالة محذوفة</i><time>'+fmt(m.created_at)+'</time>';
+      return dd;
+    }
+    var div=document.createElement('div');
+    div.className='cm '+(m.is_mine?'mine':'theirs')+' card-msg';
+    div.dataset.id=m.id;
+    var html='';
+    if(m.reply_to){
+      if(m.reply_to.deleted){html+='<span class="cm-reply-quote">↩ رسالة محذوفة</span>';}
+      else{html+='<span class="cm-reply-quote">↩ '+esc(m.reply_to.sender_name||'')+': '+esc(m.reply_to.content||'')+'</span>';}
+    }
+    if(m.card_type){html+=cardHtml(m);}
+    if(m.image_url){html+='<img src="'+esc(m.image_url)+'" loading="lazy">';}
+    if(m.audio_url){html+='<audio controls preload="none" src="'+esc(m.audio_url)+'" style="display:block;max-width:230px;margin-top:4px"></audio>';}
+    if(m.content){html+='<span>'+esc(m.content)+'</span>';}
+    html+='<time>'+fmt(m.created_at)+(m.is_pinned?' 📌':'')+(m.is_edited?' · معدّلة':'')+(m.is_mine?(m.is_read?' ✓✓':' ✓'):'')+'</time>';
+    // أدوات: تفاعل + رد + تعديل + تمييز + توجيه + حذف
+    html+='<div class="cm-tools">'
+      +'<button data-act="react" title="تفاعل">☺</button>'
+      +'<button data-act="reply" title="رد">↩</button>'
+      +(m.is_mine&&m.content&&!m.image_url&&!m.audio_url&&!m.card_type?'<button data-act="edit" title="تعديل">✏️</button>':'')
+      +(m.content?'<button data-act="copy" title="نسخ">📋</button>':'')
+      +(m.deleted?'':'<button data-act="pin" title="'+(m.is_pinned?'إلغاء التثبيت':'تثبيت الرسالة')+'">📌</button>'
+        +'<button data-act="star" title="'+(m.is_starred?'إلغاء التمييز':'تمييز')+'">'+(m.is_starred?'⭐':'☆')+'</button>'
+        +'<button data-act="fwd" title="توجيه لشخص آخر">↪️</button>')
+      +(m.is_mine?'<button data-act="del" title="حذف">🗑</button>':'')
+      +'</div>';
+    // منتقي التفاعلات
+    html+='<div class="react-picker">'+EMOJIS.map(function(e){return '<button data-emoji="'+e+'">'+e+'</button>';}).join('')+'</div>';
+    div.innerHTML=html;
+    if(m.reaction){
+      var rc=document.createElement('span');
+      rc.className='cm-reaction';rc.textContent=m.reaction;
+      div.appendChild(rc);
+    }
+    if(m.is_starred){
+      var st=document.createElement('span');
+      st.className='cm-reaction';st.style.right='auto';st.style.left='auto';
+      st.style.bottom='-10px';st.style.top='-10px';st.textContent='⭐';
+      div.appendChild(st);
+    }
+    return div;
+  }
+
+  msgs.addEventListener('click',function(e){
+    var t=e.target;
+    var cm=t.closest('.cm');
+    if(!cm||!cm.dataset.id)return;
+    var mid=cm.dataset.id;
+    if(t.tagName==='IMG'){window.open(t.src,'_blank');return;}
+    if(t.dataset.act==='del'){
+      if(!confirm('حذف هذه الرسالة؟'))return;
+      fetch('/api/chat/messages/'+mid+'/delete/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(d){if(d.success)poll();}).catch(function(){});
+      return;
+    }
+    if(t.dataset.act==='copy'){
+      var txt=m_content_of(cm);
+      if(txt&&(navigator.clipboard||window.clipboardData)){
+        (navigator.clipboard?navigator.clipboard.writeText(txt):window.clipboardData.setData('Text',txt));
+        t.textContent='✓';setTimeout(function(){t.textContent='📋';},1200);
+      }
+      return;
+    }
+    if(t.dataset.act==='reply'){
+      var rm=cm.querySelector('.cm-reply-quote');
+      REPLY_TO={id:mid,label:(m_content_of(cm)||'رسالة').slice(0,60)};
+      var rb=document.getElementById('replyBanner');
+      rb.style.display='flex';
+      rb.innerHTML='↩ ترد على: <b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(REPLY_TO.label)+'</b><button type="button" onclick="document.getElementById(\'replyBanner\').style.display=\'none\';REPLY_TO=null">✕</button>';
+      input.focus();
+      return;
+    }
+    if(t.dataset.act==='edit'){
+      var cur=m_content_of(cm);
+      var nv=prompt('تعديل الرسالة:',cur);
+      if(nv===null||nv.trim()===cur)return;
+      var fd=new URLSearchParams();fd.append('content',nv.trim());
+      fetch('/api/chat/messages/'+mid+'/edit/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+        .then(function(r){return r.json();}).then(function(d){if(d.success)poll();}).catch(function(){});
+      return;
+    }
+    if(t.dataset.act==='pin'){
+      fetch('/api/chat/messages/'+mid+'/pin/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(){poll();refreshPinned();}).catch(function(){});
+      return;
+    }
+    if(t.dataset.act==='star'){
+      fetch('/api/chat/messages/'+mid+'/star/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(){poll();}).catch(function(){});
+      return;
+    }
+    if(t.dataset.act==='fwd'){
+      openForward(mid);
+      return;
+    }
+    if(t.dataset.act==='react'||t.closest('.react-picker')||t.dataset.emoji){
+      var emoji=t.dataset.emoji;
+      if(emoji){
+        fetch('/api/chat/messages/'+mid+'/react/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/json'},body:JSON.stringify({emoji:emoji})})
+          .then(function(){poll();}).catch(function(){});
+      }else{
+        // toggle picker
+        document.querySelectorAll('.react-picker').forEach(function(p){if(p!==cm.querySelector('.react-picker'))p.style.display='none';});
+        var pk=cm.querySelector('.react-picker');
+        pk.style.display=pk.style.display==='flex'?'none':'flex';
+        pk.style.left='';pk.style.right='';pk.style.top='';
+        // ضع المنتقي فوق الفقاعة
+        var rect=cm.getBoundingClientRect(),mrect=msgs.getBoundingClientRect();
+        pk.style.position='absolute';
+        pk.style.bottom='auto';pk.style.top='-42px';
+        if(cm.classList.contains('mine')){pk.style.right='0';}else{pk.style.left='0';}
+      }
+      return;
+    }
+    // إخفاء باقي المنتقيات
+    if(!t.closest('.react-picker'))document.querySelectorAll('.react-picker').forEach(function(p){p.style.display='none';});
+  });
+
+  function renderAll(list){
+    msgs.innerHTML='';
+    if(!list.length){msgs.innerHTML='<div class="chat-empty">ابدأ المحادثة 👋</div>';return;}
+    list.forEach(function(m){msgs.appendChild(bubble(m));seen[m.id]=true;});
+    scrollBottom();
+  }
+
+  function loadInitial(){
+    fetch('/api/chat/'+PID+'/',{credentials:'same-origin'})
+      .then(function(r){return r.json();})
+      .then(function(d){if(d.success){renderAll(d.messages||[]);updateTyping(d.partner_typing);if(d.disappear_hours)setDisappearLabel(d.disappear_hours);refreshPinned();}})
+      .catch(function(){});
+  }
+
+  function poll(){
+    fetch('/api/chat/'+PID+'/',{credentials:'same-origin'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.success)return;
+        updateTyping(d.partner_typing);
+        // حدّث التفاعلات والحذف للرسائل المعروفة
+        (d.messages||[]).forEach(function(m){
+          var el=msgs.querySelector('.cm[data-id="'+m.id+'"]');
+          if(el){
+            var old=el.querySelector('.cm-reaction');
+            if(m.reaction){if(!old){var rc=document.createElement('span');rc.className='cm-reaction';rc.textContent=m.reaction;el.appendChild(rc);}}
+            else if(old)old.remove();
+            if(m.is_read&&m.is_mine){var tm=el.querySelector('time');if(tm&&!tm.textContent.includes('✓✓'))tm.innerHTML=tm.innerHTML.replace(' ✓',' ✓✓');}
+          }
+        });
+        var fresh=(d.messages||[]).filter(function(m){return !seen[m.id];});
+        if(fresh.length){
+          fresh.forEach(function(m){msgs.appendChild(bubble(m));seen[m.id]=true;});
+          scrollBottom();
+        }
+      }).catch(function(){});
+  }
+
+  function refreshPinned(){
+    var strip=document.getElementById('pinnedStrip');
+    fetch('/api/chat/'+PID+'/pinned/',{credentials:'same-origin'})
+      .then(function(r){return r.json();}).then(function(d){
+        if(!d.success||!d.messages||!d.messages.length){strip.style.display='none';strip.innerHTML='';return;}
+        strip.style.display='block';
+        strip.innerHTML='<b style="color:#92600A">📌 مثبتة:</b> '+d.messages.map(function(m){
+          var txt=(m.content||(m.card_type?'📦 بطاقة':(m.image_url?'🖼️ صورة':(m.audio_url?'🎤 صوتية':'رسالة')))).slice(0,60);
+          return '<span class="pin-chip" data-mid="'+m.id+'" style="display:inline-block;background:#fff;border:1px solid #E8D9B8;border-radius:999px;padding:3px 10px;margin:3px 4px 0 0;cursor:pointer;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle" title="'+esc(txt)+'">'+esc(txt)+'</span>';
+        }).join('');
+        strip.querySelectorAll('.pin-chip').forEach(function(c){
+          c.onclick=function(){
+            var el=msgs.querySelector('.cm[data-id="'+c.dataset.mid+'"]');
+            if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid #FF7A00';setTimeout(function(){el.style.outline='';},1600);}
+          };
+        });
+      }).catch(function(){});
+  }
+
+  function updateTyping(on){
+    typingEl.classList.toggle('on',!!on);
+  }
+
+  function send(content, imageFile, cardType, cardData){
+    var fd=new FormData();
+    if(content)fd.append('content',content);
+    if(imageFile)fd.append('image',imageFile);
+    if(cardType){fd.append('card_type',cardType);fd.append('card_data',JSON.stringify(cardData));}
+    if(REPLY_TO&&REPLY_TO.id){fd.append('reply_to_id',REPLY_TO.id);}
+    sendBtn.disabled=true;
+    fetch('/api/chat/'+PID+'/send/',{
+      method:'POST',credentials:'same-origin',
+      headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},
+      body:fd
+    }).then(function(r){return r.json();})
+      .then(function(d){
+        sendBtn.disabled=false;
+        if(d.success){
+          REPLY_TO=null;
+          var rb=document.getElementById('replyBanner');if(rb)rb.style.display='none';
+          var wasEmpty=msgs.querySelector('.chat-empty');
+          if(wasEmpty)wasEmpty.remove();
+          msgs.appendChild(bubble(d.message));
+          seen[d.message.id]=true;
+          scrollBottom();
+        }
+      }).catch(function(){sendBtn.disabled=false;});
+  }
+
+  var lastTyping=0;
+  input.addEventListener('input',function(){
+    var now=Date.now();
+    if(now-lastTyping>2000){
+      lastTyping=now;
+      fetch('/api/chat/'+PID+'/typing/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}}).catch(function(){});
+    }
+  });
+
+  sendBtn.onclick=function(){
+    var v=input.value.trim();
+    if(!v)return;
+    input.value='';input.style.height='auto';
+    send(v,null,null,null);
+  };
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendBtn.onclick();}
+  });
+
+  // تصدير المحادثة
+  var exportBtn=document.getElementById('chatExportBtn');
+  if(exportBtn)exportBtn.onclick=function(){location.href='/api/chat/'+PID+'/export/';};
+  var summaryBtn=document.getElementById('chatSummaryBtn');
+  if(summaryBtn)summaryBtn.onclick=function(){
+    var modal=document.getElementById('chatSummaryModal');
+    modal.style.display='flex';
+    var body=document.getElementById('chatSummaryBody');
+    body.innerHTML='<div style="text-align:center;color:var(--text-muted,#888);padding:24px">جارٍ التحميل...</div>';
+    fetch('/api/chat/'+PID+'/summary/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success){body.innerHTML='<div style="text-align:center;padding:20px">تعذّر التحميل</div>';return;}
+      var s=d.summary;
+      var rows=[
+        ['💬 إجمالي الرسائل',s.total],['✉️ مرسلة مني',s.mine],['📥 واردة',s.theirs],
+        ['🖼️ وسائط وبطاقات',s.media]
+      ];
+      var html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'
+        +rows.map(function(r){return '<div style="background:var(--bg-alt,#f5f5f5);border-radius:10px;padding:10px;text-align:center"><b style="font-size:18px;display:block">'+r[1]+'</b><span style="font-size:12px;color:var(--text-muted,#888)">'+r[0]+'</span></div>';}).join('')+'</div>';
+      if(s.first_at&&s.last_at){
+        html+='<div style="font-size:12px;color:var(--text-muted,#888);margin-bottom:10px">من '+new Date(s.first_at).toLocaleDateString('ar')+' إلى '+new Date(s.last_at).toLocaleDateString('ar')+'</div>';
+      }
+      if(s.links&&s.links.length){
+        html+='<div style="margin-bottom:12px"><b style="font-size:13px">🔗 الروابط المشتركة</b><div style="margin-top:6px;max-height:120px;overflow-y:auto">'
+          +s.links.map(function(u){return '<div style="font-size:12px;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a></div>';}).join('')+'</div></div>';
+      }
+      if(s.last_messages&&s.last_messages.length){
+        html+='<div><b style="font-size:13px">🕘 آخر الرسائل</b><div style="margin-top:6px">'
+          +s.last_messages.map(function(m){
+            return '<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border,#eee)"><span style="color:'+(m.from_me?'#FF7A00':'var(--text-muted,#888)')+'">'+(m.from_me?'أنت':'هم')+'</span> — '+esc(m.text)+' <span style="color:var(--text-muted,#888);font-size:11px">'+new Date(m.at).toLocaleDateString('ar')+'</span></div>';
+          }).join('')+'</div></div>';
+      }
+      body.innerHTML=html;
+    }).catch(function(){body.innerHTML='<div style="text-align:center;padding:20px">خطأ في الاتصال</div>';});
+  };
+
+  // جدولة رسالة
+  var schedBtn=document.getElementById('chatSchedBtn');
+  schedBtn.onclick=function(){
+    var v=input.value.trim();
+    if(!v){alert('اكتب الرسالة أولاً ثم اضغط ⏰');return;}
+    var mins=prompt('أرسل بعد كم دقيقة؟ (اتركه فارغاً لأرى المجدولة)','30');
+    if(mins===null)return;
+    var fd=new URLSearchParams();
+    fd.append('content',v);
+    if(mins.trim()===''){
+      fetch('/api/chat/scheduled/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+        if(d.success&&d.scheduled&&d.scheduled.length){
+          var txt=d.scheduled.map(function(s){return '⏰ '+s.scheduled_at.replace('T',' ').slice(0,16)+' — '+s.content;}).join('\n');
+          alert('رسائلك المجدولة:\n'+txt);
+        }else alert('لا توجد رسائل مجدولة');
+      }).catch(function(){});
+      return;
+    }
+    var m=parseInt(mins,10);
+    if(isNaN(m)||m<1){alert('أدخل رقماً صحيحاً');return;}
+    var when=new Date(Date.now()+m*60000);
+    // ISO with timezone offset
+    var off=-when.getTimezoneOffset();
+    var iso=when.getFullYear()+'-'+String(when.getMonth()+1).padStart(2,'0')+'-'+String(when.getDate()).padStart(2,'0')+'T'+String(when.getHours()).padStart(2,'0')+':'+String(when.getMinutes()).padStart(2,'0')+':00'+(off>=0?'+':'-')+String(Math.floor(Math.abs(off)/60)).padStart(2,'0')+':'+String(Math.abs(off)%60).padStart(2,'0');
+    fd.append('scheduled_at',iso);
+    fetch('/api/chat/'+PID+'/schedule/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest','Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.success){input.value='';input.style.height='auto';alert('✅ تمت جدولة الرسالة — '+iso.slice(0,16).replace('T',' '));}
+        else alert(d.error||d.message||'فشل الجدولة');
+      }).catch(function(){alert('فشل الاتصال');});
+  };
+  input.addEventListener('input',function(){
+    this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px';
+  });
+  imgBtn.onclick=function(){imgInput.click();};
+  imgInput.addEventListener('change',function(){
+    if(imgInput.files[0])send('',imgInput.files[0],null,null);
+    imgInput.value='';
+  });
+
+  // مشاركة الموقع
+  document.getElementById('chatLocBtn').onclick=function(){
+    if(!navigator.geolocation){alert('المتصفح لا يدعم تحديد الموقع');return;}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      send('',null,'location',{lat:pos.coords.latitude,lng:pos.coords.longitude,label:''});
+    },function(){alert('تعذّر تحديد الموقع — تأكد من إذن الموقع');},{timeout:10000});
+  };
+
+  // مشاركة عقار
+  document.getElementById('chatPropBtn').onclick=function(){
+    var input2=prompt('ألصق رابط العقار أو رقمه:','');
+    if(!input2)return;
+    var m=input2.match(/\d+/);
+    if(!m){alert('رابط غير صالح');return;}
+    var pid=m[0];
+    fetch('/api/properties/'+pid+'/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(p){
+      if(!p||!p.id){alert('العقار غير موجود');return;}
+      send('',null,'property',{
+        id:p.id,
+        title:p.title||p.name||'عقار',
+        image:(p.main_image&&p.main_image.image)?p.main_image.image:(p.images&&p.images[0]&&p.images[0].image)||'',
+        url:'/property/'+p.id+'/',
+        price:p.price?String(p.price):''
+      });
+    }).catch(function(){alert('تعذّر جلب بيانات العقار');});
+  };
+
+  msgs.addEventListener('click',function(e){
+    if(e.target.tagName==='IMG'){window.open(e.target.src,'_blank');}
+  });
+
+  // ===== بحث في المحادثة =====
+  var searchBar=document.getElementById('chatSearchBar');
+  var searchInput=document.getElementById('chatSearchInput');
+  var searchTimer=null;
+  document.getElementById('chatSearchBtn').onclick=function(){
+    var open=searchBar.style.display==='block';
+    searchBar.style.display=open?'none':'block';
+    if(open){searchInput.value='';loadInitial();}
+    else{searchInput.focus();}
+  };
+  searchInput.addEventListener('input',function(){
+    clearTimeout(searchTimer);
+    var q=this.value.trim();
+    if(!q){loadInitial();return;}
+    searchTimer=setTimeout(function(){
+      fetch('/api/chat/'+PID+'/?q='+encodeURIComponent(q),{credentials:'same-origin'})
+        .then(function(r){return r.json();})
+        .then(function(d){if(d.success)renderAll(d.messages||[]);})
+        .catch(function(){});
+    },400);
+  });
+
+  // ===== الردود السريعة =====
+  var qrPanel=document.getElementById('qrPanel');
+  function loadQuickReplies(){
+    fetch('/api/me/quick-replies/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var html=(d.replies||[]).map(function(r){
+        return '<button type="button" data-qr="'+r.id+'">'+esc(r.text)+'</button>';
+      }).join('');
+      html+='<button type="button" class="qr-add" id="qrSaveBtn">＋ حفظ الرد الحالي كرد سريع</button>';
+      qrPanel.innerHTML=html||'<div style="padding:12px;text-align:center;color:var(--text-muted,#999);font-size:13px">لا ردود محفوظة</div><button type="button" class="qr-add" id="qrSaveBtn">＋ حفظ رد سريع</button>';
+      qrPanel.querySelectorAll('button[data-qr]').forEach(function(b){
+        b.onclick=function(){
+          input.value=(d.replies||[]).filter(function(r){return r.id==b.dataset.qr;})[0].text;
+          input.focus();input.dispatchEvent(new Event('input'));
+          qrPanel.style.display='none';
+        };
+      });
+      var sb=qrPanel.querySelector('#qrSaveBtn');
+      if(sb)sb.onclick=function(){
+        var t=input.value.trim();
+        if(!t){alert('اكتب رسالة أولاً');return;}
+        var fd=new URLSearchParams();fd.append('text',t);
+        fetch('/api/me/quick-replies/save/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+          .then(function(r){return r.json();}).then(function(res){
+            if(res.success){alert('تم الحفظ');loadQuickReplies();}
+            else if(res.error){alert(res.error);}
+          });
+      };
+    }).catch(function(){});
+  }
+  document.getElementById('chatQrBtn').onclick=function(e){
+    e.stopPropagation();
+    var open=qrPanel.style.display==='block';
+    qrPanel.style.display=open?'none':'block';
+    if(!open)loadQuickReplies();
+  };
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('#qrPanel')&&!e.target.closest('#chatQrBtn')&&!e.target.closest('#chatStarBtn'))qrPanel.style.display='none';
+    if(!e.target.closest('#accentPanel')&&!e.target.closest('#chatAccentBtn'))accentPanel.style.display='none';
+  });
+
+  // ===== لون مخصص للمحادثة =====
+  var accentPanel=document.getElementById('accentPanel');
+  var ACCENT_COLORS=['#FF7A00','#7c3aed','#0ea5e9','#16a34a','#dc2626','#db2777','#334155','#0891b2','#ca8a04','#be185d'];
+  function applyAccent(color){
+    var st=document.getElementById('chatAccentStyle');
+    if(!color){if(st)st.remove();return;}
+    if(!st){st=document.createElement('style');st.id='chatAccentStyle';document.head.appendChild(st);}
+    st.textContent='.cm.mine{background:'+color+'!important;border-radius:16px}';
+  }
+  function saveAccent(color){
+    var fd=new URLSearchParams();fd.append('color',color);
+    fetch('/api/chat/'+PID+'/accent/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+      .then(function(r){return r.json();}).then(function(res){
+        if(res.success){applyAccent(res.accent_color);accentPanel.style.display='none';}
+      });
+  }
+  function renderAccentPanel(){
+    accentPanel.innerHTML='<div style="padding:8px 10px;font-size:12px;color:var(--text-muted,#888);border-bottom:1px dashed var(--border,#ddd)">🎨 لون رسائلك في هذه المحادثة</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px;justify-content:center">'
+      +ACCENT_COLORS.map(function(c){
+        return '<button type="button" data-accent="'+c+'" title="'+c+'" style="width:30px;height:30px;border-radius:50%;background:'+c+';border:2px solid rgba(0,0,0,.15);cursor:pointer"></button>';
+      }).join('')
+      +'<label title="لون مخصص" style="width:30px;height:30px;border-radius:50%;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:2px solid rgba(0,0,0,.15)">＋<input type="color" id="accentCustom" style="position:absolute;opacity:0;width:1px;height:1px"></label>'
+      +'</div>'
+      +'<button type="button" data-accent="" style="display:block;width:100%;text-align:center;background:none;border:none;border-top:1px dashed var(--border,#ddd);padding:9px;cursor:pointer;font-size:13px;color:var(--text-muted,#888)">الافتراضي (برتقالي)</button>';
+    accentPanel.querySelectorAll('button[data-accent]').forEach(function(b){
+      b.onclick=function(){saveAccent(b.dataset.accent);};
+    });
+    var ci=accentPanel.querySelector('#accentCustom');
+    if(ci)ci.oninput=function(){saveAccent(ci.value);};
+  }
+  document.getElementById('chatAccentBtn').onclick=function(e){
+    e.stopPropagation();
+    var open=accentPanel.style.display==='block';
+    accentPanel.style.display=open?'none':'block';
+    if(!open)renderAccentPanel();
+  };
+  fetch('/api/chat/'+PID+'/accent/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    if(d.success&&d.accent_color)applyAccent(d.accent_color);
+  }).catch(function(){});
+
+  // ===== توجيه رسالة =====
+  var fwdMsgId=null;
+  function openForward(mid){
+    fwdMsgId=mid;
+    qrPanel.innerHTML='<div style="padding:10px;text-align:center;color:var(--text-muted,#999);font-size:13px">جارٍ التحميل...</div>';
+    qrPanel.style.display='block';
+    fetch('/api/chat/inbox/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var convos=(d.conversations||[]).filter(function(c){return c.partner&&c.partner.id!==PID;});
+      if(!convos.length){qrPanel.innerHTML='<div style="padding:12px;text-align:center;color:var(--text-muted,#999);font-size:13px">لا محادثات أخرى — راسل شخصاً أولاً</div>';return;}
+      qrPanel.innerHTML='<div style="padding:8px 10px;font-size:12px;color:var(--text-muted,#888);border-bottom:1px dashed var(--border,#ddd)">وجّه الرسالة إلى:</div>'
+        +convos.map(function(c){
+          return '<button type="button" data-fwd="'+c.partner.id+'">'+esc(c.partner.display_name||c.partner.username)+'</button>';
+        }).join('');
+      qrPanel.querySelectorAll('button[data-fwd]').forEach(function(b){
+        b.onclick=function(){
+          var fd=new URLSearchParams();fd.append('target_id',b.dataset.fwd);
+          fetch('/api/chat/messages/'+fwdMsgId+'/forward/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+            .then(function(r){return r.json();}).then(function(res){
+              qrPanel.style.display='none';
+              if(res.success)alert('تم التوجيه ✓');else if(res.error)alert(res.error);
+            });
+        };
+      });
+    }).catch(function(){qrPanel.style.display='none';});
+  }
+
+  // ===== الرسائل المميزة =====
+  document.getElementById('chatStarBtn').onclick=function(e){
+    e.stopPropagation();
+    var open=qrPanel.style.display==='block'&&qrPanel.dataset.mode==='starred';
+    qrPanel.style.display=open?'none':'block';
+    qrPanel.dataset.mode='starred';
+    if(open)return;
+    qrPanel.innerHTML='<div style="padding:10px;text-align:center;color:var(--text-muted,#999);font-size:13px">جارٍ التحميل...</div>';
+    fetch('/api/chat/starred/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var items=d.messages||[];
+      if(!items.length){qrPanel.innerHTML='<div style="padding:14px;text-align:center;color:var(--text-muted,#999);font-size:13px">لا رسائل مميزة بعد — اضغط ☆ على أي رسالة</div>';return;}
+      qrPanel.innerHTML='<div style="padding:8px 10px;font-size:12px;color:var(--text-muted,#888);border-bottom:1px dashed var(--border,#ddd)">⭐ '+items.length+' رسالة مميزة</div>'
+        +items.slice(0,30).map(function(m){
+          var who=m.is_mine?'أنت':(m.partner?esc(m.partner.display_name||m.partner.username):'');
+          var txt=m.content||((m.audio_url?'🎤 صوتية':m.image_url?'📷 صورة':'📎 مرفق'));
+          return '<button type="button" data-star-link="'+esc(m.chat_url)+'"><b>'+who+'</b>: '+esc(txt)+'</button>';
+        }).join('');
+      qrPanel.querySelectorAll('button[data-star-link]').forEach(function(b){
+        b.onclick=function(){window.location.href=b.dataset.starLink;};
+      });
+    }).catch(function(){qrPanel.style.display='none';});
+  };
+
+  // ===== الرسائل الصوتية =====
+  var micBtn=document.getElementById('chatMicBtn');
+  var mediaRec=null, audioChunks=[], recording=false, recTimer=null, recSecs=0;
+  function setRecUI(on){
+    recording=on;
+    micBtn.textContent=on?'⏹':'🎤';
+    micBtn.style.background=on?'#dc2626':'none';
+    micBtn.style.color=on?'#fff':'';
+    micBtn.title=on?('إيقاف التسجيل ('+recSecs+'ث)'):'رسالة صوتية';
+  }
+  micBtn.onclick=function(){
+    if(recording){if(mediaRec)mediaRec.stop();return;}
+    if(!navigator.mediaDevices||!window.MediaRecorder){alert('متصفحك لا يدعم التسجيل الصوتي');return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      audioChunks=[];recSecs=0;
+      mediaRec=new MediaRecorder(stream);
+      mediaRec.ondataavailable=function(e){if(e.data.size)audioChunks.push(e.data);};
+      mediaRec.onstop=function(){
+        stream.getTracks().forEach(function(t){t.stop();});
+        clearInterval(recTimer);setRecUI(false);
+        var blob=new Blob(audioChunks,{type:mediaRec.mimeType||'audio/webm'});
+        if(blob.size<1000){alert('التسجيل قصير جداً');return;}
+        var file=new File([blob],'voice-'+Date.now()+'.webm', {type:blob.type});
+        send('',null,null,null,file);
+      };
+      mediaRec.start();
+      setRecUI(true);
+      recTimer=setInterval(function(){recSecs++;micBtn.title='إيقاف التسجيل ('+recSecs+'ث)';},1000);
+    }).catch(function(){alert('تعذّر الوصول للميكروفون — تحقق من الإذن');});
+  };
+
+  // إرسال ملف صوتي عبر send() — نمرر audioFile كمعامل خام
+  var _origSend=send;
+  send=function(content,imageFile,cardType,cardData,audioFile){
+    if(!audioFile)return _origSend(content,imageFile,cardType,cardData);
+    var fd=new FormData();
+    fd.append('audio',audioFile);
+    if(REPLY_TO&&REPLY_TO.id)fd.append('reply_to_id',REPLY_TO.id);
+    sendBtn.disabled=true;
+    fetch('/api/chat/'+PID+'/send/',{method:'POST',credentials:'same-origin',
+      headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},body:fd})
+      .then(function(r){return r.json();}).then(function(d){
+        sendBtn.disabled=false;
+        if(d.success){
+          REPLY_TO=null;var rb=document.getElementById('replyBanner');if(rb)rb.style.display='none';
+          var wasEmpty=msgs.querySelector('.chat-empty');if(wasEmpty)wasEmpty.remove();
+          msgs.appendChild(bubble(d.message));seen[d.message.id]=true;scrollBottom();
+        }
+      }).catch(function(){sendBtn.disabled=false;});
+  };
+
+  // ===== الرسائل المختفية =====
+  var DISAPPEAR_OPTS=[0,1,24,168];
+  var DISAPPEAR_LABELS={0:'معطّلة',1:'ساعة',24:'24 ساعة',168:'أسبوع'};
+  var disappearBtn=document.getElementById('chatDisappearBtn');
+  function setDisappearLabel(h){
+    disappearBtn.textContent=h>0?('⏳ '+DISAPPEAR_LABELS[h]):'⏳';
+    disappearBtn.style.color=h>0?'#f59e0b':'';
+    disappearBtn.title=h>0?('الرسائل تختفي بعد '+DISAPPEAR_LABELS[h]):'الرسائل المختفية: معطّلة';
+  }
+  disappearBtn.onclick=function(){
+    fetch('/api/chat/'+PID+'/disappear/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success)return;
+      var cur=d.disappear_hours||0;
+      var idx=DISAPPEAR_OPTS.indexOf(cur);
+      var next=DISAPPEAR_OPTS[(idx+1)%DISAPPEAR_OPTS.length];
+      var fd=new URLSearchParams();fd.append('hours',next);
+      fetch('/api/chat/'+PID+'/disappear/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})
+        .then(function(r){return r.json();}).then(function(res){
+          if(res.success){setDisappearLabel(res.disappear_hours);if(res.disappear_hours>0)poll();}
+        });
+    });
+  };
+
+  // الرسائل المجدولة لهذا الطرف
+  function loadScheduled(){
+    var strip=document.getElementById('schedStrip');
+    fetch('/api/chat/scheduled/',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.success||!d.scheduled||!d.scheduled.length){strip.style.display='none';strip.innerHTML='';return;}
+      var mine=d.scheduled.filter(function(s){return s.partner&&s.partner.id===PID;});
+      if(!mine.length){strip.style.display='none';strip.innerHTML='';return;}
+      strip.style.display='block';
+      strip.innerHTML='<div style="font-size:11px;font-weight:700;color:#B45309;margin-bottom:4px">⏰ '+mine.length+' رسالة مجدولة</div>'+mine.map(function(s){
+        return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#92400E;padding:3px 0">'
+          +'<span>⏰ '+esc(s.scheduled_at.replace('T',' ').slice(0,16))+'</span>'
+          +'<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(s.content)+'</span>'
+          +'<button type="button" data-sid="'+s.id+'" style="background:none;border:1px solid #FCD34D;border-radius:6px;padding:1px 8px;font-size:11px;cursor:pointer;color:#B45309">إلغاء</button></div>';
+      }).join('');
+      strip.querySelectorAll('button[data-sid]').forEach(function(b){
+        b.onclick=function(){
+          fetch('/api/chat/scheduled/'+b.dataset.sid+'/cancel/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(){loadScheduled();});
+        };
+      });
+    }).catch(function(){});
+  }
+  loadScheduled();
+  setInterval(loadScheduled,30000);
+
+  loadInitial();
+  setInterval(poll,3000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+})();
+</script>
+
+<!-- chat summary modal -->
+<div id="chatSummaryModal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--bg,#fff);border-radius:16px;padding:20px;width:min(420px,94vw);max-height:80vh;overflow-y:auto;direction:rtl">
+    <h3 style="margin:0 0 14px;font-size:16px;color:var(--text,#222)">📊 ملخص المحادثة</h3>
+    <div id="chatSummaryBody"></div>
+    <button onclick="document.getElementById('chatSummaryModal').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--bg-alt,#eee);font-weight:700;cursor:pointer">إغلاق</button>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1108 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}سوبر أدمن المتاجر{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h1>🏪 سوبر أدمن المتاجر</h1>
+      <p>إدارة ومراقبة نظام المتاجر والمتاجرين</p>
+    </div>
+    <div class="header-actions">
+      <a href="/products/super-admin/create-store-account/" class="btn btn-primary">➕ إنشاء حساب متجر</a>
+    </div>
+  </div>
+
+  <div class="search-section">
+    <form method="get" class="search-form">
+      <input type="text" name="search" placeholder="🔍 البحث عن متجر..." value="{{ search_query }}">
+      <select name="status">
+        <option value="">جميع الحالات</option>
+        <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>نشط</option>
+        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>معلق</option>
+        <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>مرفوض</option>
+        <option value="SUSPENDED" {% if status_filter == 'SUSPENDED' %}selected{% endif %}>موقوف</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">بحث</button>
+      <a href="/products/super-admin/" class="btn btn-secondary">إعادة تعيين</a>
+    </form>
+  </div>
+
+  <div class="dashboard-stats">
+    <div class="stat-card">
+      <div class="stat-icon">🏪</div>
+      <div class="stat-info">
+        <h3>إجمالي المتاجر</h3>
+        <p class="stat-number">{{ total_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
+        <h3>المتاجر النشطة</h3>
+        <p class="stat-number">{{ active_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-info">
+        <h3>المتاجر المعلقة</h3>
+        <p class="stat-number">{{ pending_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">❌</div>
+      <div class="stat-info">
+        <h3>المتاجر المرفوضة</h3>
+        <p class="stat-number">{{ rejected_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🚫</div>
+      <div class="stat-info">
+        <h3>المتاجر الموقوفة</h3>
+        <p class="stat-number">{{ suspended_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-info">
+        <h3>إجمالي المنتجات</h3>
+        <p class="stat-number">{{ total_products }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-info">
+        <h3>أصحاب المتاجر</h3>
+        <p class="stat-number">{{ total_owners }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🟢</div>
+      <div class="stat-info">
+        <h3>الأصحاب النشطين</h3>
+        <p class="stat-number">{{ active_owners }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">�</div>
+      <div class="stat-info">
+        <h3>الأصحاب غير النشطين</h3>
+        <p class="stat-number">{{ inactive_owners }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏪</div>
+      <div class="stat-info">
+        <h3>أصحاب بمتاجر</h3>
+        <p class="stat-number">{{ owners_with_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-info">
+        <h3>أصحاب بدون متاجر</h3>
+        <p class="stat-number">{{ owners_without_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">�🛒</div>
+      <div class="stat-info">
+        <h3>متاجر تجزئة</h3>
+        <p class="stat-number">{{ retail_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-info">
+        <h3>متاجر جملة</h3>
+        <p class="stat-number">{{ wholesale_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🛒📦</div>
+      <div class="stat-info">
+        <h3>متاجر مختلطة</h3>
+        <p class="stat-number">{{ both_stores }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-info">
+        <h3>المتاجر المميزة</h3>
+        <p class="stat-number">{{ featured_stores }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-actions">
+    <div class="action-section">
+      <h2>إدارة المتاجر</h2>
+      <p>إضافة وإدارة المتاجرين والمتاجر</p>
+      <a href="/products/super-admin/create-store-account/" class="btn btn-primary">إضافة متجر جديد</a>
+    </div>
+
+    <div class="action-section">
+      <h2>تصدير البيانات</h2>
+      <p>تصدير بيانات المتاجر إلى CSV</p>
+      <a href="/products/super-admin/export/" class="btn btn-success">📥 تصدير المتاجر</a>
+    </div>
+
+    <div class="action-section">
+      <h2>لوحة Django</h2>
+      <p>الوصول إلى لوحة تحكم Django</p>
+      <a href="/admin/" class="btn btn-primary">لوحة الإدارة</a>
+    </div>
+  </div>
+
+  <div class="charts-section">
+    <h2>📊 الرسوم البيانية</h2>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>توزيع المتاجر حسب النوع</h3>
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div class="bar-item">
+              <span class="bar-label">تجزئة</span>
+              <div class="bar-fill" style="width: {{ retail_percent }}%"></div>
+              <span class="bar-value">{{ retail_stores }}</span>
+            </div>
+            <div class="bar-item">
+              <span class="bar-label">جملة</span>
+              <div class="bar-fill" style="width: {{ wholesale_percent }}%"></div>
+              <span class="bar-value">{{ wholesale_stores }}</span>
+            </div>
+            <div class="bar-item">
+              <span class="bar-label">مختلطة</span>
+              <div class="bar-fill" style="width: {{ both_percent }}%"></div>
+              <span class="bar-value">{{ both_stores }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>توزيع المتاجر حسب الحالة</h3>
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div class="bar-item">
+              <span class="bar-label">نشط</span>
+              <div class="bar-fill bar-success" style="width: {{ active_percent }}%"></div>
+              <span class="bar-value">{{ active_stores }}</span>
+            </div>
+            <div class="bar-item">
+              <span class="bar-label">معلق</span>
+              <div class="bar-fill bar-warning" style="width: {{ pending_percent }}%"></div>
+              <span class="bar-value">{{ pending_stores }}</span>
+            </div>
+            <div class="bar-item">
+              <span class="bar-label">مرفوض</span>
+              <div class="bar-fill bar-danger" style="width: {{ rejected_percent }}%"></div>
+              <span class="bar-value">{{ rejected_stores }}</span>
+            </div>
+            <div class="bar-item">
+              <span class="bar-label">موقوف</span>
+              <div class="bar-fill bar-secondary" style="width: {{ suspended_percent }}%"></div>
+              <span class="bar-value">{{ suspended_stores }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="activity-section">
+    <h2>📊 النشاطات الأخيرة</h2>
+    {% if recent_activities %}
+    <div class="activity-list">
+      {% for activity in recent_activities %}
+      <div class="activity-item">
+        <div class="activity-icon">{{ activity.icon }}</div>
+        <div class="activity-info">
+          <h4>{{ activity.action }}</h4>
+          <p>{{ activity.description }}</p>
+        </div>
+        <div class="activity-time">{{ activity.time|date:"Y-m-d H:i" }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-data">لا توجد نشاطات حديثة</p>
+    {% endif %}
+  </div>
+
+  <div class="stores-lists">
+    <div class="list-section">
+      <h2>🏪 جميع المتاجر</h2>
+      {% if recent_stores %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المتجر</th>
+              <th>المالك</th>
+              <th>النوع</th>
+              <th>المحافظة</th>
+              <th>المنتجات</th>
+              <th>الحالة</th>
+              <th>التقييم</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in stores_with_products %}
+            <tr>
+              <td>{{ item.store.name }}</td>
+              <td>{{ item.store.owner.username }}</td>
+              <td>{{ item.store.get_store_type_display }}</td>
+              <td>{{ item.store.city }}</td>
+              <td>{{ item.product_count }}</td>
+              <td>
+                <span class="status-badge status-{{ item.store.status.lower }}">
+                  {{ item.store.get_status_display }}
+                </span>
+              </td>
+              <td>{{ item.store.rating }}/5</td>
+              <td>
+                <a href="/admin/products/store/{{ item.store.id }}/change/" class="btn btn-sm btn-primary">عرض</a>
+                {% if item.store.status == 'APPROVED' %}
+                <a href="/products/super-admin/{{ item.store.id }}/suspend/" class="btn btn-sm btn-warning">إيقاف</a>
+                {% elif item.store.status == 'SUSPENDED' %}
+                <a href="/products/super-admin/{{ item.store.id }}/activate/" class="btn btn-sm btn-success">تفعيل</a>
+                {% elif item.store.status == 'PENDING' %}
+                <a href="/products/super-admin/{{ item.store.id }}/approve/" class="btn btn-sm btn-success">موافقة</a>
+                <a href="/products/super-admin/{{ item.store.id }}/reject/" class="btn btn-sm btn-danger">رفض</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="no-data">لا توجد متاجر</p>
+      {% endif %}
+    </div>
+
+    <div class="list-section">
+      <h2>⏳ المتاجر المعلقة للموافقة</h2>
+      {% if pending_stores_list %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المتجر</th>
+              <th>المالك</th>
+              <th>المحافظة</th>
+              <th>تاريخ الإنشاء</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for store in pending_stores_list %}
+            <tr>
+              <td>{{ store.name }}</td>
+              <td>{{ store.owner.username }}</td>
+              <td>{{ store.city }}</td>
+              <td>{{ store.created_at|date:"Y-m-d" }}</td>
+              <td>
+                <a href="/admin/products/store/{{ store.id }}/change/" class="btn btn-sm btn-primary">مراجعة</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="no-data">لا توجد متاجر معلقة</p>
+      {% endif %}
+    </div>
+
+    <div class="list-section">
+      <h2>⭐ المتاجر الأكثر تقييماً</h2>
+      {% if top_rated_stores %}
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المتجر</th>
+              <th>التقييم</th>
+              <th>عدد التقييمات</th>
+              <th>المحافظة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for store in top_rated_stores %}
+            <tr>
+              <td>{{ store.name }}</td>
+              <td>{{ store.rating }}/5</td>
+              <td>{{ store.review_count }}</td>
+              <td>{{ store.city }}</td>
+              <td>
+                <a href="/admin/products/store/{{ store.id }}/change/" class="btn btn-sm btn-primary">عرض</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="no-data">لا توجد متاجر مرتبة</p>
+      {% endif %}
+    </div>
+
+    <div class="list-section">
+      <h2>👥 أصحاب المتاجر</h2>
+      
+      <div class="search-form">
+        <form method="GET" action="/products/super-admin/">
+          <input type="text" name="owner_search" placeholder="بحث بالاسم أو البريد الإلكتروني..." value="{{ owner_search }}">
+          <select name="owner_status">
+            <option value="">كل الحالات</option>
+            <option value="active" {% if owner_status == 'active' %}selected{% endif %}>نشط</option>
+            <option value="inactive" {% if owner_status == 'inactive' %}selected{% endif %}>غير نشط</option>
+          </select>
+          <select name="owner_sort">
+            <option value="username" {% if owner_sort == 'username' %}selected{% endif %}>ترتيب حسب الاسم</option>
+            <option value="stores_count" {% if owner_sort == 'stores_count' %}selected{% endif %}>ترتيب حسب عدد المتاجر</option>
+            <option value="recent" {% if owner_sort == 'recent' %}selected{% endif %}>الأحدث</option>
+          </select>
+          <button type="submit" class="btn btn-primary">بحث</button>
+          <a href="/products/super-admin/" class="btn btn-secondary">إعادة تعيين</a>
+        </form>
+      </div>
+      
+      {% if store_owners %}
+      <div class="owners-grid">
+        {% for owner in store_owners %}
+        <div class="owner-card">
+          <div class="owner-header">
+            <div class="owner-avatar">
+              <span>{{ owner.username|first|upper }}</span>
+            </div>
+            <div class="owner-info">
+              <h3>{{ owner.username }}</h3>
+              <p>{{ owner.full_name|default:"-" }}</p>
+            </div>
+            <div class="owner-status">
+              {% if owner.is_active %}
+              <span class="status-badge status-approved">نشط</span>
+              {% else %}
+              <span class="status-badge status-suspended">غير نشط</span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="owner-details">
+            <div class="detail-item">
+              <span class="detail-icon">📧</span>
+              <span>{{ owner.email|default:"-" }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">📱</span>
+              <span>{{ owner.phone|default:"-" }}</span>
+            </div>
+          </div>
+          
+          <div class="owner-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ owner.store_count }}</span>
+              <span class="stat-label">إجمالي المتاجر</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ owner.active_stores }}</span>
+              <span class="stat-label">نشطة</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ owner.pending_stores }}</span>
+              <span class="stat-label">معلقة</span>
+            </div>
+          </div>
+          
+          <div class="owner-store">
+            <h4>المتجر الرئيسي</h4>
+            {% if owner.main_store %}
+            <div class="store-preview">
+              <div class="store-info">
+                <span class="store-name">{{ owner.main_store.name }}</span>
+                <span class="store-city">{{ owner.main_store.city }}</span>
+              </div>
+              <span class="store-status status-{{ owner.main_store.status|lower }}">
+                {{ owner.main_store.get_status_display }}
+              </span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+              <p>لا توجد متاجر حالياً</p>
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="owner-actions">
+            <a href="/products/super-admin/create-store-for-owner/{{ owner.id }}/" class="btn btn-sm btn-success">فتح متجر</a>
+            <a href="/products/super-admin/edit-owner/{{ owner.id }}/" class="btn btn-sm btn-primary">تعديل</a>
+            <a href="/products/super-admin/delete-owner/{{ owner.id }}/" class="btn btn-sm btn-danger">حذف</a>
+            <a href="/admin/auth/user/{{ owner.id }}/change/" class="btn btn-sm btn-secondary">عرض</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-data">لا يوجد أصحاب متاجر</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.dashboard-container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  padding: 30px;
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border);
+}
+
+.dashboard-header h1 {
+  font-size: 2.5rem;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.dashboard-header p {
+  color: var(--text-light);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.dashboard-header .btn {
+  background: white;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 12px 30px;
+  border-radius: var(--radius-sm);
+  font-size: 1em;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.dashboard-header .btn:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.search-section {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 40px;
+}
+
+.search-form {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 12px 20px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1em;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.search-form select {
+  padding: 12px 20px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1em;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.activity-section {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.activity-section h2 {
+  margin-bottom: 20px;
+  color: var(--text);
+  font-size: 1.5em;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+  transform: translateX(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.activity-icon {
+  font-size: 2em;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-primary);
+  border-radius: 50%;
+}
+
+.activity-info {
+  flex: 1;
+}
+
+.activity-info h4 {
+  margin: 0 0 5px 0;
+  color: var(--text);
+}
+
+.activity-info p {
+  margin: 0;
+  color: var(--text-light);
+  font-size: 0.9em;
+}
+
+.activity-time {
+  color: var(--text-light);
+  font-size: 0.85em;
+  min-width: 100px;
+  text-align: left;
+}
+
+.charts-section {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.charts-section h2 {
+  margin-bottom: 20px;
+  color: var(--text);
+  font-size: 1.5em;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 20px;
+}
+
+.chart-card {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 25px;
+}
+
+.chart-card h3 {
+  margin-bottom: 20px;
+  color: var(--text);
+  font-size: 1.2em;
+}
+
+.chart-container {
+  padding: 20px 0;
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.bar-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.bar-label {
+  min-width: 80px;
+  font-weight: bold;
+  color: var(--text);
+}
+
+.bar-fill {
+  height: 30px;
+  border-radius: 15px;
+  background: var(--gradient-primary);
+  position: relative;
+  transition: width 0.5s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+}
+
+.bar-fill:hover {
+  filter: brightness(1.1);
+}
+
+.bar-success {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.bar-warning {
+  background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+}
+
+.bar-danger {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.bar-secondary {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+.bar-value {
+  font-weight: bold;
+  color: white;
+  min-width: 30px;
+  text-align: center;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+  font-size: 3rem;
+}
+
+.stat-info h3 {
+  font-size: 1rem;
+  color: var(--text-light);
+  margin-bottom: 5px;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.action-section {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 25px;
+}
+
+.action-section h2 {
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.action-section p {
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+.stores-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.list-section {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+}
+
+.list-section h2 {
+  margin-bottom: 20px;
+  color: var(--text);
+  font-size: 1.5em;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.data-table th {
+  padding: 15px;
+  text-align: right;
+  font-weight: bold;
+}
+
+.data-table td {
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.data-table tbody tr:hover {
+  background: #f5f7fa;
+}
+
+.status-badge {
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-approved {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-rejected {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-suspended {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  padding: 30px;
+  font-size: 1.1em;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+}
+
+.btn-sm {
+  padding: 5px 15px;
+  font-size: 0.85em;
+  margin: 0 2px;
+}
+
+.btn-success {
+  background: #28a745;
+  color: white;
+}
+
+.btn-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-success {
+  background: #28a745;
+  color: white;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #333;
+}
+
+.btn-secondary {
+  background: var(--border);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--text-light);
+}
+
+.owners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.owner-card {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 25px;
+  transition: all 0.3s ease;
+}
+
+.owner-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.owner-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+
+.owner-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.owner-info {
+  flex: 1;
+}
+
+.owner-info h3 {
+  margin: 0 0 5px 0;
+  color: var(--text);
+  font-size: 1.2em;
+}
+
+.owner-info p {
+  margin: 0;
+  color: var(--text-light);
+  font-size: 0.9em;
+}
+
+.owner-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.detail-icon {
+  font-size: 1.2em;
+}
+
+.owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.stat-label {
+  font-size: 0.85em;
+  color: var(--text-light);
+}
+
+.owner-store {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.owner-store h4 {
+  margin: 0 0 10px 0;
+  color: var(--text);
+  font-size: 1em;
+}
+
+.store-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.store-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.store-name {
+  font-weight: bold;
+  color: var(--text);
+}
+
+.store-city {
+  font-size: 0.85em;
+  color: var(--text-light);
+}
+
+.store-status {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+.status-approved {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-rejected {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-suspended {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-light);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.owner-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.owner-actions .btn {
+  flex: 1;
+  min-width: 80px;
+}
+
+@media (max-width: 768px) {
+  .owners-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-stats {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}

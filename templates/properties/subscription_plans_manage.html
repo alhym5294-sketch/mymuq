@@ -1,0 +1,28 @@
+{% extends 'properties/base.html' %}
+{% block title %}إدارة خطط الاشتراك{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 40px auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>📋 خطط الاشتراك</h1>
+    <a href="{% url 'subscription_plan_create' %}" class="btn btn-primary">+ خطة جديدة</a>
+  </div>
+  <table class="table" style="width:100%; border-collapse:collapse; background:#fff;">
+    <thead><tr style="background:#f5f5f5;"><th>الاسم</th><th>الفترة</th><th>الحد</th><th>السعر</th><th>نشط</th><th>إجراءات</th></tr></thead>
+    <tbody>
+    {% for p in plans %}
+      <tr style="border-bottom:1px solid #eee;">
+        <td>{{ p.name }}</td><td>{{ p.get_period_display|default:p.period }}</td>
+        <td>{{ p.ads_limit }}</td><td>{{ p.price }} د.ع</td>
+        <td>{{ p.is_active|yesno:"نعم,لا" }}</td>
+        <td>
+          <a href="{% url 'subscription_plan_edit' p.id %}">تعديل</a> |
+          <form method="post" action="{% url 'subscription_plan_delete' p.id %}" style="display:inline;" onsubmit="return confirm('حذف؟')">
+            {% csrf_token %}<button type="submit" style="background:none;border:none;color:red;cursor:pointer;">حذف</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6">لا توجد خطط</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

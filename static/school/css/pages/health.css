@@ -1,0 +1,232 @@
+/* ==========================================================================
+   School Health Styles
+   ========================================================================== */
+
+.health-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.health-alert--warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.health-alert--danger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.health-alert--info {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.visit-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.visit-type-badge--routine {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.visit-type-badge--illness {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.visit-type-badge--injury {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.visit-type-badge--emergency {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.vaccination-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vaccination-status--complete {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.vaccination-status--partial {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.vaccination-status--due {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.vaccination-status--overdue {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.medical-record-card {
+  background: var(--color-bg-subtle);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.medical-record-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.medical-record-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.medical-record-card__vitals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.vital-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vital-item__label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.vital-item__value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.vital-item__value--normal {
+  color: var(--color-success);
+}
+
+.vital-item__value--abnormal {
+  color: var(--color-warning);
+}
+
+.vital-item__value--critical {
+  color: var(--color-danger);
+}
+
+.allergy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.condition-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.medication-card {
+  background: var(--color-bg-subtle);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.medication-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.medication-card__name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.medication-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.medication-card__detail {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.emergency-contact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--color-danger-subtle);
+  border-radius: var(--border-radius);
+  color: var(--color-danger);
+}
+
+.emergency-contact__icon {
+  width: 24px;
+  height: 24px;
+}
+
+.emergency-contact__info {
+  flex: 1;
+}
+
+.emergency-contact__name {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.emergency-contact__phone {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .medical-record-card__vitals {
+    grid-template-columns: 1fr 1fr;
+  }
+}
