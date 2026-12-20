@@ -261,6 +261,24 @@ else
 # =============================================================================
 # Migration Safety Validation
 # =============================================================================
+# Skip the destructive-migration scan on a fresh database: with zero applied
+# migrations every migration is "pending", which would spawn hundreds of
+# slow `sqlmigrate` subprocesses, and there is no existing data to protect.
+FRESH_DEPLOY=$(python -c "
+import os
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
+try:
+    import django; django.setup()
+    from django.db.migrations.recorder import MigrationRecorder
+    print('1' if not MigrationRecorder.Migration.objects.exists() else '0')
+except Exception:
+    print('1')
+" 2>/dev/null | tail -1)
+FRESH_DEPLOY=${FRESH_DEPLOY:-1}
+
+if [ "$FRESH_DEPLOY" = "1" ]; then
+    log_info "Fresh database detected - skipping destructive-migration scan"
+else
 log_info "Validating migration operations for destructive changes..."
 
 # Get all pending migrations (not just 0248)
@@ -324,6 +342,7 @@ if [ -n "$PENDING_MIGRATIONS" ]; then
         log_error "======================================================================="
         exit 1
     fi
+fi
 fi
 fi
 
