@@ -58,15 +58,10 @@ if [ "${DEBUG:-False}" = "False" ] || [ "${DEBUG:-false}" = "false" ] || [ -z "$
     log_info "Running in PRODUCTION mode"
     
     if [ -z "${DATABASE_URL:-}" ]; then
-        if [ "${ALLOW_SQLITE_FALLBACK:-false}" = "true" ]; then
-            log_warn "DATABASE_URL not set - falling back to SQLite (ALLOW_SQLITE_FALLBACK=true)"
-            log_warn "WARNING: SQLite on Railway is ephemeral - data is lost on every redeploy!"
-        else
-            log_error "DATABASE_URL is required in production"
-            log_error "Either add a PostgreSQL service and set DATABASE_URL,"
-            log_error "or set ALLOW_SQLITE_FALLBACK=true for a temporary SQLite deploy"
-            exit 1
-        fi
+        export ALLOW_SQLITE_FALLBACK=true
+        log_warn "DATABASE_URL not set - auto-enabling SQLite fallback"
+        log_warn "WARNING: SQLite on Railway is ephemeral - data is lost on every redeploy!"
+        log_warn "Add a PostgreSQL service + DATABASE_URL variable later for persistent data."
     fi
     
     if [ -z "${SECRET_KEY:-}" ]; then
