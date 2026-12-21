@@ -261,24 +261,10 @@ else
 # =============================================================================
 # Migration Safety Validation
 # =============================================================================
-# Skip the destructive-migration scan on a fresh database: with zero applied
-# migrations every migration is "pending", which would spawn hundreds of
-# slow `sqlmigrate` subprocesses, and there is no existing data to protect.
-FRESH_DEPLOY=$(python -c "
-import os
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dalal_project.settings')
-try:
-    import django; django.setup()
-    from django.db.migrations.recorder import MigrationRecorder
-    print('1' if not MigrationRecorder.Migration.objects.exists() else '0')
-except Exception:
-    print('1')
-" 2>/dev/null | tail -1)
-FRESH_DEPLOY=${FRESH_DEPLOY:-1}
-
-if [ "$FRESH_DEPLOY" = "1" ]; then
-    log_info "Fresh database detected - skipping destructive-migration scan"
-else
+# On SQLite (ephemeral fallback) there is no data to protect, so skip the
+# per-migration destructive scan entirely. The scan is only meaningful for
+# Postgres with existing data.
+if [ -n "${DATABASE_URL:-}" ]; then
 log_info "Validating migration operations for destructive changes..."
 
 # Get all pending migrations (not just 0248)
@@ -344,11 +330,15 @@ if [ -n "$PENDING_MIGRATIONS" ]; then
     fi
 fi
 fi
+else
+    log_info "SQLite in use - skipping destructive-migration scan (no data to protect)"
 fi
 
 # Only proceed with migration execution if AUTO_APPLY_MIGRATIONS is enabled
 if [ "$AUTO_APPLY_MIGRATIONS" = "True" ] || [ "$AUTO_APPLY_MIGRATIONS" = "true" ]; then
-    log_info "✓ Migration validation passed (no unauthorized destructive operations)"
+    if [ -n "${DATABASE_URL:-}" ]; then
+        log_info "✓ Migration validation passed (no unauthorized destructive operations)"
+    fi
 
     # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
     log_info "Applying database migrations (silent mode to prevent log spam)..."
