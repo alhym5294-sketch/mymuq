@@ -25,6 +25,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Stage 2: Runtime
 FROM python:3.11-slim
 
+# Invalidate cache for this stage (Railway was using cached old Dockerfile)
+RUN echo "Build timestamp: $(date)"
+
 WORKDIR /app
 
 # Install runtime dependencies only
