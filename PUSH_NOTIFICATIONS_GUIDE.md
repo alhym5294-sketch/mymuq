@@ -2,7 +2,7 @@
 
 ## نظرة عامة
 
-نظام إشعارات المتصفح يسمح للمستخدمين باستقبال إشعارات فورية من منصة دلال حتى عند عدم فتح الموقع. يعمل النظام باستخدام Web Push API و VAPID (Voluntary Application Server Identification).
+نظام إشعارات المتصفح يسمح للمستخدمين باستقبال إشعارات فورية من منصة MUQANO حتى عند عدم فتح الموقع. يعمل النظام باستخدام Web Push API و VAPID (Voluntary Application Server Identification).
 
 ## المكونات الرئيسية
 
@@ -243,4 +243,4 @@ has_subscription = subscriptions.exists()
 
 ## الترخيص
 
-هذا النظام جزء من منصة دلال - جميع الحقوق محفوظة © 2026
+هذا النظام جزء من منصة MUQANO - جميع الحقوق محفوظة © 2026

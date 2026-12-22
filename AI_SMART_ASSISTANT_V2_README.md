@@ -1,4 +1,4 @@
-# Dalal AI Smart Assistant V2 - دليل الاستخدام
+# MUQANO AI Smart Assistant V2 - دليل الاستخدام
 
 ## 🚀 البداية السريعة
 

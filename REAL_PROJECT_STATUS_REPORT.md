@@ -1,8 +1,8 @@
 # تقرير حالة المشروع الواقعي - الدلال العقاري
-## Real Project Status Report - Dalal Real Estate Platform
+## Real Project Status Report - MUQANO Real Estate Platform
 
 **التاريخ:** 2026-10-24  
-**المشروع:** Dalal - منصة العقارات العراقية  
+**المشروع:** MUQANO - منصة العقارات العراقية  
 **السيرفر:** يعمل على http://localhost:8000  
 **حالة التشغيل:** ✅ يعمل
 

@@ -58,9 +58,9 @@ sitemaps = {
 # Swagger/OpenAPI Schema View
 schema_view = get_schema_view(
     openapi.Info(
-        title="دلال API",
+        title="MUQANO API",
         default_version='v1',
-        description="واجهة برمجة التطبيقات لمنصة دلال العقارية",
+        description="واجهة برمجة التطبيقات لمنصة MUQANO العقارية",
         terms_of_service="https://www.google.com/policies/terms/",
         contact=openapi.Contact(email="support@dalal.iq"),
         license=openapi.License(name="MIT License"),

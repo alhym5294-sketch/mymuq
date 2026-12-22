@@ -24464,7 +24464,7 @@ def like_property(request, property_id):
 
 
 def dalal_login_view(request):
-    """نظام تسجيل الدخول الموحد لمنصة دلال - يدعم جميع الأنظمة"""
+    """نظام تسجيل الدخول الموحد لمنصة MUQANO - يدعم جميع الأنظمة"""
     from django.contrib.auth import authenticate, login
     from django.contrib.auth.models import User
     from django.shortcuts import render, redirect

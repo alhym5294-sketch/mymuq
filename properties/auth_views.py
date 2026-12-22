@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""مصادقة منصة دلال — معزولة عن views.py حتى لا تضيع عند استعادته."""
+"""مصادقة منصة MUQANO — معزولة عن views.py حتى لا تضيع عند استعادته."""
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login

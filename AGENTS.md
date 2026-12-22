@@ -1,4 +1,4 @@
-# منصة دلال (Dalal) — 프로젝트 مدموج
+# منصة MUQANO — مشروع مدموج
 
 ## التشغيل
 
@@ -77,7 +77,7 @@ cd "moq-main (3)/moq-main"
 
 - `PROJECT_MERGE_COMPLETION_REPORT.md` و`PROJECT_COMPARISON_REPORT.md` في `moq-main (3)/` — تقارير دمج سابقة
 
-## توحيد الهوية البصرية (Dalal Chrome) — 2026-12-20
+## توحيد الهوية البصرية (MUQANO Chrome) — 2026-12-20
 
 - المصدر الوحيد: `templates/dalal/_navbar.html` + `_footer.html` + `_chrome_js.html` (مستخرجة من `properties/base.html`)
 - `properties/base.html` وكل القواعد (`templates/base.html` النادي، `medical/base.html`، `school/base.html`، `admin_panel/base.html`) + 49 قالباً مستقلاً تستدعيها عبر `{% include %}`
@@ -85,4 +85,4 @@ cd "moq-main (3)/moq-main"
 - endpoint للمقاطع: `/chrome/header|footer|js/` (`dalal_project.site_views.chrome_part`)
 - `static/dalal-chrome/chrome.js` يجلب المقاطع ويحقنها في الصفحات الثابتة
 - روابط `{% url %}` في الـpartials استُبدلت بمسارات حرفية — أسماء `home`/`login`/`logout` مكررة عبر urlconfs غير المسماة (university_activities، accounts، school) فتفوز الأحدث في الترتيب
-- ملاحظة: الصفحات المستقلة تُحقن أيضاً بـCSS دلال في `<head>` قبل `</head>`
+- ملاحظة: الصفحات المستقلة تُحقن أيضاً بـCSS MUQANO في `<head>` قبل `</head>`

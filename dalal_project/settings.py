@@ -585,7 +585,7 @@ MESSAGE_TAGS = {
     message_constants.ERROR: 'error',
 }
 
-SITE_NAME = os.getenv('SITE_NAME', 'دلال')
+SITE_NAME = os.getenv('SITE_NAME', 'MUQANO')
 
 # --- Social Authentication ---
 # Disabled due to Django 4.2 compatibility issue with python-social-auth

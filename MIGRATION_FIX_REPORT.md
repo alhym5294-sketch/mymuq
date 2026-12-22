@@ -1,5 +1,5 @@
 # تقرير إصلاح مشكلة Migrations - Migration Fix Report
-# Dalal Real Estate Platform (دلال)
+# MUQANO Real Estate Platform
 # Generated: 2026-09-23
 # Status: FIXED
 

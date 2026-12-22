@@ -1,5 +1,5 @@
 /**
- * Web Push Notifications System (دلال)
+ * Web Push Notifications System (MUQANO)
  * - Service worker registered at /sw.js with root scope (served by Django)
  * - Subscription is created only on explicit user action (enable button)
  * - Subscription stored server-side (endpoint + p256dh + auth + user + device)

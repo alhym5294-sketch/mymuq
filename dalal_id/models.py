@@ -11,7 +11,7 @@ from django.utils import timezone
 
 
 class Project(models.Model):
-    """مشروع/نظام تابع لمنصة دلال (عقارات، نادي، مدارس، طبي، ...)."""
+    """مشروع/نظام تابع لمنصة MUQANO (عقارات، نادي، مدارس، طبي، ...)."""
 
     code = models.SlugField(max_length=50, unique=True, verbose_name='الرمز')
     name = models.CharField(max_length=120, verbose_name='الاسم')

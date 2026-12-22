@@ -1,7 +1,7 @@
 # Models Architecture Analysis Report
 
 **التاريخ:** 2026-09-23
-**المشروع:** دلال (Dalal Platform)
+**المشروع:** MUQANO
 **التقييم:** ⚠️ ARCHITECTURAL ISSUE - 50/100
 
 ---

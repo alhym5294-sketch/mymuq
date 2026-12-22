@@ -1,7 +1,7 @@
 # Migration State Resolution Report
 
 **التاريخ:** 2026-09-24
-**المشروع:** دلال (Dalal Platform)
+**المشروع:** MUQANO
 **نوع العمل:** إصلاح Migration State Consistency
 **الالتزام:** READ-ONLY analysis + minimal fix
 

@@ -266,7 +266,7 @@ def send_test_notification(request):
     result = web_push_service.send_notification_to_user(
         user_id=request.user.id,
         title='إشعار تجريبي',
-        body='هذا إشعار تجريبي من منصة دلال',
+        body='هذا إشعار تجريبي من منصة MUQANO',
         icon='/static/images/favicon.svg',
         data={
             'type': 'test',

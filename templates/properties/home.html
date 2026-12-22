@@ -1,7 +1,7 @@
 {% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}منصة دلال - خدمات متكاملة في العراق{% endblock %}
+{% block title %}منصة MUQANO - خدمات متكاملة في العراق{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/property-card-modern.css' %}">
@@ -12,7 +12,7 @@
 <section class="hero">
   <div class="container hero-content">
 
-    <h1><span class="text-gold">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span> — كل ما تحتاجه في مكان واحد</h1>
+    <h1><span class="text-gold">{% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %}</span> — كل ما تحتاجه في مكان واحد</h1>
   </div>
 </section>
 
@@ -23,7 +23,7 @@
 <section class="platforms-section">
   <div class="container">
     <div style="text-align:center; margin-bottom:40px;">
-      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">منصات <span class="text-gold">دلال</span></h2>
+      <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px;">منصات <span class="text-gold">MUQANO</span></h2>
       <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة متكاملة تجمع العقارات والخدمات والتعليم والترفيه في مكان واحد</p>
     </div>
     <div class="platforms-grid">
@@ -85,7 +85,7 @@
   <div class="container" style="margin-top: 40px;">
     <div style="text-align:center; margin-bottom:30px;">
       <h2 style="font-size:2rem; font-weight:800; margin-bottom:12px; background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">الخدمات والأنظمة المتكاملة</h2>
-      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة دلال توفر لك كل الخدمات التي تحتاجها في حياتك اليومية</p>
+      <p style="color:var(--text-muted); max-width:600px; margin:0 auto;">منصة MUQANO توفر لك كل الخدمات التي تحتاجها في حياتك اليومية</p>
     </div>
     <div class="platforms-grid">
       <a href="{% url 'public_service_advertisements' %}" class="platform-card card">
@@ -355,7 +355,7 @@
         <span>مميزة</span>
       </div>
       <h2 class="section-title">عقارات مميزة</h2>
-      <p class="section-subtitle">مختارة بعناية من فريق دلال</p>
+      <p class="section-subtitle">مختارة بعناية من فريق MUQANO</p>
     </div>
     <div class="properties-grid" id="properties-grid-featured">
       {% for property in featured_properties %}
@@ -387,10 +387,10 @@
     <div class="section-header">
       <div class="section-badge">
         <span class="badge-icon">🏷️</span>
-        <span>الدلال</span>
+        <span>MUQANO</span>
       </div>
-      <h2 class="section-title">عقارات الدلال</h2>
-      <p class="section-subtitle">عقارات من الدلال الموثقين والمميزين</p>
+      <h2 class="section-title">عقارات MUQANO</h2>
+      <p class="section-subtitle">عقارات من MUQANO الموثقين والمميزين</p>
     </div>
     <div class="properties-grid">
       {% for property in dallal_properties %}

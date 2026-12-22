@@ -1,4 +1,4 @@
-# تقرير الفحص العميق الأخير - دلال (Dalal Platform)
+# تقرير الفحص العميق الأخير - MUQANO
 ## Final Deep Inspection Report
 
 **التاريخ:** 2025-01-18

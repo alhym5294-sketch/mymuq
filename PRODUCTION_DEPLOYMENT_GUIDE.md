@@ -1,5 +1,5 @@
-# دليل النشر التجاري - منصة دلال العقارية
-## Production Deployment Guide - Dalal Real Estate Platform
+# دليل النشر التجاري - منصة MUQANO العقارية
+## Production Deployment Guide - MUQANO Real Estate Platform
 
 **التاريخ:** 2026-10-24  
 **المرحلة:** المرحلة الثانية - تجهيز للنشر التجاري  

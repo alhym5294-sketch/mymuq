@@ -45,7 +45,7 @@ const Api = {
   },
 
   async raw(path, { method = 'GET', body = null, headers = {}, signal = null } = {}) {
-    // دلال يقدّم API المدارس تحت /schoolx/api — المسارات القديمة تبدأ بـ /api/
+    // MUQANO يقدّم API المدارس تحت /schoolx/api — المسارات القديمة تبدأ بـ /api/
     if (typeof path === 'string' && path.startsWith('/api/')) {
       path = '/schoolx' + path;
     }

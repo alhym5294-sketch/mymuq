@@ -334,7 +334,7 @@ http://localhost:8000/ai/assistant/
 **📅 التاريخ**: 2026-09-26  
 **✅ الحالة**: Frontend كامل - جاهز للاستخدام  
 **👨‍💻 المطور**: Kiro AI Agent  
-**📦 المشروع**: Dalal Real Estate Platform  
+**📦 المشروع**: MUQANO Real Estate Platform  
 **🔢 الإصدار**: 2.0.0
 
 ---

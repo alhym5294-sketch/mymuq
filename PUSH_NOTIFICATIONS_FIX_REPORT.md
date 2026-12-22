@@ -1,7 +1,7 @@
 # Push Notifications Integrity Fix Report
 
 **التاريخ:** 2026-09-23
-**المشروع:** دلال (Dalal Platform)
+**المشروع:** MUQANO
 **التقييم:** ✅ FIXED - 100/100
 
 ---

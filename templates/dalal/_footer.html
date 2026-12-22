@@ -4,8 +4,8 @@
       <div class="footer-content">
         <div class="footer-brand">
           <div class="footer-logo">
-            <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="footer-logo-icon" style="height: 40px; width: auto;">
-            <span class="footer-logo-text">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
+            <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %}" class="footer-logo-icon" style="height: 40px; width: auto;">
+            <span class="footer-logo-text">{% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %}</span>
           </div>
           <p class="footer-tagline">{% if site_settings %}{{ site_settings.tagline }}{% else %}منصة الخدمات العراقية المتكاملة — عقارات، صالونات، نوادي رياضية، تعليم، ترفيه، والمزيد{% endif %}</p>
           <div class="footer-social">
@@ -94,19 +94,19 @@
             </button>
             <div id="theme-dropdown-footer" style="display: none; position: absolute; bottom: 100%; left: 0; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px; min-width: 200px; box-shadow: var(--shadow-lg); margin-bottom: 10px; z-index: 1000;">
               <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">اختر الثيم المفضل</div>
-              <div class="theme-option-footer" data-theme="dark" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('dark');window.DalalTheme.saveTheme('dark');}else{document.documentElement.setAttribute('data-theme','dark');document.body&&document.body.setAttribute('data-theme','dark');localStorage.setItem('dalal_theme','dark');} document.getElementById('theme-dropdown-footer').style.display='none';">
+              <div class="theme-option-footer" data-theme="dark" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('dark');window.DalalTheme.saveTheme('dark');}else{document.documentElement.setAttribute('data-theme','dark');document.body&&document.body.setAttribute('data-theme','dark');localStorage.setItem('muqano_theme','dark');} document.getElementById('theme-dropdown-footer').style.display='none';">
                 <div style="width: 24px; height: 24px; border-radius: 50%; background: #0B0B0B; border: 2px solid var(--border-color);"></div>
                 <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">🌙 أسود</span>
               </div>
-              <div class="theme-option-footer" data-theme="white" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('white');window.DalalTheme.saveTheme('white');}else{document.documentElement.setAttribute('data-theme','white');document.body&&document.body.setAttribute('data-theme','white');localStorage.setItem('dalal_theme','white');} document.getElementById('theme-dropdown-footer').style.display='none';">
+              <div class="theme-option-footer" data-theme="white" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('white');window.DalalTheme.saveTheme('white');}else{document.documentElement.setAttribute('data-theme','white');document.body&&document.body.setAttribute('data-theme','white');localStorage.setItem('muqano_theme','white');} document.getElementById('theme-dropdown-footer').style.display='none';">
                 <div style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--border-color);"></div>
                 <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">☀️ أبيض</span>
               </div>
-              <div class="theme-option-footer" data-theme="purple" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('purple');window.DalalTheme.saveTheme('purple');}else{document.documentElement.setAttribute('data-theme','purple');document.body&&document.body.setAttribute('data-theme','purple');localStorage.setItem('dalal_theme','purple');} document.getElementById('theme-dropdown-footer').style.display='none';">
+              <div class="theme-option-footer" data-theme="purple" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('purple');window.DalalTheme.saveTheme('purple');}else{document.documentElement.setAttribute('data-theme','purple');document.body&&document.body.setAttribute('data-theme','purple');localStorage.setItem('muqano_theme','purple');} document.getElementById('theme-dropdown-footer').style.display='none';">
                 <div style="width: 24px; height: 24px; border-radius: 50%; background: #9B6DD4; border: 2px solid var(--border-color);"></div>
                 <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">🔮 بنفسجي</span>
               </div>
-              <div class="theme-option-footer" data-theme="dark-blue" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('dark-blue');window.DalalTheme.saveTheme('dark-blue');}else{document.documentElement.setAttribute('data-theme','dark-blue');document.body&&document.body.setAttribute('data-theme','dark-blue');localStorage.setItem('dalal_theme','dark-blue');} document.getElementById('theme-dropdown-footer').style.display='none';">
+              <div class="theme-option-footer" data-theme="dark-blue" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent;" onclick="if(window.DalalTheme){window.DalalTheme.applyTheme('dark-blue');window.DalalTheme.saveTheme('dark-blue');}else{document.documentElement.setAttribute('data-theme','dark-blue');document.body&&document.body.setAttribute('data-theme','dark-blue');localStorage.setItem('muqano_theme','dark-blue');} document.getElementById('theme-dropdown-footer').style.display='none';">
                 <div style="width: 24px; height: 24px; border-radius: 50%; background: #3B82F6; border: 2px solid var(--border-color);"></div>
                 <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">🔵 أزرق غامق</span>
               </div>
@@ -123,7 +123,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© {% now "Y" %} {% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %} — جميع الحقوق محفوظة</p>
+        <p>© {% now "Y" %} {% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %} — جميع الحقوق محفوظة</p>
       </div>
     </div>
   </footer>

@@ -1,5 +1,5 @@
 # 🚀 تقرير تطوير وتحسين ميزات AI - مشروع دلال
-## AI Features Enhancement Report - Dalal Real Estate Platform
+## AI Features Enhancement Report - MUQANO Real Estate Platform
 
 **التاريخ:** 26 سبتمبر 2026  
 **المطور:** Kiro AI  
