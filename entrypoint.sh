@@ -329,7 +329,6 @@ if [ -n "$PENDING_MIGRATIONS" ]; then
         exit 1
     fi
 fi
-fi
 else
     log_info "SQLite in use - skipping destructive-migration scan (no data to protect)"
 fi
@@ -358,6 +357,7 @@ if [ "$AUTO_APPLY_MIGRATIONS" = "True" ] || [ "$AUTO_APPLY_MIGRATIONS" = "true" 
     # ===== END CONCISE LOGGING =====
 else
     log_info "Migrations skipped (AUTO_APPLY_MIGRATIONS=false for safety)"
+fi
 fi
 
 # =============================================================================
