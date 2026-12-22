@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="{% static 'css/ai_chatbot_styles.css' %}">
   <link rel="stylesheet" href="{% static 'css/enhanced-footer.css' %}">
   <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+  <link rel="stylesheet" href="{% static 'css/icon-system.css' %}">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
@@ -1056,9 +1057,9 @@
     
     <div class="chatbot-input-area">
       <div class="chatbot-input-wrapper">
-        <button type="button" class="chatbot-attach" id="chatbot-attach" title="إرفاق ملف">📎</button>
+        <button type="button" class="chatbot-attach" id="chatbot-attach" title="إرفاق ملف"><i class="fas fa-paperclip"></i></button>
         <input type="text" id="chatbot-input" class="chatbot-input" placeholder="اكتب رسالتك هنا...">
-        <button type="button" class="chatbot-voice" id="chatbot-voice" title="تسجيل صوتي">🎤</button>
+        <button type="button" class="chatbot-voice" id="chatbot-voice" title="تسجيل صوتي"><i class="fas fa-microphone"></i></button>
         <button type="button" class="chatbot-send" id="chatbot-send">إرسال</button>
       </div>
       <div class="chatbot-actions">

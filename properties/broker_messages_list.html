@@ -1212,9 +1212,9 @@ body {
         <!-- Main Input Row -->
         <div class="input-main-row" id="normal-input-ui">
           <div class="toolbar-buttons">
-            <button type="button" class="tool-icon-btn" onclick="openPropertyPickerModal()" title="مشاركة عقار">🏠</button>
-            <button type="button" class="tool-icon-btn" onclick="triggerFileUpload()" title="إرفاق ملف أو صورة">📎</button>
-            <button type="button" class="tool-icon-btn" onclick="toggleVoiceRecording()" title="تسجيل رسالة صوتية">🎙️</button>
+            <button type="button" class="tool-icon-btn" onclick="openPropertyPickerModal()" title="مشاركة عقار"><i class="fas fa-home"></i></button>
+            <button type="button" class="tool-icon-btn" onclick="triggerFileUpload()" title="إرفاق ملف أو صورة"><i class="fas fa-paperclip"></i></button>
+            <button type="button" class="tool-icon-btn" onclick="toggleVoiceRecording()" title="تسجيل رسالة صوتية"><i class="fas fa-microphone"></i></button>
             <input type="file" id="chat-file-input" style="display: none;" onchange="handleDirectFileSend(this)">
           </div>
 
@@ -1272,8 +1272,8 @@ body {
         </div>
 
         <div class="sidebar-header-actions">
-          <button class="icon-btn" onclick="openNewChatModal()" title="محادثة جديدة">✏️</button>
-          <a href="{% url 'dashboard' %}" class="icon-btn" title="لوحة التحكم">📊</a>
+          <button class="icon-btn" onclick="openNewChatModal()" title="محادثة جديدة"><i class="fas fa-edit"></i></button>
+          <a href="{% url 'dashboard' %}" class="icon-btn" title="لوحة التحكم"><i class="fas fa-chart-bar"></i></a>
         </div>
       </div>
 
