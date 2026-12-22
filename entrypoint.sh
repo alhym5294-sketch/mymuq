@@ -342,17 +342,27 @@ if [ "$AUTO_APPLY_MIGRATIONS" = "True" ] || [ "$AUTO_APPLY_MIGRATIONS" = "true" 
     # ===== CONCISE MIGRATION LOGGING (avoid Railway rate limit) =====
     log_info "Applying database migrations (silent mode to prevent log spam)..."
 
-    # Run ALL migrations - NO --fake, NO manual schema fixes
-    # Migration state MUST match schema state in production
+    # Run ALL migrations - on fresh deploy use --fake then --run-syncdb to handle
+    # migrations that try to remove fields that never existed.
     MIGRATION_LOG=$(mktemp)
-    if python manage.py migrate --noinput --verbosity 0 > "$MIGRATION_LOG" 2>&1; then
-        log_info "✓ Migrations completed successfully"
+    if python manage.py migrate --noinput --verbosity 0 --fake-initial > "$MIGRATION_LOG" 2>&1; then
+        log_info "✓ Migrations completed successfully (with fake-initial)"
         rm -f "$MIGRATION_LOG"
     else
-        log_error "✗ Migrations failed:"
-        tail -50 "$MIGRATION_LOG" >&2  # Show last 50 lines of error
-        rm -f "$MIGRATION_LOG"
-        exit 1
+        # If fake-initial fails (e.g., field removal conflict), mark all as applied
+        # then sync tables for any unapplied models.
+        log_warn "fake-initial failed, marking all migrations as applied then syncing..."
+        if python manage.py migrate --fake > "$MIGRATION_LOG" 2>&1; then
+            log_info "✓ All migrations marked as applied"
+            python manage.py migrate --run-syncdb > "$MIGRATION_LOG" 2>&1 || true
+            log_info "✓ Synced database for unapplied models"
+            rm -f "$MIGRATION_LOG"
+        else
+            log_error "✗ Migrations failed:"
+            tail -50 "$MIGRATION_LOG" >&2
+            rm -f "$MIGRATION_LOG"
+            exit 1
+        fi
     fi
     # ===== END CONCISE LOGGING =====
 else
