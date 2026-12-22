@@ -6,6 +6,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/property-card-modern.css' %}">
 <link rel="stylesheet" href="{% static 'css/enhanced-home.css' %}">
+<link rel="stylesheet" href="{% static 'css/lucide-icons.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -28,23 +29,23 @@
     </div>
     <div class="platforms-grid">
       <a href="{% url 'home' %}#properties" class="platform-card card">
-        <div class="platform-icon">🏠</div>
+        <div class="platform-icon"><i data-lucide="house" class="lucide-icon"></i></div>
         <h3>العقارات</h3>
         <p>بيع وإيجار الشقق والبيوت والأراضي والمحلات</p>
       </a>
       <a href="{% url 'category_inside_iraq' %}" class="platform-card card">
-        <div class="platform-icon">🏠</div>
+        <div class="platform-icon"><i data-lucide="house" class="lucide-icon"></i></div>
         <h3>عقارات داخل العراق</h3>
         <p>بيع وإيجار العقارات داخل العراق</p>
       </a>
       <a href="{% url 'category_outside_iraq' %}" class="platform-card card">
-        <div class="platform-icon">🌍</div>
+        <div class="platform-icon"><i data-lucide="earth" class="lucide-icon"></i></div>
         <h3>عقارات خارج العراق</h3>
         <p>استكشف العقارات والفنادق والمنتجعات خارج العراق</p>
       </a>
       {% if can_access_dashboard %}
       <a href="#" class="platform-card card">
-        <div class="platform-icon">📊</div>
+        <div class="platform-icon"><i data-lucide="layout-dashboard" class="lucide-icon"></i></div>
         <h3>لوحة التحكم</h3>
         <p>إدارة موحدة للعقارات والمالية والمستخدمين</p>
       </a>
@@ -56,7 +57,7 @@
 <div class="container">
   <div class="auctions-banner">
     <div class="auctions-banner-content">
-      <h2>🔨 المزادات العقارية</h2>
+      <h2><i data-lucide="gavel" class="lucide-icon-inline"></i> المزادات العقارية</h2>
       <p>شارك في المزادات واحصل على أفضل الأسعار</p>
       <a href="#" class="btn btn-primary btn-lg">
         <span>استكشف المزادات</span>
@@ -143,35 +144,35 @@
     </div>
     <div class="filter-buttons">
       <a href="{% url 'home' %}" class="filter-btn {% if not request.GET.type and not request.GET.featured and not request.GET.status %}active{% endif %}">
-        <span class="filter-icon">🏠</span>
+        <span class="filter-icon"><i data-lucide="house" class="lucide-icon-small"></i></span>
         <span>الكل</span>
       </a>
       <a href="?status=sale#properties" class="filter-btn {% if request.GET.status == 'sale' %}active{% endif %}">
-        <span class="filter-icon">💰</span>
+        <span class="filter-icon"><i data-lucide="badge-dollar-sign" class="lucide-icon-small"></i></span>
         <span>بيع</span>
       </a>
       <a href="?status=rent#properties" class="filter-btn {% if request.GET.status == 'rent' %}active{% endif %}">
-        <span class="filter-icon">🔑</span>
+        <span class="filter-icon"><i data-lucide="key-round" class="lucide-icon-small"></i></span>
         <span>إيجار</span>
       </a>
       <a href="?status=investment#properties" class="filter-btn {% if request.GET.status == 'investment' %}active{% endif %}">
-        <span class="filter-icon">📈</span>
+        <span class="filter-icon"><i data-lucide="trending-up" class="lucide-icon-small"></i></span>
         <span>استثمار</span>
       </a>
       <a href="?type=apartment#properties" class="filter-btn {% if request.GET.type == 'apartment' %}active{% endif %}">
-        <span class="filter-icon">🏢</span>
+        <span class="filter-icon"><i data-lucide="building-2" class="lucide-icon-small"></i></span>
         <span>شقق</span>
       </a>
       <a href="?type=house#properties" class="filter-btn {% if request.GET.type == 'house' %}active{% endif %}">
-        <span class="filter-icon">🏡</span>
+        <span class="filter-icon"><i data-lucide="house" class="lucide-icon-small"></i></span>
         <span>بيوت</span>
       </a>
       <a href="?type=land#properties" class="filter-btn {% if request.GET.type == 'land' %}active{% endif %}">
-        <span class="filter-icon">🌳</span>
+        <span class="filter-icon"><i data-lucide="trees" class="lucide-icon-small"></i></span>
         <span>أراضي</span>
       </a>
       <a href="?featured=1#properties" class="filter-btn {% if request.GET.featured %}active{% endif %}">
-        <span class="filter-icon">⭐</span>
+        <span class="filter-icon"><i data-lucide="star" class="lucide-icon-small"></i></span>
         <span>مميز</span>
       </a>
     </div>
@@ -266,7 +267,7 @@
         </div>
         <div class="form-group">
           <label>
-            <span class="label-icon">🏠</span>
+            <span class="label-icon"><i data-lucide="house" class="lucide-icon-small"></i></span>
             التصنيف
           </label>
           <select name="category" class="form-control">
@@ -280,7 +281,7 @@
         </div>
         <div class="form-group">
           <label>
-            <span class="label-icon">🏛️</span>
+            <span class="label-icon"><i data-lucide="building-2" class="lucide-icon-small"></i></span>
             المحافظة
           </label>
           <select name="governorate" class="form-control">
@@ -292,7 +293,7 @@
         </div>
         <div class="form-group">
           <label>
-            <span class="label-icon">📍</span>
+            <span class="label-icon"><i data-lucide="map-pin" class="lucide-icon-small"></i></span>
             المنطقة
           </label>
           <input type="text" name="district" class="form-control" placeholder="اكتب اسم المنطقة..." value="{{ request.GET.district|default:'' }}">
@@ -460,7 +461,7 @@
     {% endif %}
     {% else %}
     <div class="empty-state">
-      <div class="icon">🏠</div>
+      <div class="icon"><i data-lucide="search-x" class="lucide-icon-large"></i></div>
       <h3>لا توجد نتائج</h3>
       <p>جرّب تغيير معايير البحث أو <a href="{% url 'home' %}" style="color: var(--primary);">مسح الفلاتر</a></p>
     </div>
@@ -623,10 +624,42 @@
   font-size: 3rem;
   margin-bottom: 16px;
   transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .platform-card:hover .platform-icon {
   transform: scale(1.2);
+}
+
+/* Lucide Icons */
+.lucide-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--primary);
+}
+
+.lucide-icon-small {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.lucide-icon-large {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted);
+}
+
+.lucide-icon-inline {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+}
 }
 
 .platform-card h3 {
@@ -834,6 +867,9 @@
 
 .filter-icon {
   font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Auctions Banner */
@@ -1087,6 +1123,9 @@
 
 .filter-icon {
   font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Enhanced View Toolbar */
@@ -1292,6 +1331,9 @@
 
 .filter-icon {
   font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Enhanced View Toolbar */
@@ -1804,4 +1846,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block extra_js %}
 <script src="{% static 'js/enhanced-home.js' %}?v=2"></script>
+<script>
+  // Initialize Lucide icons
+  lucide.createIcons();
+</script>
 {% endblock %}

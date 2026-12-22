@@ -1,0 +1,153 @@
+/* ==========================================================================
+   MUQANO LUCIDE ICONS SYSTEM
+   Modern, unified icon system using Lucide Icons
+   ========================================================================== */
+
+/* Base Lucide Icon Styles */
+.lucide-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--primary, #0d9488);
+  transition: var(--transition, all 0.3s ease);
+}
+
+/* Small Icons (for buttons, filters, etc.) */
+.lucide-icon-small {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Large Icons (for empty states, hero sections) */
+.lucide-icon-large {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Inline Icons (within text) */
+.lucide-icon-inline {
+  width: 24px;
+  height: 24px;
+  color: var(--primary, #0d9488);
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 8px;
+}
+
+/* Platform Card Icons */
+.platform-icon .lucide-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--primary, #0d9488);
+}
+
+/* Filter Icons */
+.filter-icon .lucide-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Label Icons */
+.label-icon .lucide-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Active State */
+.filter-btn.active .lucide-icon,
+.filter-btn:hover .lucide-icon {
+  color: var(--primary, #0d9488);
+}
+
+/* Hover Effects */
+.platform-card:hover .lucide-icon {
+  transform: scale(1.2);
+  color: var(--primary-dark, #0f766e);
+}
+
+/* RTL Support */
+[dir="rtl"] .lucide-icon-inline {
+  margin: 0 8px 0 0;
+}
+
+[dir="ltr"] .lucide-icon-inline {
+  margin: 0 0 0 8px;
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] .lucide-icon,
+[data-theme="dark-blue"] .lucide-icon,
+[data-theme="purple"] .lucide-icon {
+  color: var(--primary, #14b8a6);
+}
+
+[data-theme="dark"] .lucide-icon-small,
+[data-theme="dark-blue"] .lucide-icon-small,
+[data-theme="purple"] .lucide-icon-small {
+  color: var(--text-muted, #9ca3af);
+}
+
+/* Animation */
+@keyframes icon-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.lucide-icon-pulse {
+  animation: icon-pulse 2s ease-in-out infinite;
+}
+
+/* Accessibility */
+.lucide-icon[aria-hidden="true"] {
+  speak: none;
+}
+
+/* Icon Container */
+.icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius, 12px);
+  background: var(--bg-secondary, rgba(0, 0, 0, 0.05));
+  transition: var(--transition, all 0.3s ease);
+}
+
+.icon-container:hover {
+  background: var(--primary, #0d9488);
+}
+
+.icon-container:hover .lucide-icon {
+  color: white;
+}
+
+/* Badge Icons */
+.badge-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--primary, #0d9488);
+}
+
+/* Success/Error/Warning Icon Colors */
+.lucide-icon-success {
+  color: var(--success, #10b981);
+}
+
+.lucide-icon-error {
+  color: var(--error, #ef4444);
+}
+
+.lucide-icon-warning {
+  color: var(--warning, #f59e0b);
+}
+
+.lucide-icon-info {
+  color: var(--info, #3b82f6);
+}
