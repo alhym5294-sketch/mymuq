@@ -36,17 +36,57 @@
 }
 
 /* Platform Card Icons */
+.platform-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(13, 148, 136, 0.05) 100%);
+  border: 2px solid rgba(13, 148, 136, 0.2);
+  transition: var(--transition, all 0.3s ease);
+}
+
 .platform-icon .lucide-icon {
   width: 48px;
   height: 48px;
   color: var(--primary, #0d9488);
 }
 
+.platform-card:hover .platform-icon {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.2) 0%, rgba(13, 148, 136, 0.1) 100%);
+  border-color: var(--primary, #0d9488);
+  transform: scale(1.05);
+}
+
 /* Filter Icons */
+.filter-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+  transition: var(--transition, all 0.3s ease);
+}
+
 .filter-icon .lucide-icon {
   width: 20px;
   height: 20px;
   color: var(--text-muted, #6b7280);
+}
+
+.filter-btn:hover .filter-icon,
+.filter-btn.active .filter-icon {
+  background: rgba(13, 148, 136, 0.1);
+}
+
+.filter-btn:hover .filter-icon .lucide-icon,
+.filter-btn.active .filter-icon .lucide-icon {
+  color: var(--primary, #0d9488);
 }
 
 /* Label Icons */
