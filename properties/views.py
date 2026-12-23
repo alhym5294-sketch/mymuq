@@ -101,27 +101,84 @@ from .forms import (
 
 def home(request):
     """الصفحة الرئيسية"""
+    from .constants import IRAQ_GOVERNORATES
+    from django.core.paginator import Paginator
+    from django.db.models import Q
+
+    featured_properties, promoted_properties, dallal_properties = [], [], []
+    outside_properties, governorates, page_obj, query_string = [], IRAQ_GOVERNORATES, None, ''
+    properties = []
+    stats = {}
+    site_settings = None
+
     try:
         from .models import Property as _Prop, SiteSettings
-        properties = _Prop.objects.filter(status='published').order_by('-created_at')[:12]
-        featured   = _Prop.objects.filter(status='published', is_featured=True).order_by('-created_at')[:6]
+        base = _Prop.objects.filter(status='published').select_related('broker', 'owner', 'country')
+
+        featured_properties = list(base.filter(is_featured=True).order_by('-is_pinned', '-created_at')[:6])
+        promoted_properties = list(base.filter(is_promoted=True).order_by('-created_at')[:6])
+        dallal_properties = list(base.filter(verification__verification_status='verified').order_by('-created_at')[:6])
+        outside_properties = list(base.filter(category='property_outside').order_by('-created_at')[:8])
+
         stats = {
             'total_properties': _Prop.objects.filter(status='published').count(),
-            'featured_count':   featured.count(),
+            'featured_count':   len(featured_properties),
         }
         try:
             site_settings = SiteSettings.objects.first()
         except Exception:
             site_settings = None
+
+        # Filters from the homepage search panel
+        qs = base.all()
+        if request.GET.get('status'):
+            qs = qs.filter(purpose=request.GET['status'])
+        if request.GET.get('type'):
+            qs = qs.filter(type=request.GET['type'])
+        if request.GET.get('category'):
+            qs = qs.filter(category=request.GET['category'])
+        if request.GET.get('governorate'):
+            qs = qs.filter(governorate=request.GET['governorate'])
+        if request.GET.get('district'):
+            qs = qs.filter(district__icontains=request.GET['district'])
+        if request.GET.get('price_min'):
+            try:
+                qs = qs.filter(price__gte=int(request.GET['price_min']))
+            except (TypeError, ValueError):
+                pass
+        if request.GET.get('price_max'):
+            try:
+                qs = qs.filter(price__lte=int(request.GET['price_max']))
+            except (TypeError, ValueError):
+                pass
+        if request.GET.get('featured'):
+            qs = qs.filter(is_featured=True)
+        if request.GET.get('q'):
+            qs = qs.filter(Q(title__icontains=request.GET['q']) | Q(district__icontains=request.GET['q']))
+
+        qs = qs.order_by('-is_pinned', '-is_featured', '-is_promoted', '-created_at')
+        paginator = Paginator(qs, 12)
+        page_obj = paginator.get_page(request.GET.get('page', 1))
+        properties = page_obj.object_list
+
+        get = request.GET.copy()
+        get.pop('page', None)
+        query_string = get.urlencode()
     except Exception as _e:
         logger.warning(f"home view error: {_e}")
-        properties, featured, stats, site_settings = [], [], {}, None
 
     return render(request, 'properties/home.html', {
-        'properties':    properties,
-        'featured':      featured,
-        'stats':         stats,
-        'site_settings': site_settings,
+        'properties':           properties,
+        'featured':             featured_properties,
+        'featured_properties':  featured_properties,
+        'promoted_properties':  promoted_properties,
+        'dallal_properties':    dallal_properties,
+        'outside_properties':   outside_properties,
+        'governorates':         governorates,
+        'page_obj':             page_obj,
+        'query_string':         query_string,
+        'stats':                stats,
+        'site_settings':        site_settings,
     })
 
 

@@ -136,3 +136,24 @@
 - variants الخطوط داخل `static/assets/css`, `static/medical`, `static/university` — أنظمة فرعية مستقلة، توحيدها يحتاج قراراً لكل نظام.
 - النصوص الطويلة/العناوين الضخمة/الأرقام في dashboards تحتاج pass بصري.
 - `line-height` غير معرّف توكنياً في معظم CSS — الـtokens جاهزة للاعتماد التدريجي.
+
+## الدفعة السادسة — الصفحة الرئيسية والتجربة المقصودة (Area 006)
+
+### التدقيق
+- `home.html` (2105 أسطر) كان يعرض أقساماً بشرط vars لا يمررها view: `featured_properties`, `promoted_properties`, `dallal_properties`, `outside_properties`, `governorates`, `page_obj`, `query_string` — أي أن أقسام "عقارات مميزة/إعلانات خاصة/عقارات MUQANO/خارج العراق" وpagination كانت **مخفية دائماً**، وقائمة المحافظات في نموذج البحث **فارغة**.
+- **فلاتر البحث في الصفحة الرئيسية لا تعمل**: الروابط `?status=sale` وغيرها كانت تتجاهلها `home()` كلياً.
+- رابطان ميتان `href="#"`: بطاقة "لوحة التحكم" وزر "استكشف المزادات".
+- كل أسماء `{% url %}` الـ13 في الصفحة تم التحقق منها — سليمة.
+
+### ما تم تنفيذه
+- إعادة كتابة `properties/views.py::home`:
+  - توريد كل المتغيرات التي يتوقعها القالب: featured/promoted/dallal(verified)/outside_properties, governorates, page_obj, query_string.
+  - تطبيق الفلاتر فعلياً: status→`purpose`, type, category, governorate(code), district(icontains), price_min/max, featured, q.
+  - ترتيب موحد `-is_pinned,-is_featured,-is_promoted,-created_at` + `Paginator(12)` + `select_related` للأداء.
+- إصلاح الرابطين الميتين → `{% url 'dashboard' %}` و`{% url 'auctions_list' %}`.
+- `py_compile` ناجح. إصلاح هيكلي للـCSV: توحيد كل الصفوف الـ10000 إلى 12 عموداً (كانت بعض الدفعات السابقة تحوي فواصل غير مقتبسة) + استعادة BOM.
+
+### ما تبقى (Area 006)
+- `stories_bar.html` و`_property_card.html` partials تحتاجان audit منفصل.
+- أقسام recent/favorites تعتمد JS — تحتاج تحققاً بصرياً بعد النشر.
+- `properties` في الفوتر/الإحصائيات: stats featured_count الآن = len(list) وليس count() — دقيق بما يكفي للعرض.

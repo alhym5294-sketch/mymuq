@@ -9,7 +9,7 @@ MUQ-00007,1,Brand identity and naming,"Review data fields, types, constraints, d
 MUQ-00008,1,Brand identity and naming,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00009,1,Brand identity and naming,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
 MUQ-00010,1,Brand identity and naming,Normalize user input consistently without destroying meaningful content.,NOT STARTED,UNSET,,,,,,
-MUQ-00011,1,Brand identity and naming,"Review all user-facing labels, helper text, and explanatory messages.",IN PROGRESS,UNSET,"templates/properties/,templates/school/,templates/salons/","~50 template files","Visible platform names Dalal/دلال rebranded to MUQANO; broker role term kept pending product decision",,Remaining dalal references are internal names (dalal-theme.css, dalal_project/)
+MUQ-00011,1,Brand identity and naming,"Review all user-facing labels, helper text, and explanatory messages.",IN PROGRESS,UNSET,"templates/properties/,templates/school/,templates/salons/",~50 template files,Visible platform names Dalal/دلال rebranded to MUQANO; broker role term kept pending product decision,,Remaining dalal references are internal names (dalal-theme.css, dalal_project/)
 MUQ-00012,1,Brand identity and naming,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00013,1,Brand identity and naming,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
 MUQ-00014,1,Brand identity and naming,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
@@ -88,7 +88,7 @@ MUQ-00086,1,Brand identity and naming,Use a staged rollout for changes that coul
 MUQ-00087,1,Brand identity and naming,Prepare a rollback plan before high-risk production changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00088,1,Brand identity and naming,"Verify static files, media files, and uploaded assets after deployment.",NOT STARTED,UNSET,,,,,,
 MUQ-00089,1,Brand identity and naming,"Check domain, HTTPS, redirects, and canonical URL behavior.",NOT STARTED,UNSET,,,,,,
-MUQ-00090,1,Brand identity and naming,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,"templates/**","page titles | دلال replaced with MUQANO across user_*, settings, offline, school, salons templates",,theme-color unified to #FF7A00,,Audit remaining titles in gym/erp/fiers sub-apps
+MUQ-00090,1,Brand identity and naming,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,templates/**,"page titles | دلال replaced with MUQANO across user_*, settings, offline, school, salons templates",,theme-color unified to #FF7A00,,Audit remaining titles in gym/erp/fiers sub-apps
 MUQ-00091,1,Brand identity and naming,Check robots directives and sitemap behavior where relevant.,NOT STARTED,UNSET,,,,,,
 MUQ-00092,1,Brand identity and naming,"Check privacy notices, terms, and other required policy pages.",NOT STARTED,UNSET,,,,,,
 MUQ-00093,1,Brand identity and naming,Document operational procedures and troubleshooting steps.,NOT STARTED,UNSET,,,,,,
@@ -98,13 +98,13 @@ MUQ-00096,1,Brand identity and naming,Review dependency versions and known secur
 MUQ-00097,1,Brand identity and naming,Remove unused dependencies only after confirming they are not required.,NOT STARTED,UNSET,,,,,,
 MUQ-00098,1,Brand identity and naming,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00099,1,Brand identity and naming,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
-MUQ-00100,1,Brand identity and naming,"Classify discovered issues by severity, user impact, and likelihood.",IN PROGRESS,UNSET,"MUQANO_AUDIT/*.md",,"Issues classified in FRONTEND/SECURITY/RESPONSIVE audit reports",,Keep ledger updated per area
-MUQ-00101,2,Logo and visual assets,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"static/icons/,static/images/,templates/**",,,Audited logo.jpg, favicon.svg, manifest.json, PWA icons and SW references,,,Continue checking per-template icon usage
+MUQ-00100,1,Brand identity and naming,"Classify discovered issues by severity, user impact, and likelihood.",IN PROGRESS,UNSET,MUQANO_AUDIT/*.md,,,Issues classified in FRONTEND/SECURITY/RESPONSIVE audit reports,,Keep ledger updated per area
+MUQ-00101,2,Logo and visual assets,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,static/icons/; static/images/; templates/**,,,"Audited logo.jpg, favicon.svg, manifest.json, PWA icons and SW references",,Continue checking per-template icon usage
 MUQ-00102,2,Logo and visual assets,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00103,2,Logo and visual assets,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00104,2,Logo and visual assets,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00105,2,Logo and visual assets,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00106,2,Logo and visual assets,Inspect the relevant source files and map dependencies before editing.,IN PROGRESS,UNSET,"static/manifest.json,static/gym-manifest.json,templates/base.html,templates/properties/base.html,templates/admin_panel/base.html","static/manifest.json rewritten for MUQANO; gym manifest preserved as gym-manifest.json","Mapped manifest/SW/apple-touch-icon wiring across base templates",,Verify icons render correctly after deploy
+MUQ-00106,2,Logo and visual assets,Inspect the relevant source files and map dependencies before editing.,IN PROGRESS,UNSET,static/manifest.json; static/gym-manifest.json; templates/base.html; templates/properties/base.html; templates/admin_panel/base.html,static/manifest.json; static/gym-manifest.json; 3 base templates,,Mapped manifest/SW/apple-touch-icon wiring across base templates,,Verify icons render correctly after deploy
 MUQ-00107,2,Logo and visual assets,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00108,2,Logo and visual assets,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00109,2,Logo and visual assets,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -132,7 +132,7 @@ MUQ-00130,2,Logo and visual assets,"Check English LTR alignment, wrapping, and p
 MUQ-00131,2,Logo and visual assets,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
 MUQ-00132,2,Logo and visual assets,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-00133,2,Logo and visual assets,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
-MUQ-00134,2,Logo and visual assets,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,"static/icons/,templates/**","9 muqano-*.png icons generated (72-512 + maskable); favicon.svg aria-label fixed; websocket.js notification icons updated","Old GYM icon-*.png still referenced by gym-scoped static/sw.js (intentional)",,"Confirm no MUQANO template still references icon-*.png"
+MUQ-00134,2,Logo and visual assets,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,static/icons/; templates/**,static/icons/muqano-*.png (9 icons); static/images/favicon.svg; static/js/websocket.js,,Generated 9 muqano PNG icons; fixed favicon aria-label; updated notification icons,Old GYM icon-*.png still referenced by gym-scoped static/sw.js (intentional),Confirm no MUQANO template still references icon-*.png
 MUQ-00135,2,Logo and visual assets,Optimize images while preserving acceptable visual quality.,NOT STARTED,UNSET,,,,,,
 MUQ-00136,2,Logo and visual assets,Use responsive image sizes and avoid downloading unnecessarily large assets.,NOT STARTED,UNSET,,,,,,
 MUQ-00137,2,Logo and visual assets,Check lazy loading and ensure important above-the-fold content remains fast.,NOT STARTED,UNSET,,,,,,
@@ -188,7 +188,7 @@ MUQ-00186,2,Logo and visual assets,Use a staged rollout for changes that could a
 MUQ-00187,2,Logo and visual assets,Prepare a rollback plan before high-risk production changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00188,2,Logo and visual assets,"Verify static files, media files, and uploaded assets after deployment.",NOT STARTED,UNSET,,,,,,
 MUQ-00189,2,Logo and visual assets,"Check domain, HTTPS, redirects, and canonical URL behavior.",NOT STARTED,UNSET,,,,,,
-MUQ-00190,2,Logo and visual assets,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,"static/manifest.json","MUQANO manifest: name/short_name/theme_color #FF7A00/dir rtl/lang ar/icons/shortcuts",,Validate manifest with Lighthouse/PWA audit after deploy
+MUQ-00190,2,Logo and visual assets,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,static/manifest.json,static/manifest.json,,MUQANO manifest: name/short_name/theme_color #FF7A00/dir rtl/lang ar/icons/shortcuts,,Validate manifest with Lighthouse/PWA audit after deploy
 MUQ-00191,2,Logo and visual assets,Check robots directives and sitemap behavior where relevant.,NOT STARTED,UNSET,,,,,,
 MUQ-00192,2,Logo and visual assets,"Check privacy notices, terms, and other required policy pages.",NOT STARTED,UNSET,,,,,,
 MUQ-00193,2,Logo and visual assets,Document operational procedures and troubleshooting steps.,NOT STARTED,UNSET,,,,,,
@@ -199,12 +199,12 @@ MUQ-00197,2,Logo and visual assets,Remove unused dependencies only after confirm
 MUQ-00198,2,Logo and visual assets,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00199,2,Logo and visual assets,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00200,2,Logo and visual assets,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00201,3,Design tokens and theme system,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"static/css/*.css,templates/**","Mapped token systems: theme-tokens.css (orphaned), dalal-theme.css (loaded 53 files), theme-switcher.css, design-system.css, premium-ui.css",,,Continue auditing subsystem CSS (medical, super_admin, schoolx)
+MUQ-00201,3,Design tokens and theme system,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,static/css/*.css; templates/**,,,"Mapped token systems: theme-tokens.css (orphaned), dalal-theme.css (53 files), theme-switcher.css, design-system.css, premium-ui.css",,"Continue auditing subsystem CSS (medical, super_admin, schoolx)"
 MUQ-00202,3,Design tokens and theme system,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00203,3,Design tokens and theme system,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00204,3,Design tokens and theme system,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00205,3,Design tokens and theme system,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00206,3,Design tokens and theme system,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"static/css/theme-tokens.css,static/css/dalal-theme.css,static/css/theme-switcher.css,static/js/theme-switcher.js","theme-tokens.css extended with dalal-compatible aliases and white/dark coverage; linked after dalal-theme.css in 52 templates","Verified theme-switcher.js sets data-theme on html+body with values white/dark/purple/dark-blue",,Test light/dark toggle visually after deploy
+MUQ-00206,3,Design tokens and theme system,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,static/css/theme-tokens.css; static/css/dalal-theme.css; static/css/theme-switcher.css; static/js/theme-switcher.js,static/css/theme-tokens.css; 52 templates,manual cascade review,theme-tokens extended with dalal-compatible aliases; linked after dalal-theme.css in 52 templates; verified data-theme on html+body,,Test light/dark toggle visually after deploy
 MUQ-00207,3,Design tokens and theme system,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00208,3,Design tokens and theme system,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00209,3,Design tokens and theme system,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -275,7 +275,7 @@ MUQ-00273,3,Design tokens and theme system,Test graceful behavior when an extern
 MUQ-00274,3,Design tokens and theme system,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00275,3,Design tokens and theme system,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00276,3,Design tokens and theme system,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00277,3,Design tokens and theme system,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,"static/css/theme-tokens.css,static/css/dalal-theme.css","Single token source activated; dalal-theme.css still carries 1896 lines of component styles + duplicate :root tokens",,"dalal-theme.css :root block can be slimmed once var() usage is audited",purple/dark-blue themes still hardcoded in theme-switcher.css
+MUQ-00277,3,Design tokens and theme system,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,static/css/theme-tokens.css; static/css/dalal-theme.css,static/css/theme-tokens.css; 52 templates,,Single token source activated; dalal-theme.css still carries 1896 lines component styles + duplicate :root tokens,dalal-theme.css :root can be slimmed after var() audit; purple/dark-blue themes hardcoded in theme-switcher.css,
 MUQ-00278,3,Design tokens and theme system,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00279,3,Design tokens and theme system,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00280,3,Design tokens and theme system,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,
@@ -299,12 +299,12 @@ MUQ-00297,3,Design tokens and theme system,Remove unused dependencies only after
 MUQ-00298,3,Design tokens and theme system,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00299,3,Design tokens and theme system,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00300,3,Design tokens and theme system,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00301,4,Iconography and illustrations,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"templates/**","Census: 6028 emoji occurrences across 524 template files; top: ⭐📍🏠📊💰✅📅📝💬",,,Continue per-directory breakdown
+MUQ-00301,4,Iconography and illustrations,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,templates/**,,,Census: 6028 emoji occurrences across 524 template files; top: star/pin/house/chart/money/check/calendar/note/chat,,Continue per-directory breakdown
 MUQ-00302,4,Iconography and illustrations,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00303,4,Iconography and illustrations,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00304,4,Iconography and illustrations,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00305,4,Iconography and illustrations,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00306,4,Iconography and illustrations,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"static/css/icon-system.css,static/css/muqano-icon-system.css,static/css/lucide-icons.css,static/js/icon-emoji.js","Mapped 635 fa-* Lucide-mask icons; existing icon-emoji.js covers school/medical; built muqano-emoji-icons.js with 498 validated mappings",,All mapped classes verified against icon-system.css,,
+MUQ-00306,4,Iconography and illustrations,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"static/css/icon-system.css,static/css/muqano-icon-system.css,static/css/lucide-icons.css,static/js/icon-emoji.js",Mapped 635 fa-* Lucide-mask icons; existing icon-emoji.js covers school/medical; built muqano-emoji-icons.js with 498 validated mappings,,All mapped classes verified against icon-system.css,,
 MUQ-00307,4,Iconography and illustrations,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00308,4,Iconography and illustrations,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00309,4,Iconography and illustrations,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -332,7 +332,7 @@ MUQ-00330,4,Iconography and illustrations,"Check English LTR alignment, wrapping
 MUQ-00331,4,Iconography and illustrations,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
 MUQ-00332,4,Iconography and illustrations,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-00333,4,Iconography and illustrations,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
-MUQ-00334,4,Iconography and illustrations,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,"static/js/muqano-emoji-icons.js,static/css/icon-system.css","Script falls back to original emoji when CSS/icons missing; skips script/style/svg/title nodes; MutationObserver covers dynamic content",,Emoji inside HTML attributes (placeholder/title) not replaced — known limitation,,
+MUQ-00334,4,Iconography and illustrations,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,"static/js/muqano-emoji-icons.js,static/css/icon-system.css",Script falls back to original emoji when CSS/icons missing; skips script/style/svg/title nodes; MutationObserver covers dynamic content,,Emoji inside HTML attributes (placeholder/title) not replaced — known limitation,,
 MUQ-00335,4,Iconography and illustrations,Optimize images while preserving acceptable visual quality.,NOT STARTED,UNSET,,,,,,
 MUQ-00336,4,Iconography and illustrations,Use responsive image sizes and avoid downloading unnecessarily large assets.,NOT STARTED,UNSET,,,,,,
 MUQ-00337,4,Iconography and illustrations,Check lazy loading and ensure important above-the-fold content remains fast.,NOT STARTED,UNSET,,,,,,
@@ -375,7 +375,7 @@ MUQ-00373,4,Iconography and illustrations,Test graceful behavior when an externa
 MUQ-00374,4,Iconography and illustrations,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00375,4,Iconography and illustrations,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00376,4,Iconography and illustrations,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00377,4,Iconography and illustrations,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,"static/js/muqano-emoji-icons.js","One 17KB deferred script replaces thousands of emoji with existing icon-system.css masks — no new icon font/assets",,"Long-term: replace emoji in templates at source and retire runtime swap",icon-emoji.js + muqano-emoji-icons.js overlap on school/medical pages
+MUQ-00377,4,Iconography and illustrations,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,static/js/muqano-emoji-icons.js,static/js/muqano-emoji-icons.js; 5 base templates,node --check passed,One 17KB deferred script replaces thousands of emoji via existing icon-system.css masks; 498 mappings validated,Long-term: replace emoji at source; icon-emoji.js overlap on school/medical,
 MUQ-00378,4,Iconography and illustrations,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00379,4,Iconography and illustrations,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00380,4,Iconography and illustrations,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,
@@ -399,12 +399,12 @@ MUQ-00397,4,Iconography and illustrations,Remove unused dependencies only after 
 MUQ-00398,4,Iconography and illustrations,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00399,4,Iconography and illustrations,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00400,4,Iconography and illustrations,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00401,5,Typography and text rendering,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"templates/**,static/css/*.css","Font census: Cairo dominant (68 font-family decls); Google Fonts loaded in ~37 templates; subsystem exceptions medical(Poppins+Cairo), university, assets",,,Extend census to static subsystem CSS
+MUQ-00401,5,Typography and text rendering,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,templates/**; static/css/*.css,,,Font census: Cairo dominant; Google Fonts in ~37 templates; exceptions medical(Poppins+Cairo)/university/assets,,Extend census to static subsystem CSS
 MUQ-00402,5,Typography and text rendering,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00403,5,Typography and text rendering,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00404,5,Typography and text rendering,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00405,5,Typography and text rendering,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00406,5,Typography and text rendering,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"templates/**,static/css/theme-tokens.css,static/css/dalal.css,static/medical/css/styles.css","Mapped font loading: 4 Cairo weight variants unified to canonical 400;500;600;700;800 in 11 templates; font tokens added to theme-tokens.css; dalal.css(Tajawal) is dead code",,medical keeps Poppins for Latin by design,,
+MUQ-00406,5,Typography and text rendering,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"templates/**,static/css/theme-tokens.css,static/css/dalal.css,static/medical/css/styles.css",Mapped font loading: 4 Cairo weight variants unified to canonical 400;500;600;700;800 in 11 templates; font tokens added to theme-tokens.css; dalal.css(Tajawal) is dead code,,medical keeps Poppins for Latin by design,,
 MUQ-00407,5,Typography and text rendering,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00408,5,Typography and text rendering,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00409,5,Typography and text rendering,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -475,7 +475,7 @@ MUQ-00473,5,Typography and text rendering,Test graceful behavior when an externa
 MUQ-00474,5,Typography and text rendering,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00475,5,Typography and text rendering,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00476,5,Typography and text rendering,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00477,5,Typography and text rendering,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,"templates/**","Unified 4 Cairo weight subsets into one canonical URL — browser now fetches a single font set instead of up to 4 variants",,"Remaining variants inside static subsystem CSS (medical/university/assets) intentionally untouched",Verify font rendering on Arabic glyphs after deploy
+MUQ-00477,5,Typography and text rendering,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,templates/**,11 templates; static/css/theme-tokens.css,,Unified 4 Cairo weight subsets into canonical URL - single font set fetched,Remaining variants in static subsystem CSS intentionally untouched,Verify font rendering on Arabic glyphs after deploy
 MUQ-00478,5,Typography and text rendering,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00479,5,Typography and text rendering,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00480,5,Typography and text rendering,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,
@@ -499,12 +499,12 @@ MUQ-00497,5,Typography and text rendering,Remove unused dependencies only after 
 MUQ-00498,5,Typography and text rendering,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00499,5,Typography and text rendering,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00500,5,Typography and text rendering,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00501,6,Homepage and landing experience,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00501,6,Homepage and landing experience,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"templates/properties/home.html,properties/views.py",templates/properties/home.html,url names verified vs urls.py,2105-line homepage audit; context vars mapped; filter params identified,,Continue checking stories_bar and _property_card partials
 MUQ-00502,6,Homepage and landing experience,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00503,6,Homepage and landing experience,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00504,6,Homepage and landing experience,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00505,6,Homepage and landing experience,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00506,6,Homepage and landing experience,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00506,6,Homepage and landing experience,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"properties/views.py,properties/models.py,properties/constants.py,properties/context_processors.py",properties/views.py,py_compile passed,"Mapped Property fields, IRAQ_GOVERNORATES codes, can_access_dashboard processor",,
 MUQ-00507,6,Homepage and landing experience,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00508,6,Homepage and landing experience,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00509,6,Homepage and landing experience,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -512,8 +512,8 @@ MUQ-00510,6,Homepage and landing experience,Normalize user input consistently wi
 MUQ-00511,6,Homepage and landing experience,"Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
 MUQ-00512,6,Homepage and landing experience,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00513,6,Homepage and landing experience,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
-MUQ-00514,6,Homepage and landing experience,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
-MUQ-00515,6,Homepage and landing experience,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
+MUQ-00514,6,Homepage and landing experience,Verify that every visible control performs its advertised action.,DONE,UNSET,"templates/properties/home.html,properties/views.py",templates/properties/home.html,manual url verification,Fixed 2 dead href=# links; homepage filters now functional (were ignored),Filters previously had no effect - verify combos on staging,
+MUQ-00515,6,Homepage and landing experience,"Remove dead controls, placeholder links, and misleading disabled states.",DONE,UNSET,templates/properties/home.html,templates/properties/home.html,grep href=# = 0,No remaining dead links; all url names verified,,
 MUQ-00516,6,Homepage and landing experience,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-00517,6,Homepage and landing experience,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
 MUQ-00518,6,Homepage and landing experience,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
@@ -558,7 +558,7 @@ MUQ-00556,6,Homepage and landing experience,Identify slow or repeated database q
 MUQ-00557,6,Homepage and landing experience,Check transaction boundaries for operations that must be atomic.,NOT STARTED,UNSET,,,,,,
 MUQ-00558,6,Homepage and landing experience,Ensure concurrent requests cannot create inconsistent records.,NOT STARTED,UNSET,,,,,,
 MUQ-00559,6,Homepage and landing experience,Check idempotency for retryable operations and repeated submissions.,NOT STARTED,UNSET,,,,,,
-MUQ-00560,6,Homepage and landing experience,Review pagination limits and prevent unbounded result retrieval.,NOT STARTED,UNSET,,,,,,
+MUQ-00560,6,Homepage and landing experience,Review pagination limits and prevent unbounded result retrieval.,DONE,UNSET,properties/views.py,properties/views.py,py_compile passed,Paginator(12/page) + get_page + query_string preserved,Section querysets capped 6-8,Monitor homepage query count
 MUQ-00561,6,Homepage and landing experience,Check sorting and filtering against large and empty datasets.,NOT STARTED,UNSET,,,,,,
 MUQ-00562,6,Homepage and landing experience,"Validate search behavior for partial terms, spelling variation, and Arabic text.",NOT STARTED,UNSET,,,,,,
 MUQ-00563,6,Homepage and landing experience,Check database migrations on a clean test database.,NOT STARTED,UNSET,,,,,,
