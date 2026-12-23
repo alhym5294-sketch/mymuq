@@ -42,7 +42,12 @@
                        placeholder="ابحث عن منتجعك..." 
                        name="search"
                        value="{{ request.GET.search|default:'' }}">
-                <span class="listing-search-icon">🔍</span>
+                <div class="muqano-icon muqano-icon-sm">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="24" cy="24" r="18"/>
+                      <path d="M24 14v10M17 19l7-7 7 7"/>
+                    </svg>
+                </div>
             </div>
 
             <!-- Actions -->
@@ -59,7 +64,12 @@
 
                 <!-- Filter Button (Mobile) -->
                 <button class="listing-filter-btn" aria-label="الفلاتر">
-                    <span>🔍</span>
+                    <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <circle cx="24" cy="24" r="18"/>
+                          <path d="M24 14v10M17 19l7-7 7 7"/>
+                        </svg>
+                    </div>
                     <span>الفلاتر</span>
                 </button>
 
@@ -137,7 +147,12 @@
 
                 <!-- Apply Button -->
                 <button type="submit" class="listing-filter-apply">
-                    <span>🔍</span>
+                    <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <circle cx="24" cy="24" r="18"/>
+                          <path d="M24 14v10M17 19l7-7 7 7"/>
+                        </svg>
+                    </div>
                     <span>تصفية النتائج</span>
                 </button>
             </form>

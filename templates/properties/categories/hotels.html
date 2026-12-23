@@ -66,7 +66,12 @@
 
                 <!-- Filter Button (Mobile) -->
                 <button class="listing-filter-btn" aria-label="الفلاتر">
-                    <span>🔍</span>
+                    <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <circle cx="24" cy="24" r="18"/>
+                          <path d="M24 14v10M17 19l7-7 7 7"/>
+                        </svg>
+                    </div>
                     <span>الفلاتر</span>
                 </button>
 
@@ -146,7 +151,12 @@
 
                 <!-- Apply Button -->
                 <button type="submit" class="listing-filter-apply">
-                    <span>🔍</span>
+                    <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <circle cx="24" cy="24" r="18"/>
+                          <path d="M24 14v10M17 19l7-7 7 7"/>
+                        </svg>
+                    </div>
                     <span>تصفية النتائج</span>
                 </button>
             </form>
@@ -197,11 +207,21 @@
             {% else %}
             <!-- Empty State -->
             <div class="listing-empty-state">
-                <div class="listing-empty-icon">🏨</div>
+                <div class="listing-empty-icon">
+                    <div class="muqano-icon muqano-icon-lg">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M6 16h36v26H6z M10 12v4 M38 12v4 M12 20h8 M12 28h8 M28 20h8 M28 28h8"/>
+                        </svg>
+                    </div>
+                </div>
                 <h3 class="listing-empty-title">لا توجد فنادق مطابقة</h3>
                 <p class="listing-empty-text">جرّب تغيير الفلاتر أو البحث عن موقع مختلف</p>
                 <button class="listing-empty-action" onclick="window.location.href='{% url 'category_hotels' %}'">
-                    <span>🔄</span>
+                    <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M24 4v20M24 28v4M8 24h20M40 24h-20"/>
+                        </svg>
+                    </div>
                     <span>مسح الفلاتر</span>
                 </button>
             </div>
