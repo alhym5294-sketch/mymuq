@@ -1,4 +1,5 @@
 {% load static %}
+<link rel="stylesheet" href="{% static 'css/muqano-icon-system.css' %}">
   <footer class="footer">
     <div class="container">
       <div class="footer-content">
@@ -21,37 +22,162 @@
         <div class="footer-links-section">
           <h4 class="footer-title">روابط سريعة</h4>
           <ul class="footer-links">
-            <li><a href="/">🏠 الرئيسية</a></li>
-            <li><a href="/map/">�️ الخريطة التفاعلية</a></li>
-            <li><a href="/category/inside-iraq/">🏠 عقارات داخل العراق</a></li>
-            <li><a href="/category/outside-iraq/">🌍 عقارات خارج العراق</a></li>
-            <li><a href="/contact/">📞 اتصل بنا</a></li>
+            <li><a href="/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+                </svg>
+              </div>
+              الرئيسية
+            </a></li>
+            <li><a href="/map/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 14v22M8 20h8M16 14v22M16 18h8M24 14v22M24 16h8M32 14v22M32 20h8"/>
+                </svg>
+              </div>
+              الخريطة التفاعلية
+            </a></li>
+            <li><a href="/category/inside-iraq/">عقارات داخل العراق</a></li>
+            <li><a href="/category/outside-iraq/">عقارات خارج العراق</a></li>
+            <li><a href="/contact/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 10h32v28H8z M12 6v4 M36 6v4 M8 38v4h32v-4"/>
+                </svg>
+              </div>
+              اتصل بنا
+            </a></li>
           </ul>
         </div>
         <div class="footer-links-section">
           <h4 class="footer-title">خدماتنا</h4>
           <ul class="footer-links">
-            <li><a href="{% url 'salons:list' %}">💇 صالونات التجميل</a></li>
-            <li><a href="/gym/">🏋️ النوادي الرياضية</a></li>
-            <li><a href="/cinema/">🎬 السينما والموسيقى</a></li>
-            <li><a href="/flma/">🎥 فلاما — أفلام ومسلسلات</a></li>
-            <li><a href="/school/">🏫 مدرستي</a></li>
-            <li><a href="/university-activities/">🎓 النشاطات الطلابية</a></li>
-            <li><a href="/medical/">🏥 النظام الطبي</a></li>
+            <li><a href="{% url 'salons:list' %}">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="18" r="8"/>
+                  <path d="M12 44c0-8 6-12 12-12s12 4 12 12"/>
+                </svg>
+              </div>
+              صالونات التجميل
+            </a></li>
+            <li><a href="/gym/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 20v16M12 28h4M12 12h4"/>
+                  <path d="M22 16v20M22 24h4M22 8h4"/>
+                  <path d="M32 14v22M32 20h4M32 6h4"/>
+                </svg>
+              </div>
+              النوادي الرياضية
+            </a></li>
+            <li><a href="/cinema/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 12h32v24H8z M12 8v4 M36 8v4 M8 36v4h32v-4"/>
+                </svg>
+              </div>
+              السينما والموسيقى
+            </a></li>
+            <li><a href="/flma/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 12h32v24H8z M12 8v4 M36 8v4 M8 36v4h32v-4"/>
+                </svg>
+              </div>
+              فلاما — أفلام ومسلسلات
+            </a></li>
+            <li><a href="/school/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 20 24 8 42 20 M11 18v24h26V18 M20 42V30h8v12"/>
+                </svg>
+              </div>
+              مدرستي
+            </a></li>
+            <li><a href="/university-activities/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="18" r="8"/>
+                  <path d="M12 44c0-8 6-12 12-12s12 4 12 12"/>
+                </svg>
+              </div>
+              النشاطات الطلابية
+            </a></li>
+            <li><a href="/medical/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 8v32M12 24h24 M16 12l-8 12 8 12 M32 12l8 12-8 12"/>
+                </svg>
+              </div>
+              النظام الطبي
+            </a></li>
           </ul>
         </div>
         <div class="footer-links-section">
           <h4 class="footer-title">الدلالين</h4>
           <ul class="footer-links">
-            <li><a href="/brokers/search/">🔍 البحث عن دلال</a></li>
-            <li><a href="/broker-channels/">📺 قنوات الدلالين</a></li>
-            <li><a href="/join-broker/">👤 انضم كدلال</a></li>
+            <li><a href="/brokers/search/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="24" r="18"/>
+                  <path d="M24 14v10M17 19l7-7 7 7"/>
+                </svg>
+              </div>
+              البحث عن دلال
+            </a></li>
+            <li><a href="/broker-channels/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 12h32v24H8z M12 8v4 M36 8v4 M8 36v4h32v-4"/>
+                </svg>
+              </div>
+              قنوات الدلالين
+            </a></li>
+            <li><a href="/join-broker/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="18" r="8"/>
+                  <path d="M12 44c0-8 6-12 12-12s12 4 12 12"/>
+                </svg>
+              </div>
+              انضم كدلال
+            </a></li>
             {% if request.user.is_authenticated %}
-            <li><a href="/broker-conversations/">💬 مراسلة الدلالين</a></li>
-            <li><a href="/appointments/book/">📅 حجز موعد</a></li>
+            <li><a href="/broker-conversations/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 10h32v28H8z M12 6v4 M36 6v4 M8 38v4h32v-4"/>
+                </svg>
+              </div>
+              مراسلة الدلالين
+            </a></li>
+            <li><a href="/appointments/book/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 8h32v36H8z M12 4v4 M36 4v4 M8 14h32 M14 22h20 M14 30h20"/>
+                </svg>
+              </div>
+              حجز موعد
+            </a></li>
             {% else %}
-            <li><a href="/login/">💬 مراسلة الدلالين</a></li>
-            <li><a href="/login/">📅 حجز موعد</a></li>
+            <li><a href="/login/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 10h32v28H8z M12 6v4 M36 6v4 M8 38v4h32v-4"/>
+                </svg>
+              </div>
+              مراسلة الدلالين
+            </a></li>
+            <li><a href="/login/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 8h32v36H8z M12 4v4 M36 4v4 M8 14h32 M14 22h20 M14 30h20"/>
+                </svg>
+              </div>
+              حجز موعد
+            </a></li>
             {% endif %}
           </ul>
         </div>
@@ -59,11 +185,41 @@
           <h4 class="footer-title">الحساب</h4>
           <ul class="footer-links">
             {% if request.user.is_authenticated %}
-            <li><a href="/settings/">⚙️ الإعدادات</a></li>
-            <li><a href="/logout/">🚪 تسجيل الخروج</a></li>
+            <li><a href="/settings/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="24" r="8"/>
+                  <path d="M24 8v6 M24 34v6 M8 24h6 M34 24h6"/>
+                </svg>
+              </div>
+              الإعدادات
+            </a></li>
+            <li><a href="/logout/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M30 24h14 M36 18l6 6-6 6 M24 10v16c0 8-6 14-14 14H8"/>
+                </svg>
+              </div>
+              تسجيل الخروج
+            </a></li>
             {% else %}
-            <li><a href="/login/">🔑 تسجيل الدخول</a></li>
-            <li><a href="/admin/">👤 إنشاء حساب</a></li>
+            <li><a href="/login/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M28 18h10 M38 14v8 M18 24l20-12 M10 24l20 12"/>
+                </svg>
+              </div>
+              تسجيل الدخول
+            </a></li>
+            <li><a href="/admin/">
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="18" r="8"/>
+                  <path d="M12 44c0-8 6-12 12-12s12 4 12 12"/>
+                </svg>
+              </div>
+              إنشاء حساب
+            </a></li>
             {% endif %}
           </ul>
         </div>
@@ -73,7 +229,11 @@
             {% if site_settings and site_settings.broker_phone %}
             <li>
               <a href="tel:{{ site_settings.broker_phone }}" class="contact-link">
-                <span class="contact-icon">📞</span>
+                <div class="muqano-icon muqano-icon-sm">
+                  <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 10c0 4 4 8 4 8s4 4 8 4 M16 14l-4-4 M32 34l4 4 M36 30c0-4-4-8-4-8s-4-4-8-4"/>
+                  </svg>
+                </div>
                 <span>{{ site_settings.broker_phone }}</span>
               </a>
             </li>
@@ -81,16 +241,38 @@
           </ul>
           <div style="margin-top: 15px; position: relative;">
             <button type="button" id="pwa-install-btn" class="btn btn-primary btn-sm" hidden>
-              📱 تثبيت التطبيق
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 28v10 M12 34h4 M16 20l-4 8 4 8 M32 20l4 8-4 8 M28 20v18 M28 26h4"/>
+                </svg>
+              </div>
+              تثبيت التطبيق
             </button>
             <a href="/smart-assistant/" id="ai-chatbot-btn" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); border: none; border-radius: 25px; padding: 12px 24px; font-weight: 700; font-size: 14px; color: white; text-decoration: none; box-shadow: 0 4px 20px rgba(255, 122, 0, 0.4); transition: all 0.3s ease;">
-              🤖 مساعد ذكي
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="24" r="8"/>
+                  <path d="M24 8v8 M24 32v8 M8 24h8 M32 24h8"/>
+                </svg>
+              </div>
+              مساعد ذكي
             </a>
             <button type="button" id="push-permission-btn" class="btn btn-primary btn-sm" style="margin-top: 10px; display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
-              🔔 تفعيل الإشعارات
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 8v16 M24 28v4 M16 20l8-8 8 8"/>
+                </svg>
+              </div>
+              تفعيل الإشعارات
             </button>
             <button type="button" id="theme-switcher-btn" class="btn btn-primary btn-sm" style="margin-top: 10px; display: inline-block; background: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%); border: none;">
-              🎨 تغيير الثيم
+              <div class="muqano-icon muqano-icon-sm">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="24" r="8"/>
+                  <path d="M24 8v8 M24 32v8 M8 24h8 M32 24h8"/>
+                </svg>
+              </div>
+              تغيير الثيم
             </button>
             <div id="theme-dropdown-footer" style="display: none; position: absolute; bottom: 100%; left: 0; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px; min-width: 200px; box-shadow: var(--shadow-lg); margin-bottom: 10px; z-index: 1000;">
               <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">اختر الثيم المفضل</div>
