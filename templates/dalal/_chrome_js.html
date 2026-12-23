@@ -328,74 +328,68 @@
         const countryName = countryArabicNames[country] || country;
         
         // Update "عقارات داخل العراق" to "عقارات داخل [البلد]"
-        const insideIraqlinks = document.querySelectorAll('a[href="/category/inside-iraq/"]');
+        const insideIraqlinks = document.querySelectorAll('a[href^="/category/inside-iraq/"]');
         insideIraqlinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `عقارات داخل ${countryName}`;
           if (p) p.textContent = `بيع وإيجار العقارات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏠';
+
           link.href = `/category/inside-iraq/?country=${country}`;
         });
         
         // Update "فنادق داخل العراق" to "فنادق داخل [البلد]"
-        const hotelsLinks = document.querySelectorAll('a[href="/category/hotels/"]');
+        const hotelsLinks = document.querySelectorAll('a[href^="/category/hotels/"]');
         hotelsLinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `فنادق داخل ${countryName}`;
           if (p) p.textContent = `فنادق ومنتجعات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏨';
+
           link.href = `/category/hotels/?country=${country}`;
         });
         
         // Update "منتجعات داخل العراق" to "منتجعات داخل [البلد]"
-        const resortsLinks = document.querySelectorAll('a[href="/resorts-inside-iraq/"]');
+        const resortsLinks = document.querySelectorAll('a[href^="/resorts-inside-iraq/"]');
         resortsLinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `منتجعات داخل ${countryName}`;
           if (p) p.textContent = `منتجعات واستراحات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏝️';
+
           link.href = `/resorts-inside-iraq/?country=${country}`;
         });
         
         // Update "عقارات خارج العراق" to "عقارات خارج [البلد]"
-        const outsideIraqlinks = document.querySelectorAll('a[href="/category/outside-iraq/"]');
+        const outsideIraqlinks = document.querySelectorAll('a[href^="/category/outside-iraq/"]');
         outsideIraqlinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `عقارات خارج ${countryName}`;
           if (p) p.textContent = `استكشف العقارات والفنادق والمنتجعات خارج ${countryName}`;
-          if (icon) icon.textContent = '🌍';
+
           link.href = `/category/outside-iraq/?country=${country}`;
         });
         
         // Update "فنادق خارج العراق" to "فنادق خارج [البلد]"
-        const hotelsOutsideLinks = document.querySelectorAll('a[href="/category/hotels-outside/"]');
+        const hotelsOutsideLinks = document.querySelectorAll('a[href^="/category/hotels-outside/"]');
         hotelsOutsideLinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `فنادق خارج ${countryName}`;
           if (p) p.textContent = `فنادق ومنتجعات خارج ${countryName}`;
-          if (icon) icon.textContent = '🏨';
+
           link.href = `/category/hotels-outside/?country=${country}`;
         });
         
         // Update "منتجعات خارج العراق" to "منتجعات خارج [البلد]"
-        const resortsOutsideLinks = document.querySelectorAll('a[href="/resorts-outside-iraq/"]');
+        const resortsOutsideLinks = document.querySelectorAll('a[href^="/resorts-outside-iraq/"]');
         resortsOutsideLinks.forEach(link => {
           const h3 = link.querySelector('h3');
           const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
           if (h3) h3.textContent = `منتجعات خارج ${countryName}`;
           if (p) p.textContent = `منتجعات واستراحات خارج ${countryName}`;
-          if (icon) icon.textContent = '🏝️';
+
           link.href = `/resorts-outside-iraq/?country=${country}`;
         });
         
@@ -407,248 +401,7 @@
 
       // Load saved country on page load
       const savedCountry = localStorage.getItem('preferredCountry') || 'iq';
-      if (savedCountry) {
-        // Apply country changes without closing dropdown on page load
-        const countryNames = {
-          'iq': '🇮🇶 العراق',
-          'sa': '🇸🇦 السعودية',
-          'ae': '🇦🇪 الإمارات',
-          'kw': '🇰🇼 الكويت',
-          'jo': '🇯🇴 الأردن',
-          'eg': '🇪🇬 مصر',
-          'bh': '🇧🇭 البحرين',
-          'qa': '🇶🇦 قطر',
-          'om': '🇴🇲 عمان',
-          'ye': '🇾🇪 اليمن',
-          'sy': '🇸🇾 سوريا',
-          'lb': '🇱🇧 لبنان',
-          'ps': '🇵🇸 فلسطين',
-          'tn': '🇹🇳 تونس',
-          'dz': '🇩🇿 الجزائر',
-          'ma': '🇲🇦 المغرب',
-          'ly': '🇱🇾 ليبيا',
-          'sd': '🇸🇩 السودان',
-          'so': '🇸🇴 الصومال',
-          'dj': '🇩🇯 جيبوتي',
-          'mr': '🇲🇷 موريتانيا',
-          'tr': '🇹🇷 تركيا',
-          'ir': '🇮🇷 إيران',
-          'pk': '🇵🇰 باكستان',
-          'af': '🇦🇫 أفغانستان',
-          'in': '🇮🇳 الهند',
-          'bd': '🇧🇩 بنغلاديش',
-          'lk': '🇱🇰 سريلانكا',
-          'np': '🇳🇵 نيبال',
-          'mm': '🇲🇲 ميانمار',
-          'th': '🇹🇭 تايلاند',
-          'vn': '🇻🇳 فيتنام',
-          'kh': '🇰🇭 كمبوديا',
-          'la': '🇱🇦 لاوس',
-          'my': '🇲🇾 ماليزيا',
-          'sg': '🇸🇬 سنغافورة',
-          'id': '🇮🇩 إندونيسيا',
-          'ph': '🇵🇭 الفلبين',
-          'br': '🇧🇷 البرازيل',
-          'ar': '🇦🇷 الأرجنتين',
-          'cl': '🇨🇱 تشيلي',
-          'co': '🇨🇴 كولومبيا',
-          'pe': '🇵🇪 بيرو',
-          've': '🇻🇪 فنزويلا',
-          'mx': '🇲🇽 المكسيك',
-          'us': '🇺🇸 الولايات المتحدة',
-          'ca': '🇨🇦 كندا',
-          'gb': '🇬🇧 المملكة المتحدة',
-          'fr': '🇫🇷 فرنسا',
-          'de': '🇩🇪 ألمانيا',
-          'it': '🇮🇹 إيطاليا',
-          'es': '🇪🇸 إسبانيا',
-          'pt': '🇵🇹 البرتغال',
-          'nl': '🇳🇱 هولندا',
-          'be': '🇧🇪 بلجيكا',
-          'ch': '🇨🇭 سويسرا',
-          'at': '🇦🇹 النمسا',
-          'se': '🇸🇪 السويد',
-          'no': '🇳🇴 النرويج',
-          'dk': '🇩🇰 الدنمارك',
-          'fi': '🇫🇮 فنلندا',
-          'pl': '🇵🇱 بولندا',
-          'cz': '🇨🇿 التشيك',
-          'hu': '🇭🇺 المجر',
-          'gr': '🇬🇷 اليونان',
-          'ru': '🇷🇺 روسيا',
-          'ua': '🇺🇦 أوكرانيا',
-          'cn': '🇨🇳 الصين',
-          'jp': '🇯🇵 اليابان',
-          'kr': '🇰🇷 كوريا الجنوبية',
-          'kp': '🇰🇵 كوريا الشمالية',
-          'au': '🇦🇺 أستراليا',
-          'nz': '🇳🇿 نيوزيلندا',
-          'za': '🇿🇦 جنوب أفريقيا',
-          'ng': '🇳🇬 نيجيريا',
-          'ke': '🇰🇪 كينيا',
-          'et': '🇪🇹 إثيوبيا',
-          'gh': '🇬🇭 غانا'
-        };
-        const countryArabicNames = {
-          'iq': 'العراق',
-          'sa': 'السعودية',
-          'ae': 'الإمارات',
-          'kw': 'الكويت',
-          'jo': 'الأردن',
-          'eg': 'مصر',
-          'bh': 'البحرين',
-          'qa': 'قطر',
-          'om': 'عمان',
-          'ye': 'اليمن',
-          'sy': 'سوريا',
-          'lb': 'لبنان',
-          'ps': 'فلسطين',
-          'tn': 'تونس',
-          'dz': 'الجزائر',
-          'ma': 'المغرب',
-          'ly': 'ليبيا',
-          'sd': 'السودان',
-          'so': 'الصومال',
-          'dj': 'جيبوتي',
-          'mr': 'موريتانيا',
-          'tr': 'تركيا',
-          'ir': 'إيران',
-          'pk': 'باكستان',
-          'af': 'أفغانستان',
-          'in': 'الهند',
-          'bd': 'بنغلاديش',
-          'lk': 'سريلانكا',
-          'np': 'نيبال',
-          'mm': 'ميانمار',
-          'th': 'تايلاند',
-          'vn': 'فيتنام',
-          'kh': 'كمبوديا',
-          'la': 'لاوس',
-          'my': 'ماليزيا',
-          'sg': 'سنغافورة',
-          'id': 'إندونيسيا',
-          'ph': 'الفلبين',
-          'br': 'البرازيل',
-          'ar': 'الأرجنتين',
-          'cl': 'تشيلي',
-          'co': 'كولومبيا',
-          'pe': 'بيرو',
-          've': 'فنزويلا',
-          'mx': 'المكسيك',
-          'us': 'الولايات المتحدة',
-          'ca': 'كندا',
-          'gb': 'المملكة المتحدة',
-          'fr': 'فرنسا',
-          'de': 'ألمانيا',
-          'it': 'إيطاليا',
-          'es': 'إسبانيا',
-          'pt': 'البرتغال',
-          'nl': 'هولندا',
-          'be': 'بلجيكا',
-          'ch': 'سويسرا',
-          'at': 'النمسا',
-          'se': 'السويد',
-          'no': 'النرويج',
-          'dk': 'الدنمارك',
-          'fi': 'فنلندا',
-          'pl': 'بولندا',
-          'cz': 'التشيك',
-          'hu': 'المجر',
-          'gr': 'اليونان',
-          'ru': 'روسيا',
-          'ua': 'أوكرانيا',
-          'cn': 'الصين',
-          'jp': 'اليابان',
-          'kr': 'كوريا الجنوبية',
-          'kp': 'كوريا الشمالية',
-          'au': 'أستراليا',
-          'nz': 'نيوزيلندا',
-          'za': 'جنوب أفريقيا',
-          'ng': 'نيجيريا',
-          'ke': 'كينيا',
-          'et': 'إثيوبيا',
-          'gh': 'غانا'
-        };
-        const currentCountrySpan = document.getElementById('current-country');
-        if (currentCountrySpan) {
-          currentCountrySpan.textContent = countryNames[savedCountry] || savedCountry;
-        }
-        
-        // Update country-based links and text
-        const countryName = countryArabicNames[savedCountry] || savedCountry;
-        
-        // Update "عقارات داخل العراق" to "عقارات داخل [البلد]"
-        const insideIraqlinks = document.querySelectorAll('a[href="/category/inside-iraq/"]');
-        insideIraqlinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `عقارات داخل ${countryName}`;
-          if (p) p.textContent = `بيع وإيجار العقارات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏠';
-          link.href = `/category/inside-iraq/?country=${savedCountry}`;
-        });
-        
-        // Update "فنادق داخل العراق" to "فنادق داخل [البلد]"
-        const hotelsLinks = document.querySelectorAll('a[href="/category/hotels/"]');
-        hotelsLinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `فنادق داخل ${countryName}`;
-          if (p) p.textContent = `فنادق ومنتجعات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏨';
-          link.href = `/category/hotels/?country=${savedCountry}`;
-        });
-        
-        // Update "منتجعات داخل العراق" to "منتجعات داخل [البلد]"
-        const resortsLinks = document.querySelectorAll('a[href="/resorts-inside-iraq/"]');
-        resortsLinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `منتجعات داخل ${countryName}`;
-          if (p) p.textContent = `منتجعات واستراحات داخل ${countryName}`;
-          if (icon) icon.textContent = '🏝️';
-          link.href = `/resorts-inside-iraq/?country=${savedCountry}`;
-        });
-        
-        // Update "عقارات خارج العراق" to "عقارات خارج [البلد]"
-        const outsideIraqlinks = document.querySelectorAll('a[href="/category/outside-iraq/"]');
-        outsideIraqlinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `عقارات خارج ${countryName}`;
-          if (p) p.textContent = `استكشف العقارات والفنادق والمنتجعات خارج ${countryName}`;
-          if (icon) icon.textContent = '🌍';
-          link.href = `/category/outside-iraq/?country=${savedCountry}`;
-        });
-        
-        // Update "فنادق خارج العراق" to "فنادق خارج [البلد]"
-        const hotelsOutsideLinks = document.querySelectorAll('a[href="/category/hotels-outside/"]');
-        hotelsOutsideLinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `فنادق خارج ${countryName}`;
-          if (p) p.textContent = `فنادق ومنتجعات خارج ${countryName}`;
-          if (icon) icon.textContent = '🏨';
-          link.href = `/category/hotels-outside/?country=${savedCountry}`;
-        });
-        
-        // Update "منتجعات خارج العراق" to "منتجعات خارج [البلد]"
-        const resortsOutsideLinks = document.querySelectorAll('a[href="/resorts-outside-iraq/"]');
-        resortsOutsideLinks.forEach(link => {
-          const h3 = link.querySelector('h3');
-          const p = link.querySelector('p');
-          const icon = link.querySelector('.platform-icon');
-          if (h3) h3.textContent = `منتجعات خارج ${countryName}`;
-          if (p) p.textContent = `منتجعات واستراحات خارج ${countryName}`;
-          if (icon) icon.textContent = '🏝️';
-          link.href = `/resorts-outside-iraq/?country=${savedCountry}`;
-        });
-      }
+      window.setCountry(savedCountry);
 
       // Mobile menu toggle
       const mobileMenuToggle = document.getElementById('mobile-menu-toggle');

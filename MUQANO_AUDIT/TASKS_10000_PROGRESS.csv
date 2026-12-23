@@ -599,12 +599,12 @@ MUQ-00597,6,Homepage and landing experience,Remove unused dependencies only afte
 MUQ-00598,6,Homepage and landing experience,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00599,6,Homepage and landing experience,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00600,6,Homepage and landing experience,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00601,7,Global header and navigation,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00601,7,Global header and navigation,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,templates/dalal/_navbar.html;_footer.html;_chrome_js.html;dalal_project/site_views.py;properties/urls.py;dalal_project/urls.py;dalal_id/urls.py,templates/dalal/_chrome_js.html;templates/dalal/_navbar.html,chrome partials shared by 54 templates + inject_dalal_chrome for static frontends; all nav hrefs verified against urlconf,navbar links all resolve (/map/ /category/* /id/dashboard/ /login/ /logout/ /contact/ /school/ /gym/ /cinema/ /flma/); dropdowns+mobile menu wired in _chrome_js.html,language dropdown does not translate (i18n pending); country picker rewrites labels/links client-side only,Area 007 pass 1 complete; continue remaining nav/a11y items
 MUQ-00602,7,Global header and navigation,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00603,7,Global header and navigation,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00604,7,Global header and navigation,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-00605,7,Global header and navigation,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00606,7,Global header and navigation,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00605,7,Global header and navigation,"Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,templates/dalal/_chrome_js.html;templates/dalal/_navbar.html,templates/dalal/_chrome_js.html;templates/dalal/_navbar.html,found ~250-line duplicated country block; setCountry injected emoji into .platform-icon destroying muqano-icon SVGs; exact-href selectors broke after first ?country= rewrite; duplicate Nigeria entry,all fixed; file 680->433 lines,remaining: setLanguage flips dir without translations,Area 007 pass 1 complete; continue remaining nav/a11y items
+MUQ-00606,7,Global header and navigation,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,mapped dependency: chrome partials -> 54 template includes + chrome.js injection into schoolx/erp/fiers/flma static frontends,node --check on extracted script: OK,,Area 007 pass 1 complete; continue remaining nav/a11y items
 MUQ-00607,7,Global header and navigation,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00608,7,Global header and navigation,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00609,7,Global header and navigation,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -612,8 +612,8 @@ MUQ-00610,7,Global header and navigation,Normalize user input consistently witho
 MUQ-00611,7,Global header and navigation,"Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
 MUQ-00612,7,Global header and navigation,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00613,7,Global header and navigation,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
-MUQ-00614,7,Global header and navigation,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
-MUQ-00615,7,Global header and navigation,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
+MUQ-00614,7,Global header and navigation,Verify that every visible control performs its advertised action.,IN PROGRESS,UNSET,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,"verified services/country/lang dropdown toggles, mobile menu toggle, login/logout/dashboard links",country selector now re-applies correctly via prefix selectors,language selector persists pref but no translation engine yet,Area 007 pass 1 complete; continue remaining nav/a11y items
+MUQ-00615,7,Global header and navigation,"Remove dead controls, placeholder links, and misleading disabled states.",IN PROGRESS,UNSET,templates/dalal/_navbar.html,templates/dalal/_navbar.html,"removed duplicate Nigeria menu item; href=""#"" items are functional dropdown toggles (preventDefault)",no dead nav links found,language en/ku options are placeholders until i18n exists,Area 007 pass 1 complete; continue remaining nav/a11y items
 MUQ-00616,7,Global header and navigation,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-00617,7,Global header and navigation,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
 MUQ-00618,7,Global header and navigation,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
@@ -629,7 +629,7 @@ MUQ-00627,7,Global header and navigation,"Verify correct behavior in current Chr
 MUQ-00628,7,Global header and navigation,Verify behavior on supported Android and iOS browsers.,NOT STARTED,UNSET,,,,,,
 MUQ-00629,7,Global header and navigation,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",NOT STARTED,UNSET,,,,,,
 MUQ-00630,7,Global header and navigation,"Check English LTR alignment, wrapping, and punctuation.",NOT STARTED,UNSET,,,,,,
-MUQ-00631,7,Global header and navigation,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
+MUQ-00631,7,Global header and navigation,Verify language switching preserves the current page and relevant form state.,IN PROGRESS,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,"setLanguage stores preferredLanguage, sets dir/lang, no reload so DOM state preserved",en sets dir=ltr on Arabic content - layout risk until real i18n,needs decision: hide en/ku until translations exist,Area 007 pass 1 complete; continue remaining nav/a11y items
 MUQ-00632,7,Global header and navigation,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-00633,7,Global header and navigation,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
 MUQ-00634,7,Global header and navigation,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
@@ -675,7 +675,7 @@ MUQ-00673,7,Global header and navigation,Test graceful behavior when an external
 MUQ-00674,7,Global header and navigation,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00675,7,Global header and navigation,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00676,7,Global header and navigation,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00677,7,Global header and navigation,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",NOT STARTED,UNSET,,,,,,
+MUQ-00677,7,Global header and navigation,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,removed ~8.5KB duplicated JS (country names/links block),file 680->433 lines; node --check OK,chrome.js still fetches 3 partials per static page,Area 007 pass 1 complete; continue remaining nav/a11y items
 MUQ-00678,7,Global header and navigation,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00679,7,Global header and navigation,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00680,7,Global header and navigation,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,

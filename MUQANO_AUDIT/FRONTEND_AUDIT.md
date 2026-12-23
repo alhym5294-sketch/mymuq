@@ -157,3 +157,15 @@
 - `stories_bar.html` و`_property_card.html` partials تحتاجان audit منفصل.
 - أقسام recent/favorites تعتمد JS — تحتاج تحققاً بصرياً بعد النشر.
 - `properties` في الفوتر/الإحصائيات: stats featured_count الآن = len(list) وليس count() — دقيق بما يكفي للعرض.
+
+
+## Area 007 — Global header and navigation (pass 1)
+
+- Shared chrome: `templates/dalal/_navbar.html` (included by 54 templates) + `_chrome_js.html` + `_footer.html`; static frontends receive the same partials via `dalal_project/site_views.py::inject_dalal_chrome` / `chrome.js`.
+- Verified every navbar href against urlconf: `/`, `/map/`, `/category/inside-iraq/`, `/category/outside-iraq/`, `salons:list`, `/gym/` (redirects to `/gym/login/`), `/school/`, `/cinema/`, `/flma/`, `/id/dashboard/`, `/login/`, `/logout/`, `/contact/` — all resolve.
+- Fixed `_chrome_js.html`:
+  - Removed `icon.textContent = emoji` mutations that destroyed `.muqano-icon` SVGs inside `.platform-icon` on country selection (reintroduced emoji + broke Area 004 icon system).
+  - Country link selectors changed from exact `a[href="…"]` to prefix `a[href^="…"]` — previously they stopped matching after the first `?country=` rewrite, so switching country worked only once per page load.
+  - Deleted ~250 lines of duplicated country-name/link-rewrite block; page-load now calls `window.setCountry(savedCountry)` (file 680 → 433 lines, `node --check` OK).
+- Fixed `_navbar.html`: removed duplicate Nigeria (`ng`) menu item.
+- Known remaining: language dropdown (ar/en/ku) persists preference and flips `dir` but there is no translation engine — en sets `dir=ltr` on Arabic content; decide whether to hide en/ku until i18n lands (Areas 016–018). Dropdown toggles are `<a href="#">` without `role="button"`/`aria-expanded` — a11y pass pending (Area 019).
