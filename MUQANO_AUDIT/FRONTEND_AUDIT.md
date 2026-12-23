@@ -192,3 +192,19 @@
 - Gap fixed: `.btn-warning` was used in 31 templates but defined nowhere centrally (only scattered page-local `<style>` blocks); `.btn-success`/`.btn-block` existed only via design-system.css; no disabled/loading state in dalal-theme.
 - Added to `dalal-theme.css`: `.btn-success`, `.btn-warning` (using `--success`/`--warning` tokens), `.btn-block`, `.btn:disabled`/`.btn.loading`/`.btn[aria-disabled]`, hover states for success/warning.
 - Remaining component classes outside `.btn`: `.btn-icon`, `.action-btn`, `.tab-btn`, `.category-btn`, `.btn-text` — need a later pass.
+
+
+## Areas 011–015 — Responsive breakpoints (pass 1)
+
+- `responsive-critical-fixes.css` (320px navbar, full-screen dropdowns, touch targets, overflow-x guard) was only loaded by `templates/base.html` + `properties/base.html`.
+- Extended coverage: added to `school/base.html`, `medical/base.html`, **all 50 standalone templates** that include `dalal/_navbar.html` directly, and to `CHROME_CSS` in `dalal_project/site_views.py` so static frontends (fiers/erp/flma/schoolx) get it + `theme-tokens.css` at injection time.
+- `admin_panel/base.html` (IRAQ GYM super-admin, Bootstrap dark theme) intentionally left out — separate subsystem.
+- Remaining: real viewport verification (Playwright/screenshots) still pending for all breakpoints.
+
+## Areas 016–018 — i18n / RTL / LTR (pass 1)
+
+- Infra exists but dormant: `USE_I18N=True`, `LANGUAGE_CODE='ar'`, `locale/{ar,en,ku,tr}/django.po` — but **LocaleMiddleware is NOT in MIDDLEWARE** and en .po has only ~23 msgids; ~all UI strings are hardcoded Arabic.
+- Language dropdown was misleading AND harmful: `setLanguage('en')` flipped `dir=ltr` on untranslated Arabic content (breaks layout). Fixed:
+  - `_navbar.html`: English/کوردی options now shown disabled with "(قريباً)" + tooltip; only العربية active.
+  - `_chrome_js.html`: `setLanguage` no longer flips `dir` for en (keeps `lang=ar` fallback); ku keeps `dir=rtl` (Sorani is RTL).
+- Decision needed: real i18n requires LocaleMiddleware + `i18n` urls + translation of templates — large effort, recommend keeping ar-only until prioritized.

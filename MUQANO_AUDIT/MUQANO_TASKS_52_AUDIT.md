@@ -121,6 +121,20 @@ Impact (quantified):
 
 ---
 
+## Fixes Applied in This Session (2026-12-23, working copy `moq-main (3)/moq-main`)
+
+| Fix | Files | Verification |
+|---|---|---|
+| URL name collisions resolved | `university_activities/urls.py` — `home`/`login`/`register` renamed to `ua_home`/`ua_login`/`ua_register` | `reverse()`: login→`/login/`, home→`/`, register→`/register/`, dashboard→`/dashboard/`; `ua_*` still resolve correctly |
+| `@csrf_exempt` removed from `delete_property` | `properties/views.py` (~23237) | Only real caller (`my_posts.html` fetch) sends `X-CSRFToken`; `sub_broker_properties.html` delete link is a GET→405 anyway (pre-existing broken UI, noted) |
+| Celery initialized | `dalal_project/celery.py` (new), `dalal_project/__init__.py`, `dalal_project/settings.py` (CELERY_BROKER_URL/RESULT_BACKEND/TASK_ALWAYS_EAGER/TIMEZONE), `requirements.txt` (+celery, +redis) | `django.setup()` + `from schoolx.comms import tasks` OK; broker=`memory://` locally (no REDIS_URL), eager=True under DEBUG; prod uses REDIS_URL |
+| DB-backed single-use email tokens | `properties/models.py` (+`EmailActionToken`), migration `0333_emailactiontoken`, `properties/views.py` (`password_reset_request`, `password_reset_confirm`, `register_view`, `verify_email`) | Model test: issue/find/consume/reissue-invalidation all pass; **end-to-end**: POST `/password-reset/` → token row created; GET confirm → 200 from fresh session; POST → password changed, token consumed, replay rejected |
+| Login rate limiting on `/login/` | `properties/views.py` `dalal_login_view` — IP-based cache throttle (5 attempts → 15min block), same policy as legacy `login_view` | Pending live re-test after server restart |
+
+**Remaining P0**: private-media isolation (MUQ-043 — architectural, needs `PRIVATE_MEDIA_ROOT` + authorized file view + filename randomization); `login_view` (`/login-legacy/`) still `@csrf_exempt`; `SubscriptionService` still stubbed; booking integrity (MUQ-031/032).
+
+**Note**: local test user `muqtada123` password was changed to `NewPass123!` during end-to-end verification (local dev DB only).
+
 ## Remediation Already In Progress (uncommitted changes in working copy, observed 2026-12-23)
 
 `git status` shows uncommitted fixes in `properties/` (in addition to this report):

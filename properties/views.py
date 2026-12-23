@@ -24594,6 +24594,20 @@ def dalal_login_view(request):
                 return redirect('users:dashboard')
         return redirect('home')
 
+    # Rate limiting - prevent brute force attacks (same policy as legacy login_view)
+    from django.core.cache import cache
+    client_ip = get_client_ip(request)
+    rate_limit_key = f'login_attempts_{client_ip}'
+    attempts = cache.get(rate_limit_key, 0)
+
+    if attempts >= 5:
+        block_key = f'login_blocked_{client_ip}'
+        if not cache.get(block_key):
+            cache.set(block_key, True, 900)  # 15 minutes
+            logger.warning('IP blocked due to too many login attempts: %s', client_ip)
+        messages.error(request, 'تم حظر IP الخاص بك لمدة 15 دقيقة بسبب محاولات تسجيل دخول كثيرة')
+        return render(request, 'properties/login.html')
+
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
@@ -24604,6 +24618,7 @@ def dalal_login_view(request):
 
         if user is not None:
             logger.info(f"Authentication successful for: {username}")
+            cache.delete(rate_limit_key)
             try:
                 from dalal_id.services import record_login_event
                 record_login_event(user, username, True, request)
@@ -24639,14 +24654,14 @@ def dalal_login_view(request):
                 record_login_event(None, username, False, request)
             except Exception:
                 pass
+            cache.set(rate_limit_key, attempts + 1, 900)
             messages.error(request, 'اسم المستخدم أو كلمة المرور غير صحيحة')
 
     return render(request, 'properties/login.html')
 
 
-@csrf_exempt
 def login_view(request):
-    """Login view with CSRF protection temporarily disabled for debugging"""
+    """Login view (legacy route /login-legacy/)"""
     from .permissions import get_redirect_after_login, get_user_type, can_access_dashboard, get_broker
     from django.core.cache import cache
     from django.utils import timezone

@@ -175,8 +175,8 @@
           </a>
           <ul class="dropdown-menu" id="lang-menu">
             <li><a href="#" onclick="setLanguage('ar')">العربية</a></li>
-            <li><a href="#" onclick="setLanguage('en')">English</a></li>
-            <li><a href="#" onclick="setLanguage('ku')">کوردی</a></li>
+            <li><a href="#" onclick="return false;" title="الترجمة الإنجليزية غير متوفرة بعد" style="opacity: 0.55; cursor: not-allowed;">English <small style="font-size: 0.75em;">(قريباً)</small></a></li>
+            <li><a href="#" onclick="return false;" title="الترجمة الكردية غير متوفرة بعد" style="opacity: 0.55; cursor: not-allowed;">کوردی <small style="font-size: 0.75em;">(قريباً)</small></a></li>
           </ul>
         </li>
         {% if request.user.is_authenticated %}

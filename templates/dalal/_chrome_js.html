@@ -121,13 +121,13 @@
         if (langDropdown) {
           langDropdown.classList.remove('active');
         }
-        // Save page direction
+        // Save page direction — only Arabic is live; en/ku have no translations yet,
+        // so don't flip dir (would break RTL layout on untranslated Arabic content).
         if (lang === 'ar' || lang === 'ku') {
           document.documentElement.dir = 'rtl';
           document.documentElement.lang = lang;
         } else {
-          document.documentElement.dir = 'ltr';
-          document.documentElement.lang = lang;
+          document.documentElement.lang = 'ar';
         }
       };
 

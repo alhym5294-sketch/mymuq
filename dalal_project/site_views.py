@@ -17,6 +17,8 @@ CHROME_CSS = [
     'css/enhanced-footer.css',
     'css/theme-switcher.css',
     'css/animations.css',
+    'css/theme-tokens.css',
+    'css/responsive-critical-fixes.css',
 ]
 CHROME_HEAD_SNIPPET = (
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">\n'

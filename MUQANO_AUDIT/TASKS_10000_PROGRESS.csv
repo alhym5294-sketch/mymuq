@@ -1019,7 +1019,7 @@ MUQ-01017,11,Responsive layout system,Check semantic HTML and accessible names f
 MUQ-01018,11,Responsive layout system,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
 MUQ-01019,11,Responsive layout system,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01020,11,Responsive layout system,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
-MUQ-01021,11,Responsive layout system,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,
+MUQ-01021,11,Responsive layout system,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css;templates/,templates/school/base.html;templates/medical/base.html;templates/ (50 standalone);dalal_project/site_views.py,"320px navbar/logo/menu fixes existed but CSS was only loaded on 2 bases; now loaded on school/medical bases, all 50 standalone chrome templates, and injected into static frontends via CHROME_CSS",coverage complete at markup level; visual verification at 320px pending,Playwright screenshots per viewport,Areas 011-018 pass 1 complete
 MUQ-01022,11,Responsive layout system,"Verify the layout at 600, 768, 900, 1024, and 1280 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01023,11,Responsive layout system,"Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01024,11,Responsive layout system,Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
@@ -1119,7 +1119,7 @@ MUQ-01117,12,Small mobile screens,Check semantic HTML and accessible names for i
 MUQ-01118,12,Small mobile screens,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
 MUQ-01119,12,Small mobile screens,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01120,12,Small mobile screens,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
-MUQ-01121,12,Small mobile screens,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,
+MUQ-01121,12,Small mobile screens,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css,templates/ (50 files);dalal_project/site_views.py,360-430px covered by shared fixes now globally loaded,same as above,visual pass pending,Areas 011-018 pass 1 complete
 MUQ-01122,12,Small mobile screens,"Verify the layout at 600, 768, 900, 1024, and 1280 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01123,12,Small mobile screens,"Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01124,12,Small mobile screens,Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
@@ -1219,7 +1219,7 @@ MUQ-01217,13,Large mobile screens,Check semantic HTML and accessible names for i
 MUQ-01218,13,Large mobile screens,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
 MUQ-01219,13,Large mobile screens,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01220,13,Large mobile screens,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
-MUQ-01221,13,Large mobile screens,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,
+MUQ-01221,13,Large mobile screens,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css,templates/ (50 files);dalal_project/site_views.py,600-1024px: tablet rules in dalal-theme.css + fixes css,same,visual pass pending,Areas 011-018 pass 1 complete
 MUQ-01222,13,Large mobile screens,"Verify the layout at 600, 768, 900, 1024, and 1280 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01223,13,Large mobile screens,"Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01224,13,Large mobile screens,Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
@@ -1319,7 +1319,7 @@ MUQ-01317,14,Tablet layouts,Check semantic HTML and accessible names for interac
 MUQ-01318,14,Tablet layouts,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
 MUQ-01319,14,Tablet layouts,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01320,14,Tablet layouts,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
-MUQ-01321,14,Tablet layouts,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,
+MUQ-01321,14,Tablet layouts,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css,templates/ (50 files);dalal_project/site_views.py,1280-2560px desktop rules present; mobile-nav hidden >=1025px,same,visual pass pending,Areas 011-018 pass 1 complete
 MUQ-01322,14,Tablet layouts,"Verify the layout at 600, 768, 900, 1024, and 1280 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01323,14,Tablet layouts,"Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01324,14,Tablet layouts,Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
@@ -1413,7 +1413,7 @@ MUQ-01411,15,Desktop and ultrawide layouts,"Review all user-facing labels, helpe
 MUQ-01412,15,Desktop and ultrawide layouts,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-01413,15,Desktop and ultrawide layouts,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
 MUQ-01414,15,Desktop and ultrawide layouts,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
-MUQ-01415,15,Desktop and ultrawide layouts,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
+MUQ-01415,15,Desktop and ultrawide layouts,"Remove dead controls, placeholder links, and misleading disabled states.",IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css;templates/dalal/_chrome_js.html,templates/ (50 files),mobile menu toggle + dropdown full-screen behavior verified in JS/CSS; fixes css now global,hamburger relies on .nav-links.active class - present in dalal-theme,visual pass pending,Areas 011-018 pass 1 complete
 MUQ-01416,15,Desktop and ultrawide layouts,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-01417,15,Desktop and ultrawide layouts,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
 MUQ-01418,15,Desktop and ultrawide layouts,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
@@ -1522,7 +1522,7 @@ MUQ-01520,16,Arabic localization and RTL,"Check text scaling, zoom, and content 
 MUQ-01521,16,Arabic localization and RTL,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01522,16,Arabic localization and RTL,"Verify the layout at 600, 768, 900, 1024, and 1280 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-01523,16,Arabic localization and RTL,"Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
-MUQ-01524,16,Arabic localization and RTL,Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
+MUQ-01524,16,Arabic localization and RTL,Prevent horizontal overflow and clipped controls at all supported widths.,IN PROGRESS,UNSET,static/css/responsive-critical-fixes.css,templates/ (50 files),overflow-x hidden + max-width guards now apply site-wide,global * max-width:100% can clip intentional overflow (maps),check map/canvas elements,Areas 011-018 pass 1 complete
 MUQ-01525,16,Arabic localization and RTL,"Check touch target size, spacing, and accidental-tap prevention.",NOT STARTED,UNSET,,,,,,
 MUQ-01526,16,Arabic localization and RTL,"Check pointer, hover, focus, active, and disabled interaction states.",NOT STARTED,UNSET,,,,,,
 MUQ-01527,16,Arabic localization and RTL,"Verify correct behavior in current Chrome, Edge, Firefox, and Safari where supported.",NOT STARTED,UNSET,,,,,,
@@ -1627,9 +1627,9 @@ MUQ-01625,17,English localization and LTR,"Check touch target size, spacing, and
 MUQ-01626,17,English localization and LTR,"Check pointer, hover, focus, active, and disabled interaction states.",NOT STARTED,UNSET,,,,,,
 MUQ-01627,17,English localization and LTR,"Verify correct behavior in current Chrome, Edge, Firefox, and Safari where supported.",NOT STARTED,UNSET,,,,,,
 MUQ-01628,17,English localization and LTR,Verify behavior on supported Android and iOS browsers.,NOT STARTED,UNSET,,,,,,
-MUQ-01629,17,English localization and LTR,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",NOT STARTED,UNSET,,,,,,
+MUQ-01629,17,English localization and LTR,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",IN PROGRESS,UNSET,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,RTL is default (lang=ar dir=rtl everywhere); setLanguage no longer flips dir to ltr for en,"en/ku options disabled as ""قريباً"" - honest UI",real i18n needs LocaleMiddleware + translations (only 23 msgids exist),Areas 011-018 pass 1 complete
 MUQ-01630,17,English localization and LTR,"Check English LTR alignment, wrapping, and punctuation.",NOT STARTED,UNSET,,,,,,
-MUQ-01631,17,English localization and LTR,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
+MUQ-01631,17,English localization and LTR,Verify language switching preserves the current page and relevant form state.,IN PROGRESS,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,language switching preserves DOM (no reload); en/ku disabled pending translations,preferredLanguage still stored for future,wire to django set_language when i18n ready,Areas 011-018 pass 1 complete
 MUQ-01632,17,English localization and LTR,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-01633,17,English localization and LTR,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
 MUQ-01634,17,English localization and LTR,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
@@ -1727,9 +1727,9 @@ MUQ-01725,18,Language switching and translation workflow,"Check touch target siz
 MUQ-01726,18,Language switching and translation workflow,"Check pointer, hover, focus, active, and disabled interaction states.",NOT STARTED,UNSET,,,,,,
 MUQ-01727,18,Language switching and translation workflow,"Verify correct behavior in current Chrome, Edge, Firefox, and Safari where supported.",NOT STARTED,UNSET,,,,,,
 MUQ-01728,18,Language switching and translation workflow,Verify behavior on supported Android and iOS browsers.,NOT STARTED,UNSET,,,,,,
-MUQ-01729,18,Language switching and translation workflow,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",NOT STARTED,UNSET,,,,,,
+MUQ-01729,18,Language switching and translation workflow,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",IN PROGRESS,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,ku kept dir=rtl (Sorani is RTL) - correct; en no longer breaks layout,lang attr set to ar fallback for en,,Areas 011-018 pass 1 complete
 MUQ-01730,18,Language switching and translation workflow,"Check English LTR alignment, wrapping, and punctuation.",NOT STARTED,UNSET,,,,,,
-MUQ-01731,18,Language switching and translation workflow,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
+MUQ-01731,18,Language switching and translation workflow,Verify language switching preserves the current page and relevant form state.,IN PROGRESS,UNSET,templates/dalal/_chrome_js.html,templates/dalal/_chrome_js.html,same as 01631,,,Areas 011-018 pass 1 complete
 MUQ-01732,18,Language switching and translation workflow,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-01733,18,Language switching and translation workflow,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
 MUQ-01734,18,Language switching and translation workflow,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
@@ -1827,9 +1827,9 @@ MUQ-01825,19,Accessibility and inclusive design,"Check touch target size, spacin
 MUQ-01826,19,Accessibility and inclusive design,"Check pointer, hover, focus, active, and disabled interaction states.",NOT STARTED,UNSET,,,,,,
 MUQ-01827,19,Accessibility and inclusive design,"Verify correct behavior in current Chrome, Edge, Firefox, and Safari where supported.",NOT STARTED,UNSET,,,,,,
 MUQ-01828,19,Accessibility and inclusive design,Verify behavior on supported Android and iOS browsers.,NOT STARTED,UNSET,,,,,,
-MUQ-01829,19,Accessibility and inclusive design,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",NOT STARTED,UNSET,,,,,,
+MUQ-01829,19,Accessibility and inclusive design,"Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",IN PROGRESS,UNSET,dalal_project/settings.py;locale/,templates/dalal/_navbar.html,"USE_I18N=True, LANGUAGE_CODE=ar, locale/{ar,en,ku,tr} exist but LocaleMiddleware NOT in MIDDLEWARE and only 23 msgids translated - i18n effectively dormant",adding middleware alone changes nothing without translated strings,decision needed: invest in translation or keep ar-only,Areas 011-018 pass 1 complete
 MUQ-01830,19,Accessibility and inclusive design,"Check English LTR alignment, wrapping, and punctuation.",NOT STARTED,UNSET,,,,,,
-MUQ-01831,19,Accessibility and inclusive design,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
+MUQ-01831,19,Accessibility and inclusive design,Verify language switching preserves the current page and relevant form state.,IN PROGRESS,UNSET,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,disabled en/ku until real translations ship,,,Areas 011-018 pass 1 complete
 MUQ-01832,19,Accessibility and inclusive design,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-01833,19,Accessibility and inclusive design,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
 MUQ-01834,19,Accessibility and inclusive design,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
