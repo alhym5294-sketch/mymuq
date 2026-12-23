@@ -1,8 +1,7 @@
 # DEPLOYMENT_REPORT
 
 ## الحالة
-- آخر commit معروف قبل هذا التقرير: `41eafa0` (responsive fixes + إزالة hero title).
-- هذا التقرير سيُحدّث بعد commit تقارير MUQANO_AUDIT.
+- آخر commit معروف: `16e44c6` (MUQANO_AUDIT + rebrand visible legacy names).
 
 ## نقاط النشر الموجودة
 - `Procfile`, `railway.toml`, `nixpacks.toml`, `Dockerfile`, `deploy.sh`, `build.sh`, `entrypoint.sh` موجودة في الجذر.
