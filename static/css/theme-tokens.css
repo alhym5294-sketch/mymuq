@@ -1,7 +1,9 @@
 /**
- * Dalal — Theme System
- * Single source of truth for light/dark tokens. Load AFTER all other stylesheets.
- * `html[data-theme]` is set by theme.js before first paint.
+ * MUQANO — Theme System
+ * Single source of truth for light/dark tokens. Load AFTER dalal-theme.css.
+ * `data-theme` is set on <html> and <body> by theme-switcher.js before first paint.
+ * Values: white|light (default), dark, purple, dark-blue|navy.
+ * purple/dark-blue remain handled by theme-switcher.css overrides.
  */
 
 /* ===== Brand (theme independent) ===== */
@@ -52,9 +54,11 @@ html[data-theme="light"] {
   color-scheme: light;
 
   --bg: #F4F6F9;
+  --bg-primary: var(--bg);
   --bg-alt: #FFFFFF;
   --bg-elevated: #FFFFFF;
   --bg-secondary: #EEF1F5;
+  --bg-input: var(--input-bg);
   --card-bg: #FFFFFF;
   --surface-2: #E7EBF1;
   --hover: #F0F3F7;
@@ -110,13 +114,19 @@ html[data-theme="light"] {
 }
 
 /* ===== Dark theme ===== */
-html[data-theme="dark"] {
+/* body[data-theme] is required: dalal-theme.css sets tokens on every
+   [data-theme] element, and theme-switcher.js marks both html and body. */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+body[data-theme="dark"] {
   color-scheme: dark;
 
   --bg: #0B0B0D;
+  --bg-primary: var(--bg);
   --bg-alt: #141417;
   --bg-elevated: #1C1C21;
   --bg-secondary: #141417;
+  --bg-input: var(--input-bg);
   --card-bg: #15151A;
   --surface-2: #24242B;
   --hover: #1F1F25;

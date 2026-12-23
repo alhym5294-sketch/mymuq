@@ -71,3 +71,26 @@
 - إعادة تسمية الأسماء الداخلية `dalal-*`/`dalal_project`/`dalal-theme.css` (مخاطرة عالية، تحتاج خطة ترحيل).
 - أيقونة `static/icons/icon.svg` ما زالت تقول "GYM" — خاصة بتطبيق الجيم.
 - التحقق البصري من الأيقونات على iOS/Android بعد النشر + فحص Lighthouse PWA.
+
+## الدفعة الثالثة — نظام التصميم والـTokens (Area 003)
+
+### الاكتشافات
+- `static/css/theme-tokens.css` كان موجوداً لكن **غير مربوط بأي قالب** (orphaned).
+- `dalal-theme.css` (1896 سطر) هو الثيم الفعلي المحمّل في 53 قالباً، ويعرف tokens خاصة به (`--bg-primary`, `--text-primary`, `--border-color`...)(values مختلفة قليلاً عن theme-tokens).
+- `theme-switcher.js` يضبط `data-theme` على html+body بقيم `white|dark|purple|dark-blue` — بينما theme-tokens كان يتوقع `light|dark` فقط.
+- `theme-switcher.css` يحتوي ألواناً ثابتة للثيمات purple/dark-blue.
+- `design-system.css` و`premium-ui.css` يستخدمان namespace منفصل `--color-*`.
+
+### ما تم تنفيذه
+- توسيع `theme-tokens.css` ليصبح المصدر المركزي:
+  - إضافة aliases لأسماء dalal-theme (`--bg-primary`, `--bg-input`) في الفاتح والداكن.
+  - تغطية `body[data-theme="dark"]` لأن dalal-theme يضبط tokens على كل عنصر يحمل data-theme.
+  - إصلاح ضمني: `--bg-input` في dark كان يبقى فاتحاً (#F5F5F5) في dalal-theme — الآن يتبع `--input-bg` الداكن.
+- حقن `<link>` لـ theme-tokens.css بعد آخر رابط dalal-theme.css في **52 قالباً** عبر script (حفاظاً على الترتيب: tokens تغلب تعريفات dalal-theme).
+- تحديث TASKS_10000_PROGRESS.csv: MUQ-00201/00206/00277.
+
+### ما تبقى (Area 003)
+- ثيمات purple/dark-blue ما زالت hardcoded في theme-switcher.css — تحتاج tokens خاصة.
+- `dalal-theme.css` ما زال يعرف tokens مكررة في :root و[data-theme="dark"] — يمكن تخفيفه لاحقاً بعد التأكد من عدم كسر المكونات.
+- `design-system.css`/`premium-ui.css`/`modern-design.css`/`dalal.css`/`admin-professional.css`/`ai_smart_assistant*.css`/`dalal-medical.css` لها :root vars خاصة — تحتاج توحيد تدريجي.
+- التحقق البصري من تبديل الثيم (white/dark) بعد النشر.

@@ -199,12 +199,12 @@ MUQ-00197,2,Logo and visual assets,Remove unused dependencies only after confirm
 MUQ-00198,2,Logo and visual assets,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00199,2,Logo and visual assets,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00200,2,Logo and visual assets,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00201,3,Design tokens and theme system,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00201,3,Design tokens and theme system,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"static/css/*.css,templates/**","Mapped token systems: theme-tokens.css (orphaned), dalal-theme.css (loaded 53 files), theme-switcher.css, design-system.css, premium-ui.css",,,Continue auditing subsystem CSS (medical, super_admin, schoolx)
 MUQ-00202,3,Design tokens and theme system,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00203,3,Design tokens and theme system,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00204,3,Design tokens and theme system,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00205,3,Design tokens and theme system,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00206,3,Design tokens and theme system,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00206,3,Design tokens and theme system,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"static/css/theme-tokens.css,static/css/dalal-theme.css,static/css/theme-switcher.css,static/js/theme-switcher.js","theme-tokens.css extended with dalal-compatible aliases and white/dark coverage; linked after dalal-theme.css in 52 templates","Verified theme-switcher.js sets data-theme on html+body with values white/dark/purple/dark-blue",,Test light/dark toggle visually after deploy
 MUQ-00207,3,Design tokens and theme system,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00208,3,Design tokens and theme system,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00209,3,Design tokens and theme system,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -275,7 +275,7 @@ MUQ-00273,3,Design tokens and theme system,Test graceful behavior when an extern
 MUQ-00274,3,Design tokens and theme system,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00275,3,Design tokens and theme system,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00276,3,Design tokens and theme system,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00277,3,Design tokens and theme system,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",NOT STARTED,UNSET,,,,,,
+MUQ-00277,3,Design tokens and theme system,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,"static/css/theme-tokens.css,static/css/dalal-theme.css","Single token source activated; dalal-theme.css still carries 1896 lines of component styles + duplicate :root tokens",,"dalal-theme.css :root block can be slimmed once var() usage is audited",purple/dark-blue themes still hardcoded in theme-switcher.css
 MUQ-00278,3,Design tokens and theme system,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00279,3,Design tokens and theme system,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00280,3,Design tokens and theme system,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,
