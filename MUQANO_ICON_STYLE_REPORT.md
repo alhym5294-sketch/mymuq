@@ -23,11 +23,12 @@
 | العنصر | العدد |
 |--------|-------|
 | الأيقونات المستبدلة في home.html | 40+ |
-| الأيقونات المستبدلة في الملفات الأخرى | 50+ |
-| الملفات المعدلة (إجمالي) | 11 |
+| الأيقونات المستبدلة في الملفات الأخرى | 60+ |
+| الأيقونات المستبدلة في صفحات الفنادق والمنتجعات | 10+ |
+| الملفات المعدلة (إجمالي) | 16 |
 | ملف CSS جديد | 1 |
 | فئات CSS الجديدة | 15+ |
-| الإيموجي المتبقية في المشروع | ~380 (في 419 ملف) |
+| الإيموجي المتبقية في المشروع | ~370 (في 415 ملف) |
 
 ---
 
@@ -41,6 +42,17 @@
 - `templates/properties/public_service_advertisements.html` - الإعلانات
 - `templates/properties/settings_hub_enhanced.html` - الإعدادات
 - `templates/properties/base.html` - خيارات Chatbot
+
+---
+
+## الملفات المعدلة (الجولة الثالثة)
+
+**5 ملفات إضافية تم تعديلها:**
+- `templates/properties/categories/hotels.html` - فنادق داخل العراق
+- `templates/properties/categories/hotels_outside.html` - فنادق خارج العراق
+- `templates/properties/categories/resorts_inside_iraq.html` - منتجعات داخل العراق
+- `templates/properties/categories/resorts_outside_iraq.html` - منتجعات خارج العراق
+- `templates/properties/categories/resorts_new.html` - المنتجعات الجديدة
 
 ---
 
@@ -182,12 +194,18 @@
   - Services Advertisements (public_service_advertisements.html)
   - Settings Hub (settings_hub_enhanced.html)
   - Chatbot Quick Options (base.html)
+- استبدال 10+ إيموجي في 5 ملفات تصنيفات الفنادق والمنتجعات:
+  - Hotels inside Iraq (categories/hotels.html)
+  - Hotels outside Iraq (categories/hotels_outside.html)
+  - Resorts inside Iraq (categories/resorts_inside_iraq.html)
+  - Resorts outside Iraq (categories/resorts_outside_iraq.html)
+  - New resorts listing (categories/resorts_new.html)
 - توحيد نمط الأيقونات في جميع الملفات المعدلة
 - دعم RTL/LTR والثيمات
 
 ⚠️ **ما يحتاج عمل:**
 - استبدال الإيموجي المتبقية في home.html (~7 إيموجي)
-- استبدال الإيموجي في قوالب أخرى (~380 إيموجي في 419 ملف)
+- استبدال الإيموجي في قوالب أخرى (~370 إيموجي في 415 ملف)
 - إنشاء SVG لجميع الأيقونات المطلوبة
 - اختبار شامل لجميع الصفحات
 
@@ -210,11 +228,13 @@
 
 ## التقدم الحالي
 
-**التقدم العام:** ~25% من المهمة مكتمل (90+ أيقونة من ~240 إيموجي في الأقسام الرئيسية)
+**التقدم العام:** ~30% من المهمة مكتمل (100+ أيقونة من ~240 إيموجي في الأقسام الرئيسية)
 
 **تم رفع التغييرات:**
 - Commit 1: `7278223` - نظام الأيقونات الموحد + home.html
 - Commit 2: `cb94c02` - استبدال الإيموجي في 7 ملفات إضافية
+- Commit 3: `22f1d9b` - تحديث التقرير
+- Commit 4: `b540eda` - استبدال الإيموجي في صفحات الفنادق والمنتجعات
 
 3. **إنشاء مكتبة SVG مخصصة** لـ MUQANO تحت `static/icons/` لتسهيل إعادة الاستخدام
 
