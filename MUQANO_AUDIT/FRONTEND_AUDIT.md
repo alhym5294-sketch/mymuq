@@ -94,3 +94,26 @@
 - `dalal-theme.css` ما زال يعرف tokens مكررة في :root و[data-theme="dark"] — يمكن تخفيفه لاحقاً بعد التأكد من عدم كسر المكونات.
 - `design-system.css`/`premium-ui.css`/`modern-design.css`/`dalal.css`/`admin-professional.css`/`ai_smart_assistant*.css`/`dalal-medical.css` لها :root vars خاصة — تحتاج توحيد تدريجي.
 - التحقق البصري من تبديل الثيم (white/dark) بعد النشر.
+
+## الدفعة الرابعة — الأيقونات والرسوم التوضيحية (Area 004)
+
+### التدقيق
+- تعداد دقيق: **6028 رمز emoji في 524 ملف قالب** — أكثر بكثير من التقدير السابق (~290).
+- أكثر الرموز: ⭐(297) 📍(225) 🏠(181) 📊(179) 💰(152) ✅(145) 📅(144) 📝(136) 💬(132) ✓(128) 📋(122) ➕(122) 👥(121) 🏢(119) 🔍(119).
+- أثقل الملفات: `properties/dashboard.html`(332), `cinema/index.html`(136), `property_detail.html`(136), `user_profile.html`(135), `admin_contact.html`(129).
+- البنية الموجودة: `icon-system.css` فيه **635 أيقونة Lucide-mask** (`i.fa-*`) مفعّلة بألوان `currentColor`؛ `muqano-icon-system.css` لأنماط البطاقات؛ `icon-emoji.js` قديم يستبدل emoji في school/medical فقط.
+
+### ما تم تنفيذه
+- إنشاء `static/js/muqano-emoji-icons.js`: استبدال تدريجي (progressive enhancement) لأكثر **498 emoji** بـ`<i class="fa fa-*">` من نظام icon-system.css.
+  - MutationObserver يعالج المحتوى الديناميكي (دردشة، لوحات تحكم) بدون إعادة مسح الصفحة كاملة.
+  - يتخطى script/style/textarea/title/svg/[data-no-emoji-icons].
+  - fallback: إذا لم يوجد CSS تبقى الـemoji الأصلية.
+  - كل الـ498 mapping تم التحقق منها برمجياً ضد classes الموجودة فعلاً في icon-system.css (92 class غير موجود أُسقطت/أُعيد توجيهها).
+- ربط السكربت في: `properties/base.html`, `templates/base.html`, `school/base.html`, `medical/base.html`, `admin_panel/base.html` (+أضيف `icon-system.css` للأخير لأنه لم يكن محمّلاً).
+- school/medical: muqano script يعمل قبل icon-emoji.js الموجود — تغطية أوسع بدون تعارض.
+
+### ما تبقى (Area 004)
+- الـemoji داخل **attributes** (placeholder/title/aria-label) لا تُستبدل — تحتاج معالجة attribute-level لاحقاً.
+- ~4 emoji نادرة غير مربوطة (🌻🪤🧱🪝) + رموز خارج الخريطة تبقى كما هي.
+- استبدال المصدر (source-level) في القوالب أثقل لكنه أنظفاً — الـruntime swap حل مرحلي.
+- التحقق البصري بعد النشر: sizes/_alignment للأيقونات داخل النصوص العربية.
