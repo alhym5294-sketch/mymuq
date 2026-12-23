@@ -3,6 +3,7 @@
 {% block title %}{{ category_title }}{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/muqano-icon-system.css' %}">
 <style>
 .hero-quick-search {
   position: relative;
@@ -303,14 +304,24 @@
 <div class="hero-quick-search">
   <form class="quick-search-box container" method="get" action="{% url 'resorts_outside_iraq' %}">
     <div class="search-header">
-      <div class="search-icon">🏝️</div>
+      <div class="muqano-icon muqano-icon-lg">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 8l8 8h8l8-8M12 16l8-8" />
+          <circle cx="24" cy="32" r="8" />
+        </svg>
+      </div>
       <h3>ابحث عن منتجعك</h3>
       <p>اكتشف المنتجعات المميزة خارج العراق</p>
     </div>
     <div class="search-inputs">
       <div class="form-group">
         <label>
-          <span class="label-icon">🏖️</span>
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 8l8 8h8l8-8M12 16l8-8" />
+              <circle cx="24" cy="32" r="8" />
+            </svg>
+          </div>
           نوع المنتجع
         </label>
         <select name="resort_type" class="form-control">
@@ -368,7 +379,14 @@
       {% if resort.cover_image %}
       <img src="{{ resort.cover_image.url }}" alt="{{ resort.name }}">
       {% else %}
-      <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">🏝️</div>
+      <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+        <div class="muqano-icon muqano-icon-lg">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 8l8 8h8l8-8M12 16l8-8" />
+            <circle cx="24" cy="32" r="8" />
+          </svg>
+        </div>
+      </div>
       {% endif %}
       {% if resort.is_verified %}
       <span class="resort-badge verified">✓ موثق</span>

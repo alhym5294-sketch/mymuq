@@ -1,11 +1,12 @@
 {% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}فنادق داخل العراق 🏨🇮🇶{% endblock %}
+{% block title %}فنادق داخل العراق{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/listing-pages.css' %}">
 <link rel="stylesheet" href="{% static 'css/lazy-loading.css' %}">
+<link rel="stylesheet" href="{% static 'css/muqano-icon-system.css' %}">
 {% endblock %}
 
 {% block extra_js %}
@@ -22,7 +23,12 @@
     <!-- Hero Section -->
     <section class="listing-hero">
         <div class="listing-hero-content">
-            <span class="listing-hero-icon">🏨🇮🇶</span>
+            <div class="muqano-icon muqano-icon-lg">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z" />
+                  <path d="M12 8l8 8h8l8-8M12 16l8-8" />
+                </svg>
+            </div>
             <h1 class="listing-hero-title">فنادق داخل العراق</h1>
             <p class="listing-hero-subtitle">اكتشف أفضل الفنادق والمنتجعات في جميع المحافظات العراقية</p>
         </div>
@@ -38,7 +44,12 @@
                        placeholder="ابحث عن فندقك..." 
                        name="search"
                        value="{{ request.GET.search|default:'' }}">
-                <span class="listing-search-icon">🔍</span>
+                <div class="muqano-icon muqano-icon-sm">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="24" cy="24" r="18"/>
+                      <path d="M24 14v10M17 19l7-7 7 7"/>
+                    </svg>
+                </div>
             </div>
 
             <!-- Actions -->

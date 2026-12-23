@@ -1,10 +1,11 @@
 {% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}فنادق خارج العراق 🏨🌍{% endblock %}
+{% block title %}فنادق خارج العراق{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/listing-pages.css' %}">
+<link rel="stylesheet" href="{% static 'css/muqano-icon-system.css' %}">
 {% endblock %}
 
 {% block extra_js %}
@@ -19,7 +20,12 @@
     <!-- Hero Section -->
     <section class="listing-hero">
         <div class="listing-hero-content">
-            <span class="listing-hero-icon">🏨🌍</span>
+            <div class="muqano-icon muqano-icon-lg">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z" />
+                  <circle cx="24" cy="28" r="6" />
+                </svg>
+            </div>
             <h1 class="listing-hero-title">فنادق خارج العراق</h1>
             <p class="listing-hero-subtitle">اكتشف أفضل الفنادق والمنتجعات في مختلف دول العالم</p>
         </div>
