@@ -1021,7 +1021,14 @@
   <div id="ai-chatbot" class="ai-chatbot">
     <div class="chatbot-header">
       <div class="chatbot-title">
-        <span class="chatbot-icon">🤖</span>
+        <span class="chatbot-icon">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4c-11 0-20 9-20 20s9 20 20 20 20-9 20-20S35 4 24 4zm0 36c-8.8 0-16-7.2-16-16S15.2 8 24 8s16 7.2 16 16-7.2 16-16 16z"/>
+              <path d="M18 20c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm12 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6 10c3.3 0 6-2.7 6-6H18c0 3.3 2.7 6 6 6z"/>
+            </svg>
+          </div>
+        </span>
         <span class="chatbot-name">مساعد موقعنا الذكي</span>
       </div>
       <button type="button" class="chatbot-close" id="chatbot-close">✕</button>
@@ -1036,23 +1043,148 @@
       </div>
       
       <div class="quick-options">
-        <button type="button" class="quick-option" data-intent="buy_property">🏠 أريد شراء عقار</button>
-        <button type="button" class="quick-option" data-intent="sell_property">💰 أريد بيع عقار</button>
-        <button type="button" class="quick-option" data-intent="broker">👔 أنا دلال</button>
-        <button type="button" class="quick-option" data-intent="job">💼 أبحث عن وظيفة</button>
-        <button type="button" class="quick-option" data-intent="visit">📅 حجز زيارة</button>
-        <button type="button" class="quick-option" data-intent="compare">⚖️ مقارنة عقارات</button>
-        <button type="button" class="quick-option" data-intent="iraq_property">🏠 عقارات داخل العراق</button>
-        <button type="button" class="quick-option" data-intent="foreign_property">🌍 عقارات خارج العراق</button>
-        <button type="button" class="quick-option" data-intent="iraq_hotel">🏨🇮🇶 فنادق داخل العراق</button>
-        <button type="button" class="quick-option" data-intent="foreign_hotel">🏨🌍 فنادق خارج العراق</button>
-        <button type="button" class="quick-option" data-intent="iraq_resort">🏝️🇮🇶 منتجعات داخل العراق</button>
-        <button type="button" class="quick-option" data-intent="foreign_resort">🏝️🌍 منتجعات خارج العراق</button>
-        <button type="button" class="quick-option" data-intent="travel_company">✈️ نشر شركة سفر</button>
-        <button type="button" class="quick-option" data-intent="post_job">➕ نشر وظيفة</button>
-        <button type="button" class="quick-option" data-intent="post_building">🏗️ نشر طلب بناء</button>
-        <button type="button" class="quick-option" data-intent="post_service">🔧 نشر خدمة</button>
-        <button type="button" class="quick-option" data-intent="post_auction">🔨 نشر مزاد</button>
+        <button type="button" class="quick-option" data-intent="buy_property">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+            </svg>
+          </div>
+          أريد شراء عقار
+        </button>
+        <button type="button" class="quick-option" data-intent="sell_property">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18"/>
+              <path d="M24 12v14M17 19l7-7 7 7"/>
+            </svg>
+          </div>
+          أريد بيع عقار
+        </button>
+        <button type="button" class="quick-option" data-intent="broker">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 8v32h40V8H4zm8 8h8v8H12V16zm16 0h8v8H28V16zm-16 16h8v8H12V32zm16 0h8v8H28V32z"/>
+            </svg>
+          </div>
+          أنا دلال
+        </button>
+        <button type="button" class="quick-option" data-intent="job">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 8v32h40V8H4zm8 8h8v8H12V16zm16 0h8v8H28V16z"/>
+            </svg>
+          </div>
+          أبحث عن وظيفة
+        </button>
+        <button type="button" class="quick-option" data-intent="visit">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="32" height="36" rx="2"/>
+              <path d="M16 4v8M32 4v8M8 20h32"/>
+              <path d="M16 28h4M16 36h8"/>
+            </svg>
+          </div>
+          حجز زيارة
+        </button>
+        <button type="button" class="quick-option" data-intent="compare">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4l8 16h16l8-16M12 28h24M16 40h16"/>
+            </svg>
+          </div>
+          مقارنة عقارات
+        </button>
+        <button type="button" class="quick-option" data-intent="iraq_property">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+            </svg>
+          </div>
+          عقارات داخل العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="foreign_property">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18"/>
+              <path d="M24 6v12M24 30v12M6 24h12M30 24h12"/>
+            </svg>
+          </div>
+          عقارات خارج العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="iraq_hotel">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm16 0h8v8H26V20z"/>
+            </svg>
+          </div>
+          فنادق داخل العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="foreign_hotel">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm16 0h8v8H26V20z"/>
+            </svg>
+          </div>
+          فنادق خارج العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="iraq_resort">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm16 0h8v8H26V20z"/>
+            </svg>
+          </div>
+          منتجعات داخل العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="foreign_resort">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 16v24h40V16H6zm4 4h8v8H10V20zm16 0h8v8H26V20z"/>
+            </svg>
+          </div>
+          منتجعات خارج العراق
+        </button>
+        <button type="button" class="quick-option" data-intent="travel_company">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4c-11 0-20 9-20 20s9 20 20 20 20-9 20-20S35 4 24 4zm0 36c-8.8 0-16-7.2-16-16S15.2 8 24 8s16 7.2 16 16-7.2 16-16 16z"/>
+              <path d="M20 16h8v8h-8z"/>
+            </svg>
+          </div>
+          نشر شركة سفر
+        </button>
+        <button type="button" class="quick-option" data-intent="post_job">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4l4.9 15.2h16l-13 9.4 4.9 15.2-13-9.4-13 9.4 4.9-15.2H19.1l4.9-15.2z"/>
+            </svg>
+          </div>
+          نشر وظيفة
+        </button>
+        <button type="button" class="quick-option" data-intent="post_building">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 44V20l20-16 20 16v24H4z"/>
+              <path d="M12 28h8M12 36h8M28 28h8M28 36h8"/>
+            </svg>
+          </div>
+          نشر طلب بناء
+        </button>
+        <button type="button" class="quick-option" data-intent="post_service">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4l8 16h16l8-16M12 28h24M16 40h16"/>
+            </svg>
+          </div>
+          نشر خدمة
+        </button>
+        <button type="button" class="quick-option" data-intent="post_auction">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4l8 16h16l8-16M12 28h24M16 40h16"/>
+            </svg>
+          </div>
+          نشر مزاد
+        </button>
       </div>
     </div>
     
@@ -1065,9 +1197,34 @@
       </div>
       <div class="chatbot-actions">
         <button type="button" class="chatbot-new-chat" id="chatbot-new-chat">محادثة جديدة</button>
-        <button type="button" class="chatbot-history" id="chatbot-history">📜 السجل</button>
-        <button type="button" class="chatbot-settings" id="chatbot-settings">⚙️ الإعدادات</button>
-        <button type="button" class="voice-mode-btn" id="voice-mode-btn">🔇 صوت معطل</button>
+        <button type="button" class="chatbot-history" id="chatbot-history">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8v32h32V8H8zm4 4h24v24H12V12z"/>
+              <path d="M16 20h16M16 28h8"/>
+            </svg>
+          </div>
+          السجل
+        </button>
+        <button type="button" class="chatbot-settings" id="chatbot-settings">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="16"/>
+              <path d="M24 8v4M24 36v4M8 24h4M36 24h4M14 14l3 3M31 31l3 3M14 34l3-3M31 17l3-3"/>
+            </svg>
+          </div>
+          الإعدادات
+        </button>
+        <button type="button" class="voice-mode-btn" id="voice-mode-btn">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4c-4.4 0-8 3.6-8 8v16c0 4.4 3.6 8 8 8s8-3.6 8-8V12c0-4.4-3.6-8-8-8z"/>
+              <path d="M12 20v8c0 6.6 5.4 12 12 12s12-5.4 12-12v-8"/>
+              <path d="M24 40v4"/>
+            </svg>
+          </div>
+          صوت معطل
+        </button>
       </div>
       <input type="file" id="chatbot-file-input" accept="image/*,.pdf,.doc,.docx" style="display: none;">
     </div>

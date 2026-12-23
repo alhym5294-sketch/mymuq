@@ -12,17 +12,65 @@
   <div class="dashboard-main">
     <div class="dashboard-header-bar">
       <div>
-        <h1>🔐 لوحة تحكم SuperAdmin</h1>
+        <h1>
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:8px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4c-11 0-20 9-20 20s9 20 20 20 20-9 20-20-9-20-20-20zM24 8l8 20h-16l8-20z"/>
+              <circle cx="24" cy="28" r="6"/>
+            </svg>
+          </div>
+          لوحة تحكم SuperAdmin
+        </h1>
         <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.9rem;">
           مركز التحكم المركزي للإدارة والمراقبة الشاملة
         </p>
       </div>
       <div class="dashboard-quick-actions">
-        <a href="{% url 'super_admin_offices_list' %}" class="btn btn-primary btn-sm">🏢 المكاتب</a>
-        <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-outline btn-sm">🌐 المنصات</a>
-        <a href="{% url 'super_admin_users' %}" class="btn btn-outline btn-sm">👥 المستخدمون</a>
-        <a href="{% url 'super_admin_audit_log' %}" class="btn btn-outline btn-sm">📋 السجلات</a>
-        <a href="{% url 'super_admin_sessions' %}" class="btn btn-outline btn-sm">🔒 الجلسات</a>
+        <a href="{% url 'super_admin_offices_list' %}" class="btn btn-primary btn-sm">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:6px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 44V20l20-16 20 16v24H4z"/>
+              <path d="M28 20v24"/>
+              <path d="M36 20v24"/>
+            </svg>
+          </div>
+          المكاتب
+        </a>
+        <a href="{% url 'super_admin_platforms_list' %}" class="btn btn-outline btn-sm">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:6px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18"/>
+              <path d="M24 12v10M17 19l7-7 7 7"/>
+            </svg>
+          </div>
+          المنصات
+        </a>
+        <a href="{% url 'super_admin_users' %}" class="btn btn-outline btn-sm">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:6px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="16" r="8"/>
+              <path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/>
+            </svg>
+          </div>
+          المستخدمون
+        </a>
+        <a href="{% url 'super_admin_audit_log' %}" class="btn btn-outline btn-sm">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:6px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8v32h32V8H8zm4 4h8v8H12V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+            </svg>
+          </div>
+          السجلات
+        </a>
+        <a href="{% url 'super_admin_sessions' %}" class="btn btn-outline btn-sm">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:6px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4c-11 0-20 9-20 20s9 20 20 20 20-9 20-20-9-20-20-20zM24 8l8 20h-16l8-20z"/>
+              <circle cx="24" cy="28" r="6"/>
+            </svg>
+          </div>
+          الجلسات
+        </a>
       </div>
     </div>
 
@@ -34,6 +82,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/super_admin.css' %}">
 <link rel="stylesheet" href="{% static 'css/theme-switcher.css' %}">
+<link rel="stylesheet" href="{% static 'css/muqano-icon-system.css' %}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
     /* Super Admin Dashboard Styles - Using Project Theme Colors */

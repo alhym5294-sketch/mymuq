@@ -1130,7 +1130,14 @@ body {
                 <span id="active-user-status">الرد يصل للزائر فوراً على رابطه</span>
               {% else %}
                 {% if active_conversation.other_user.broker_profile.office_name %}
-                  🏢 {{ active_conversation.other_user.broker_profile.office_name }} •
+                  <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 44V20l20-16 20 16v24H4z"/>
+                      <path d="M28 20v24"/>
+                      <path d="M36 20v24"/>
+                    </svg>
+                  </div>
+                  {{ active_conversation.other_user.broker_profile.office_name }} •
                 {% endif %}
                 <span id="active-user-status">متصل الآن</span>
               {% endif %}
@@ -1152,7 +1159,11 @@ body {
             </a>
           {% endif %}
           <button class="action-chip-btn" onclick="openPropertyPickerModal()" title="مشاركة عقار">
-            <span>🏠</span>
+            <div class="muqano-icon muqano-icon-sm">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+              </svg>
+            </div>
             <span>مشاركة عقار</span>
           </button>
         </div>
@@ -1179,7 +1190,14 @@ body {
                   {% if message.link_description or prop.price %}
                     <div class="chat-property-price">{{ message.link_description|default:prop.price }}</div>
                   {% endif %}
-                  <a href="{% if message.link_url %}{{ message.link_url }}{% elif prop.slug %}/property/{{ prop.slug }}/{% else %}#{% endif %}" target="_blank" class="chat-property-link">معاينة العقار 🏠</a>
+                  <a href="{% if message.link_url %}{{ message.link_url }}{% elif prop.slug %}/property/{{ prop.slug }}/{% else %}#{% endif %}" target="_blank" class="chat-property-link">
+                    <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+                      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+                      </svg>
+                    </div>
+                    معاينة العقار
+                  </a>
                 </div>
               </div>
               {% endwith %}
@@ -1219,7 +1237,14 @@ body {
         <div class="quick-responses-bar">
           <span style="font-size: 0.78rem; color: var(--msg-primary); font-weight: 700; align-self: center;">⚡ ردود سريعة:</span>
           <button type="button" class="canned-chip" onclick="insertQuickReply('مرحباً بك! يسعدني خدمتك والإجابة عن أي استفسار.')">مرحباً بك 👋</button>
-          <button type="button" class="canned-chip" onclick="insertQuickReply('العقار متاح حالياً للمعاينة الميدانية.')">متاح للمعاينة 🏠</button>
+          <button type="button" class="canned-chip" onclick="insertQuickReply('العقار متاح حالياً للمعاينة الميدانية.')">
+            <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+              </svg>
+            </div>
+            متاح للمعاينة
+          </button>
           <button type="button" class="canned-chip" onclick="insertQuickReply('سأرسل لك الموقع الدقيق وتفاصيل السند والأسعار.')">إرسال التفاصيل 📋</button>
           <button type="button" class="canned-chip" onclick="insertQuickReply('هل يناسبك تحديد موعد لزيارة العقار اليوم أو غداً؟')">تحديد موعد 📅</button>
         </div>
@@ -1231,7 +1256,14 @@ body {
             <span>جاري التسجيل الصوتي... (<span id="rec-timer">00:00</span>)</span>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn-luxury" style="padding: 6px 14px; font-size: 0.8rem;" onclick="stopAndSendVoice()">إرسال 🎙️</button>
+            <button type="button" class="btn-luxury" style="padding: 6px 14px; font-size: 0.8rem;" onclick="stopAndSendVoice()">
+              <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 4c-8.8 0-16 7.2-16 16v12c0 2.2 1.8 4 4 4h8v8h8v-8h8c2.2 0 4-1.8 4-4V20c0-8.8-7.2-16-16-16zM24 8c6.6 0 12 5.4 12 12v8H12V20c0-6.6 5.4-12 12-12z"/>
+                </svg>
+              </div>
+              إرسال
+            </button>
             <button type="button" class="btn-luxury-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="cancelVoiceRecording()">إلغاء</button>
           </div>
         </div>
@@ -1262,7 +1294,11 @@ body {
         <p>تواصل مباشرة وبشكل فوري مع الوسطاء العقاريين المعتمدين، العملاء، وفريق إدارة المنصة بكل سهولة وموثوقية.</p>
         <div class="quick-start-buttons">
           <button class="btn-luxury" onclick="openNewChatModal()">
-            <span>✏️</span>
+            <div class="muqano-icon muqano-icon-sm">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 8v32h24V8H12zm4 4h8v8H16V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+              </svg>
+            </div>
             <span>بدء محادثة جديدة</span>
           </button>
           <button class="btn-luxury-outline" onclick="switchSidebarTab('brokers')">
@@ -1270,7 +1306,12 @@ body {
             <span>تصفح الدلالين المعتمدين</span>
           </button>
           <button class="btn-luxury-outline" onclick="switchSidebarTab('admin')">
-            <span>👨‍💼</span>
+            <div class="muqano-icon muqano-icon-sm">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="16" r="8"/>
+                <path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/>
+              </svg>
+            </div>
             <span>مراسلة الإدارة</span>
           </button>
         </div>
@@ -1308,17 +1349,52 @@ body {
       <!-- Search Input -->
       <div class="sidebar-search-box">
         <div class="search-input-wrap">
-          <span>🔍</span>
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18"/>
+              <path d="M24 14v10M17 19l7-7 7 7"/>
+            </svg>
+          </div>
           <input type="text" id="sidebar-live-search" placeholder="البحث في المحادثات والأسماء..." autocomplete="off">
         </div>
       </div>
 
       <!-- Tabs Navigation -->
       <div class="messenger-tabs">
-        <button class="tab-pill active" id="tab-convs" onclick="switchSidebarTab('conversations')">💬 المحادثات</button>
-        <button class="tab-pill" id="tab-brokers" onclick="switchSidebarTab('brokers')">🏘 الدلالين</button>
-        <button class="tab-pill" id="tab-admin" onclick="switchSidebarTab('admin')">👨‍💼 الإدارة</button>
-        <button class="tab-pill" id="tab-users" onclick="switchSidebarTab('users')">👥 الكل</button>
+        <button class="tab-pill active" id="tab-convs" onclick="switchSidebarTab('conversations')">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8v32h32V8H8zm4 4h8v8H12V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+            </svg>
+          </div>
+          المحادثات
+        </button>
+        <button class="tab-pill" id="tab-brokers" onclick="switchSidebarTab('brokers')">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+            </svg>
+          </div>
+          الدلالين
+        </button>
+        <button class="tab-pill" id="tab-admin" onclick="switchSidebarTab('admin')">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="16" r="8"/>
+              <path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/>
+            </svg>
+          </div>
+          الإدارة
+        </button>
+        <button class="tab-pill" id="tab-users" onclick="switchSidebarTab('users')">
+          <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="16" r="8"/>
+              <path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/>
+            </svg>
+          </div>
+          الكل
+        </button>
       </div>
 
       <!-- List Content Container -->
@@ -1352,9 +1428,22 @@ body {
           {% endfor %}
         {% else %}
           <div style="text-align: center; padding: 40px 15px; color: var(--msg-text-muted);">
-            <div style="font-size: 2.2rem; margin-bottom: 8px;">💬</div>
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">
+              <div class="muqano-icon muqano-icon-lg">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 8v32h32V8H8zm4 4h8v8H12V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+                </svg>
+              </div>
+            </div>
             <p style="font-size: 0.9rem; margin-bottom: 15px;">لا توجد محادثات سابقة</p>
-            <button class="chat-now-btn" style="margin: auto;" onclick="openNewChatModal()">ابدأ محادثة جديدة ✏️</button>
+            <button class="chat-now-btn" style="margin: auto;" onclick="openNewChatModal()">
+              <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:4px;">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 8v32h24V8H12zm4 4h8v8H16V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+                </svg>
+              </div>
+              ابدأ محادثة جديدة
+            </button>
           </div>
         {% endif %}
       </div>
@@ -1370,7 +1459,14 @@ body {
 <div class="msg-modal-overlay" id="modal-new-chat">
   <div class="msg-modal-card">
     <div class="msg-modal-header">
-      <h3>✏️ بدء محادثة جديدة</h3>
+      <h3>
+        <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:8px;">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 8v32h24V8H12zm4 4h8v8H16V12zm8 0v8h-4v-8h4zm8 0v8h-4v-8h4z"/>
+          </svg>
+        </div>
+        بدء محادثة جديدة
+      </h3>
       <button class="modal-close-cross" onclick="closeModal('modal-new-chat')">✕</button>
     </div>
     <div class="msg-modal-body">
@@ -1388,7 +1484,14 @@ body {
 <div class="msg-modal-overlay" id="modal-property-picker">
   <div class="msg-modal-card" style="max-width: 680px;">
     <div class="msg-modal-header">
-      <h3>🏠 اختر عقاراً لمشاركته في المحادثة</h3>
+      <h3>
+        <div class="muqano-icon muqano-icon-sm" style="display:inline-flex;vertical-align:middle;margin-left:8px;">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 22 24 7 42 22 M11 20V41H37V20 M20 41V29H28V41"/>
+          </svg>
+        </div>
+        اختر عقاراً لمشاركته في المحادثة
+      </h3>
       <button class="modal-close-cross" onclick="closeModal('modal-property-picker')">✕</button>
     </div>
     <div class="msg-modal-body">
@@ -1722,7 +1825,7 @@ function appendMessageToChat(msg) {
         <div class="chat-property-body">
           <div class="chat-property-title">${escapeHTML(msg.link_title || 'عقار مميز')}</div>
           ${msg.link_description ? `<div class="chat-property-price">${escapeHTML(msg.link_description)}</div>` : ''}
-          <a href="${msg.link_url}" target="_blank" class="chat-property-link">معاينة العقار 🏠</a>
+          <a href="${msg.link_url}" target="_blank" class="chat-property-link">معاينة العقار</a>
         </div>
       </div>
     `;
@@ -1829,7 +1932,7 @@ function stopAndSendVoice() {
     mediaRecorder.onstop = () => {
       const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
       const audioFile = new File([audioBlob], `voice_${Date.now()}.webm`, { type: 'audio/webm' });
-      sendLiveMessage('🎙️ رسالة صوتية', null, audioFile);
+      sendLiveMessage('رسالة صوتية', null, audioFile);
       cancelVoiceRecording();
     };
     mediaRecorder.stop();
@@ -1938,7 +2041,14 @@ function switchSidebarTab(tabName) {
       } else {
         listContainer.innerHTML = `
           <div style="text-align: center; padding: 40px 15px; color: var(--msg-text-muted);">
-            <div style="font-size: 2.2rem; margin-bottom: 8px;">👥</div>
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">
+              <div class="muqano-icon muqano-icon-lg">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="16" r="8"/>
+                  <path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/>
+                </svg>
+              </div>
+            </div>
             <p>لا يوجد ${tabName === 'brokers' ? 'دلالين' : (tabName === 'admin' ? 'إداريين' : 'مستخدمين')} مسجلين حالياً</p>
           </div>
         `;

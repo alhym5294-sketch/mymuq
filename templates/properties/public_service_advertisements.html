@@ -51,8 +51,14 @@
                 <input type="number" name="price_max" placeholder="الحد الأقصى" value="{{ price_max }}"
                        style="width: 100%; padding: 12px 20px; border: 2px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(255,255,255,0.1); color: white;">
             </div>
-            <button type="submit" style="padding: 12px 30px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); border: none; border-radius: 8px; color: white; cursor: pointer;">
-                🔍 بحث
+            <button type="submit" style="padding: 12px 30px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); border: none; border-radius: 8px; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <div class="muqano-icon muqano-icon-sm">
+                  <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="16"/>
+                    <path d="M32 32l12 12"/>
+                  </svg>
+                </div>
+                بحث
             </button>
         </form>
     </div>
@@ -60,19 +66,37 @@
     <!-- Featured Advertisements -->
     {% if featured_ads %}
     <div style="margin-bottom: 50px;">
-        <h2 style="font-size: 24px; margin-bottom: 20px; color: #FFD700;">⭐ إعلانات مميزة</h2>
+        <h2 style="font-size: 24px; margin-bottom: 20px; color: #FFD700; display: flex; align-items: center; gap: 8px;">
+          <div class="muqano-icon muqano-icon-sm">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4l4.9 15.2h16l-13 9.4 4.9 15.2-13-9.4-13 9.4 4.9-15.2H19.1l4.9-15.2z"/>
+            </svg>
+          </div>
+          إعلانات مميزة
+        </h2>
         <div class="ads-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px;">
             {% for ad in featured_ads %}
             <div class="ad-card" style="background: rgba(255,215,0,0.1); border: 2px solid #FFD700; border-radius: 12px; overflow: hidden; transition: transform 0.3s ease;">
                 <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 8px 15px; text-align: center;">
-                    <span style="color: white; font-weight: bold;">⭐ مميز</span>
+                    <span style="color: white; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <div class="muqano-icon muqano-icon-sm">
+                        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M24 4l4.9 15.2h16l-13 9.4 4.9 15.2-13-9.4-13 9.4 4.9-15.2H19.1l4.9-15.2z"/>
+                        </svg>
+                      </div>
+                      مميز
+                    </span>
                 </div>
                 
                 {% if ad.cover_image %}
                 <div style="height: 200px; background-image: url('{{ ad.cover_image.url }}'); background-size: cover; background-position: center;"></div>
                 {% else %}
                 <div style="height: 200px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); display: flex; align-items: center; justify-content: center;">
-                    <span style="font-size: 48px;">🔧</span>
+                    <div class="muqano-icon muqano-icon-lg">
+                      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 4l8 16h16l8-16M12 28h24M16 40h16"/>
+                      </svg>
+                    </div>
                 </div>
                 {% endif %}
                 
@@ -139,7 +163,11 @@
                 <div style="height: 200px; background-image: url('{{ ad.cover_image.url }}'); background-size: cover; background-position: center;"></div>
                 {% else %}
                 <div style="height: 200px; background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%); display: flex; align-items: center; justify-content: center;">
-                    <span style="font-size: 48px;">🔧</span>
+                    <div class="muqano-icon muqano-icon-lg">
+                      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 4l8 16h16l8-16M12 28h24M16 40h16"/>
+                      </svg>
+                    </div>
                 </div>
                 {% endif %}
                 
