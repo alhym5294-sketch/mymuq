@@ -117,3 +117,22 @@
 - ~4 emoji نادرة غير مربوطة (🌻🪤🧱🪝) + رموز خارج الخريطة تبقى كما هي.
 - استبدال المصدر (source-level) في القوالب أثقل لكنه أنظفاً — الـruntime swap حل مرحلي.
 - التحقق البصري بعد النشر: sizes/_alignment للأيقونات داخل النصوص العربية.
+
+## الدفعة الخامسة — الخطوط وعرض النص (Area 005)
+
+### التدقيق
+- Cairo هو الخط السائد: ~68 إعلان `font-family`، ويُحمّل عبر Google Fonts في ~37 قالباً.
+- **4 نسخ مختلفة من رابط Cairo weights** كانت موجودة (400;500;600;700;800 / 400;600;700 / 300;400;600;700;800 / 400;700 / 300;...;900) → المتصفح قد يحمّل حتى 4 ملفات خطوط مختلفة.
+- `static/css/dalal.css` (Tajawal + ثيم داكن قديم) **غير مربوط بأي قالب** — dead code.
+- `static/medical/css/styles.css` يستخدم Poppins+Cairo (`--font-primary:'Poppins','Cairo'`) — نظام طبي داكن مستقل، تُرك كما هو.
+- `design-system.css` يعرّف `--font-arabic` مع fallbacks غير محمّلة (Almarai/Droid Arabic Kufi/Simplified Arabic) — غير ضارة كـfallback فقط.
+- `settings_theme.html`/`broker_standalone_settings.html` يعرضان خيار خط "Almarai" — الخط غير محمّل من Google Fonts في القوالب (يُرجع لـCairo إن طُبّق).
+
+### ما تم تنفيذه
+- توحيد رابط Cairo إلى النسخة القانونية `wght@400;500;600;700;800` في **11 قالباً** (بقية القوالب كانت تستخدم النسخة القانونية أصلاً).
+- إضافة font tokens إلى `theme-tokens.css`: `--font-family`, `--font-arabic`, `--font-mono`, `--font-size-*` (xs→4xl), `--line-height-*` — الأساس لأي توحيد line-height لاحق.
+
+### ما تبقى (Area 005)
+- variants الخطوط داخل `static/assets/css`, `static/medical`, `static/university` — أنظمة فرعية مستقلة، توحيدها يحتاج قراراً لكل نظام.
+- النصوص الطويلة/العناوين الضخمة/الأرقام في dashboards تحتاج pass بصري.
+- `line-height` غير معرّف توكنياً في معظم CSS — الـtokens جاهزة للاعتماد التدريجي.

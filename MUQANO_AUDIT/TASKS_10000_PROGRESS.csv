@@ -399,12 +399,12 @@ MUQ-00397,4,Iconography and illustrations,Remove unused dependencies only after 
 MUQ-00398,4,Iconography and illustrations,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00399,4,Iconography and illustrations,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00400,4,Iconography and illustrations,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00401,5,Typography and text rendering,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00401,5,Typography and text rendering,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"templates/**,static/css/*.css","Font census: Cairo dominant (68 font-family decls); Google Fonts loaded in ~37 templates; subsystem exceptions medical(Poppins+Cairo), university, assets",,,Extend census to static subsystem CSS
 MUQ-00402,5,Typography and text rendering,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00403,5,Typography and text rendering,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00404,5,Typography and text rendering,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00405,5,Typography and text rendering,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00406,5,Typography and text rendering,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00406,5,Typography and text rendering,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,"templates/**,static/css/theme-tokens.css,static/css/dalal.css,static/medical/css/styles.css","Mapped font loading: 4 Cairo weight variants unified to canonical 400;500;600;700;800 in 11 templates; font tokens added to theme-tokens.css; dalal.css(Tajawal) is dead code",,medical keeps Poppins for Latin by design,,
 MUQ-00407,5,Typography and text rendering,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00408,5,Typography and text rendering,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00409,5,Typography and text rendering,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -475,7 +475,7 @@ MUQ-00473,5,Typography and text rendering,Test graceful behavior when an externa
 MUQ-00474,5,Typography and text rendering,"Test background jobs for retries, duplicate delivery, and failure reporting.",NOT STARTED,UNSET,,,,,,
 MUQ-00475,5,Typography and text rendering,Measure baseline response times before performance changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00476,5,Typography and text rendering,"Measure frontend loading, interaction, and layout stability metrics.",NOT STARTED,UNSET,,,,,,
-MUQ-00477,5,Typography and text rendering,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",NOT STARTED,UNSET,,,,,,
+MUQ-00477,5,Typography and text rendering,"Reduce unnecessary JavaScript, CSS, fonts, and third-party requests.",IN PROGRESS,UNSET,"templates/**","Unified 4 Cairo weight subsets into one canonical URL — browser now fetches a single font set instead of up to 4 variants",,"Remaining variants inside static subsystem CSS (medical/university/assets) intentionally untouched",Verify font rendering on Arabic glyphs after deploy
 MUQ-00478,5,Typography and text rendering,Review caching rules and ensure private responses are not shared publicly.,NOT STARTED,UNSET,,,,,,
 MUQ-00479,5,Typography and text rendering,"Check cache invalidation after records are created, updated, or deleted.",NOT STARTED,UNSET,,,,,,
 MUQ-00480,5,Typography and text rendering,"Check memory, CPU, database connections, and storage usage under expected load.",NOT STARTED,UNSET,,,,,,
