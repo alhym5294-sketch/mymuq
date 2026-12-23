@@ -86,12 +86,12 @@
                 {% elif listing.type == 'duplex' %}🏘️
                 {% elif listing.type == 'residential_complex' %}🏙️
                 {% elif listing.type == 'shop' %}🏪
-                {% elif listing.type == 'office' %>🏢
+                {% elif listing.type == 'office' %}🏢
                 {% elif listing.type == 'residential_building' %}🏢
-                {% elif listing.type == 'commercial_building' %>🏢
+                {% elif listing.type == 'commercial_building' %}🏢
                 {% elif listing.type == 'residential_land' %}🌳
-                {% elif listing.type == 'agricultural_land' %>🌾
-                {% elif listing.type == 'commercial_land' %>🏗️
+                {% elif listing.type == 'agricultural_land' %}🌾
+                {% elif listing.type == 'commercial_land' %}🏗️
                 {% else %}🏠{% endif %}
             </span>
             <span>{{ listing.get_type_display }}</span>

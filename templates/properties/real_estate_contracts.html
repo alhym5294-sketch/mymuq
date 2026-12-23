@@ -435,12 +435,12 @@
           <div class="contract-icon">
             <span class="contract-type-icon">
               {% if contract.contract_type == 'sale' %}🏠
-              {% elif contract.contract_type == 'rent' %>🔑
-              {% elif contract.contract_type == 'lease' %>📋
-              {% elif contract.contract_type == 'agency' %>🤝
-              {% elif contract.contract_type == 'management' %>👔
-              {% elif contract.contract_type == 'partnership' %>🤝
-              {% elif contract.contract_type == 'maintenance' %>🔧
+              {% elif contract.contract_type == 'rent' %}🔑
+              {% elif contract.contract_type == 'lease' %}📋
+              {% elif contract.contract_type == 'agency' %}🤝
+              {% elif contract.contract_type == 'management' %}👔
+              {% elif contract.contract_type == 'partnership' %}🤝
+              {% elif contract.contract_type == 'maintenance' %}🔧
               {% else %}📄{% endif %}
             </span>
             <div class="contract-status-badge {{ contract.status }}">

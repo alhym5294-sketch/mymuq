@@ -23235,7 +23235,6 @@ def delete_note(request, note_id):
 
 
 @login_required
-@csrf_exempt
 @require_POST
 def delete_property(request, property_id):
     try:

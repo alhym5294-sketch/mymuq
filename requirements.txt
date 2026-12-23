@@ -26,6 +26,10 @@ drf-yasg>=1.21.0
 # --- Caching (optional — activated when REDIS_URL is set) ---
 django-redis>=5.4.0
 
+# --- Background tasks (schoolx/comms scheduled notifications) ---
+celery>=5.4.0
+redis>=5.0.0
+
 # --- WebSockets (optional — activated when USE_WEBSOCKETS=True) ---
 channels>=4.0.0
 channels-redis>=4.2.0

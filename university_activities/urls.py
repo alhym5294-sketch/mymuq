@@ -7,10 +7,12 @@ urlpatterns = [
     # Super admin page
     path("super-admin/", views.super_admin, name="super_admin"),
     # Main page - redirect to login or activities
-    path("", lambda request: redirect('/login/'), name="home"),
+    # NOTE: generic names (home/login/register) were renamed to ua_* — they collided
+    # globally with properties.urls names and hijacked reverse()/redirect() site-wide.
+    path("", lambda request: redirect('/login/'), name="ua_home"),
     # Redirect to unified login
-    path("auth/login", lambda request: redirect('/login/'), name="login"),
-    path("auth/register", views.register, name="register"),
+    path("auth/login", lambda request: redirect('/login/'), name="ua_login"),
+    path("auth/register", views.register, name="ua_register"),
     path("users/profile", views.update_profile, name="update_profile"),
     path("users/employee", views.create_employee, name="create_employee"),
     path("activities", views.get_activities, name="get_activities"),

@@ -177,3 +177,10 @@
 - Fixed misleading link: "إنشاء حساب" pointed to `/admin/` (Django admin) → now `/register/` (`register_view` is functional with rate limiting).
 - Legal gap closed: no site-wide privacy/terms pages existed. Created `templates/properties/privacy.html` + `terms.html` (extend `properties/base.html`, same `.terms-page` style as `auction_terms.html`), routed via `TemplateView` at `/privacy/` and `/terms/` (`name='privacy_policy'`, `'terms_of_service'`). Footer "روابط سريعة" now links privacy/terms/auction-terms.
 - Remaining: policy content is a good-faith draft needing legal review; footer theme-picker emoji labels (🌙☀️🔮🔵) are swapped at runtime by `muqano-emoji-icons.js`.
+
+
+## Area 009 — Cards (pass 1)
+
+- **Fatal template bug fixed**: `_listing_card.html` (used by ALL category listing pages — inside/outside Iraq, hotels, resorts) had 5 `{% elif ... %>` tags closed with `%>` instead of `%}` → TemplateSyntaxError on render. Same bug in `real_estate_contracts.html` (6 tags). Fixed all 11; repo-wide scan for `{%...%>` pattern now clean; Django template parse verified for the touched templates.
+- Card landscape: 5 shared partials exist (`_listing_card`, `_property_card`, `_hotel_card`, `_job_card`, `_resort_card`) but each has only 1–4 includers; ~15 templates (favorites, explore, dashboards, channel pages) use bespoke inline card markup with page-local `<style>` blocks and different field assumptions (`property.title`/`gallery_images`/`slug` vs `listing.display_title`/`get_main_image`/`get_absolute_url`).
+- Central base styles already exist in `dalal-theme.css` (`.card`, `.property-card` + hover). Remaining work: per-template migration to shared partials — requires checking each view's context object type first.

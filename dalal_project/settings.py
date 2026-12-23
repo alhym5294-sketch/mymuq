@@ -509,6 +509,15 @@ else:
     if not DEBUG:
         logger.warning("REDIS_URL not set - using LocMemCache (not recommended for production)")
 
+# --- Celery (background tasks: schoolx notifications, scheduled jobs) ---
+# Broker/backend default to REDIS_URL; set CELERY_BROKER_URL/CELERY_RESULT_BACKEND to override.
+# CELERY_TASK_ALWAYS_EAGER=True runs tasks inline (useful for tests/local dev without a worker).
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', REDIS_URL or 'memory://')
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', REDIS_URL or 'cache+memory://')
+CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_TASK_ALWAYS_EAGER', str(DEBUG)).lower() == 'true'
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TIMEZONE = TIME_ZONE
+
 # --- Logging ---
 LOG_DIR = BASE_DIR / 'logs'
 LOG_DIR.mkdir(exist_ok=True)
