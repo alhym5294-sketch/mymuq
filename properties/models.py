@@ -21558,3 +21558,79 @@ class SearchHistory(models.Model):
             return json.loads(self.filters)
         except (TypeError, ValueError):
             return {}
+
+
+class EmailActionToken(models.Model):
+    """رمز لمرة واحدة لإجراءات البريد الإلكتروني (تفعيل الحساب، استعادة كلمة المرور).
+
+    يُخزَّن الهاش فقط (SHA-256) — الرمز الخام يُرسل بالبريد ولا يُحفظ في قاعدة البيانات.
+    tied to a user + purpose + expiry; single-use.
+    """
+
+    TYPE_PASSWORD_RESET = 'password_reset'
+    TYPE_EMAIL_VERIFY = 'email_verify'
+    TYPE_CHOICES = [
+        (TYPE_PASSWORD_RESET, 'استعادة كلمة المرور'),
+        (TYPE_EMAIL_VERIFY, 'تفعيل البريد الإلكتروني'),
+    ]
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='email_action_tokens',
+        verbose_name='المستخدم'
+    )
+    token_hash = models.CharField(max_length=64, db_index=True, verbose_name='هاش الرمز')
+    token_type = models.CharField(max_length=20, choices=TYPE_CHOICES, verbose_name='نوع الإجراء')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    expires_at = models.DateTimeField(verbose_name='تاريخ الانتهاء')
+    used_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاستخدام')
+
+    class Meta:
+        verbose_name = 'رمز إجراء بريد'
+        verbose_name_plural = 'رموز إجراءات البريد'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'token_type', 'used_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.get_token_type_display()} — {self.user.username}'
+
+    @staticmethod
+    def _hash(raw_token):
+        import hashlib
+        return hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def issue(cls, user, token_type, ttl):
+        """إصدار رمز جديد وإبطال أي رموز سابقة غير مستخدمة لنفس المستخدم/النوع."""
+        import secrets
+        raw_token = secrets.token_urlsafe(32)
+        now = timezone.now()
+        cls.objects.filter(
+            user=user, token_type=token_type, used_at__isnull=True
+        ).update(used_at=now)
+        cls.objects.create(
+            user=user,
+            token_type=token_type,
+            token_hash=cls._hash(raw_token),
+            expires_at=now + ttl,
+        )
+        return raw_token
+
+    @classmethod
+    def find_valid(cls, user_id, raw_token, token_type):
+        """إرجاع سجل الرمز إذا كان صالحاً (غير مستخدم وغير منتهي)، وإلا None."""
+        if not raw_token:
+            return None
+        token = cls.objects.filter(
+            user_id=user_id,
+            token_type=token_type,
+            token_hash=cls._hash(raw_token),
+            used_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        ).first()
+        return token
+
+    def mark_used(self):
+        self.used_at = timezone.now()
+        self.save(update_fields=['used_at'])

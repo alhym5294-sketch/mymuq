@@ -899,12 +899,12 @@ MUQ-00897,9,Reusable cards and content components,Remove unused dependencies onl
 MUQ-00898,9,Reusable cards and content components,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00899,9,Reusable cards and content components,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00900,9,Reusable cards and content components,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00901,10,"Buttons, links and interactive controls","Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00901,10,"Buttons, links and interactive controls","Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,static/css/dalal-theme.css;static/css/design-system.css;static/css/modern-components.css;templates/,static/css/dalal-theme.css,central .btn system in dalal-theme.css (loaded by all chrome pages); design-system.css adds .btn-success/.btn-block on 55 templates; ~700+ btn usages census,two parallel button systems exist (dalal-theme vs design-system --color-* namespace),converge design-system.css onto dalal tokens later,Area 010 pass 1 complete
 MUQ-00902,10,"Buttons, links and interactive controls",Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00903,10,"Buttons, links and interactive controls",Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00904,10,"Buttons, links and interactive controls",Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-00905,10,"Buttons, links and interactive controls","Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00906,10,"Buttons, links and interactive controls",Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00905,10,"Buttons, links and interactive controls","Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,static/css/dalal-theme.css;static/css/design-system.css,static/css/dalal-theme.css,found .btn-warning used in 31 templates but defined nowhere centrally; .btn-success/.btn-block only in design-system.css (55 templates); no disabled/loading state in dalal-theme,added .btn-success/.btn-warning/.btn-block/.btn:disabled/.btn.loading/.btn[aria-disabled] + hover states to dalal-theme.css using existing --success/--warning tokens,pages with local .btn-warning overrides still win via cascade order,Area 010 pass 1 complete
+MUQ-00906,10,"Buttons, links and interactive controls",Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,static/css/dalal-theme.css,static/css/dalal-theme.css,"mapped button variants: btn, btn-primary/accent, btn-secondary/outline, btn-danger + new success/warning/block/disabled",variants now cover all classes used in templates,,Area 010 pass 1 complete
 MUQ-00907,10,"Buttons, links and interactive controls","Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00908,10,"Buttons, links and interactive controls",Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00909,10,"Buttons, links and interactive controls","Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -912,7 +912,7 @@ MUQ-00910,10,"Buttons, links and interactive controls",Normalize user input cons
 MUQ-00911,10,"Buttons, links and interactive controls","Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
 MUQ-00912,10,"Buttons, links and interactive controls","Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00913,10,"Buttons, links and interactive controls",Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
-MUQ-00914,10,"Buttons, links and interactive controls",Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
+MUQ-00914,10,"Buttons, links and interactive controls",Verify that every visible control performs its advertised action.,IN PROGRESS,UNSET,static/css/dalal-theme.css,static/css/dalal-theme.css,btn classes verified functional; ripple ::before effect present,btn-icon/action-btn/tab-btn/category-btn/btn-text are separate component classes outside .btn system,audit remaining component button classes,Area 010 pass 1 complete
 MUQ-00915,10,"Buttons, links and interactive controls","Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
 MUQ-00916,10,"Buttons, links and interactive controls",Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-00917,10,"Buttons, links and interactive controls",Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
@@ -924,7 +924,7 @@ MUQ-00922,10,"Buttons, links and interactive controls","Verify the layout at 600
 MUQ-00923,10,"Buttons, links and interactive controls","Verify the layout at 1440, 1920, and 2560 CSS pixels.",NOT STARTED,UNSET,,,,,,
 MUQ-00924,10,"Buttons, links and interactive controls",Prevent horizontal overflow and clipped controls at all supported widths.,NOT STARTED,UNSET,,,,,,
 MUQ-00925,10,"Buttons, links and interactive controls","Check touch target size, spacing, and accidental-tap prevention.",NOT STARTED,UNSET,,,,,,
-MUQ-00926,10,"Buttons, links and interactive controls","Check pointer, hover, focus, active, and disabled interaction states.",NOT STARTED,UNSET,,,,,,
+MUQ-00926,10,"Buttons, links and interactive controls","Check pointer, hover, focus, active, and disabled interaction states.",IN PROGRESS,UNSET,static/css/dalal-theme.css,static/css/dalal-theme.css,hover/active/disabled states now defined centrally for all variants,focus-visible indicator not yet audited,Area 019 a11y pass,Area 010 pass 1 complete
 MUQ-00927,10,"Buttons, links and interactive controls","Verify correct behavior in current Chrome, Edge, Firefox, and Safari where supported.",NOT STARTED,UNSET,,,,,,
 MUQ-00928,10,"Buttons, links and interactive controls",Verify behavior on supported Android and iOS browsers.,NOT STARTED,UNSET,,,,,,
 MUQ-00929,10,"Buttons, links and interactive controls","Check Arabic RTL alignment, ordering, punctuation, and mixed-direction text.",NOT STARTED,UNSET,,,,,,

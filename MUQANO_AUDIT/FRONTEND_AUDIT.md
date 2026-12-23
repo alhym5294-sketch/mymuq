@@ -184,3 +184,11 @@
 - **Fatal template bug fixed**: `_listing_card.html` (used by ALL category listing pages — inside/outside Iraq, hotels, resorts) had 5 `{% elif ... %>` tags closed with `%>` instead of `%}` → TemplateSyntaxError on render. Same bug in `real_estate_contracts.html` (6 tags). Fixed all 11; repo-wide scan for `{%...%>` pattern now clean; Django template parse verified for the touched templates.
 - Card landscape: 5 shared partials exist (`_listing_card`, `_property_card`, `_hotel_card`, `_job_card`, `_resort_card`) but each has only 1–4 includers; ~15 templates (favorites, explore, dashboards, channel pages) use bespoke inline card markup with page-local `<style>` blocks and different field assumptions (`property.title`/`gallery_images`/`slug` vs `listing.display_title`/`get_main_image`/`get_absolute_url`).
 - Central base styles already exist in `dalal-theme.css` (`.card`, `.property-card` + hover). Remaining work: per-template migration to shared partials — requires checking each view's context object type first.
+
+
+## Area 010 — Buttons and controls (pass 1)
+
+- Central button system lives in `dalal-theme.css` (`.btn` + primary/secondary/outline/danger + sm/lg + ripple effect). `design-system.css` (55 templates) separately defines `.btn-success`/`.btn-block` in a `--color-*` namespace — two parallel systems.
+- Gap fixed: `.btn-warning` was used in 31 templates but defined nowhere centrally (only scattered page-local `<style>` blocks); `.btn-success`/`.btn-block` existed only via design-system.css; no disabled/loading state in dalal-theme.
+- Added to `dalal-theme.css`: `.btn-success`, `.btn-warning` (using `--success`/`--warning` tokens), `.btn-block`, `.btn:disabled`/`.btn.loading`/`.btn[aria-disabled]`, hover states for success/warning.
+- Remaining component classes outside `.btn`: `.btn-icon`, `.action-btn`, `.tab-btn`, `.category-btn`, `.btn-text` — need a later pass.

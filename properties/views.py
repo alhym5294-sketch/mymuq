@@ -25152,27 +25152,16 @@ def password_reset_confirm(request):
     
     try:
         user = User.objects.get(id=user_id)
-        
-        # Validate token from session
-        session_data = request.session.get(f'password_reset_token_{user_id}')
-        if not session_data:
-            messages.error(request, 'رابط إعادة تعيين كلمة المرور منتهي الصلاحية')
+
+        # Validate DB-backed single-use token (works across browsers/sessions)
+        from .models import EmailActionToken
+        action_token = EmailActionToken.find_valid(
+            user_id, token, EmailActionToken.TYPE_PASSWORD_RESET
+        )
+        if not action_token:
+            messages.error(request, 'رابط إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية')
             return redirect('login')
-        
-        stored_token = session_data.get('token')
-        created_at = session_data.get('created_at')
-        
-        if stored_token != token:
-            messages.error(request, 'رابط إعادة تعيين كلمة المرور غير صالح')
-            return redirect('login')
-        
-        # Check if token is expired (1 hour)
-        from datetime import datetime, timedelta
-        token_age = datetime.now() - datetime.fromisoformat(created_at)
-        if token_age > timedelta(hours=1):
-            messages.error(request, 'رابط إعادة تعيين كلمة المرور منتهي الصلاحية')
-            return redirect('login')
-        
+
         if request.method == 'POST':
             new_password = request.POST.get('new_password', '')
             confirm_password = request.POST.get('confirm_password', '')
@@ -25192,8 +25181,8 @@ def password_reset_confirm(request):
                     user, 'تم إعادة تعيين كلمة المرور',
                     'تم تغيير كلمة مرور حسابك عبر رابط إعادة التعيين. إذا لم تكن أنت، تواصل مع الدعم فوراً.')
                 
-                # Clear the token
-                del request.session[f'password_reset_token_{user_id}']
+                # Consume the single-use token
+                action_token.mark_used()
                 
                 # Log password reset
                 from .models import ActivityLog
@@ -25242,15 +25231,13 @@ def password_reset_request(request):
             
             try:
                 user = User.objects.get(email=email)
-                
-                # Generate secure token
-                token = secrets.token_urlsafe(32)
-                
-                # Store token in session (in production, use database with expiry)
-                request.session[f'password_reset_token_{user.id}'] = {
-                    'token': token,
-                    'created_at': timezone.now().isoformat(),
-                }
+
+                # Issue a DB-backed single-use token (works across browsers/sessions)
+                from datetime import timedelta
+                from .models import EmailActionToken
+                token = EmailActionToken.issue(
+                    user, EmailActionToken.TYPE_PASSWORD_RESET, timedelta(hours=1)
+                )
                 
                 # Create reset link
                 reset_link = f"{request.build_absolute_uri('/password-reset-confirm/')}?user_id={user.id}&token={token}"
@@ -25826,15 +25813,12 @@ def register_view(request):
                     is_active=False  # Require email verification
                 )
                 
-                # Generate verification token
-                verification_token = secrets.token_urlsafe(32)
-                
-                # Store verification token in session (in production, use database with expiry)
-                request.session[f'email_verification_{user.id}'] = {
-                    'token': verification_token,
-                    'email': email,
-                    'created_at': timezone.now().isoformat(),
-                }
+                # Issue a DB-backed single-use verification token (works across browsers/sessions)
+                from datetime import timedelta
+                from .models import EmailActionToken
+                verification_token = EmailActionToken.issue(
+                    user, EmailActionToken.TYPE_EMAIL_VERIFY, timedelta(hours=24)
+                )
                 
                 # Create or update UserProfile with additional information
                 user_profile, created = UserProfile.objects.get_or_create(user=user)
@@ -27940,38 +27924,21 @@ def verify_email(request):
             messages.info(request, 'حسابك مفعل بالفعل. يمكنك تسجيل الدخول')
             return redirect('login')
         
-        # Validate token from session
-        session_data = request.session.get(f'email_verification_{user_id}')
-        if not session_data:
-            messages.error(request, 'رابط التفعيل منتهي الصلاحية')
+        # Validate DB-backed single-use token (works across browsers/sessions)
+        from .models import EmailActionToken
+        action_token = EmailActionToken.find_valid(
+            user_id, token, EmailActionToken.TYPE_EMAIL_VERIFY
+        )
+        if not action_token:
+            messages.error(request, 'رابط التفعيل غير صالح أو منتهي الصلاحية')
             return redirect('login')
-        
-        stored_token = session_data.get('token')
-        stored_email = session_data.get('email')
-        created_at = session_data.get('created_at')
-        
-        if stored_token != token:
-            messages.error(request, 'رابط التفعيل غير صالح')
-            return redirect('login')
-        
-        # Check if token is expired (24 hours)
-        from datetime import datetime, timedelta
-        token_age = datetime.now() - datetime.fromisoformat(created_at)
-        if token_age > timedelta(hours=24):
-            messages.error(request, 'رابط التفعيل منتهي الصلاحية')
-            return redirect('login')
-        
-        # Verify email matches
-        if user.email != stored_email:
-            messages.error(request, 'رابط التفعيل غير صالح')
-            return redirect('login')
-        
+
         # Activate user
         user.is_active = True
         user.save()
-        
-        # Clear verification token
-        del request.session[f'email_verification_{user_id}']
+
+        # Consume the single-use token
+        action_token.mark_used()
         
         # Log activation
         from .models import ActivityLog
