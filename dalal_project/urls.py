@@ -138,8 +138,45 @@ from django.views.static import serve
 from django.http import Http404, FileResponse
 from django.urls import re_path
 
+# Media prefixes that hold sensitive/private uploads (ID documents, contracts,
+# payment proofs, private chat attachments). They must never be served anonymously.
+PRIVATE_MEDIA_PREFIXES = (
+    'verification_documents/',
+    'property_documents/',
+    'broker_ids/',
+    'broker_requests/',
+    'payment_proofs/',
+    'building_deeds/',
+    'building_blueprints/',
+    'chat_attachments/',
+    'chat_attachments/thumbnails/',
+    'message_files/',
+    'message_attachments/',
+    'admin_chats/',
+    'voice_messages/',
+    'chat_files/',
+    'contracts/',
+    'private/',
+)
+
+
+def _is_private_media_path(path):
+    normalized = path.replace('\\', '/')
+    return any(normalized.startswith(prefix) for prefix in PRIVATE_MEDIA_PREFIXES)
+
+
 def serve_media_with_fallback(request, path, document_root=None, show_indexes=False):
-    """Serve media files in all environments; if file does not exist, return 404 so clients/templates trigger fallback"""
+    """Serve media files in all environments; if file does not exist, return 404 so clients/templates trigger fallback.
+
+    Sensitive prefixes require an authenticated user; we return 404 (not 403)
+    so file existence is not revealed. TODO(MUQ-043): add per-object
+    authorization (conversation participant / owner / staff) and randomize
+    stored filenames — login-gating alone does not stop user-to-user access.
+    """
+    if _is_private_media_path(path):
+        user = getattr(request, 'user', None)
+        if not (user and user.is_authenticated and user.is_active):
+            raise Http404("Media file not found")
     doc_root = document_root or settings.MEDIA_ROOT
     full_path = os.path.join(doc_root, path)
     if os.path.exists(full_path) and os.path.isfile(full_path):
