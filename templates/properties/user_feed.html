@@ -1,7 +1,7 @@
 ﻿{% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}الخلاصة — دلال{% endblock %}
+{% block title %}الخلاصة — MUQANO{% endblock %}
 
 {% block content %}
 <style>
@@ -667,8 +667,8 @@ async function editPost(id,btn){
 
 function sharePost(id){
   const url=location.origin+'/post/'+id+'/';
-  const text='منشور من دلال';
-  if(navigator.share){navigator.share({title:'دلال',text,url}).catch(()=>{});}
+  const text='منشور من MUQANO';
+  if(navigator.share){navigator.share({title:'MUQANO',text,url}).catch(()=>{});}
   else{navigator.clipboard.writeText(url).then(()=>alert('تم نسخ رابط المنشور'));}
 }
 

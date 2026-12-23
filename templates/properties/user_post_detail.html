@@ -1,7 +1,7 @@
 ﻿{% extends 'properties/base.html' %}
 {% load static %}
 
-{% block title %}منشور — دلال{% endblock %}
+{% block title %}منشور — MUQANO{% endblock %}
 
 {% block content %}
 <style>
@@ -256,7 +256,7 @@ document.getElementById('pdRepost').onclick=async function(){
 };
 document.getElementById('pdShare').onclick=function(){
   const url=location.href;
-  if(navigator.share){navigator.share({title:'منشور من دلال',url}).catch(()=>{});}
+  if(navigator.share){navigator.share({title:'منشور من MUQANO',url}).catch(()=>{});}
   else navigator.clipboard.writeText(url).then(()=>alert('تم نسخ رابط المنشور'));
 };
 const del=document.getElementById('pdDelete');

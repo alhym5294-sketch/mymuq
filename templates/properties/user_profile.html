@@ -1258,7 +1258,7 @@
   document.querySelectorAll('.up-share').forEach(function(btn){
     btn.onclick=function(){
       var url=location.origin+'/post/'+btn.dataset.pid+'/';
-      if(navigator.share){navigator.share({title:'منشور من دلال',url:url}).catch(function(){});}
+      if(navigator.share){navigator.share({title:'منشور من MUQANO',url:url}).catch(function(){});}
       else{navigator.clipboard.writeText(url).then(function(){alert('تم نسخ رابط المنشور');});}
     };
   });
