@@ -155,8 +155,8 @@ class WebSocketClient {
         if (Notification.permission === 'granted') {
             const browserNotification = new Notification(notification.title, {
                 body: notification.message,
-                icon: '/static/icons/icon-192x192.png',
-                badge: '/static/icons/icon-72x72.png',
+                icon: '/static/icons/muqano-192.png',
+                badge: '/static/icons/muqano-72.png',
                 dir: 'rtl',
                 lang: 'ar'
             });

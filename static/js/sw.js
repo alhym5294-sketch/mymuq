@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dalal-pwa-v2';
+const CACHE_NAME = 'muqano-pwa-v3';
 const OFFLINE_URL = '/offline/';
 const PRECACHE_URLS = [
   '/',
@@ -52,7 +52,7 @@ self.addEventListener('push', (event) => {
       notification_id: payload.notification_id || null,
       type: payload.type || ''
     },
-    tag: payload.notification_id ? ('n' + payload.notification_id) : 'dalal-default'
+    tag: payload.notification_id ? ('n' + payload.notification_id) : 'muqano-default'
   };
 
   event.waitUntil(

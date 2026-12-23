@@ -1,5 +1,5 @@
 ﻿task_id,area_no,area_title,task_description,status,priority,files_inspected,files_changed,tests,evidence,risks,next_step
-MUQ-00001,1,Brand identity and naming,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00001,1,Brand identity and naming,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"templates/,static/,properties/",,grep audit of dalal/Dalal/دلال references,,,Continue scanning dalal_* internal names
 MUQ-00002,1,Brand identity and naming,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00003,1,Brand identity and naming,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00004,1,Brand identity and naming,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
@@ -9,7 +9,7 @@ MUQ-00007,1,Brand identity and naming,"Review data fields, types, constraints, d
 MUQ-00008,1,Brand identity and naming,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00009,1,Brand identity and naming,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
 MUQ-00010,1,Brand identity and naming,Normalize user input consistently without destroying meaningful content.,NOT STARTED,UNSET,,,,,,
-MUQ-00011,1,Brand identity and naming,"Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
+MUQ-00011,1,Brand identity and naming,"Review all user-facing labels, helper text, and explanatory messages.",IN PROGRESS,UNSET,"templates/properties/,templates/school/,templates/salons/","~50 template files","Visible platform names Dalal/دلال rebranded to MUQANO; broker role term kept pending product decision",,Remaining dalal references are internal names (dalal-theme.css, dalal_project/)
 MUQ-00012,1,Brand identity and naming,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00013,1,Brand identity and naming,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
 MUQ-00014,1,Brand identity and naming,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
@@ -88,7 +88,7 @@ MUQ-00086,1,Brand identity and naming,Use a staged rollout for changes that coul
 MUQ-00087,1,Brand identity and naming,Prepare a rollback plan before high-risk production changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00088,1,Brand identity and naming,"Verify static files, media files, and uploaded assets after deployment.",NOT STARTED,UNSET,,,,,,
 MUQ-00089,1,Brand identity and naming,"Check domain, HTTPS, redirects, and canonical URL behavior.",NOT STARTED,UNSET,,,,,,
-MUQ-00090,1,Brand identity and naming,"Review metadata, page titles, descriptions, and social sharing previews.",NOT STARTED,UNSET,,,,,,
+MUQ-00090,1,Brand identity and naming,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,"templates/**","page titles | دلال replaced with MUQANO across user_*, settings, offline, school, salons templates",,theme-color unified to #FF7A00,,Audit remaining titles in gym/erp/fiers sub-apps
 MUQ-00091,1,Brand identity and naming,Check robots directives and sitemap behavior where relevant.,NOT STARTED,UNSET,,,,,,
 MUQ-00092,1,Brand identity and naming,"Check privacy notices, terms, and other required policy pages.",NOT STARTED,UNSET,,,,,,
 MUQ-00093,1,Brand identity and naming,Document operational procedures and troubleshooting steps.,NOT STARTED,UNSET,,,,,,
@@ -98,13 +98,13 @@ MUQ-00096,1,Brand identity and naming,Review dependency versions and known secur
 MUQ-00097,1,Brand identity and naming,Remove unused dependencies only after confirming they are not required.,NOT STARTED,UNSET,,,,,,
 MUQ-00098,1,Brand identity and naming,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00099,1,Brand identity and naming,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
-MUQ-00100,1,Brand identity and naming,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00101,2,Logo and visual assets,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00100,1,Brand identity and naming,"Classify discovered issues by severity, user impact, and likelihood.",IN PROGRESS,UNSET,"MUQANO_AUDIT/*.md",,"Issues classified in FRONTEND/SECURITY/RESPONSIVE audit reports",,Keep ledger updated per area
+MUQ-00101,2,Logo and visual assets,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",IN PROGRESS,UNSET,"static/icons/,static/images/,templates/**",,,Audited logo.jpg, favicon.svg, manifest.json, PWA icons and SW references,,,Continue checking per-template icon usage
 MUQ-00102,2,Logo and visual assets,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00103,2,Logo and visual assets,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00104,2,Logo and visual assets,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
 MUQ-00105,2,Logo and visual assets,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00106,2,Logo and visual assets,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00106,2,Logo and visual assets,Inspect the relevant source files and map dependencies before editing.,IN PROGRESS,UNSET,"static/manifest.json,static/gym-manifest.json,templates/base.html,templates/properties/base.html,templates/admin_panel/base.html","static/manifest.json rewritten for MUQANO; gym manifest preserved as gym-manifest.json","Mapped manifest/SW/apple-touch-icon wiring across base templates",,Verify icons render correctly after deploy
 MUQ-00107,2,Logo and visual assets,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00108,2,Logo and visual assets,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00109,2,Logo and visual assets,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -132,7 +132,7 @@ MUQ-00130,2,Logo and visual assets,"Check English LTR alignment, wrapping, and p
 MUQ-00131,2,Logo and visual assets,Verify language switching preserves the current page and relevant form state.,NOT STARTED,UNSET,,,,,,
 MUQ-00132,2,Logo and visual assets,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-00133,2,Logo and visual assets,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
-MUQ-00134,2,Logo and visual assets,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
+MUQ-00134,2,Logo and visual assets,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,"static/icons/,templates/**","9 muqano-*.png icons generated (72-512 + maskable); favicon.svg aria-label fixed; websocket.js notification icons updated","Old GYM icon-*.png still referenced by gym-scoped static/sw.js (intentional)",,"Confirm no MUQANO template still references icon-*.png"
 MUQ-00135,2,Logo and visual assets,Optimize images while preserving acceptable visual quality.,NOT STARTED,UNSET,,,,,,
 MUQ-00136,2,Logo and visual assets,Use responsive image sizes and avoid downloading unnecessarily large assets.,NOT STARTED,UNSET,,,,,,
 MUQ-00137,2,Logo and visual assets,Check lazy loading and ensure important above-the-fold content remains fast.,NOT STARTED,UNSET,,,,,,
@@ -188,7 +188,7 @@ MUQ-00186,2,Logo and visual assets,Use a staged rollout for changes that could a
 MUQ-00187,2,Logo and visual assets,Prepare a rollback plan before high-risk production changes.,NOT STARTED,UNSET,,,,,,
 MUQ-00188,2,Logo and visual assets,"Verify static files, media files, and uploaded assets after deployment.",NOT STARTED,UNSET,,,,,,
 MUQ-00189,2,Logo and visual assets,"Check domain, HTTPS, redirects, and canonical URL behavior.",NOT STARTED,UNSET,,,,,,
-MUQ-00190,2,Logo and visual assets,"Review metadata, page titles, descriptions, and social sharing previews.",NOT STARTED,UNSET,,,,,,
+MUQ-00190,2,Logo and visual assets,"Review metadata, page titles, descriptions, and social sharing previews.",IN PROGRESS,UNSET,"static/manifest.json","MUQANO manifest: name/short_name/theme_color #FF7A00/dir rtl/lang ar/icons/shortcuts",,Validate manifest with Lighthouse/PWA audit after deploy
 MUQ-00191,2,Logo and visual assets,Check robots directives and sitemap behavior where relevant.,NOT STARTED,UNSET,,,,,,
 MUQ-00192,2,Logo and visual assets,"Check privacy notices, terms, and other required policy pages.",NOT STARTED,UNSET,,,,,,
 MUQ-00193,2,Logo and visual assets,Document operational procedures and troubleshooting steps.,NOT STARTED,UNSET,,,,,,

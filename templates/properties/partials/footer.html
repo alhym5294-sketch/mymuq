@@ -4,8 +4,8 @@
     <div class="footer-content">
       <div class="footer-brand">
         <div class="footer-logo">
-          <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}" class="footer-logo-icon" style="height: 40px; width: auto;">
-          <span class="footer-logo-text">{% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %}</span>
+          <img src="{% static 'images/logo.jpg' %}" alt="{% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %}" class="footer-logo-icon" style="height: 40px; width: auto;">
+          <span class="footer-logo-text">{% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %}</span>
         </div>
         <p class="footer-tagline">{% if site_settings %}{{ site_settings.tagline }}{% else %}منصة الخدمات في {{ home_country_name|default:'بلدك' }} المتكاملة — عقارات، صالونات، نوادي رياضية، تعليم، ترفيه، والمزيد{% endif %}</p>
         <div class="footer-social">
@@ -101,7 +101,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© {% now "Y" %} {% if site_settings %}{{ site_settings.site_name }}{% else %}دلال{% endif %} — جميع الحقوق محفوظة</p>
+      <p>© {% now "Y" %} {% if site_settings %}{{ site_settings.site_name }}{% else %}MUQANO{% endif %} — جميع الحقوق محفوظة</p>
     </div>
   </div>
 </footer>

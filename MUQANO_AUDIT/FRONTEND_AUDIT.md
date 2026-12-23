@@ -52,3 +52,22 @@
 1. توحيد font/spacing/button/card/modal tokens في `theme-tokens.css` أو ملف design-system جديد.
 2. بناء أيقونات SVG موحدة للأقسام المتبقية بدل الإيموجي.
 3. عمل pass مركزي على modals/buttons/cards مع الحفاظ على ميزات كل subsystem.
+
+## الدفعة الثانية — الهوية البصرية وأصول الشعار (Area 001/002)
+
+### ما تم تنفيذه
+- استبدال `static/manifest.json` القديم (كان IRAQ GYM) بمانيفست MUQANO: الاسم، الوصف، `theme_color #FF7A00`, `dir rtl`, `lang ar`, أيقونات muqano-*.png, shortcuts.
+- حفظ المانيفست القديم الخاص بـGYM كـ `static/gym-manifest.json` وربطه في `templates/base.html` (قاعدة تطبيق النادي/الجيم).
+- توليد 9 أيقونات PNG جديدة بأسماء `muqano-*.png` (72–512 + maskable-512) في `static/icons/` باستخدام Pillow.
+- تحديث `apple-touch-icon` في `templates/properties/base.html` و`templates/admin_panel/base.html` إلى `muqano-192.png`.
+- تحديث `favicon.svg` aria-label من `دلال` إلى `MUQANO`.
+- تحديث `static/js/sw.js` (مانيفست المنصة): `CACHE_NAME` → `muqano-pwa-v3`, notification tag → `muqano-default`.
+- تحديث `static/js/websocket.js` أيقونات الإشعارات إلى `muqano-192.png`/`muqano-72.png`.
+- تحديث `MUQANO_AUDIT/TASKS_10000_PROGRESS.csv`: المهام MUQ-00001/00011/00090/00100 وMUQ-00101/00106/00134/00190 → IN PROGRESS مع الأدلة.
+
+### ما تبقى (Area 001/002)
+- مسح شامل لأيقونات `icon-*.png` المتبقية في قوالب MUQANO (النسخة القديمة GYM ما زالت مستخدمة في `static/sw.js` الخاص بالجيم — مقصود).
+- قرار مصطلح `دلال` كدور وسيط مقابل إعادة تسميته.
+- إعادة تسمية الأسماء الداخلية `dalal-*`/`dalal_project`/`dalal-theme.css` (مخاطرة عالية، تحتاج خطة ترحيل).
+- أيقونة `static/icons/icon.svg` ما زالت تقول "GYM" — خاصة بتطبيق الجيم.
+- التحقق البصري من الأيقونات على iOS/Android بعد النشر + فحص Lighthouse PWA.

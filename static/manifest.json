@@ -1,138 +1,54 @@
 {
-  "name": "IRAQ GYM - نظام إدارة الأندية الرياضية",
-  "short_name": "IRAQ GYM",
-  "description": "نظام إدارة أندية رياضية متكامل باللغة العربية - تتبع التقدم، إدارة الاشتراكات، والتواصل مع المدربين",
+  "name": "MUQANO - منصة الخدمات العراقية المتكاملة",
+  "short_name": "MUQANO",
+  "description": "منصة MUQANO للخدمات Iraqi: عقارات، صالونات، نوادي رياضية، مدارس، أنشطة جامعية، خدمات طبية، سينما، ومتاجر",
   "start_url": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#F4F6F9",
+  "theme_color": "#FF7A00",
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
   "scope": "/",
   "icons": [
-    {
-      "src": "/static/icons/icon-72x72.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-128x128.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-144x144.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-152x152.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-384x384.png",
-      "sizes": "384x384",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icons/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/static/icons/muqano-72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-144.png", "sizes": "144x144", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-152.png", "sizes": "152x152", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/muqano-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "categories": ["fitness", "sports", "business", "health"],
+  "categories": ["business", "lifestyle", "productivity", "utilities", "shopping"],
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "تسجيل الحضور",
-      "short_name": "حضور",
-      "description": "تسجيل الحضور اليومي",
-      "url": "/accounts/dashboard/?action=attendance",
-      "icons": [
-        {
-          "src": "/static/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
+      "name": "العقارات",
+      "short_name": "عقارات",
+      "description": "تصفح العقارات داخل وخارج العراق",
+      "url": "/category/inside-iraq/",
+      "icons": [{ "src": "/static/icons/muqano-96.png", "sizes": "96x96" }]
     },
     {
-      "name": "الاشتراكات",
-      "short_name": "اشتراكات",
-      "description": "عرض وإدارة الاشتراكات",
-      "url": "/accounts/dashboard/?action=subscriptions",
-      "icons": [
-        {
-          "src": "/static/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
+      "name": "الخدمات",
+      "short_name": "خدمات",
+      "description": "الصالونات والنوادي والمدارس والخدمات",
+      "url": "/map/",
+      "icons": [{ "src": "/static/icons/muqano-96.png", "sizes": "96x96" }]
     },
     {
-      "name": "تقدمي",
-      "short_name": "تقدم",
-      "description": "عرض التقدم والنتائج",
-      "url": "/accounts/dashboard/?action=progress",
-      "icons": [
-        {
-          "src": "/static/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
-    },
-    {
-      "name": "الإشعارات",
-      "short_name": "إشعارات",
-      "description": "عرض الإشعارات",
-      "url": "/accounts/dashboard/?action=notifications",
-      "icons": [
-        {
-          "src": "/static/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
+      "name": "حسابي",
+      "short_name": "حسابي",
+      "description": "لوحة الحساب والرسائل والإشعارات",
+      "url": "/login/",
+      "icons": [{ "src": "/static/icons/muqano-96.png", "sizes": "96x96" }]
     }
   ],
   "related_applications": [],
   "prefer_related_applications": false,
-  "edge_side_panel": {
-    "preferred_width": 400
-  },
-  "protocol_handlers": [],
-  "file_handlers": [],
-  "share_target": {
-    "action": "/accounts/dashboard/share/",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "file",
-          "accept": ["image/*", "application/pdf"]
-        }
-      ]
-    }
-  },
   "launch_handler": {
     "client_mode": ["navigate-existing", "auto"]
   }
