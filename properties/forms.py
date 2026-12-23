@@ -919,7 +919,18 @@ class HotelOfferForm(forms.ModelForm):
 class HotelBookingForm(forms.ModelForm):
     class Meta:
         model = HotelBooking
-        fields = '__all__'
+        fields = ['check_in', 'check_out', 'guests', 'room', 'offer',
+                  'guest_name', 'guest_phone', 'guest_email', 'special_requests']
+
+    def clean(self):
+        cleaned = super().clean()
+        check_in = cleaned.get('check_in')
+        check_out = cleaned.get('check_out')
+        if check_in and check_out and check_out <= check_in:
+            raise forms.ValidationError('تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول')
+        if self.instance.pk is None and not cleaned.get('room') and not cleaned.get('offer'):
+            raise forms.ValidationError('يرجى اختيار غرفة أو عرض')
+        return cleaned
 
 
 class ServiceProviderPageForm(forms.ModelForm):

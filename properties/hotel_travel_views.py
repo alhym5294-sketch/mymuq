@@ -48,40 +48,15 @@ def hotel_booking_page(request, hotel_id):
 @login_required
 @require_POST
 def create_hotel_booking(request):
-    """إنشاء حجز فندق جديد"""
-    try:
-        from .models import Hotel, HotelBooking
-        
-        hotel_id = request.POST.get('hotel_id')
-        hotel = get_object_or_404(Hotel, id=hotel_id)
-        
-        # Create booking
-        booking = HotelBooking.objects.create(
-            user=request.user,
-            hotel=hotel,
-            check_in=request.POST.get('check_in'),
-            check_out=request.POST.get('check_out'),
-            room_type=request.POST.get('room_type'),
-            rooms_count=int(request.POST.get('rooms_count', 1)),
-            guests=int(request.POST.get('guests', 1)),
-            base_price=Decimal(request.POST.get('base_price', 0)),
-            taxes=Decimal(request.POST.get('taxes', 0)),
-            fees=Decimal(request.POST.get('fees', 0)),
-            total_price=Decimal(request.POST.get('total_price', 0)),
-            guest_name=request.POST.get('guest_name'),
-            guest_email=request.POST.get('guest_email'),
-            guest_phone=request.POST.get('guest_phone'),
-            special_requests=request.POST.get('special_requests', ''),
-            status='pending'
-        )
-        
-        messages.success(request, f'تم إنشاء حجزك بنجاح! رقم الحجز: {booking.booking_reference}')
-        return redirect('hotel_booking_detail', booking_id=booking.id)
-        
-    except Exception as e:
-        logger.error(f"Error in create_hotel_booking: {e}")
-        messages.error(request, 'حدث خطأ أثناء إنشاء الحجز')
-        return redirect('hotel_booking_page', hotel_id=hotel_id)
+    """إنشاء حجز فندق جديد
+
+    معطّل: هذا المسار يستهدف نموذج `HotelBooking` القديم (hotel_travel_models.py)
+    الذي لم يُدمج في models.py — hotel's bookings are handled via HotelPage
+    (broker_views.hotel_booking_create). Returning 410 instead of crashing.
+    """
+    from django.http import HttpResponseGone
+    logger.error("Legacy create_hotel_booking endpoint called — legacy Hotel booking model is not merged")
+    return HttpResponseGone("Legacy hotel booking endpoint is disabled. Use the hotel page booking flow.")
 
 
 @login_required

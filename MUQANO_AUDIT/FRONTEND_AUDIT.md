@@ -169,3 +169,11 @@
   - Deleted ~250 lines of duplicated country-name/link-rewrite block; page-load now calls `window.setCountry(savedCountry)` (file 680 → 433 lines, `node --check` OK).
 - Fixed `_navbar.html`: removed duplicate Nigeria (`ng`) menu item.
 - Known remaining: language dropdown (ar/en/ku) persists preference and flips `dir` but there is no translation engine — en sets `dir=ltr` on Arabic content; decide whether to hide en/ku until i18n lands (Areas 016–018). Dropdown toggles are `<a href="#">` without `role="button"`/`aria-expanded` — a11y pass pending (Area 019).
+
+
+## Area 008 — Footer and legal pages (pass 1)
+
+- Audited `templates/dalal/_footer.html` (shared by 54 templates + static-frontend chrome injection). All footer hrefs verified against urlconf — all resolve.
+- Fixed misleading link: "إنشاء حساب" pointed to `/admin/` (Django admin) → now `/register/` (`register_view` is functional with rate limiting).
+- Legal gap closed: no site-wide privacy/terms pages existed. Created `templates/properties/privacy.html` + `terms.html` (extend `properties/base.html`, same `.terms-page` style as `auction_terms.html`), routed via `TemplateView` at `/privacy/` and `/terms/` (`name='privacy_policy'`, `'terms_of_service'`). Footer "روابط سريعة" now links privacy/terms/auction-terms.
+- Remaining: policy content is a good-faith draft needing legal review; footer theme-picker emoji labels (🌙☀️🔮🔵) are swapped at runtime by `muqano-emoji-icons.js`.

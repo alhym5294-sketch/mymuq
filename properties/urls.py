@@ -1,5 +1,5 @@
 from django.urls import path
-from django.views.generic import RedirectView
+from django.views.generic import RedirectView, TemplateView
 from django.http import FileResponse
 from django.shortcuts import render
 from django.conf import settings
@@ -51,6 +51,8 @@ urlpatterns = [
     path('about/', views.about_page, name='about'),
     path('contact/', views.contact_page, name='contact'),
     path('contact/send/', views.contact_page, name='send_message'),
+    path('privacy/', TemplateView.as_view(template_name='properties/privacy.html'), name='privacy_policy'),
+    path('terms/', TemplateView.as_view(template_name='properties/terms.html'), name='terms_of_service'),
     path('explore/', views.explore_view, name='explore'),
     path('map/', views.interactive_map_view, name='interactive_map'),
     path('properties-outside-iraq/', views.properties_outside_iraq_view, name='properties_outside_iraq'),  # Disabled - function not found

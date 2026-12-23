@@ -699,12 +699,12 @@ MUQ-00697,7,Global header and navigation,Remove unused dependencies only after c
 MUQ-00698,7,Global header and navigation,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-00699,7,Global header and navigation,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-00700,7,Global header and navigation,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-00701,8,Footer and legal links,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-00701,8,Footer and legal links,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,templates/dalal/_footer.html;properties/urls.py;dalal_project/urls.py,templates/dalal/_footer.html;properties/urls.py;templates/properties/privacy.html;templates/properties/terms.html,footer shared via 54 includes + chrome injection; all footer hrefs verified against urlconf,all footer links resolve; legal pages were missing entirely,Area 008 pass 1 complete,Area 008 pass 1 complete
 MUQ-00702,8,Footer and legal links,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-00703,8,Footer and legal links,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-00704,8,Footer and legal links,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-00705,8,Footer and legal links,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-00706,8,Footer and legal links,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-00705,8,Footer and legal links,"Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,templates/dalal/_footer.html;properties/urls.py,templates/dalal/_footer.html;properties/urls.py;templates/properties/privacy.html;templates/properties/terms.html,found create-account link pointing to /admin/; no privacy/terms pages existed,fixed /admin/->/register/; added /privacy/ + /terms/ TemplateViews and footer links,policy text needs legal review before production,Area 008 pass 1 complete
+MUQ-00706,8,Footer and legal links,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,templates/dalal/_footer.html,templates/dalal/_footer.html,"mapped footer sections: brand/social, quick links, services, brokers, account, contact+theme/pwa/push",py_compile urls.py OK,Area 008 pass 1 complete,Area 008 pass 1 complete
 MUQ-00707,8,Footer and legal links,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-00708,8,Footer and legal links,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-00709,8,Footer and legal links,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -712,8 +712,8 @@ MUQ-00710,8,Footer and legal links,Normalize user input consistently without des
 MUQ-00711,8,Footer and legal links,"Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
 MUQ-00712,8,Footer and legal links,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
 MUQ-00713,8,Footer and legal links,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
-MUQ-00714,8,Footer and legal links,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
-MUQ-00715,8,Footer and legal links,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
+MUQ-00714,8,Footer and legal links,Verify that every visible control performs its advertised action.,IN PROGRESS,UNSET,templates/dalal/_footer.html,templates/dalal/_footer.html,verified all footer links resolve to real routes incl. conditional auth branches,whatsapp/tel links use site_settings when present,theme dropdown emoji labels rely on runtime icon swap,Area 008 pass 1 complete
+MUQ-00715,8,Footer and legal links,"Remove dead controls, placeholder links, and misleading disabled states.",DONE,UNSET,templates/dalal/_footer.html,templates/dalal/_footer.html,removed misleading /admin/ create-account link; added real legal destinations,no remaining dead footer links,Area 008 pass 1 complete,Area 008 pass 1 complete
 MUQ-00716,8,Footer and legal links,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-00717,8,Footer and legal links,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
 MUQ-00718,8,Footer and legal links,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
@@ -790,7 +790,7 @@ MUQ-00788,8,Footer and legal links,"Verify static files, media files, and upload
 MUQ-00789,8,Footer and legal links,"Check domain, HTTPS, redirects, and canonical URL behavior.",NOT STARTED,UNSET,,,,,,
 MUQ-00790,8,Footer and legal links,"Review metadata, page titles, descriptions, and social sharing previews.",NOT STARTED,UNSET,,,,,,
 MUQ-00791,8,Footer and legal links,Check robots directives and sitemap behavior where relevant.,NOT STARTED,UNSET,,,,,,
-MUQ-00792,8,Footer and legal links,"Check privacy notices, terms, and other required policy pages.",NOT STARTED,UNSET,,,,,,
+MUQ-00792,8,Footer and legal links,"Check privacy notices, terms, and other required policy pages.",IN PROGRESS,UNSET,templates/properties/privacy.html;templates/properties/terms.html;templates/properties/auction_terms.html;properties/urls.py,templates/properties/privacy.html;templates/properties/terms.html;properties/urls.py;templates/dalal/_footer.html,created site-wide privacy policy + terms of service pages; footer links privacy/terms/auction-terms,content is good-faith draft - requires legal review; auction_terms exists for auctions,,Area 008 pass 1 complete
 MUQ-00793,8,Footer and legal links,Document operational procedures and troubleshooting steps.,NOT STARTED,UNSET,,,,,,
 MUQ-00794,8,Footer and legal links,"Document API behavior, expected payloads, and error responses.",NOT STARTED,UNSET,,,,,,
 MUQ-00795,8,Footer and legal links,Document architecture decisions and important dependencies.,NOT STARTED,UNSET,,,,,,

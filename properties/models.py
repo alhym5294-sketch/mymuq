@@ -9628,11 +9628,15 @@ class Resort(models.Model):
         self.save(update_fields=['shares_count'])
     
     def update_rating(self):
-        reviews = self.reviews.all()
+        reviews = self.reviews.filter(is_approved=True)
         if reviews.exists():
             avg_rating = reviews.aggregate(models.Avg('rating'))['rating__avg']
             self.rating = round(avg_rating, 2)
             self.rating_count = reviews.count()
+            self.save(update_fields=['rating', 'rating_count'])
+        else:
+            self.rating = 0
+            self.rating_count = 0
             self.save(update_fields=['rating', 'rating_count'])
 
 

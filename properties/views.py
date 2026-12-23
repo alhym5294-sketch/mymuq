@@ -263,10 +263,15 @@ def interactive_map_view(request):
 def property_detail(request, slug):
     """صفحة تفاصيل العقار (بالـ slug)"""
     from .models import Property as _Prop, SiteSettings
-    try:
-        prop = get_object_or_404(_Prop, slug=slug, is_active=True)
-    except Exception:
-        prop = get_object_or_404(_Prop, slug=slug)
+    from .constants import PUBLIC_LISTING_STATUSES
+    from django.http import Http404
+    prop = get_object_or_404(_Prop, slug=slug)
+    if prop.status not in PUBLIC_LISTING_STATUSES:
+        is_owner = request.user.is_authenticated and (
+            prop.owner_id == request.user.id or
+            (prop.broker_id is not None and prop.broker.user_id == request.user.id))
+        if not (is_owner or request.user.is_staff):
+            raise Http404('Property not found')
 
     # زيادة عداد المشاهدات بشكل آمن
     try:
@@ -3438,7 +3443,7 @@ def api_user_search(request):
             'get_full_name': user.get_full_name(),
             'email': user.email,
             'phone': phone,
-            'avatar': user.user_profile.avatar.url if hasattr(user, 'user_profile') and user.user_profile.avatar else None,
+            'avatar': user.user_profile.profile_image.url if hasattr(user, 'user_profile') and user.user_profile.profile_image else None,
             'is_online': getattr(user, 'is_online', False)
         })
     
@@ -3472,7 +3477,7 @@ def api_user_profile(request, user_id):
         'get_full_name': user.get_full_name(),
         'email': user.email,
         'phone': phone,
-        'avatar': user.user_profile.avatar.url if hasattr(user, 'user_profile') and user.user_profile.avatar else None,
+        'avatar': user.user_profile.profile_image.url if hasattr(user, 'user_profile') and user.user_profile.profile_image else None,
         'date_joined': user.date_joined.strftime('%Y-%m-%d') if user.date_joined else None,
         'user_type': user_type,
         'is_online': is_online
@@ -4083,6 +4088,26 @@ def api_submit_rating(request):
         
         if not rating_type or not target_id or not rating_value:
             return JsonResponse({'error': 'Missing required fields'}, status=400)
+
+        valid_types = {c for c, _ in Rating.RATING_TYPE_CHOICES}
+        if rating_type not in valid_types:
+            return JsonResponse({'error': 'Invalid rating_type'}, status=400)
+
+        try:
+            target_id = int(target_id)
+        except (TypeError, ValueError):
+            return JsonResponse({'error': 'Invalid target_id'}, status=400)
+
+        from django.contrib.auth import get_user_model
+        from .models import Property as _Property, Conversation as _Conversation, Broker as _Broker
+        target_map = {
+            Rating.RATING_TYPE_USER: get_user_model(),
+            Rating.RATING_TYPE_PROPERTY: _Property,
+            Rating.RATING_TYPE_CONVERSATION: _Conversation,
+            Rating.RATING_TYPE_BROKER: _Broker,
+        }
+        if not target_map[rating_type].objects.filter(pk=target_id).exists():
+            return JsonResponse({'error': 'Target not found'}, status=404)
         
         # Validate rating value
         try:
@@ -5047,7 +5072,7 @@ def admin_reports_panel(request):
             'id': user.id,
             'name': user.get_full_name() or user.username,
             'email': user.email,
-            'avatar': user.user_profile.avatar.url if hasattr(user, 'user_profile') and user.user_profile.avatar else None,
+            'avatar': user.user_profile.profile_image.url if hasattr(user, 'user_profile') and user.user_profile.profile_image else None,
             'username': user.username,
             'has_conversation': existing_conversation is not None,
             'conversation_id': existing_conversation.id if existing_conversation else None
@@ -6258,7 +6283,14 @@ def property_payment(request, slug):
     if not broker:
         messages.error(request, 'يجب أن تكون دلالاً لنشر العقارات')
         return redirect('dashboard')
-    
+
+    # Prevent duplicate pending payment requests for the same property
+    if PropertyPayment.objects.filter(
+        property=property, status=PropertyPayment.STATUS_PENDING
+    ).exists():
+        messages.warning(request, 'يوجد طلب دفع قيد المراجعة لهذا العقار')
+        return redirect('dashboard')
+
     payment_methods = PaymentMethod.objects.filter(is_active=True)
     
     if request.method == 'POST':
@@ -6278,8 +6310,8 @@ def property_payment(request, slug):
                 status=PropertyPayment.STATUS_PENDING,
             )
             
-            # Update property status
-            property.status = Property.STATUS_PAID
+            # Update property status — stays unpublished until admin approves the payment
+            property.status = Property.STATUS_PENDING_APPROVAL
             property.publication_type = publication_data['publication_type']
             property.publication_days = int(publication_data['publication_days'])
             property.save()
@@ -6390,7 +6422,7 @@ def properties_inside_iraq_view(request):
         try:
             from .utils import PUBLIC_STATUSES
         except ImportError:
-            PUBLIC_STATUSES = ['published', 'paid', 'ready', 'renewed']
+            PUBLIC_STATUSES = ['published', 'renewed', 'ready', 'under-construction', 'rent']
             logger.warning("PUBLIC_STATUSES import failed, using fallback value")
         
         # Query properties directly from database to ensure we get all properties
@@ -8364,8 +8396,8 @@ def all_users_api(request):
         
         avatar_url = None
         profile = getattr(user, 'user_profile', None) or UserProfile.objects.filter(user=user).first()
-        if profile and profile.avatar:
-            avatar_url = profile.avatar.url
+        if profile and profile.profile_image:
+            avatar_url = profile.profile_image.url
         elif broker_obj and broker_obj.profile_image:
             avatar_url = broker_obj.profile_image.url
         
@@ -8429,8 +8461,8 @@ def _messenger_message_payload(msg, user, is_read=False):
     if msg.sender:
         sender_name = msg.sender.get_full_name() or msg.sender.username
         profile = getattr(msg.sender, 'user_profile', None)
-        if profile is not None and getattr(profile, 'avatar', None):
-            sender_avatar = profile.avatar.url
+        if profile is not None and getattr(profile, 'profile_image', None):
+            sender_avatar = profile.profile_image.url
 
     from django.conf import settings as _dj_settings
     undo_window = getattr(_dj_settings, 'MESSAGE_UNDO_WINDOW_SECONDS', 60)
@@ -12017,19 +12049,37 @@ def resort_review(request, slug):
     if request.method == 'POST':
         rating = request.POST.get('rating')
         comment = request.POST.get('comment')
-        
+
+        try:
+            rating = int(rating)
+            if rating < 1 or rating > 5:
+                raise ValueError
+        except (TypeError, ValueError):
+            messages.error(request, 'يرجى اختيار تقييم بين 1 و 5')
+            return redirect('resort_review', slug=slug)
+
         # Check if user already reviewed
         existing_review = ResortReview.objects.filter(resort=resort, user=request.user).first()
         if existing_review:
-            existing_review.rating = int(rating)
+            existing_review.rating = rating
             existing_review.comment = comment
+            existing_review.is_approved = False
             existing_review.save()
-            messages.success(request, 'تم تحديث تقييمك بنجاح')
+            messages.success(request, 'تم تحديث تقييمك بنجاح وسيتم مراجعته')
         else:
+            from .models import ResortBooking
+            has_booking = ResortBooking.objects.filter(
+                resort=resort,
+                user=request.user,
+                status__in=['confirmed', 'completed'],
+            ).exists()
+            if not has_booking:
+                messages.error(request, 'يمكنك تقييم المنتجع فقط بعد تأكيد حجزك فيه')
+                return redirect('resort_detail', slug=slug)
             ResortReview.objects.create(
                 resort=resort,
                 user=request.user,
-                rating=int(rating),
+                rating=rating,
                 comment=comment,
                 is_approved=False
             )
@@ -25755,6 +25805,14 @@ def register_view(request):
             if Broker.objects.filter(phone=phone).exists():
                 messages.error(request, 'رقم الهاتف مستخدم بالفعل')
             else:
+                if profile_image:
+                    try:
+                        from .file_upload_security import validate_image_upload
+                        validate_image_upload(profile_image)
+                    except Exception as e:
+                        messages.error(request, f'صورة الملف الشخصي غير صالحة: {e}')
+                        return render(request, 'properties/register.html')
+
                 # Increment registration attempts
                 cache.set(rate_limit_key, attempts + 1, 900)
                 
@@ -27475,7 +27533,7 @@ def user_dashboard(request):
     # Get user's saved properties
     saved_properties = []
     try:
-        from .models import SavedProperty
+        from .models import PropertySave as SavedProperty
         saved_properties = SavedProperty.objects.filter(user=request.user).select_related('property', 'property__owner', 'property__broker')
     except Exception:
         saved_properties = []
@@ -27530,21 +27588,15 @@ def user_dashboard_api(request):
         }
 
         try:
-            from .models import SavedProperty, SavedSearch, UserViewHistory, Notification, Conversation, ViewingRequest
+            from .models import PropertySave as SavedProperty, SavedSearch, Notification, Conversation
             
             stats['saved_properties'] = SavedProperty.objects.filter(user=request.user).count()
             stats['saved_searches'] = SavedSearch.objects.filter(user=request.user).count()
-            stats['viewed_properties'] = UserViewHistory.objects.filter(user=request.user).count()
             stats['unread_notifications'] = Notification.objects.filter(user=request.user, is_read=False).count()
             stats['unread_messages'] = Conversation.objects.filter(
                 participants=request.user,
                 messages__recipient=request.user,
                 messages__is_read=False
-            ).count()
-            stats['upcoming_viewings'] = ViewingRequest.objects.filter(
-                user=request.user,
-                status='confirmed',
-                viewing_date__gte=timezone.now()
             ).count()
         except Exception as e:
             logger.error(f"Error calculating dashboard stats: {e}")
@@ -27581,8 +27633,8 @@ def user_dashboard_api(request):
 def user_dashboard_enhanced(request):
     """لوحة تحكم المستخدمين المحسنة - تجربة عصرية"""
     from .models import (
-        SavedProperty, SavedSearch, PropertyComparison, 
-        UserViewHistory, UserBehavior, SmartNotification
+        PropertySave as SavedProperty, SavedSearch, PropertyComparison,
+        Notification
     )
     
     # Calculate statistics
@@ -27611,7 +27663,7 @@ def user_dashboard_enhanced(request):
         pass
     
     try:
-        stats['unread_notifications'] = SmartNotification.objects.filter(
+        stats['unread_notifications'] = Notification.objects.filter(
             user=request.user, is_read=False
         ).count()
     except Exception:
@@ -27747,11 +27799,11 @@ def user_recommendations_api(request):
 def user_saved_items_api(request):
     """API للحصول على العناصر المحفوظة"""
     try:
-        from .models import SavedProperty
+        from .models import PropertySave as SavedProperty
         
         saved_properties = SavedProperty.objects.filter(
             user=request.user
-        ).select_related('property').order_by('-saved_at')[:20]
+        ).select_related('property').order_by('-created_at')[:20]
         
         items = []
         for saved in saved_properties:
@@ -27763,7 +27815,7 @@ def user_saved_items_api(request):
                     'location': f"{saved.property.city}, {saved.property.governorate}" if saved.property.city else 'غير محدد',
                     'image': saved.property.main_image.url if saved.property.main_image else '/static/img/placeholder.svg',
                     'url': saved.property.get_absolute_url(),
-                    'saved_at': saved.saved_at.strftime('%Y-%m-%d %H:%M')
+                    'saved_at': saved.created_at.strftime('%Y-%m-%d %H:%M')
                 })
             except Exception as e:
                 logger.error(f"Error processing saved property {saved.id}: {e}")

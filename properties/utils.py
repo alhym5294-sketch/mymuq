@@ -8,7 +8,7 @@ from .cache_utils import cache_query_result
 logger = logging.getLogger(__name__)
 
 
-PUBLIC_STATUSES = ['draft', 'paid', 'pending_approval', 'published', 'renewed', 'ready', 'under-construction', 'rent']
+PUBLIC_STATUSES = ['published', 'renewed', 'ready', 'under-construction', 'rent']
 
 
 @cache_query_result(timeout=300, key_prefix='public_properties')
@@ -23,7 +23,8 @@ def get_public_properties():
         # This ensures properties appear even if broker status or dates are problematic
         qs = (
             Property.objects.filter(
-                category__in=['property_iraq', 'property_outside']
+                category__in=['property_iraq', 'property_outside'],
+                status__in=PUBLIC_STATUSES,
             )
             .exclude(is_frozen=True)
             .select_related('broker', 'owner', 'country')

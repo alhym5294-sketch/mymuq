@@ -16,6 +16,29 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+def _send_otp_sms(phone, code):
+    """Dispatch the OTP via the configured SMS backend.
+
+    Set OTP_SMS_BACKEND in settings to a dotted path of a callable
+    ``fn(phone: str, message: str) -> None``. Falls back to logging
+    (development) when no backend is configured.
+    """
+    from django.conf import settings
+    from django.utils.module_loading import import_string
+
+    backend_path = getattr(settings, 'OTP_SMS_BACKEND', '')
+    message = f'رمز التحقق الخاص بك في دلال هو: {code} (صالح لمدة 10 دقائق)'
+    if backend_path:
+        try:
+            import_string(backend_path)(phone, message)
+            return True
+        except Exception:
+            logger.exception('OTP SMS backend %s failed for %s', backend_path, phone)
+            return False
+    logger.info('OTP SMS (no backend configured) for %s: %s', phone, code)
+    return False
+
+
 @csrf_protect
 def send_otp_view(request):
     """إرسال رمز OTP إلى رقم الهاتف"""
@@ -36,12 +59,8 @@ def send_otp_view(request):
             # توليد رمز OTP جديد
             otp = OTPVerification.generate_otp(phone, purpose)
             
-            # محاكاة إرسال SMS (في الإنتاج، استخدم خدمة SMS حقيقية)
-            # هنا سنعرض الرمز للمطور للاختبار
-            logger.info(f"OTP Code for {phone}: {otp.code}")
-            
-            # في الإنتاج، استخدم خدمة SMS مثل:
-            # send_sms(phone, f"رمز التحقق الخاص بـ دلال هو: {otp.code}")
+            # إرسال رمز OTP عبر مزود SMS (أو التسجيل في وضع التطوير)
+            _send_otp_sms(phone, otp.code)
             
             return JsonResponse({
                 'success': True,
@@ -146,7 +165,7 @@ def resend_otp_view(request):
             # توليد رمز جديد
             otp = OTPVerification.generate_otp(phone, purpose)
             
-            logger.info(f"Resent OTP Code for {phone}: {otp.code}")
+            _send_otp_sms(phone, otp.code)
             
             return JsonResponse({
                 'success': True,

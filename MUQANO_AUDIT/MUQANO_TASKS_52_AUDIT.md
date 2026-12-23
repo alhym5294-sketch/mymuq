@@ -82,7 +82,7 @@
 |---|---|---|
 | MUQ-039 Register/login/logout/recovery | DEFECTS | **(a)** `dalal_login_view` (`views.py:24466`, the real `/login/`) has NO rate limiting — the legacy `login_view` (`/login-legacy/`, `@csrf_exempt`) has IP throttling but is the wrong/legacy route. **(b)** `password_reset_request` (`25119`), `password_reset_confirm` (`25035`), `verify_email` (`27818`), `register_view` (`25719`) all store tokens in `request.session` — emailed links only work in the SAME browser session that requested them; effectively broken for normal users. **(c)** Registration password policy = 8 chars + upper/lower/digit, weaker than `AUTH_PASSWORD_VALIDATORS` min_length=12. **(d) URL name collisions** (see below). `account_delete` (`21030`) is good: password + `DELETE` confirmation + anonymization. |
 | MUQ-040 Permissions/admin/privilege escalation | PARTIAL | `can_access_admin_panel`, `is_platform_admin`, `staff_required`, broker hierarchy helpers exist; `tests_super_admin.py` asserts 403 for non-admins. Live escalation test pending. Super-admin middleware entries are commented out in settings. |
-| MUQ-041 CSRF/XSS/SQLi/uploads | DEFECTS + controls | Controls exist: `file_upload_security.py` validators (python-magic), `xss_protection.py`, `sql_security.py`, `bleach`, `SafeSQLExecutor`. **Defects**: `@csrf_exempt` on `delete_property` (destructive POST) and legacy `login_view`; `SESSION_COOKIE_SAMESITE='Strict'` may break some cross-site flows (verify intended). |
+| MUQ-041 CSRF/XSS/SQLi/uploads | DEFECTS + controls | Controls exist: `file_upload_security.py` validators (python-magic), `xss_protection.py`, `sql_security.py`, `bleach`, `SafeSQLExecutor`. **Defects**: `@csrf_exempt` on `delete_property` (destructive POST, session auth) and legacy `login_view`; `SESSION_COOKIE_SAMESITE='Strict'` may break some cross-site flows (verify intended). **csrf_exempt census**: `university_activities/views.py` ×22, `erp/api.py` ×27, `admin_panel/views.py` ×3 (`trainer_account_request`, `api_qr_scan`, `api_face_recognition`), `users/views_gate.py`/`views_arduino.py` (IoT), `schoolx/accounts/views.py` ×2 (see positive note). Most are API/IoT endpoints — need per-endpoint auth review, not blanket removal. **Positive example**: `schoolx/accounts/views.py:68-78` implements `LoginCSRFSessionAuth` which re-imposes CSRF on DRF login endpoints — the pattern the main `/login/` lacks. |
 | MUQ-042 Sessions/cookies/HTTPS | VERIFIED | `settings.py:426-452`: `SECURE_SSL_REDIRECT`, `SESSION/CSRF_COOKIE_SECURE` (env-driven, default `not DEBUG`), `HTTPONLY=True`, `SAMESITE='Strict'`, `SECURE_HSTS_*`, `SECURE_PROXY_SSL_HEADER`, `SESSION_COOKIE_AGE=7d`. Production env sets them True via `railway.toml`. |
 | MUQ-043 Private files/media | DEFECT (critical) | `/media/` is public in ALL environments (`urls.py:141-152`, `django.views.static.serve`). Sensitive uploads share `MEDIA_ROOT`: `verification_documents/` (ID + ownership), `property_documents/` (title deeds), `broker_ids/`, `broker_requests/` (ID cards), `payment_proofs/`, `building_deeds/`, `building_blueprints/`, `chat_attachments/`, `message_files/`. Filenames keep originals (no randomization in `upload_to`) → guessable URLs expose personal/financial documents. |
 | MUQ-044 Audit logs | VERIFIED (code) | `ActivityLog.log` + `safe_log_activity` used for login/delete/property events; inspected call sites do not log passwords/tokens. |
@@ -99,7 +99,12 @@
 | `dashboard` | `/dashboard/` | OK |
 | `password_reset` | `/password-reset/` | OK |
 
-Impact: every `login_required` redirect, `redirect('home')`, `redirect('register')`, `{% url 'login' %}`/`{% url 'register' %}`/`{% url 'home' %}` in `properties` code resolves to the university-activities app instead of MUQANO pages. The university `login` is a lambda redirecting to `/login/` but **drops the `next` param**. This is a P0/P1 functional defect for MUQ-009/011/039.
+Impact (quantified):
+- **103** Python `redirect('home'/'login'/'register')` call sites in `properties/*.py` resolve to wrong destinations.
+- Templates using `{% url 'home' %}`: **20** (incl. `partials/navbar.html`, `home.html`, `login.html`, `register.html`, `user_menu.html`, dashboard sidebars); `{% url 'login' %}`: **17**; `{% url 'register' %}`: **2**; `{% url 'dashboard' %}`: 70 (resolves OK); `{% url 'logout' %}`: 8 (OK).
+- **Mitigating factor**: the shared chrome `dalal/_navbar.html` (used by `properties/base.html` and 54 templates) uses literal `/` — so the main navbar logo/home link is correct. The collision still breaks: all `login_required` redirects (extra hop + lost `next`), `redirect('home'/'register')` after actions, and `{% url 'home'/'login'/'register' %}` inside ~20 legacy/standalone templates (`partials/navbar.html` is currently unreferenced but present).
+- The university `login` is a lambda `redirect('/login/')` that **drops the `next` param**.
+- This is a P0/P1 functional defect for MUQ-009/011/039. Fix: give each app's URLconf an `app_name`/namespace or rename colliding patterns (e.g. `ua_login`, `ua_home`), and update `LOGIN_URL`/`LOGIN_REDIRECT_URL` to explicit paths.
 
 ## H. Performance, Reliability, Deployment
 
@@ -115,6 +120,19 @@ Impact: every `login_required` redirect, `redirect('home')`, `redirect('register
 | MUQ-052 Final report | THIS DOCUMENT | — |
 
 ---
+
+## Remediation Already In Progress (uncommitted changes in working copy, observed 2026-12-23)
+
+`git status` shows uncommitted fixes in `properties/` (in addition to this report):
+
+- `property_detail`: non-`PUBLIC_LISTING_STATUSES` properties now 404 for non-owners/non-staff (was: any slug with `is_active` served).
+- `property_payment`: duplicate pending-payment guard added; status now stays `pending_approval` instead of jumping to `paid`.
+- `utils.PUBLIC_STATUSES`: draft/paid/pending_approval removed from public listing (was leaking unpublished properties).
+- `api_views.property_reservations_api`: reservation list now owner/broker/superuser-scoped (was: any authenticated user could enumerate a property's reservations); `reservation_fee`/`fee_paid` removed from client input (was: client could set fee flags — real vuln, now fixed); `duration_hours` clamped 1–720.
+- `hotel_travel_views.create_hotel_booking`: legacy endpoint disabled → `HttpResponseGone` (legacy `HotelBooking` model not merged; prevents crash/abuse).
+- `delete_property`: `@login_required` added (still `@csrf_exempt` — remaining defect).
+
+**Action needed**: commit these changes and re-run `manage.py check` + targeted tests; verify no template still expects `paid` status listings (`constants.PUBLIC_LISTING_STATUSES` still contains `'paid'` — legacy rows may remain publicly listed via API/map paths).
 
 ## Confirmed Defects — Priority Order
 

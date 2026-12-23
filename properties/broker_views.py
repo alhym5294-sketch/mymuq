@@ -3045,19 +3045,34 @@ def hotel_rating_create(request, slug):
     if request.method == 'POST':
         rating = request.POST.get('rating')
         review = request.POST.get('review')
-        
-        if rating:
-            HotelRating.objects.update_or_create(
-                page=page,
-                user=request.user,
-                defaults={
-                    'rating': int(rating),
-                    'review': review
-                }
-            )
-            messages.success(request, 'تم إضافة التقييم بنجاح')
-        else:
-            messages.error(request, 'يرجى اختيار التقييم')
+
+        try:
+            rating = int(rating)
+            if rating < 1 or rating > 5:
+                raise ValueError
+        except (TypeError, ValueError):
+            messages.error(request, 'يرجى اختيار تقييم بين 1 و 5')
+            return redirect('hotel_page_detail', slug=slug)
+
+        from .models import HotelBooking
+        has_stay = HotelBooking.objects.filter(
+            page=page,
+            user=request.user,
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+        ).exists()
+        if not has_stay:
+            messages.error(request, 'يمكنك تقييم الفندق فقط بعد تأكيد حجزك فيه')
+            return redirect('hotel_page_detail', slug=slug)
+
+        HotelRating.objects.update_or_create(
+            page=page,
+            user=request.user,
+            defaults={
+                'rating': rating,
+                'review': review
+            }
+        )
+        messages.success(request, 'تم إضافة التقييم بنجاح')
     
     return redirect('hotel_page_detail', slug=slug)
 
@@ -3285,6 +3300,21 @@ def hotel_offer_delete(request, slug, offer_id):
 
 
 # Hotel Booking Views
+def booking_guests_exceed(room, guests):
+    """Check whether guest count exceeds room capacity."""
+    return bool(room) and guests is not None and guests > (room.max_guests or 0)
+
+
+def compute_booking_price(booking, room, offer):
+    """Compute booking price server-side from room/offer — never trust client input."""
+    nights = max(1, (booking.check_out - booking.check_in).days)
+    if room is not None:
+        return room.price_per_night * nights, room.currency or 'د.ع'
+    if offer is not None:
+        return offer.discounted_price, offer.currency or 'د.ع'
+    return booking.total_price or 0, booking.currency or 'د.ع'
+
+
 @login_required
 def hotel_booking_create(request, slug):
     """Create a new booking for a hotel page"""
@@ -3293,9 +3323,23 @@ def hotel_booking_create(request, slug):
     if request.method == 'POST':
         form = HotelBookingForm(request.POST)
         if form.is_valid():
+            room = form.cleaned_data.get('room')
+            offer = form.cleaned_data.get('offer')
+            # Room/offer must belong to this hotel page
+            if (room and room.page_id != page.id) or (offer and offer.page_id != page.id):
+                messages.error(request, 'الغرفة أو العرض المحدد لا يتبع هذه الصفحة')
+                return render(request, 'properties/hotel_booking_form.html', {
+                    'form': form, 'page': page, 'action': 'create'
+                })
+            if room and booking_guests_exceed(room, form.cleaned_data.get('guests')):
+                messages.error(request, 'عدد الضيوف يتجاوز سعة الغرفة')
+                return render(request, 'properties/hotel_booking_form.html', {
+                    'form': form, 'page': page, 'action': 'create'
+                })
             booking = form.save(commit=False)
             booking.page = page
             booking.user = request.user
+            booking.total_price, booking.currency = compute_booking_price(booking, room, offer)
             booking.save()
             
             # Update bookings count on page
@@ -3331,7 +3375,21 @@ def hotel_booking_edit(request, slug, booking_id):
     if request.method == 'POST':
         form = HotelBookingForm(request.POST, instance=booking)
         if form.is_valid():
-            form.save()
+            room = form.cleaned_data.get('room')
+            offer = form.cleaned_data.get('offer')
+            if (room and room.page_id != page.id) or (offer and offer.page_id != page.id):
+                messages.error(request, 'الغرفة أو العرض المحدد لا يتبع هذه الصفحة')
+                return render(request, 'properties/hotel_booking_form.html', {
+                    'form': form, 'page': page, 'booking': booking, 'action': 'edit'
+                })
+            if booking_guests_exceed(room, form.cleaned_data.get('guests')):
+                messages.error(request, 'عدد الضيوف يتجاوز سعة الغرفة')
+                return render(request, 'properties/hotel_booking_form.html', {
+                    'form': form, 'page': page, 'booking': booking, 'action': 'edit'
+                })
+            booking = form.save(commit=False)
+            booking.total_price, booking.currency = compute_booking_price(booking, room, offer)
+            booking.save()
             messages.success(request, 'تم تحديث الحجز بنجاح')
             return redirect('hotel_page_detail', slug=slug)
     else:
@@ -3350,7 +3408,11 @@ def hotel_booking_cancel(request, slug, booking_id):
     """Cancel a booking"""
     page = get_object_or_404(HotelPage, slug=slug)
     booking = get_object_or_404(HotelBooking, id=booking_id, page=page, user=request.user)
-    
+
+    if booking.status in ('cancelled', 'checked_out'):
+        messages.error(request, 'لا يمكن إلغاء هذا الحجز')
+        return redirect('hotel_page_detail', slug=slug)
+
     if request.method == 'POST':
         booking.status = 'cancelled'
         booking.save()

@@ -258,8 +258,8 @@ MIDDLEWARE = [
     'properties.middleware.MaintenanceModeMiddleware',
     'properties.middleware.ImageOptimizationMiddleware',
     'properties.middleware.CDNMiddleware',
-    # 'properties.rate_limiting.RateLimitMiddleware',  # Disabled - file not found
-    # 'properties.rate_limiting.APIRateLimitMiddleware',  # Disabled - file not found
+    'properties.rate_limiting.RateLimitMiddleware',
+    'properties.rate_limiting.APIRateLimitMiddleware',
     # Super Admin Security Middleware (must be after auth middleware)
     # 'properties.super_admin_middleware.SuperAdminSecurityMiddleware',  # Disabled - file not found
     # 'properties.super_admin_middleware.SuperAdminAuditMiddleware',  # Disabled - file not found
@@ -268,7 +268,7 @@ MIDDLEWARE = [
 ]
 
 # Rate limiting configuration
-RATE_LIMIT_ENABLED = False  # Disabled for local development
+RATE_LIMIT_ENABLED = os.getenv('RATE_LIMIT_ENABLED', 'True').lower() == 'true'  # Set RATE_LIMIT_ENABLED=False for local development
 RATE_LIMITS = {
     'default': 60,      # 60 requests per minute
     'api': 100,         # 100 requests per minute for API

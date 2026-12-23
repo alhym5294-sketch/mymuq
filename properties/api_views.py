@@ -990,11 +990,18 @@ def property_reservations_api(request, property_id=None):
             if property_id:
                 # Get reservations for a specific property
                 property_obj = Property.objects.get(id=property_id)
-                # Only show reservations to property owner or the user
-                if request.user != property_obj.broker.user and not request.user.is_superuser:
-                    reservations = property_obj.reservations.filter(user=request.user)
-                else:
+                # Only the property owner/broker or superuser sees all reservations;
+                # everyone else sees only their own
+                broker_user_id = getattr(getattr(property_obj, 'broker', None), 'user_id', None)
+                is_privileged = (
+                    request.user.is_superuser or
+                    property_obj.owner_id == request.user.id or
+                    broker_user_id == request.user.id
+                )
+                if is_privileged:
                     reservations = property_obj.reservations.all()
+                else:
+                    reservations = property_obj.reservations.filter(user=request.user)
             else:
                 # Get user's own reservations
                 reservations = PropertyReservation.objects.filter(user=request.user)
@@ -1042,8 +1049,9 @@ def property_reservations_api(request, property_id=None):
             
             property_obj = Property.objects.get(id=data['property_id'])
             
-            # Check if property is available
-            if property_obj.status != 'available':
+            # Only publicly listed properties can be reserved
+            from .constants import PUBLIC_LISTING_STATUSES
+            if property_obj.status not in PUBLIC_LISTING_STATUSES:
                 return APIResponse.error(
                     "Property is not available for reservation",
                     error_code="property_not_available"
@@ -1051,10 +1059,14 @@ def property_reservations_api(request, property_id=None):
             
             # Calculate expiration time
             from datetime import timedelta
-            duration_hours = data.get('duration_hours', 24)
+            try:
+                duration_hours = int(data.get('duration_hours', 24))
+            except (TypeError, ValueError):
+                duration_hours = 24
+            duration_hours = max(1, min(duration_hours, 24 * 30))
             expires_at = timezone.now() + timedelta(hours=duration_hours)
             
-            # Create reservation
+            # Create reservation — fee fields are server-controlled, never client input
             reservation = PropertyReservation.objects.create(
                 property_obj=property_obj,
                 user=request.user,
@@ -1068,8 +1080,6 @@ def property_reservations_api(request, property_id=None):
                 number_of_visitors=data.get('number_of_visitors', 1),
                 special_requirements=data.get('special_requirements', ''),
                 expires_at=expires_at,
-                reservation_fee=data.get('reservation_fee', 0),
-                fee_paid=data.get('fee_paid', False),
             )
             
             return APIResponse.success(
