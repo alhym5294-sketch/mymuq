@@ -1,0 +1,179 @@
+/* ==========================================================================
+   MUQANO UNIFIED ICON SYSTEM
+   Line icons with orange stroke (#F07800) on light green background
+   Matching the property icon reference style
+   ========================================================================== */
+
+/* Base Icon Container */
+.muqano-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 2px solid #bbf7d0;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.muqano-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: #F07800;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: all 0.3s ease;
+}
+
+/* Hover Effect */
+.muqano-icon:hover {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #86efac;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.muqano-icon:hover svg {
+  stroke: #e65100;
+}
+
+/* Sizes */
+.muqano-icon-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border-width: 1.5px;
+}
+
+.muqano-icon-sm svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+.muqano-icon-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+
+.muqano-icon-lg svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 3.5;
+}
+
+/* Platform Card Icons */
+.platform-icon .muqano-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  margin: 0 auto;
+}
+
+.platform-icon .muqano-icon svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 3.5;
+}
+
+/* Filter Icons */
+.filter-icon .muqano-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border-width: 1.5px;
+}
+
+.filter-icon .muqano-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
+}
+
+/* Active State */
+.muqano-icon.active {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-color: #fcd34d;
+}
+
+.muqano-icon.active svg {
+  stroke: #ea580c;
+}
+
+/* Label Icons */
+.label-icon .muqano-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border-width: 1.5px;
+}
+
+.label-icon .muqano-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+/* Button Icons */
+.btn-icon .muqano-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border-width: 1px;
+}
+
+.btn-icon .muqano-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* RTL Support */
+[dir="rtl"] .muqano-icon {
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+[dir="ltr"] .muqano-icon {
+  margin-right: 8px;
+  margin-left: 0;
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] .muqano-icon,
+[data-theme="dark-blue"] .muqano-icon,
+[data-theme="purple"] .muqano-icon {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  border-color: #475569;
+}
+
+[data-theme="dark"] .muqano-icon svg,
+[data-theme="dark-blue"] .muqano-icon svg,
+[data-theme="purple"] .muqano-icon svg {
+  stroke: #F07800;
+}
+
+[data-theme="dark"] .muqano-icon:hover,
+[data-theme="dark-blue"] .muqano-icon:hover,
+[data-theme="purple"] .muqano-icon:hover {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  border-color: #64748b;
+}
+
+/* Platform Card Specific */
+.platform-card .platform-icon {
+  margin-bottom: 16px;
+}
+
+.platform-card .platform-icon .muqano-icon {
+  box-shadow: 0 4px 16px rgba(240, 120, 0, 0.15);
+}
+
+.platform-card:hover .platform-icon .muqano-icon {
+  box-shadow: 0 6px 24px rgba(240, 120, 0, 0.25);
+}
