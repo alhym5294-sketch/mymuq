@@ -23292,10 +23292,15 @@ def delete_property(request, property_id):
 
 
 @login_required
-@login_required
 @require_POST
 def delete_property_image(request, image_id):
     img = get_object_or_404(PropertyImage, pk=image_id)
+    prop = img.property
+    if not can_delete_property(request.user, prop):
+        if request.headers.get('Content-Type') == 'application/json':
+            return JsonResponse({'success': False, 'error': 'ليس لديك صلاحية حذف صور هذا العقار'})
+        messages.error(request, 'ليس لديك صلاحية حذف صور هذا العقار')
+        return redirect('dashboard')
     prop_id = img.property_id
     img.delete()
     messages.success(request, 'تم حذف الصورة')

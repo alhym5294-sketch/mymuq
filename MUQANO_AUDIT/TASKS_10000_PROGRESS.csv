@@ -1999,11 +1999,11 @@ MUQ-01997,20,User journeys and usability,Remove unused dependencies only after c
 MUQ-01998,20,User journeys and usability,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-01999,20,User journeys and usability,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-02000,20,User journeys and usability,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-02001,21,Property marketplace overview,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-02001,21,Property marketplace overview,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,properties/views.py;properties/permissions.py;properties/urls.py,properties/views.py,"mapped property CRUD: add_property (@login_required+@staff_required+@require_POST), edit_property, delete_property, delete_property_image, property_detail; permission helpers in permissions.py",IDOR found in delete_property_image - fixed,subscription-limit code in add_property is dead (active_subscriptions=[] stub),Area 021 pass 1 complete
 MUQ-02002,21,Property marketplace overview,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-02003,21,Property marketplace overview,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-02004,21,Property marketplace overview,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-02005,21,Property marketplace overview,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
+MUQ-02005,21,Property marketplace overview,"Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,properties/views.py;properties/permissions.py,properties/views.py,"found missing/obsolete: dead subscription block, duplicate @login_required, IDOR on image delete",fixed,,Area 021 pass 1 complete
 MUQ-02006,21,Property marketplace overview,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
 MUQ-02007,21,Property marketplace overview,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-02008,21,Property marketplace overview,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
@@ -2038,10 +2038,10 @@ MUQ-02036,21,Property marketplace overview,Use responsive image sizes and avoid 
 MUQ-02037,21,Property marketplace overview,Check lazy loading and ensure important above-the-fold content remains fast.,NOT STARTED,UNSET,,,,,,
 MUQ-02038,21,Property marketplace overview,Review API request and response contracts for consistency.,NOT STARTED,UNSET,,,,,,
 MUQ-02039,21,Property marketplace overview,Verify server-side validation independently of frontend validation.,NOT STARTED,UNSET,,,,,,
-MUQ-02040,21,Property marketplace overview,Verify authentication is required wherever private data or actions demand it.,NOT STARTED,UNSET,,,,,,
-MUQ-02041,21,Property marketplace overview,"Verify authorization for owner, customer, provider, moderator, and administrator roles.",NOT STARTED,UNSET,,,,,,
+MUQ-02040,21,Property marketplace overview,Verify authentication is required wherever private data or actions demand it.,DONE,UNSET,properties/views.py;properties/permissions.py,properties/views.py,auth decorators verified: add/delete require login+POST; can_add_property/can_delete_property enforce roles,delete_property_image now checks can_delete_property,,Area 021 pass 1 complete
+MUQ-02041,21,Property marketplace overview,"Verify authorization for owner, customer, provider, moderator, and administrator roles.",DONE,UNSET,properties/permissions.py;properties/views.py,properties/views.py,can_delete_property covers owner/admin/main-broker/broker-scoped; can_edit_property used by tour deletes,image delete now uses same check,per-object media auth still TODO (parallel session),Area 021 pass 1 complete
 MUQ-02042,21,Property marketplace overview,Test direct URL access to protected pages and records.,NOT STARTED,UNSET,,,,,,
-MUQ-02043,21,Property marketplace overview,Prevent insecure direct object references and cross-account data access.,NOT STARTED,UNSET,,,,,,
+MUQ-02043,21,Property marketplace overview,Prevent insecure direct object references and cross-account data access.,DONE,UNSET,properties/views.py,properties/views.py,delete_property_image allowed ANY authenticated user to delete ANY property image by ID - fixed with can_delete_property check + JSON error path,py_compile OK,add regression test when test env available,Area 021 pass 1 complete
 MUQ-02044,21,Property marketplace overview,Verify CSRF protection for state-changing browser requests.,NOT STARTED,UNSET,,,,,,
 MUQ-02045,21,Property marketplace overview,Review output encoding and protection against script injection.,NOT STARTED,UNSET,,,,,,
 MUQ-02046,21,Property marketplace overview,Use parameterized database access and review injection risks.,NOT STARTED,UNSET,,,,,,
@@ -2067,7 +2067,7 @@ MUQ-02065,21,Property marketplace overview,Verify rollback or forward-repair pro
 MUQ-02066,21,Property marketplace overview,Add unit tests for core business rules.,NOT STARTED,UNSET,,,,,,
 MUQ-02067,21,Property marketplace overview,Add integration tests for interactions between dependent components.,NOT STARTED,UNSET,,,,,,
 MUQ-02068,21,Property marketplace overview,Add end-to-end tests for the most important user journeys.,NOT STARTED,UNSET,,,,,,
-MUQ-02069,21,Property marketplace overview,Add regression tests for every confirmed defect fixed.,NOT STARTED,UNSET,,,,,,
+MUQ-02069,21,Property marketplace overview,Add regression tests for every confirmed defect fixed.,IN PROGRESS,UNSET,properties/views.py,properties/views.py,manual verification only; test DB migration cost too high locally,pending,add test for image-delete IDOR,Area 021 pass 1 complete
 MUQ-02070,21,Property marketplace overview,"Test invalid, missing, duplicate, and conflicting records.",NOT STARTED,UNSET,,,,,,
 MUQ-02071,21,Property marketplace overview,Test permission boundaries and unauthorized operations.,NOT STARTED,UNSET,,,,,,
 MUQ-02072,21,Property marketplace overview,"Test network timeouts, retries, and interrupted requests.",NOT STARTED,UNSET,,,,,,

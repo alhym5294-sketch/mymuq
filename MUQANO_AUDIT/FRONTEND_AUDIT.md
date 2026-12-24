@@ -223,3 +223,11 @@
 - Census: 92 templates with empty-state, 63 with loading/spinner, 11 with skeleton; Django messages render as `.alert-*` in `properties/base.html`; `toast-container` has `aria-live="polite"`.
 - Defect fixed: `.alert-*` colors in `dalal-theme.css`/`premium-ui.css` are pastel-on-dark only — on light themes they fail WCAG contrast (e.g. `#81C784` on white ≈1.9:1). Added light-theme overrides in `theme-tokens.css` for success/error/warning/info scoped to `white`/`light`/no-theme. purple/dark-blue themes unchanged (still need check).
 - Remaining: per-form error-state coverage, full contrast audit of text-muted/small text.
+
+
+## Area 021 — Property marketplace overview (pass 1)
+
+- **IDOR fixed**: `delete_property_image` (`/dashboard/image/delete/<id>/`) had only `@login_required` — any authenticated user could delete ANY property's image by ID. Now checks `can_delete_property(request.user, prop)` with JSON error path, matching `delete_tour_point`/`delete_virtual_tour` pattern. Removed duplicated `@login_required`.
+- `delete_property`, `delete_tour_point`, `delete_virtual_tour` already had proper permission checks (`can_delete_property`/`can_edit_property` cover owner/admin/broker scopes).
+- Noted dead code: `add_property` subscription block uses `active_subscriptions = []` (SubscriptionService stub — tracked as P0 by parallel audit); brokers bypass `can_add_property` limit check entirely.
+- `add_property` is `@staff_required` — regular broker property creation goes through other views (dallal/broker flows); worth mapping in Area 022.
