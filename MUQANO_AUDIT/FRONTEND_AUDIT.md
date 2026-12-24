@@ -216,3 +216,10 @@
 - `:focus-visible` outline already global in `dalal-theme.css`.
 - Navbar a11y: added `role="button" aria-haspopup="true" aria-expanded="false"` to the 3 dropdown toggles (services/country/lang); `_chrome_js.html` now syncs `aria-expanded` on open/close/outside-click/setLanguage/setCountry. `node --check` OK.
 - Remaining: Escape-key close + focus return for dropdowns; icon-only buttons inside JS templates need per-component aria-label pass; screen-reader verification pending.
+
+
+## Area 020 — UX states and feedback (pass 1)
+
+- Census: 92 templates with empty-state, 63 with loading/spinner, 11 with skeleton; Django messages render as `.alert-*` in `properties/base.html`; `toast-container` has `aria-live="polite"`.
+- Defect fixed: `.alert-*` colors in `dalal-theme.css`/`premium-ui.css` are pastel-on-dark only — on light themes they fail WCAG contrast (e.g. `#81C784` on white ≈1.9:1). Added light-theme overrides in `theme-tokens.css` for success/error/warning/info scoped to `white`/`light`/no-theme. purple/dark-blue themes unchanged (still need check).
+- Remaining: per-form error-state coverage, full contrast audit of text-muted/small text.

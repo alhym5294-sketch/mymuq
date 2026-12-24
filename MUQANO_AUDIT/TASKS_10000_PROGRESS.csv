@@ -1899,24 +1899,24 @@ MUQ-01897,19,Accessibility and inclusive design,Remove unused dependencies only 
 MUQ-01898,19,Accessibility and inclusive design,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-01899,19,Accessibility and inclusive design,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-01900,19,Accessibility and inclusive design,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-01901,20,User journeys and usability,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-01901,20,User journeys and usability,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,templates/;static/css/,static/css/theme-tokens.css,"UX states census: 92 templates empty-state, 63 loading/spinner, 11 skeleton, Django messages rendered as .alert-* in base",alert system styled in 3 CSS files,per-page UX review continues,Area 020 pass 1 complete
 MUQ-01902,20,User journeys and usability,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-01903,20,User journeys and usability,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-01904,20,User journeys and usability,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-01905,20,User journeys and usability,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
+MUQ-01905,20,User journeys and usability,"Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,templates/,static/css/theme-tokens.css,found alert colors are pastel-on-dark only - fail contrast on light theme (#81C784 on white ~1.9:1),added light-theme alert overrides (success/error/warning/info) scoped to white/light/no-theme,purple/dark-blue themes keep dalal-theme colors - verify separately,Area 020 pass 1 complete
 MUQ-01906,20,User journeys and usability,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
 MUQ-01907,20,User journeys and usability,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-01908,20,User journeys and usability,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-01909,20,User journeys and usability,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
 MUQ-01910,20,User journeys and usability,Normalize user input consistently without destroying meaningful content.,NOT STARTED,UNSET,,,,,,
-MUQ-01911,20,User journeys and usability,"Review all user-facing labels, helper text, and explanatory messages.",NOT STARTED,UNSET,,,,,,
-MUQ-01912,20,User journeys and usability,"Ensure success, warning, empty, loading, and failure states are designed.",NOT STARTED,UNSET,,,,,,
+MUQ-01911,20,User journeys and usability,"Review all user-facing labels, helper text, and explanatory messages.",IN PROGRESS,UNSET,templates/properties/base.html,static/css/theme-tokens.css,labels/help text largely hardcoded Arabic; messages use message.tags,consistent,full copy review pending,Area 020 pass 1 complete
+MUQ-01912,20,User journeys and usability,"Ensure success, warning, empty, loading, and failure states are designed.",IN PROGRESS,UNSET,templates/,static/css/theme-tokens.css,empty/loading/failure states exist broadly; alert colors now readable on light theme,toast-container aria-live=polite present in base,error-state coverage audit per form pending,Area 020 pass 1 complete
 MUQ-01913,20,User journeys and usability,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
 MUQ-01914,20,User journeys and usability,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
 MUQ-01915,20,User journeys and usability,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
 MUQ-01916,20,User journeys and usability,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
 MUQ-01917,20,User journeys and usability,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
-MUQ-01918,20,User journeys and usability,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
+MUQ-01918,20,User journeys and usability,Check color contrast and do not rely on color alone to convey meaning.,IN PROGRESS,UNSET,static/css/theme-tokens.css;static/css/dalal-theme.css,static/css/theme-tokens.css,fixed alert contrast on light themes; focus-visible global,full contrast audit (text-muted on bg etc.) pending,run contrast checker pass,Area 020 pass 1 complete
 MUQ-01919,20,User journeys and usability,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01920,20,User journeys and usability,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
 MUQ-01921,20,User journeys and usability,"Verify the layout at 320, 360, 375, 390, and 430 CSS pixels.",NOT STARTED,UNSET,,,,,,

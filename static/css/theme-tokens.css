@@ -262,3 +262,33 @@ html[data-theme="dark"] .footer-logo-icon {
 .theme-transition .property-card {
   transition: background-color .3s ease, color .3s ease, border-color .3s ease;
 }
+
+/* ===== Light-theme alert contrast =====
+   dalal-theme.css alert colors are pastel-on-dark; on light backgrounds
+   they fail WCAG contrast. Override for light themes only. */
+html[data-theme="white"] .alert-success,
+html[data-theme="light"] .alert-success,
+html:not([data-theme]) .alert-success {
+  color: #1B7A34;
+}
+
+html[data-theme="white"] .alert-error,
+html[data-theme="white"] .alert-danger,
+html[data-theme="light"] .alert-error,
+html[data-theme="light"] .alert-danger,
+html:not([data-theme]) .alert-error,
+html:not([data-theme]) .alert-danger {
+  color: #B3261E;
+}
+
+html[data-theme="white"] .alert-warning,
+html[data-theme="light"] .alert-warning,
+html:not([data-theme]) .alert-warning {
+  color: #8A5A00;
+}
+
+html[data-theme="white"] .alert-info,
+html[data-theme="light"] .alert-info,
+html:not([data-theme]) .alert-info {
+  color: #1565C0;
+}
