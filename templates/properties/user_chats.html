@@ -142,7 +142,7 @@
         box.innerHTML='<div style="font-size:12px;color:var(--text-muted,#888);margin-bottom:8px">'+d.conversations.length+' محادثة تطابق «'+esc(q)+'»</div>'+d.conversations.map(function(c){
           var u=c.partner;
           return '<a class="conv-card" href="/chat/'+u.id+'/" style="text-decoration:none;color:inherit">'
-            +'<div class="conv-av">'+(u.avatar_url?'<img src="'+esc(u.avatar_url)+'">':esc((u.display_name||'?')[0]))+'</div>'
+            +'<div class="conv-av">'+(u.avatar_url?'<img alt="" src="'+esc(u.avatar_url)+'">':esc((u.display_name||'?')[0]))+'</div>'
             +'<div class="conv-body"><b>'+esc(u.display_name)+'</b><small>'+esc(c.snippet)+'</small></div>'
             +'<div class="conv-side"><span class="conv-unread" style="background:var(--bg-alt,#eee);color:var(--text-muted,#888)">'+c.match_count+'</span></div></a>';
         }).join('');

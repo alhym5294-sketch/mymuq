@@ -3773,7 +3773,7 @@ function updateConversationList() {
         conversationsList.innerHTML = data.conversations.map(conv => `
           <div class="conversation-item ${conv.id === currentConversationId ? 'active' : ''}" data-id="${conv.id}">
             <div class="conversation-avatar">
-              ${conv.avatar ? `<img src="${conv.avatar}">` : conv.name.charAt(0)}
+              ${conv.avatar ? `<img alt="" src="${conv.avatar}">` : conv.name.charAt(0)}
               <div class="online-status ${conv.online ? 'online' : 'offline'}"></div>
             </div>
             <div class="conversation-info">

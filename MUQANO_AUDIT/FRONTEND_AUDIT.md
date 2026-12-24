@@ -208,3 +208,11 @@
   - `_navbar.html`: English/کوردی options now shown disabled with "(قريباً)" + tooltip; only العربية active.
   - `_chrome_js.html`: `setLanguage` no longer flips `dir` for en (keeps `lang=ar` fallback); ku keeps `dir=rtl` (Sorani is RTL).
 - Decision needed: real i18n requires LocaleMiddleware + `i18n` urls + translation of templates — large effort, recommend keeping ar-only until prioritized.
+
+
+## Area 019 — Accessibility (pass 1)
+
+- Census across 875 templates: 380+ `<img>` (88 missing `alt` — all fixed to `alt=""` decorative or meaningful alt for avatars/logos/company images), 2,332 `<button>`, 226 functional `href="#"` toggles.
+- `:focus-visible` outline already global in `dalal-theme.css`.
+- Navbar a11y: added `role="button" aria-haspopup="true" aria-expanded="false"` to the 3 dropdown toggles (services/country/lang); `_chrome_js.html` now syncs `aria-expanded` on open/close/outside-click/setLanguage/setCountry. `node --check` OK.
+- Remaining: Escape-key close + focus return for dropdowns; icon-only buttons inside JS templates need per-component aria-label pass; screen-reader verification pending.

@@ -68,12 +68,14 @@
           e.preventDefault();
           e.stopPropagation();
           servicesDropdown.classList.toggle('active');
+          servicesToggle.setAttribute('aria-expanded', servicesDropdown.classList.contains('active'));
         });
 
         // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
           if (!servicesDropdown.contains(e.target)) {
             servicesDropdown.classList.remove('active');
+            servicesToggle.setAttribute('aria-expanded','false');
           }
         });
 
@@ -82,6 +84,7 @@
         dropdownLinks.forEach(link => {
           link.addEventListener('click', function() {
             servicesDropdown.classList.remove('active');
+            servicesToggle.setAttribute('aria-expanded','false');
           });
         });
       }
@@ -95,12 +98,14 @@
           e.preventDefault();
           e.stopPropagation();
           langDropdown.classList.toggle('active');
+          langToggle.setAttribute('aria-expanded', langDropdown.classList.contains('active'));
         });
 
         // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
           if (!langDropdown.contains(e.target)) {
             langDropdown.classList.remove('active');
+            langToggle.setAttribute('aria-expanded','false');
           }
         });
       }
@@ -120,6 +125,7 @@
         // Close the dropdown
         if (langDropdown) {
           langDropdown.classList.remove('active');
+            langToggle.setAttribute('aria-expanded','false');
         }
         // Save page direction — only Arabic is live; en/ku have no translations yet,
         // so don't flip dir (would break RTL layout on untranslated Arabic content).
@@ -146,12 +152,14 @@
           e.preventDefault();
           e.stopPropagation();
           countryDropdown.classList.toggle('active');
+          countryToggle.setAttribute('aria-expanded', countryDropdown.classList.contains('active'));
         });
 
         // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
           if (!countryDropdown.contains(e.target)) {
             countryDropdown.classList.remove('active');
+            countryToggle.setAttribute('aria-expanded','false');
           }
         });
       }
@@ -396,6 +404,7 @@
         // Close the dropdown
         if (countryDropdown) {
           countryDropdown.classList.remove('active');
+            countryToggle.setAttribute('aria-expanded','false');
         }
       };
 

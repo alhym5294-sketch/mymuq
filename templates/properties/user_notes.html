@@ -146,7 +146,7 @@
       list.innerHTML=d.conversations.map(function(c){
         var u=c.partner||{};
         return '<button type="button" class="note-send-pick" data-uid="'+u.id+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;border-bottom:1px solid var(--border,#eee);padding:9px 4px;cursor:pointer;font-family:inherit">'
-          +(u.avatar_url?'<img src="'+esc(u.avatar_url)+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">':'<span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">'+esc((u.display_name||'?')[0])+'</span>')
+          +(u.avatar_url?'<img alt="" src="'+esc(u.avatar_url)+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">':'<span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#FF9F1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">'+esc((u.display_name||'?')[0])+'</span>')
           +'<span style="flex:1"><b style="font-size:13.5px;color:var(--text,#222)">'+esc(u.display_name||u.username)+'</b><br><small style="color:var(--text-muted,#888)">@'+esc(u.username)+'</small></span></button>';
       }).join('');
       list.querySelectorAll('.note-send-pick').forEach(function(b){

@@ -103,9 +103,9 @@ textarea.form-control { min-height: 120px; resize: vertical; }
             <div style="color:var(--text-muted);">اضغط لاختيار صورة</div>
           </div>
           {% if post.main_image %}
-          <img src="{{ post.main_image.url }}" id="prevImg" class="image-preview" style="display:block">
+          <img alt="صورة المنشور" src="{{ post.main_image.url }}" id="prevImg" class="image-preview" style="display:block">
           {% else %}
-          <img id="prevImg" class="image-preview">
+          <img alt="" id="prevImg" class="image-preview">
           {% endif %}
         </div>
       </div>

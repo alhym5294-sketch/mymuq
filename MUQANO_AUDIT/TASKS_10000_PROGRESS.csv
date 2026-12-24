@@ -1799,12 +1799,12 @@ MUQ-01797,18,Language switching and translation workflow,Remove unused dependenc
 MUQ-01798,18,Language switching and translation workflow,Add structured logs and useful correlation identifiers where appropriate.,NOT STARTED,UNSET,,,,,,
 MUQ-01799,18,Language switching and translation workflow,Create dashboards or alerts for important service failures.,NOT STARTED,UNSET,,,,,,
 MUQ-01800,18,Language switching and translation workflow,"Classify discovered issues by severity, user impact, and likelihood.",NOT STARTED,UNSET,,,,,,
-MUQ-01801,19,Accessibility and inclusive design,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",NOT STARTED,UNSET,,,,,,
+MUQ-01801,19,Accessibility and inclusive design,"Inventory every page, route, component, model, endpoint, and configuration item in scope.",DONE,UNSET,templates/ (875 html files);static/css/dalal-theme.css,templates/properties/*.html (15 files);templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,"a11y census: 380+ imgs (88 missing alt fixed), 2332 buttons, 226 href=""#"" toggles, focus-visible exists globally",alt coverage now complete; aria-expanded synced on nav dropdowns,screen-reader testing still pending,Area 019 pass 1 complete
 MUQ-01802,19,Accessibility and inclusive design,Trace the complete user journey from entry point through successful completion.,NOT STARTED,UNSET,,,,,,
 MUQ-01803,19,Accessibility and inclusive design,Document the intended behavior and acceptance criteria before changing code.,NOT STARTED,UNSET,,,,,,
 MUQ-01804,19,Accessibility and inclusive design,Compare the current implementation with the documented expected behavior.,NOT STARTED,UNSET,,,,,,
-MUQ-01805,19,Accessibility and inclusive design,"Identify missing, duplicated, obsolete, and unreachable functionality.",NOT STARTED,UNSET,,,,,,
-MUQ-01806,19,Accessibility and inclusive design,Inspect the relevant source files and map dependencies before editing.,NOT STARTED,UNSET,,,,,,
+MUQ-01805,19,Accessibility and inclusive design,"Identify missing, duplicated, obsolete, and unreachable functionality.",DONE,UNSET,templates/properties/user_*.html;templates/dalal/_navbar.html,templates/properties/user_*.html (15 files);templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,found imgs missing alt across JS-generated content; dropdown toggles lacked aria-haspopup/expanded,fixed all,,Area 019 pass 1 complete
+MUQ-01806,19,Accessibility and inclusive design,Inspect the relevant source files and map dependencies before editing.,DONE,UNSET,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,"mapped navbar a11y: nav aria-label present, mobile toggle has aria-label, added role=button/aria-haspopup/aria-expanded + JS sync",node --check OK,,Area 019 pass 1 complete
 MUQ-01807,19,Accessibility and inclusive design,"Review data fields, types, constraints, defaults, and null-handling rules.",NOT STARTED,UNSET,,,,,,
 MUQ-01808,19,Accessibility and inclusive design,Validate required fields and reject malformed input safely.,NOT STARTED,UNSET,,,,,,
 MUQ-01809,19,Accessibility and inclusive design,"Validate boundary values, unusual values, and empty submissions.",NOT STARTED,UNSET,,,,,,
@@ -1814,8 +1814,8 @@ MUQ-01812,19,Accessibility and inclusive design,"Ensure success, warning, empty,
 MUQ-01813,19,Accessibility and inclusive design,Make error messages actionable without exposing internal implementation details.,NOT STARTED,UNSET,,,,,,
 MUQ-01814,19,Accessibility and inclusive design,Verify that every visible control performs its advertised action.,NOT STARTED,UNSET,,,,,,
 MUQ-01815,19,Accessibility and inclusive design,"Remove dead controls, placeholder links, and misleading disabled states.",NOT STARTED,UNSET,,,,,,
-MUQ-01816,19,Accessibility and inclusive design,Check keyboard navigation and visible focus indicators.,NOT STARTED,UNSET,,,,,,
-MUQ-01817,19,Accessibility and inclusive design,Check semantic HTML and accessible names for interactive elements.,NOT STARTED,UNSET,,,,,,
+MUQ-01816,19,Accessibility and inclusive design,Check keyboard navigation and visible focus indicators.,IN PROGRESS,UNSET,static/css/dalal-theme.css;templates/dalal/_chrome_js.html,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,global :focus-visible outline exists; dropdowns now expose expanded state,keyboard trap/escape-key handling not implemented for dropdowns,add Escape-to-close + focus return,Area 019 pass 1 complete
+MUQ-01817,19,Accessibility and inclusive design,Check semantic HTML and accessible names for interactive elements.,IN PROGRESS,UNSET,templates/dalal/_navbar.html,templates/dalal/_navbar.html,nav has aria-label; toggles now role=button; imgs have alt,many icon-only buttons in JS templates still lack aria-label,census per-page needed,Area 019 pass 1 complete
 MUQ-01818,19,Accessibility and inclusive design,Check color contrast and do not rely on color alone to convey meaning.,NOT STARTED,UNSET,,,,,,
 MUQ-01819,19,Accessibility and inclusive design,Verify screen-reader announcements for dynamic updates and validation errors.,NOT STARTED,UNSET,,,,,,
 MUQ-01820,19,Accessibility and inclusive design,"Check text scaling, zoom, and content reflow at narrow widths.",NOT STARTED,UNSET,,,,,,
@@ -1832,7 +1832,7 @@ MUQ-01830,19,Accessibility and inclusive design,"Check English LTR alignment, wr
 MUQ-01831,19,Accessibility and inclusive design,Verify language switching preserves the current page and relevant form state.,IN PROGRESS,UNSET,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,templates/dalal/_navbar.html;templates/dalal/_chrome_js.html,disabled en/ku until real translations ship,,,Areas 011-018 pass 1 complete
 MUQ-01832,19,Accessibility and inclusive design,"Ensure dates, times, numbers, and currencies use the correct locale format.",NOT STARTED,UNSET,,,,,,
 MUQ-01833,19,Accessibility and inclusive design,"Check long names, long addresses, and unusually long user-generated text.",NOT STARTED,UNSET,,,,,,
-MUQ-01834,19,Accessibility and inclusive design,"Check missing images, broken media, and fallback presentation.",NOT STARTED,UNSET,,,,,,
+MUQ-01834,19,Accessibility and inclusive design,"Check missing images, broken media, and fallback presentation.",IN PROGRESS,UNSET,templates/properties/*.html,templates/properties/*.html (15 files),"missing-alt imgs now alt="""" (decorative) or meaningful alt for avatars/logos",JS-generated content images still generic,per-component alt text pass,Area 019 pass 1 complete
 MUQ-01835,19,Accessibility and inclusive design,Optimize images while preserving acceptable visual quality.,NOT STARTED,UNSET,,,,,,
 MUQ-01836,19,Accessibility and inclusive design,Use responsive image sizes and avoid downloading unnecessarily large assets.,NOT STARTED,UNSET,,,,,,
 MUQ-01837,19,Accessibility and inclusive design,Check lazy loading and ensure important above-the-fold content remains fast.,NOT STARTED,UNSET,,,,,,

@@ -53,7 +53,7 @@
   <div class="pd-card">
     <div class="pd-head">
       <a class="pd-av" href="{{ post_json.profile_url }}" style="text-decoration:none;color:inherit">
-        {% if post_json.author_avatar %}<img src="{{ post_json.author_avatar }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">{% else %}{{ post_json.author_name|first }}{% endif %}
+        {% if post_json.author_avatar %}<img alt="" src="{{ post_json.author_avatar }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">{% else %}{{ post_json.author_name|first }}{% endif %}
       </a>
       <div class="pd-id">
         <a href="{{ post_json.profile_url }}">{{ post_json.author_name }}</a>
@@ -178,7 +178,7 @@ setSaved(POST.saved);
 
 function commentHtml(c){
   return '<div class="pd-comment"><span class="c-av">'+
-    (c.author_avatar?'<img src="'+esc(c.author_avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((c.author_name||'?')[0]))+
+    (c.author_avatar?'<img alt="" src="'+esc(c.author_avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((c.author_name||'?')[0]))+
     '</span><div style="flex:1"><a href="'+esc(c.profile_url)+'" style="color:var(--text,#333);text-decoration:none"><b>'+esc(c.author_name)+'</b></a> '
     +(c.is_pinned?'<span style="font-size:10px;color:#B45309;font-weight:700">📌 مثبت</span> ':'')
     +(c.edited?'<span style="font-size:10px;color:var(--text-muted,#bbb)">(معدّل)</span> ':'')
@@ -310,7 +310,7 @@ async function loadRelated(){
       document.getElementById('pdRelatedList').innerHTML=d.posts.map(function(p){
         var u=p.author||{};
         return '<a href="'+esc(p.post_url)+'" style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--border,#eee);border-radius:12px;text-decoration:none;color:inherit">'
-          +(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">':'<span style="width:44px;height:44px;border-radius:10px;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📝</span>')
+          +(p.image_url?'<img alt="" src="'+esc(p.image_url)+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">':'<span style="width:44px;height:44px;border-radius:10px;background:var(--bg-alt,#eee);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📝</span>')
           +'<span style="flex:1;min-width:0"><b style="font-size:12.5px;color:var(--text,#333)">'+esc(u.display_name||u.username)+'</b><br><small style="color:var(--text-muted,#888);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.content||'(منشور بصور)')+'</small></span>'
           +'<span style="font-size:11px;color:#7c3aed;font-weight:700">❤️ '+p.likes_count+'</span></a>';
       }).join('');

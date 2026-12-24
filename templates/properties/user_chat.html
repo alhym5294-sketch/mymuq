@@ -180,7 +180,7 @@
       else{html+='<span class="cm-reply-quote">↩ '+esc(m.reply_to.sender_name||'')+': '+esc(m.reply_to.content||'')+'</span>';}
     }
     if(m.card_type){html+=cardHtml(m);}
-    if(m.image_url){html+='<img src="'+esc(m.image_url)+'" loading="lazy">';}
+    if(m.image_url){html+='<img alt="" src="'+esc(m.image_url)+'" loading="lazy">';}
     if(m.audio_url){html+='<audio controls preload="none" src="'+esc(m.audio_url)+'" style="display:block;max-width:230px;margin-top:4px"></audio>';}
     if(m.content){html+='<span>'+esc(m.content)+'</span>';}
     html+='<time>'+fmt(m.created_at)+(m.is_pinned?' 📌':'')+(m.is_edited?' · معدّلة':'')+(m.is_mine?(m.is_read?' ✓✓':' ✓'):'')+'</time>';

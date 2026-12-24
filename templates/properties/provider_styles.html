@@ -9,7 +9,7 @@
   <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px;">
     {% for s in styles %}
     <div style="border:1px solid var(--border,#ddd); border-radius:10px; overflow:hidden; background:#fff;">
-      {% if s.image %}<img src="{{ s.image.url }}" style="width:100%; height:160px; object-fit:cover;">{% endif %}
+      {% if s.image %}<img alt="{{ s.name|default:'خدمة' }}" src="{{ s.image.url }}" style="width:100%; height:160px; object-fit:cover;">{% endif %}
       <div style="padding:12px;">
         <strong>{{ s.title }}</strong>
         <div style="font-size:.85rem; color:#888;">{{ s.get_category_display }}</div>
